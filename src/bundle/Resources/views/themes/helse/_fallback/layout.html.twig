@@ -3,17 +3,21 @@
    BlockController, the same call the prototype-page layouts make, so blocks stay individually cacheable.
    `data-ibexa-zone-id` / `data-ibexa-block-id` let the Page Builder editor find zones and blocks in preview. #}
 <div class="fallback fallback--layout" data-fallback-template="{{ _self }}">
-    {% set location_id = parameters.location|default(null) is not null ? parameters.location.id : contentInfo.mainLocationId %}
-    {% for zone in zones %}
+    {# Every context value but `zones` is optional: the layout is also rendered by previews that pass less. #}
+    {% set location = (parameters|default({})).location|default(null) %}
+    {% set content_info = contentInfo|default(null) %}
+    {% set version_info = versionInfo|default(null) %}
+    {% set location_id = location is not null ? location.id : content_info.mainLocationId|default(null) %}
+    {% for zone in zones|default([]) %}
         <div class="fallback__zone landing-page__zone" data-ibexa-zone-id="{{ zone.id }}">
             {% for block in zone.blocks %}
                 <div class="landing-page__block" data-ibexa-block-id="{{ block.id }}">
                     {{ render_esi(controller('Ibexa\\Bundle\\FieldTypePage\\Controller\\BlockController::renderAction', {
                         'locationId': location_id,
-                        'contentId': contentInfo.id,
+                        'contentId': content_info.id|default(null),
                         'blockId': block.id,
-                        'versionNo': versionInfo.versionNo,
-                        'languageCode': field.languageCode
+                        'versionNo': version_info.versionNo|default(null),
+                        'languageCode': (field|default(null)).languageCode|default(null)
                     })) }}
                 </div>
             {% endfor %}

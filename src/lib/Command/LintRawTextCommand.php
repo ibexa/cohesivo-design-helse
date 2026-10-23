@@ -183,6 +183,6 @@ final class LintRawTextCommand extends Command
         $real = realpath($path) ?: $path;
         $base = realpath(self::DEFAULT_PATH);
 
-        return $base !== false && str_starts_with($real, $base . DIRECTORY_SEPARATOR) ? substr($real, strlen($base) + 1) : $real;
+        return $base !== false && str_starts_with($real, $base . \DIRECTORY_SEPARATOR) ? substr($real, strlen($base) + 1) : $real;
     }
 }

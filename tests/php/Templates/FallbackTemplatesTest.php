@@ -163,6 +163,17 @@ final class FallbackTemplatesTest extends TemplateTestCase
         self::assertStringContainsString('fallback.block.unsupported', $html);
     }
 
+    public function testLayoutFallbackRendersWithoutOptionalContext(): void
+    {
+        $html = $this->render(
+            '@ibexadesign/_fallback/layout.html.twig',
+            ['zones' => [(object)['id' => 'z1', 'blocks' => []]]],
+            self::functions() + ['render_esi' => static fn (): string => '']
+        );
+
+        self::assertStringContainsString('data-ibexa-zone-id="z1"', $html);
+    }
+
     public function testLayoutRendersEveryZoneWithItsBlocks(): void
     {
         $calls = [];

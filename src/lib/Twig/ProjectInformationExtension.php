@@ -69,7 +69,7 @@ final class ProjectInformationExtension extends AbstractExtension
 
         // sudo(): the item is configuration, not a page, so anonymous visitors usually cannot read it directly.
         // prototype-base reads it the same way.
-        $result = $this->repository->sudo(fn (Repository $repository) => $repository->getSearchService()->findContent(
+        $result = $this->repository->sudo(static fn (Repository $repository) => $repository->getSearchService()->findContent(
             new Query([
                 'filter' => new Query\Criterion\LogicalAnd([
                     new Query\Criterion\ContentTypeIdentifier(self::CONTENT_TYPE),

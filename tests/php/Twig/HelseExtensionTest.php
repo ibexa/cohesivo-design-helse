@@ -8,9 +8,9 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
-use Ibexa\DesignHelse\Twig\HelseExtension;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\Matcher\URIElement;
+use Ibexa\DesignHelse\Twig\HelseExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -55,6 +55,17 @@ final class HelseExtensionTest extends TestCase
         self::assertSame('https://x.test/p', $path('https://x.test/p'));
         self::assertSame('//cdn.test/p', $path('//cdn.test/p'));
         self::assertSame('', $path(''));
+    }
+
+    public function testSiteAccessPathDoesNotDoublePrefix(): void
+    {
+        $path = $this->functions($this->extensionWithUriSiteAccess())['helse_siteaccess_path'];
+
+        self::assertSame('/en/privacy', $path('/privacy'));
+        self::assertSame('/en/privacy', $path('/en/privacy'));
+        self::assertSame('/en', $path('/en'));
+        // The prefix match is per path segment: `/english-page` only starts with the letters `en`.
+        self::assertSame('/en/english-page', $path('/english-page'));
     }
 
     public function testSiteAccessPathIsUnchangedWithoutARequest(): void

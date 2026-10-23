@@ -78,6 +78,8 @@ final class FallbackLoaderTest extends TestCase
         yield 'other page layout' => ['@ibexadesign/security_pagelayout.html.twig', 'page'];
         // An e-mail body must not get the site chrome.
         yield 'mail under a page prefix' => ['@ibexadesign/user/forgot_password/mail/forgot_user_password.html.twig', 'any'];
+        yield 'mail basename under a page prefix' => ['@ibexadesign/user/mail.html.twig', 'any'];
+        yield 'ibexa_richtext custom tag' => ['@ibexadesign/ibexa_richtext/custom_tags/ezyoutube.html.twig', 'richtext'];
         yield 'other field type' => ['@ibexadesign/field_type/ibexa_string/x.html.twig', 'any'];
         yield 'other dir' => ['@ibexadesign/zone/zone.html.twig', 'any'];
         yield 'top level' => ['@ibexadesign/missing.html.twig', 'any'];

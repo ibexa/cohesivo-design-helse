@@ -11,6 +11,8 @@ namespace Ibexa\Tests\DesignHelse\Bundle\DependencyInjection;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
 use Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Resource\FileResource;
+use Symfony\Component\Config\Resource\ResourceInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 final class IbexaDesignHelseExtensionTest extends TestCase
@@ -30,6 +32,21 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertFalse($container->getParameter('ibexa.design_helse.has_storefront'));
         self::assertFalse($container->getParameter('ibexa.design_helse.has_wishlist'));
         self::assertSame('svg', $container->getParameter('ibexa.design_helse.logo_source'));
+    }
+
+    public function testPrependRegistersPrependFilesAsResources(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        $paths = array_map(
+            static fn (ResourceInterface $resource): string => (string)$resource,
+            array_filter($container->getResources(), static fn (ResourceInterface $resource): bool => $resource instanceof FileResource)
+        );
+        self::assertContains(
+            realpath(dirname(__DIR__, 4) . '/src/bundle/Resources/config/prepend/design.yaml'),
+            array_map('realpath', $paths)
+        );
     }
 
     public function testProjectMayOverrideLogoSource(): void

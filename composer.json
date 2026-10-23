@@ -27,7 +27,19 @@
     "php": "^8.3 || ^8.4",
     "ibexa/core": "~6.0.x-dev",
     "ibexa/prototype-base": "~6.0.x-dev",
-    "ibexa/prototype-page": "~6.0.x-dev"
+    "ibexa/prototype-page": "~6.0.x-dev",
+    "psr/log": "^3.0",
+    "symfony/config": "^7.4",
+    "symfony/console": "^7.4",
+    "symfony/dependency-injection": "^7.4",
+    "symfony/finder": "^7.4",
+    "symfony/form": "^7.4",
+    "symfony/http-foundation": "^7.4",
+    "symfony/routing": "^7.4",
+    "symfony/translation": "^7.4",
+    "symfony/yaml": "^7.4",
+    "twig/intl-extra": "^3.0",
+    "twig/twig": "^3.0"
   },
   "suggest": {
     "ibexa/storefront": "Enables the helse_commerce theme layer and storefront templates"

@@ -60,7 +60,7 @@ final class LintRawTextCommandTest extends TestCase
         yield 'inline script' => ["<script>(function(){try{var t=localStorage.getItem('helse-theme');}catch(e){}})();</script>"];
         yield 'inline style' => ['<noscript><style>.reveal { opacity: 1 !important; }</style></noscript>'];
         yield 'svg markup' => ['<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round"/></svg>'];
-        yield 'class, data and html comment' => ["<div class=\"page-transition reveal\" data-theme-toggle data-label=\"Open\"><!-- note text --></div>"];
+        yield 'class, data and html comment' => ['<div class="page-transition reveal" data-theme-toggle data-label="Open"><!-- note text --></div>'];
         yield 'entities and punctuation' => ['<span>&nbsp;&copy; · — {{ year }}</span>'];
         yield 'tag split by an expression' => ['<{{ tag }} class="card"{% if href %} href="{{ href }}"{% endif %} data-x="{{ y }}">{{ title }}</{{ tag }}>'];
         yield 'multi-line tag' => ["<a\n    href=\"{{ href }}\"\n    class=\"x\"\n>{{ label }}</a>"];

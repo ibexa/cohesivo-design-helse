@@ -41,7 +41,8 @@ final class HelseExtension extends AbstractExtension
      * Makes a site-relative path (e.g. the project-information `privacy` value `/privacy-policy`) follow the current
      * language. With URI-matched siteaccesses (`URIElement: 1`) `/privacy-policy` would leave `/en/...`, so the
      * matcher's own link rewriting (URILexer::analyseLink, what Ibexa's routers use) adds the prefix. Absolute URLs,
-     * protocol-relative URLs and paths with no URI-based siteaccess are returned unchanged.
+     * protocol-relative URLs, paths that already start with the prefix and paths with no URI-based siteaccess are
+     * returned unchanged.
      */
     public function siteAccessPath(string $path): string
     {
@@ -52,6 +53,17 @@ final class HelseExtension extends AbstractExtension
         $siteAccess = $this->requestStack?->getCurrentRequest()?->attributes->get('siteaccess');
         $matcher = $siteAccess instanceof SiteAccess ? $siteAccess->matcher : null;
 
-        return $matcher instanceof URILexer ? $matcher->analyseLink($path) : $path;
+        if (!$matcher instanceof URILexer) {
+            return $path;
+        }
+
+        // Idempotent: a path that already carries the siteaccess prefix (`/en/privacy`, `/en`) must not get it twice.
+        // The prefix is asked from the matcher itself, then compared per path segment (`/english` is not under `/en`).
+        $prefix = rtrim($matcher->analyseLink('/'), '/');
+        if ($prefix !== '' && ($path === $prefix || str_starts_with($path, $prefix . '/'))) {
+            return $path;
+        }
+
+        return $matcher->analyseLink($path);
     }
 }

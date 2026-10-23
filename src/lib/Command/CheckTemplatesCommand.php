@@ -199,11 +199,11 @@ final class CheckTemplatesCommand extends Command
     private function appLevelThemeOf(string $path): ?string
     {
         $root = realpath(($this->twigDefaultPath ?? $this->projectDir . '/templates') . '/themes');
-        if ($root === false || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+        if ($root === false || !str_starts_with($path, $root . \DIRECTORY_SEPARATOR)) {
             return null;
         }
         $relative = substr($path, strlen($root) + 1);
-        $separator = strpos($relative, DIRECTORY_SEPARATOR);
+        $separator = strpos($relative, \DIRECTORY_SEPARATOR);
 
         return $separator === false ? null : substr($relative, 0, $separator);
     }
@@ -228,7 +228,7 @@ final class CheckTemplatesCommand extends Command
     {
         foreach (self::HELSE_THEMES as $theme) {
             $root = realpath(self::THEMES_DIR . '/' . $theme);
-            if ($root !== false && str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+            if ($root !== false && str_starts_with($path, $root . \DIRECTORY_SEPARATOR)) {
                 return $theme;
             }
         }
@@ -304,7 +304,7 @@ final class CheckTemplatesCommand extends Command
             array_push($lines, '', '### ' . basename($root), '', '| template | status | helse theme |', '| --- | --- | --- |');
             $finder = (new Finder())->files()->in($root)->name('*.twig')->sortByName();
             foreach ($finder as $file) {
-                $path = str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
+                $path = str_replace(\DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
                 $theme = $this->helseThemeHaving($path);
                 $lines[] = sprintf('| `%s` | %s | %s |', $path, $theme !== null ? 'present' : 'absent', $theme ?? '');
             }

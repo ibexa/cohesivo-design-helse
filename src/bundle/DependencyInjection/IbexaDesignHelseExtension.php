@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Bundle\DesignHelse\DependencyInjection;
 
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
@@ -30,6 +31,8 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         $prospectThemes = $container->hasParameter('ibexa.design_helse.prospect_themes')
             ? array_values((array)$container->getParameter('ibexa.design_helse.prospect_themes'))
             : [];
+        // Without this the compiled container stays stale after the prepend file changes.
+        $container->addResource(new FileResource($file));
         foreach (Yaml::parseFile($file) as $extension => $config) {
             // Ibexa appends a project's `design_list.helse` to this prepended list instead of replacing it, so a project
             // theme could never get in front of `helse` by redefining the list. Prospect themes are put first here.

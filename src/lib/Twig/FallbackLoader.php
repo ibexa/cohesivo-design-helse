@@ -67,6 +67,7 @@ final class FallbackLoader implements LoaderInterface
 
     /** E-mail bodies may sit under a page prefix (`user/…/mail/…`); they must never get the site chrome. */
     private const string MAIL_SEGMENT = '/mail/';
+    private const string MAIL_BASENAME = 'mail.html.twig';
 
     /**
      * Rich text custom tag and custom style templates get the already-rendered inner text as `content`; the generic
@@ -75,6 +76,8 @@ final class FallbackLoader implements LoaderInterface
     private const array PREFIX_MAP = [
         'field_type/ibexa_richtext/' => 'richtext',
         'fields/ibexa_richtext/' => 'richtext',
+        // The prefix `ibexa/fieldtype-richtext` uses for `ezyoutube`, `eztwitter` and `ezfacebook`.
+        'ibexa_richtext/' => 'richtext',
     ];
 
     private const string DEFAULT_FALLBACK = 'any';
@@ -138,7 +141,12 @@ final class FallbackLoader implements LoaderInterface
 
         $fallback = self::MAP[$directory] ?? self::DEFAULT_FALLBACK;
 
-        return $fallback === 'page' && str_contains($path, self::MAIL_SEGMENT) ? self::DEFAULT_FALLBACK : $fallback;
+        return $fallback === 'page' && $this->isMail($path) ? self::DEFAULT_FALLBACK : $fallback;
+    }
+
+    private function isMail(string $path): bool
+    {
+        return str_contains($path, self::MAIL_SEGMENT) || basename($path) === self::MAIL_BASENAME;
     }
 
     private function resolveOrFail(string $name): string
