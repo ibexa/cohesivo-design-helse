@@ -1,0 +1,152 @@
+// Typographic styles for CMS rich text, ported from headless `.prose` (globals.css).
+// Spacing here is in em on purpose: rich-text rhythm scales with the text it sits in, so the
+// headless em values are kept verbatim rather than mapped onto the rem spacing scale.
+
+.prose {
+    color: var(--foreground);
+    font-size: var(--text-body);
+    line-height: 1.7;
+    max-width: 68ch;
+
+    > * + * {
+        margin-top: 1.15em;
+    }
+
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        color: var(--foreground);
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+    }
+
+    h2 {
+        font-size: var(--text-h2);
+        margin-top: 2em;
+    }
+
+    h3 {
+        font-size: var(--text-h3);
+        margin-top: 1.6em;
+    }
+
+    h4 {
+        font-size: var(--text-h4);
+        margin-top: 1.4em;
+    }
+
+    // Headless colours these with --primary; --link carries the generator's hyperlink colour,
+    // which equals --primary for the Helse defaults.
+    a {
+        color: var(--link);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--brand-300);
+        transition: text-decoration-color 0.2s ease, color 0.2s ease;
+    }
+
+    a:hover {
+        color: var(--link-hover);
+        text-decoration-color: var(--link);
+    }
+
+    strong {
+        font-weight: 650;
+        color: var(--foreground);
+    }
+
+    ul,
+    ol {
+        padding-left: 1.4em;
+    }
+
+    ul {
+        list-style: none;
+    }
+
+    ul > li {
+        position: relative;
+    }
+
+    ul > li::before {
+        content: '';
+        position: absolute;
+        left: -1.2em;
+        top: 0.7em;
+        width: 0.42em;
+        height: 0.42em;
+        border-radius: var(--radius-full);
+        background-color: var(--accent-500);
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    li + li {
+        margin-top: 0.4em;
+    }
+
+    blockquote {
+        border-left: 3px solid var(--brand-300);
+        padding: 0.25em 0 0.25em 1.25em;
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: var(--text-lead);
+        color: var(--quote-foreground);
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    // Editorial rounding is for bare inline images only; component-rendered images (embeds,
+    // cards) carry their own classes and own their corner treatment.
+    img:not([class]) {
+        border-radius: var(--radius-lg);
+    }
+
+    // Escape hatch for components embedded in rich text: they own their typography, so the
+    // editorial link treatment must not bleed onto their titles.
+    a.not-prose,
+    .not-prose a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    code {
+        font-family: ui-monospace, SFMono-Regular, menlo, monospace;
+        font-size: 0.9em;
+        background-color: var(--surface-muted);
+        padding: 0.15em 0.4em;
+        border-radius: var(--radius-xs);
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 2.5em 0;
+    }
+
+    // Intro/standfirst: larger lead set in muted ink.
+    &.prose-lead {
+        font-size: var(--text-lead);
+        line-height: 1.55;
+        color: var(--muted-foreground);
+    }
+
+    // Drop cap on the opening paragraph of an article/news body.
+    &.prose-dropcap > p:first-child::first-letter {
+        float: left;
+        padding-right: 0.14em;
+        font-family: var(--font-serif);
+        font-size: 3.3em;
+        font-weight: 600;
+        line-height: 0.82;
+        color: var(--brand-500);
+    }
+}

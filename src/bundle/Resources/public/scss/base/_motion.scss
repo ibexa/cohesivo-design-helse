@@ -1,0 +1,179 @@
+// Keyframes and motion helpers from headless globals.css. Every animation has a
+// prefers-reduced-motion counterpart that shows the end state without moving.
+// The search overlay, form and navigation-progress keyframes are defined here so later
+// component styles can reference them by name, as headless does.
+
+$_ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes search-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes search-panel-in {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes form-success-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes form-success-circle-in {
+    from {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes form-success-check-draw {
+    from {
+        stroke-dashoffset: 24;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes form-shake {
+    10%,
+    90% {
+        transform: translateX(-1px);
+    }
+
+    20%,
+    80% {
+        transform: translateX(2px);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translateX(-4px);
+    }
+
+    40%,
+    60% {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes nav-progress-trickle {
+    0% {
+        transform: scaleX(0);
+    }
+
+    15% {
+        transform: scaleX(0.3);
+    }
+
+    40% {
+        transform: scaleX(0.58);
+    }
+
+    70% {
+        transform: scaleX(0.76);
+    }
+
+    100% {
+        transform: scaleX(0.85);
+    }
+}
+
+@keyframes filter-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Skeleton shimmer for loading placeholders.
+.skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-muted);
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 55%) 50%, transparent 100%);
+        animation: shimmer 1.6s infinite;
+    }
+}
+
+// Reveal-on-entry: helse.js only ever ADDS `.reveal-visible` (IntersectionObserver), and the
+// pagelayout's <noscript> override shows everything when JS never runs, so this is progressive
+// enhancement rather than a JS-required gate.
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s $_ease-out-expo, transform 0.6s $_ease-out-expo;
+
+    &.reveal-visible {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// CSS-only fade/rise when a page is rendered; no JS involved.
+.page-transition {
+    animation: page-fade-in 280ms $_ease-out-expo both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer::after,
+    .page-transition {
+        animation: none;
+    }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,53 @@
+// Semantic light layer, mirroring headless globals.css. Components style against these names
+// only, so the dark blocks in _dark.scss can remap them without touching a single component.
+@use '../generator' as gen;
+@use 'derived';
+@use 'raw';
+
+// Headless hard-codes a few cool, blue-tinted neutrals. For another brand colour those tints
+// would clash, so they are re-derived from the brand scale with the same light touch.
+$_derived-light: (
+    background: color-mix(in oklch, var(--brand-500) 3%, white),
+    surface-muted: color-mix(in oklch, var(--brand-500) 7%, white),
+    on-dark: color-mix(in oklch, var(--brand-500) 8%, white),
+    border: color-mix(in oklch, var(--brand-500) 8%, var(--ink-200)),
+    logo-cyan: var(--accent-500),
+    logo-blue: var(--brand-500),
+);
+
+$_light: $_derived-light;
+
+@if derived.$brand-is-helse {
+    $_light: raw.$helse-light;
+}
+
+:root {
+    @include derived.custom-properties($_light);
+    @include derived.custom-properties(raw.$constant-light);
+
+    --foreground: var(--ink-900);
+    --surface-dark: var(--brand-900);
+    --muted-foreground: var(--ink-500);
+    --border-strong: var(--ink-200);
+    --primary: var(--brand-500);
+    --primary-hover: var(--brand-700);
+    --accent: var(--accent-500);
+    --ring: var(--brand-400);
+
+    // Raw scales are not remapped in dark mode, so anything styled straight off a scale step
+    // keeps its light colour there. These semantic names exist so such uses flip correctly.
+    --quote-foreground: var(--ink-700);
+    --surface-highlight: var(--brand-100);
+
+    // Accent and brand as TEXT on a tinted surface. Cyan (accent-500) fails contrast as small
+    // text on white, so text always takes the 700 step here and a light step in dark mode.
+    --accent-on-tint: var(--accent-700);
+    --accent-on-tint-hover: var(--accent-600);
+    --brand-on-tint: var(--brand-600);
+    --ink-on-tint: var(--ink-700);
+
+    // Generator hyperlink colours. With the Helse defaults these equal --primary/--primary-hover,
+    // which is what headless links use.
+    --link: #{gen.$link};
+    --link-hover: #{gen.$link-hover};
+}

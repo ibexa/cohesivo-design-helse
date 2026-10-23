@@ -1,2 +1,21 @@
-// Resolved by webpack to the project's public/variables.scss, or the bundled defaults.
-@import '~helse-generator-variables';
+// Bridge between Ibexa's prototype generator and the Helse tokens.
+//
+// The generator writes plain SCSS variables to the project's public/variables.scss; the
+// `helse-generator-variables` webpack alias (see encore/ibexa.config.js) points here at that
+// file, or at _generator-defaults.scss when the project has none. Loading it with @use and
+// reading it through meta.module-variables() keeps us off the deprecated @import and lets a
+// partial or empty file work: any variable it does not set falls back to the Helse value below,
+// which is what `!default` would give.
+@use 'sass:map';
+@use 'sass:meta';
+@use '~helse-generator-variables' as project;
+
+$_project: meta.module-variables('project');
+
+// Only five generator values drive the theme. The rest (secondary/tertiary/quaternary
+// backgrounds) were Creamy concepts with no Helse equivalent and are deliberately ignored.
+$primary: map.get($_project, 'prototypePrimaryColor') or #1c75bc; // → --brand-500
+$accent: map.get($_project, 'prototypeBackgroundPrimaryColor') or #00aeef; // → --accent-500
+$font: map.get($_project, 'prototypeFontColor') or #101828; // → --ink-900 (--foreground)
+$link: map.get($_project, 'prototypeHyperlinkColor') or #1c75bc; // → --link
+$link-hover: map.get($_project, 'prototypeHoverColor') or #154e80; // → --link-hover

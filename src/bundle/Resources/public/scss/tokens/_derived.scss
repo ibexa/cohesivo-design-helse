@@ -1,0 +1,88 @@
+// Turns the five generator colours into the raw palette scales.
+//
+// A scale whose generator colour equals the Helse default gets the hand-tuned headless values,
+// so the default Ibexa demo is pixel-identical to the headless app. Any other colour gets a
+// scale computed in the browser with color-mix() in OKLCH: steps keep the hue and move
+// lightness evenly, which reads far better than Sass lighten()/darken() in sRGB. The mix
+// percentages were fitted against the Helse scales, so a recoloured site keeps the same rhythm.
+@use 'sass:list';
+@use 'sass:map';
+@use '../generator' as gen;
+@use 'raw';
+
+$brand-is-helse: gen.$primary == map.get(raw.$helse-brand, 500);
+$accent-is-helse: gen.$accent == map.get(raw.$helse-accent, 500);
+$ink-is-helse: gen.$font == map.get(raw.$helse-ink, 900);
+
+// step → [percentage of the base colour, colour it is mixed with]
+$_brand-mix: (
+    50: 7% white,
+    100: 16% white,
+    200: 31% white,
+    300: 53% white,
+    400: 80% white,
+    600: 87% black,
+    700: 76% black,
+    800: 65% black,
+    900: 55% black,
+);
+
+$_accent-mix: (
+    100: 13% white,
+    200: 30% white,
+    300: 53% white,
+    400: 83% white,
+    600: 87% black,
+    700: 74% black,
+);
+
+// Ink steps lighten the font colour towards white; 900 is the font colour itself.
+$_ink-mix: (
+    800: 92%,
+    700: 80%,
+    500: 57%,
+    400: 35%,
+    300: 18%,
+    200: 9%,
+);
+
+@mixin custom-properties($map, $prefix: '') {
+    @each $name, $value in $map {
+        --#{$prefix}#{$name}: #{$value};
+    }
+}
+
+@mixin _mixed-scale($name, $base, $mix) {
+    --#{$name}-500: #{$base};
+
+    @each $step, $recipe in $mix {
+        $amount: list.nth($recipe, 1);
+        $with: list.nth($recipe, 2);
+
+        --#{$name}-#{$step}: color-mix(in oklch, var(--#{$name}-500) #{$amount}, #{$with});
+    }
+}
+
+:root {
+    @if $brand-is-helse {
+        @include custom-properties(raw.$helse-brand, 'brand-');
+    } @else {
+        @include _mixed-scale('brand', gen.$primary, $_brand-mix);
+    }
+
+    @if $accent-is-helse {
+        @include custom-properties(raw.$helse-accent, 'accent-');
+    } @else {
+        @include _mixed-scale('accent', gen.$accent, $_accent-mix);
+    }
+
+    @if $ink-is-helse {
+        @include custom-properties(raw.$helse-ink, 'ink-');
+    } @else {
+        --ink-900: #{gen.$font};
+
+        @each $step, $amount in $_ink-mix {
+            --ink-#{$step}: color-mix(in oklch, var(--ink-900) #{$amount}, white);
+        }
+    }
+}

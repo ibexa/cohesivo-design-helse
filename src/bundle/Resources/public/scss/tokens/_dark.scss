@@ -1,0 +1,62 @@
+// Dark scheme: overrides the semantic layer only, never the raw scales.
+//
+// Same two selectors as headless, so behaviour matches exactly:
+// - no data-theme attribute → follow the OS (prefers-color-scheme), unless the visitor
+//   explicitly picked light (`data-theme="light"`);
+// - `data-theme="dark"` → dark regardless of the OS.
+// The theme toggle script writes the attribute from localStorage key `helse-theme`.
+@use 'derived';
+@use 'raw';
+
+// For a non-Helse brand the hard-coded blue-black surfaces are replaced by mixes of the
+// brand's own dark steps, keeping headless's elevation order:
+// background (darkest) < surface-muted < surface, so cards lift off the page.
+$_derived-dark: (
+    background: color-mix(in oklch, var(--brand-900) 45%, black),
+    surface: color-mix(in oklch, var(--brand-900) 85%, black),
+    surface-muted: color-mix(in oklch, var(--brand-900) 62%, black),
+    surface-dark: color-mix(in oklch, var(--brand-900) 25%, black),
+    muted-foreground: color-mix(in oklch, var(--brand-300) 45%, var(--ink-300)),
+    border: color-mix(in oklch, var(--brand-700) 45%, var(--brand-900)),
+    border-strong: color-mix(in oklch, var(--brand-700) 75%, var(--brand-900)),
+    primary-foreground: color-mix(in oklch, var(--brand-900) 70%, black),
+    quote-foreground: var(--brand-200),
+    surface-highlight: color-mix(in oklch, var(--brand-900) 85%, var(--brand-500)),
+    logo-cyan: color-mix(in oklch, var(--accent-500) 80%, white),
+    logo-blue: color-mix(in oklch, var(--brand-500) 80%, white),
+    logo-wordmark: var(--on-dark),
+);
+
+$_palette: $_derived-dark;
+
+@if derived.$brand-is-helse {
+    $_palette: raw.$helse-dark;
+}
+
+@mixin _overrides {
+    @include derived.custom-properties($_palette);
+    @include derived.custom-properties(raw.$constant-dark);
+
+    --foreground: var(--on-dark);
+    --primary: var(--brand-300);
+    --primary-hover: var(--brand-200);
+    --accent-on-tint: var(--accent-300);
+    --accent-on-tint-hover: var(--accent-200);
+    --brand-on-tint: var(--brand-300);
+    --ink-on-tint: var(--ink-300);
+
+    // A generator link colour is chosen for light pages (#333 on white in the teal demo) and
+    // would vanish on a dark surface, so dark links follow the primary, as headless does.
+    --link: var(--primary);
+    --link-hover: var(--primary-hover);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        @include _overrides;
+    }
+}
+
+:root[data-theme="dark"] {
+    @include _overrides;
+}

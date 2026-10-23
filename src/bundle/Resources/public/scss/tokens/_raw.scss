@@ -1,0 +1,127 @@
+// Helse reference values, copied verbatim from the headless app's frontend/app/globals.css.
+// This file holds data only; _derived.scss decides whether a project gets these hand-tuned
+// values or scales computed from its generator colours.
+
+// --- Brand: deep blue (logo #1C75BC = 500) ---------------------------------
+$helse-brand: (
+    50: #eff6fc,
+    100: #d8e9f7,
+    200: #b3d3ef,
+    300: #82b6e2,
+    400: #4a93d1,
+    500: #1c75bc,
+    600: #175f9e,
+    700: #154e80,
+    800: #133f66,
+    900: #112f4b,
+);
+
+// --- Accent: bright cyan (logo #00AEEF = 500) ------------------------------
+$helse-accent: (
+    100: #e2f5fe,
+    200: #bde9fd,
+    300: #85d6fa,
+    400: #38bef4,
+    500: #00aeef,
+    600: #0090ca,
+    700: #0a7099,
+);
+
+// --- Ink / neutral (cool slate; harmonises with the blues) -----------------
+$helse-ink: (
+    900: #101828,
+    800: #1d2939,
+    700: #344054,
+    500: #667085,
+    400: #98a2b3,
+    300: #cfd2d5,
+    200: #e4e7ec,
+);
+
+// Semantic values that headless hard-codes (everything else in the semantic layer points
+// at a scale step and is therefore palette-independent).
+$helse-light: (
+    background: #f6f8fb,
+    surface-muted: #eef2f7,
+    on-dark: #e7f2fb,
+    border: #e2e8f0,
+    logo-cyan: #00aeef,
+    logo-blue: #1c75bc,
+);
+
+$helse-dark: (
+    background: #081a2b,
+    surface: #102a41,
+    surface-muted: #0b2033,
+    surface-dark: #050f1a,
+    muted-foreground: #9db2cd,
+    border: #21405f,
+    border-strong: #2b4f72,
+    primary-foreground: #0d223a,
+    quote-foreground: #bcd3ea,
+    surface-highlight: #14344f,
+    logo-cyan: #38c6ff,
+    logo-blue: #4a97d6,
+    logo-wordmark: #e7f2fb,
+);
+
+// Palette-independent values: identical for every generator palette.
+$constant-light: (
+    surface: #ffffff,
+    primary-foreground: #ffffff,
+    logo-wordmark: #58595b,
+    success-500: #2f8f5b,
+    success-100: #e4f5ec,
+    danger-500: #c1443a,
+    danger-100: #fbe9e7,
+);
+
+$constant-dark: (
+    success-500: #5fce93,
+    success-100: #0f3324,
+    danger-500: #ef7b6f,
+    danger-100: #3a1712,
+);
+
+// --- Radius scale -----------------------------------------------------------
+$radius: (
+    xs: 0.375rem,
+    sm: 0.5rem,
+    md: 0.75rem,
+    lg: 1.125rem,
+    xl: 1.75rem,
+    '2xl': 2.5rem,
+    full: 999px,
+);
+
+// --- Shadow scale (cool / brand-tinted, soft) -------------------------------
+$helse-shadow: (
+    sm: (0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04)),
+    md: 0 8px 24px -8px rgba(16, 24, 40, 0.14),
+    lg: 0 24px 50px -18px rgba(17, 47, 75, 0.28),
+    glow: (0 0 0 1px rgba(28, 117, 188, 0.12), 0 18px 44px -20px rgba(28, 117, 188, 0.45)),
+);
+
+// --- Spacing ----------------------------------------------------------------
+// Headless spaces with Tailwind's 0.25rem grid; these are the steps the Twig CSS uses,
+// named after the Tailwind multiplier so `px-5` in headless reads as `--space-5` here.
+$space: (
+    '0-5': 0.125rem,
+    '1': 0.25rem,
+    '1-5': 0.375rem,
+    '2': 0.5rem,
+    '2-5': 0.625rem,
+    '3': 0.75rem,
+    '3-5': 0.875rem,
+    '4': 1rem,
+    '5': 1.25rem,
+    '6': 1.5rem,
+    '7': 1.75rem,
+    '8': 2rem,
+    '10': 2.5rem,
+    '12': 3rem,
+    '16': 4rem,
+    '20': 5rem,
+    '24': 6rem,
+    '28': 7rem,
+);

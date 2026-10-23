@@ -1,0 +1,61 @@
+// Typography, radius, shadow and spacing tokens. Values are the headless `@theme` block;
+// Tailwind's `--text-x--line-height` pairs become `--leading-x` / `--tracking-x` here.
+@use 'sass:map';
+@use 'derived';
+@use 'raw';
+
+// Brand-tinted shadows: for a non-Helse brand the tint follows --brand-500 / --brand-900.
+$_derived-shadow: (
+    sm: map.get(raw.$helse-shadow, sm),
+    md: map.get(raw.$helse-shadow, md),
+    lg: 0 24px 50px -18px color-mix(in srgb, var(--brand-900) 28%, transparent),
+    glow: (
+        0 0 0 1px color-mix(in srgb, var(--brand-500) 12%, transparent),
+        0 18px 44px -20px color-mix(in srgb, var(--brand-500) 45%, transparent)
+    ),
+);
+
+$_shadow: $_derived-shadow;
+
+@if derived.$brand-is-helse {
+    $_shadow: raw.$helse-shadow;
+}
+
+:root {
+    // Self-hosted variable fonts, see base/_fonts.scss.
+    --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+
+    // Fluid type scale (clamp: min / preferred / max).
+    --text-display: clamp(2.75rem, 1.35rem + 6vw, 5.25rem);
+    --leading-display: 1.02;
+    --tracking-display: -0.02em;
+    --text-h1: clamp(2.1rem, 1.35rem + 3vw, 3.35rem);
+    --leading-h1: 1.06;
+    --tracking-h1: -0.015em;
+    --text-h2: clamp(1.65rem, 1.2rem + 1.9vw, 2.45rem);
+    --leading-h2: 1.12;
+    --tracking-h2: -0.01em;
+    --text-h3: clamp(1.3rem, 1.1rem + 0.85vw, 1.65rem);
+    --leading-h3: 1.22;
+    --text-lead: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+    --leading-lead: 1.55;
+    --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+    --leading-body: 1.65;
+    --text-small: clamp(0.84rem, 0.82rem + 0.1vw, 0.875rem);
+    --leading-small: 1.5;
+
+    // Eyebrow is fixed on purpose: a tracked 12px label should not scale.
+    --text-eyebrow: 0.78rem;
+    --leading-eyebrow: 1.2;
+    --tracking-eyebrow: 0.16em;
+
+    // One-off sizes headless writes as Tailwind arbitrary values (`text-[0.95rem]` etc.).
+    --text-h4: 1.15rem;
+    --text-button-md: 0.95rem;
+    --text-button-lg: 1.05rem;
+
+    @include derived.custom-properties(raw.$radius, 'radius-');
+    @include derived.custom-properties($_shadow, 'shadow-');
+    @include derived.custom-properties(raw.$space, 'space-');
+}
