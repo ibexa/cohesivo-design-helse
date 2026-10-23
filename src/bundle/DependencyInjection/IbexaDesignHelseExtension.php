@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Bundle\DesignHelse\DependencyInjection;
+
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\HttpKernel\DependencyInjection\Extension;
+use Symfony\Component\Yaml\Yaml;
+
+class IbexaDesignHelseExtension extends Extension implements PrependExtensionInterface
+{
+    public function prepend(ContainerBuilder $container): void
+    {
+        /** @var array<string, class-string> $bundles */
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+        $hasStorefront = isset($bundles['IbexaStorefrontBundle']);
+
+        // The design list depends on installed bundles, so it is prepended here instead of shipped as a static dist file.
+        $file = __DIR__ . '/../Resources/config/prepend/' . ($hasStorefront ? 'design_storefront.yaml' : 'design.yaml');
+        foreach (Yaml::parseFile($file) as $extension => $config) {
+            $container->prependExtensionConfig($extension, $config);
+        }
+
+        $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
+        $container->setParameter('ibexa.design_helse.has_wishlist', isset($bundles['IbexaShoppingListBundle']));
+        $container->setParameter('ibexa.design_helse.logo_source', 'svg');
+    }
+
+    public function load(array $configs, ContainerBuilder $container): void
+    {
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader->load('services.yaml');
+    }
+}

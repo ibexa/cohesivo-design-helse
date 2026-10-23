@@ -1,0 +1,10 @@
+{
+  "classification": "design",
+  "singular": true,
+  "variables": [],
+  "actions": {
+    "copy-file": {
+      "src/bundle/Resources/config/dist/routes.yaml": "config/routes/prototype_design_helse.yaml"
+    }
+  }
+}

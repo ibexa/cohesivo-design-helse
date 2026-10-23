@@ -1,0 +1,5 @@
+# helse_commerce overrides storefront templates, which in turn fall back to standard.
+# Deliberately no base/creamy themes: Helse is a self-contained design.
+ibexa_design_engine:
+    design_list:
+        helse: [helse_commerce, helse, storefront, standard]

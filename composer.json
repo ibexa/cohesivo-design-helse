@@ -1,0 +1,66 @@
+{
+  "name": "ibexa/design-helse",
+  "description": "Helse design for Ibexa DXP 6: a Twig template set for a fictional pharma company",
+  "type": "symfony-bundle",
+  "license": "MIT",
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://updates.ibexa.co/"
+    },
+    {
+      "type": "vcs",
+      "url": "git@gitlab.com:ibexa-sa/prototype-base.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@gitlab.com:ibexa-sa/prototype-page.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@gitlab.com:ibexa-sa/prototype-design-base.git"
+    }
+  ],
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "require": {
+    "php": "^8.3 || ^8.4",
+    "ibexa/core": "~6.0.x-dev",
+    "ibexa/prototype-base": "~6.0.x-dev",
+    "ibexa/prototype-page": "~6.0.x-dev"
+  },
+  "suggest": {
+    "ibexa/storefront": "Enables the helse_commerce theme layer and storefront templates"
+  },
+  "require-dev": {
+    "ibexa/code-style": "~2.1.0",
+    "phpunit/phpunit": "^9.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "Ibexa\\DesignHelse\\": "src/lib/",
+      "Ibexa\\Bundle\\DesignHelse\\": "src/bundle/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Ibexa\\Tests\\DesignHelse\\": "tests/php/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "fix-cs": "@php ./vendor/bin/php-cs-fixer fix -v --show-progress=bar"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "allow-plugins": {
+      "php-http/discovery": true
+    }
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "6.0.x-dev"
+    }
+  }
+}

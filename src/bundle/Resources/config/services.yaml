@@ -1,0 +1,8 @@
+services:
+    Ibexa\DesignHelse\Twig\HelseExtension:
+        arguments:
+            $hasStorefront: '%ibexa.design_helse.has_storefront%'
+            $hasWishlist: '%ibexa.design_helse.has_wishlist%'
+            $logoSource: '%ibexa.design_helse.logo_source%'
+        tags:
+            - twig.extension

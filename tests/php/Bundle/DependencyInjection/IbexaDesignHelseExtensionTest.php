@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Bundle\DependencyInjection;
+
+use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
+use Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+
+final class IbexaDesignHelseExtensionTest extends TestCase
+{
+    private const STOREFRONT = [
+        'IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class,
+        'IbexaStorefrontBundle' => 'Ibexa\\Bundle\\Storefront\\IbexaStorefrontBundle',
+        'IbexaShoppingListBundle' => 'Ibexa\\Bundle\\ShoppingList\\IbexaShoppingListBundle',
+    ];
+
+    public function testDesignListWithoutStorefront(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame(['helse', 'standard'], $this->designList($container, 'helse'));
+        self::assertFalse($container->getParameter('ibexa.design_helse.has_storefront'));
+        self::assertFalse($container->getParameter('ibexa.design_helse.has_wishlist'));
+        self::assertSame('svg', $container->getParameter('ibexa.design_helse.logo_source'));
+    }
+
+    public function testDesignListWithStorefront(): void
+    {
+        $container = $this->containerWithBundles(self::STOREFRONT);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame(['helse_commerce', 'helse', 'storefront', 'standard'], $this->designList($container, 'helse'));
+        self::assertTrue($container->getParameter('ibexa.design_helse.has_storefront'));
+        self::assertTrue($container->getParameter('ibexa.design_helse.has_wishlist'));
+    }
+
+    public function testNoPrototypeLegacyThemeInAnyList(): void
+    {
+        foreach ([['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class], self::STOREFRONT] as $bundles) {
+            $container = $this->containerWithBundles($bundles);
+            (new IbexaDesignHelseExtension())->prepend($container);
+
+            foreach ($this->designList($container, 'helse') as $theme) {
+                self::assertNotContains($theme, ['base', 'creamy', 'creamy_commerce']);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, string> $bundles
+     */
+    private function containerWithBundles(array $bundles): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', $bundles);
+
+        return $container;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function designList(ContainerBuilder $container, string $name): array
+    {
+        $merged = [];
+        foreach ($container->getExtensionConfig('ibexa_design_engine') as $config) {
+            $merged = array_replace($merged, $config['design_list'] ?? []);
+        }
+
+        return $merged[$name];
+    }
+}
