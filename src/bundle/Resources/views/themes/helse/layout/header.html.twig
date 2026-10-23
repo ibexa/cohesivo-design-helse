@@ -4,8 +4,11 @@
      works with JavaScript disabled. The backdrop and panel are siblings of <header>, not children: the
      header's backdrop-filter makes it the containing block for position:fixed descendants, which would clip
      them to the header bar. They react to `:root:has(#mobile-nav-toggle:checked)` instead (see _header.scss).
-   - Menus come from prototype-base's MenuController (sub-requests rendered per siteaccess, cached with
-     X-User-Context-Hash), driven by the `base_menu.*` settings, so editors manage navigation in the tree.
+   - Menus come from prototype-base's MenuController, driven by the `base_menu.*` settings, so editors manage
+     navigation in the tree. render(controller()) is an inline sub-request: it runs on every page render and is
+     cached only as part of the page that embeds it (the controller's Vary: X-User-Context-Hash matters only for ESI).
+   - Desktop and mobile ask for the same top level (children of the content tree root) with the same parameters;
+     a bare maxLocationDepth would make MenuController drop the parent filter and query by depth across the repository.
    Escape-to-close is a progressive enhancement (modules/mobile-nav.js); without JS the labels still open and close it. #}
 {% trans_default_domain 'helse' %}
 {# Rendered once, used in the bar (desktop) and in the slide-over footer (mobile). #}
@@ -74,7 +77,6 @@
     <nav aria-label="{{ 'nav.mobile'|trans }}" class="mobile-nav__body">
         {{ render(controller(menu_controller, {
             'template': '@ibexadesign/navigation/mobile_top.html.twig',
-            'maxLocationDepth': 3,
             'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
             'mergeContentTypes': false,
             'useContentTreeRootLocationIdAsParentLocationId': true

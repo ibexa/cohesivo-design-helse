@@ -94,6 +94,27 @@ final class HeaderTest extends TemplateTestCase
         }
     }
 
+    /**
+     * MenuController filters by parent Location only when neither pathString nor maxLocationDepth is set; a bare
+     * maxLocationDepth turns the top-level call into a repository-wide Depth query. Mobile must ask for exactly
+     * what desktop asks for (children come from per-item sub-requests in both).
+     */
+    public function testMobileTopMenuCallHasSameScopeAsDesktop(): void
+    {
+        $calls = [];
+        $this->render('@ibexadesign/layout/header.html.twig', [], ['render' => $this->menuRenderer([], $calls)]);
+
+        self::assertCount(2, $calls);
+        [$desktop, $mobile] = array_map(static function (array $c): array {
+            unset($c['params']['template']);
+
+            return $c['params'];
+        }, $calls);
+        self::assertSame($desktop, $mobile);
+        self::assertArrayNotHasKey('maxLocationDepth', $mobile);
+        self::assertArrayNotHasKey('pathString', $mobile);
+    }
+
     public function testMobileToggleIsSrOnlyCheckboxWithLabels(): void
     {
         $html = $this->render('@ibexadesign/layout/header.html.twig');
