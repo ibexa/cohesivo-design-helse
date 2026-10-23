@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% set site_name = prototype_project_information_param_exists('company') ? prototype_project_information_param('company') : 'meta.rootTitle'|trans %}
-<title>{% if content is defined %}{{ ibexa_content_name(content) }} · {% endif %}{{ site_name }}</title>
+<title>{% if content is defined and content is not null %}{{ ibexa_content_name(content) }} · {% endif %}{{ site_name }}</title>
 {% if prototype_project_information_param_exists('description') %}
 <meta name="description" content="{{ prototype_project_information_param('description') }}">
 {% endif %}

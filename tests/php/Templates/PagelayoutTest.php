@@ -126,4 +126,19 @@ final class PagelayoutTest extends TemplateTestCase
     {
         self::assertStringContainsString('<title>meta.rootTitle</title>', $this->renderChild(''));
     }
+
+    public function testMetaTitleIgnoresANullContent(): void
+    {
+        // Some controllers pass `content: null` (e.g. a form for content that does not exist yet).
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => null]);
+
+        self::assertStringContainsString('<title>meta.rootTitle</title>', $html);
+    }
+
+    public function testMetaTitlePrefixesTheContentName(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'Cardio Care']]);
+
+        self::assertStringContainsString('<title>Cardio Care · meta.rootTitle</title>', $html);
+    }
 }
