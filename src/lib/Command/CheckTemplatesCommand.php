@@ -22,8 +22,11 @@ use Twig\Loader\LoaderInterface;
 
 /**
  * Guards against missing templates: resolves every template the siteaccess configuration references and says
- * whether Helse ships it (`helse`), another theme of the design list answers it (`stock`: storefront, standard)
- * or nothing does (`missing`).
+ * whether Helse ships it (`helse`), another theme of the design list answers it (`stock`: storefront, standard),
+ * a bundle answers it outside any theme (`bundle`) or nothing does (`missing`).
+ *
+ * `bundle` fails like `missing`: a bundle template (`@IbexaFieldTypePage/blocks/banner.html.twig`) is not part of
+ * any design, so it renders the bundle's own unstyled markup inside a Helse page and Helse has to take it over.
  *
  * The styled fallbacks would otherwise make every missing template look fine at runtime, so the fallback loader
  * is switched off and names are resolved through the design-engine loader directly, which maps `@ibexadesign/`
@@ -37,10 +40,19 @@ final class CheckTemplatesCommand extends Command
 
     public const string HELSE = 'helse';
     public const string STOCK = 'stock';
+    public const string BUNDLE = 'bundle';
     public const string MISSING = 'missing';
 
     private const string THEMES_DIR = __DIR__ . '/../../bundle/Resources/views/themes';
     private const array HELSE_THEMES = ['helse', 'helse_commerce'];
+    private const string DESIGN_NAMESPACE = '@ibexadesign/';
+    private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::MISSING];
+
+    /** Design-engine themes live in `views/themes/<theme>/` of their bundle; anything else is not a theme. */
+    private const string THEME_PATH_PATTERN = '#[/\\\\]views[/\\\\]themes[/\\\\][^/\\\\]+[/\\\\]#';
+
+    /** View configurations; none at all usually means the siteaccess name is wrong. */
+    private const array VIEW_SOURCES = ['content_view.', 'location_view.'];
 
     /** Theme inventories listed in the report: title => glob of theme roots under the project directory. */
     private const array INVENTORIES = [
@@ -64,8 +76,9 @@ final class CheckTemplatesCommand extends Command
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write the coverage matrix as Markdown to this file')
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'
-                Statuses: <info>helse</info> (a Helse theme ships it), <info>stock</info> (storefront/standard theme), <info>missing</info>.
-                Exit code 1 when anything is missing, or with <info>--strict</info> also when anything is stock.
+                Statuses: <info>helse</info> (a Helse theme ships it), <info>stock</info> (resolved in another theme of the design list),
+                <info>bundle</info> (a bundle template outside any theme), <info>missing</info>.
+                Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
                 HELP);
     }
@@ -80,12 +93,21 @@ final class CheckTemplatesCommand extends Command
             : $this->defaultSiteAccess;
 
         $rows = $this->classify($this->collector->collect($siteAccess));
-        $counts = array_count_values(array_column($rows, 'status')) + [self::HELSE => 0, self::STOCK => 0, self::MISSING => 0];
+        $counts = array_count_values(array_column($rows, 'status')) + array_fill_keys(self::STATUSES, 0);
 
         $io = new SymfonyStyle($input, $output);
         $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
         $io->table(['source', 'template', 'status'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status']], $rows));
-        $io->writeln(sprintf('helse: %d, stock: %d, missing: %d', $counts[self::HELSE], $counts[self::STOCK], $counts[self::MISSING]));
+        $io->writeln(sprintf(
+            'helse: %d, stock: %d, bundle: %d, missing: %d',
+            $counts[self::HELSE],
+            $counts[self::STOCK],
+            $counts[self::BUNDLE],
+            $counts[self::MISSING],
+        ));
+        if (!$this->hasViewReferences($rows)) {
+            $io->warning(sprintf('No content_view or location_view templates found for siteaccess "%s". Is the siteaccess name right?', $siteAccess));
+        }
 
         $report = $input->getOption('report');
         if (is_string($report) && $report !== '') {
@@ -93,7 +115,9 @@ final class CheckTemplatesCommand extends Command
             $io->writeln(sprintf('Coverage matrix written to %s', $report));
         }
 
-        $failed = $counts[self::MISSING] > 0 || ($input->getOption('strict') && $counts[self::STOCK] > 0);
+        $failed = $counts[self::MISSING] > 0
+            || $counts[self::BUNDLE] > 0
+            || ($input->getOption('strict') && $counts[self::STOCK] > 0);
 
         return $failed ? Command::FAILURE : Command::SUCCESS;
     }
@@ -125,8 +149,31 @@ final class CheckTemplatesCommand extends Command
         }
 
         $path = realpath($this->designLoader->getSourceContext($template)->getPath());
+        if ($path !== false && $this->helseThemeOf($path) !== null) {
+            return self::HELSE;
+        }
 
-        return $path !== false && $this->helseThemeOf($path) !== null ? self::HELSE : self::STOCK;
+        if (!str_starts_with($template, self::DESIGN_NAMESPACE) || $path === false || preg_match(self::THEME_PATH_PATTERN, $path) !== 1) {
+            return self::BUNDLE;
+        }
+
+        return self::STOCK;
+    }
+
+    /**
+     * @param list<array{source: string, template: string, status: string}> $rows
+     */
+    private function hasViewReferences(array $rows): bool
+    {
+        foreach ($rows as $row) {
+            foreach (self::VIEW_SOURCES as $prefix) {
+                if (str_starts_with($row['source'], $prefix)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function helseThemeOf(string $path): ?string
@@ -152,12 +199,12 @@ final class CheckTemplatesCommand extends Command
             '',
             sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
             '',
-            '`helse`: a Helse theme ships the template. `stock`: another theme of the design list (storefront, standard) answers it. `missing`: nothing does; at runtime the styled `_fallback/` template renders instead.',
+            '`helse`: a Helse theme ships the template. `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a `views/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
             '',
             '| status | count |',
             '| --- | ---: |',
         ];
-        foreach ([self::HELSE, self::STOCK, self::MISSING] as $status) {
+        foreach (self::STATUSES as $status) {
             $lines[] = sprintf('| %s | %d |', $status, $counts[$status]);
         }
 

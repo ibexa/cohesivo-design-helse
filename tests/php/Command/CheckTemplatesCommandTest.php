@@ -104,10 +104,12 @@ final class CheckTemplatesCommandTest extends TestCase
 
     public function testStockTemplatesPassUnlessStrict(): void
     {
-        mkdir($this->tmp . '/standard/full', 0777, true);
-        touch($this->tmp . '/standard/full/article.html.twig');
+        // Another theme of the design list, laid out like a bundle's `views/themes/standard`.
+        $standard = $this->tmp . '/Resources/views/themes/standard';
+        mkdir($standard . '/full', 0777, true);
+        touch($standard . '/full/article.html.twig');
         $designLoader = $this->designLoader();
-        $designLoader->addPath($this->tmp . '/standard', 'ibexadesign');
+        $designLoader->addPath($standard, 'ibexadesign');
 
         $tester = $this->tester(self::article(), $designLoader);
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
@@ -115,6 +117,44 @@ final class CheckTemplatesCommandTest extends TestCase
 
         $tester = $this->tester(self::article(), $designLoader);
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+    }
+
+    public function testBundleTemplateOutsideAnyThemeFailsLikeMissing(): void
+    {
+        mkdir($this->tmp . '/SomeBundle/blocks', 0777, true);
+        touch($this->tmp . '/SomeBundle/blocks/x.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($this->tmp . '/SomeBundle', 'SomeBundle');
+
+        $tester = $this->tester(['content_view' => ['full' => ['x' => ['template' => '@SomeBundle/blocks/x.html.twig']]]], $designLoader);
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/blocks\/x\.html\.twig[\s|]+bundle/', $tester->getDisplay());
+        self::assertStringContainsString('bundle: 1', $tester->getDisplay());
+    }
+
+    public function testDesignTemplateResolvedOutsideAThemeDirectoryIsBundle(): void
+    {
+        mkdir($this->tmp . '/templates/full', 0777, true);
+        touch($this->tmp . '/templates/full/article.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($this->tmp . '/templates', 'ibexadesign');
+
+        $tester = $this->tester(self::article(), $designLoader);
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+bundle/', $tester->getDisplay());
+    }
+
+    public function testWarnsWhenNoViewTemplatesWereFound(): void
+    {
+        $tester = $this->tester(['pagelayout' => '@ibexadesign/pagelayout.html.twig']);
+        $tester->execute(['--siteaccess' => 'en']);
+        self::assertStringContainsString('No content_view or location_view templates found', $tester->getDisplay());
+
+        $tester = $this->tester(self::article());
+        $tester->execute(['--siteaccess' => 'en']);
+        self::assertStringNotContainsString('No content_view or location_view templates found', $tester->getDisplay());
     }
 
     public function testUsesTheGivenSiteAccess(): void
@@ -140,6 +180,8 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertFileExists($report);
         $markdown = (string)file_get_contents($report);
         self::assertStringContainsString('| source | template | status |', $markdown);
+        self::assertStringContainsString('| bundle | 0 |', $markdown);
+        self::assertStringContainsString('resolved in another theme of the design list', $markdown);
         self::assertStringContainsString('## content_view', $markdown);
         self::assertStringContainsString('## pagelayout', $markdown);
         self::assertStringContainsString('| content_view.full.article | `@ibexadesign/full/article.html.twig` | missing |', $markdown);
