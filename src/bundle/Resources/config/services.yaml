@@ -8,6 +8,13 @@ services:
         tags:
             - twig.extension
 
+    Ibexa\DesignHelse\Twig\ProjectInformationExtension:
+        arguments:
+            $repository: '@Ibexa\Contracts\Core\Repository\Repository'
+            $configResolver: '@ibexa.config.resolver'
+        tags:
+            - twig.extension
+
     # Not tagged `twig.loader`: FallbackLoaderPass appends it as the last loader of the chain.
     # `twig.loader.native_filesystem` is decorated by the design engine, so this is the `@ibexadesign` resolver.
     Ibexa\DesignHelse\Twig\FallbackLoader:

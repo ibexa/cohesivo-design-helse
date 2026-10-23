@@ -117,6 +117,7 @@ test('every interface token is defined', () => {
         'muted-foreground', 'border', 'border-strong', 'primary', 'primary-hover', 'primary-foreground',
         'accent', 'ring', 'success-500', 'success-100', 'danger-500', 'danger-100', 'quote-foreground',
         'surface-highlight', 'accent-on-tint', 'brand-on-tint', 'ink-on-tint', 'link', 'link-hover',
+        'primary-text', 'muted-foreground-on-muted',
         ...['display', 'h1', 'h2', 'h3', 'lead', 'body', 'small', 'eyebrow'].flatMap((t) => [`text-${t}`, `leading-${t}`]),
         'tracking-display', 'tracking-h1', 'tracking-h2', 'tracking-eyebrow',
         'radius-xs', 'radius-sm', 'radius-md', 'radius-lg', 'radius-xl', 'radius-2xl', 'radius-full',
@@ -176,10 +177,21 @@ const rgb = (map, name) => {
     while (/var\(--/.test(value)) {
         value = value.replace(/var\(--([\w-]+)\)/g, (_, ref) => map[ref]);
     }
-    const mix = /color-mix\(in (\w+), ([^(),]+) ([\d.]+%), ([^(),]+)\)/;
+    // Innermost first: each mix is evaluated to rgb() before the one around it, so nested mixes (dark surfaces
+    // derived from derived brand steps) resolve too.
+    const mix = /color-mix\(in (\w+), ([^(),]+|rgb\([^()]*\)) ([\d.]+%), ([^(),]+|rgb\([^()]*\))\)/;
     while (mix.test(value)) {
-        value = value.replace(mix, (_, space, a, pct, b) => `color.mix(${a}, ${b}, ${pct}, $method: ${space})`);
+        value = value.replace(mix, (_, space, a, pct, b) => {
+            const [r, g, bl] = channels(`color.mix(${a}, ${b}, ${pct}, $method: ${space})`);
+
+            return `rgb(${r}, ${g}, ${bl})`;
+        });
     }
+
+    return channels(value);
+};
+
+const channels = (value) => {
     const out = sass.compileString(`@use 'sass:color';
         $c: color.to-gamut(${value}, $space: rgb, $method: local-minde);
         a { r: color.channel($c, 'red', $space: rgb); g: color.channel($c, 'green', $space: rgb); b: color.channel($c, 'blue', $space: rgb); }`).css;
@@ -213,6 +225,23 @@ for (const fixture of ['helse', 'teal', 'bright']) {
         assert.ok(contrast(dark, 'accent-foreground', 'accent') >= 4.5, `dark accent ${contrast(dark, 'accent-foreground', 'accent')}`);
     });
 }
+
+for (const fixture of ['helse', 'teal', 'bright']) {
+    test(`${fixture}: primary as text and muted text on muted fills reach WCAG AA in light and dark`, () => {
+        for (const map of [tokens(css[fixture]), tokens(css[fixture], true)]) {
+            for (const surface of ['background', 'surface']) {
+                const ratio = contrast(map, 'primary-text', surface);
+                assert.ok(ratio >= 4.5, `primary-text on ${surface}: ${ratio}`);
+            }
+            const muted = contrast(map, 'muted-foreground-on-muted', 'surface-muted');
+            assert.ok(muted >= 4.5, `muted-foreground-on-muted on surface-muted: ${muted}`);
+        }
+    });
+}
+
+test('helse primary text is the primary itself, as in headless', () => {
+    assert.match(css.helse.split(/@media|:root\[data-theme/)[0], /--primary-text: var\(--primary\);/);
+});
 
 test('helse keeps white button text and the headless dark foreground', () => {
     assert.match(css.helse, /--primary-foreground: #ffffff;/);

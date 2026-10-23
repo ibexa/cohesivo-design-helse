@@ -95,7 +95,6 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-8);
-        align-content: start;
 
         @media (width >= 40rem) {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -124,8 +123,13 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         margin: var(--space-4) 0 0;
         list-style: none;
         color: color-mix(in oklab, var(--brand-200) 80%, transparent);
-        font-size: var(--text-small);
-        line-height: var(--leading-small);
+
+        // The small size is on the inline link, not the list: each item keeps the body line box, as in headless
+        // (`<li>` inherits the body text, the `<a>` is `text-small`), which sets the spacing between links.
+        a {
+            font-size: var(--text-small);
+            line-height: var(--leading-small);
+        }
     }
 
     &__legal {

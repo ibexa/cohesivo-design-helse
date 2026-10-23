@@ -49,6 +49,10 @@ $logo: (
     --foreground: var(--on-dark);
     --primary: var(--brand-300);
     --primary-hover: var(--brand-200);
+
+    // Light text on dark surfaces already clears AA; the light-scheme adjustments do not apply.
+    --primary-text: var(--primary);
+    --muted-foreground-on-muted: var(--muted-foreground);
     --accent-on-tint: var(--accent-300);
     --accent-on-tint-hover: var(--accent-200);
     --brand-on-tint: var(--brand-300);

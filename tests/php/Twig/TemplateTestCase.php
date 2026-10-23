@@ -40,7 +40,8 @@ use Twig\TwigFunction;
  *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
- *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity; any other `helse_*`: ''
+ *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
+ *    helse_project_information: no e-mail, no legal links; any other `helse_*`: ''
  */
 abstract class TemplateTestCase extends TestCase
 {
@@ -106,6 +107,7 @@ abstract class TemplateTestCase extends TestCase
             'helse_has_wishlist' => static fn (): bool => false,
             'helse_logo_source' => static fn (): string => 'svg',
             'helse_siteaccess_path' => static fn (string $path): string => $path,
+            'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],
         ];
 
         foreach ($functions + $stubs as $name => $callable) {

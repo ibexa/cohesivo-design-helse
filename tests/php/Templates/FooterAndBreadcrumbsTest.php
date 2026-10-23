@@ -96,6 +96,27 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         self::assertStringContainsString('href="/en/privacy-policy"', $html);
     }
 
+    public function testFooterUsesTheProjectInformationItemForEmailAndLegalRelations(): void
+    {
+        $functions = self::projectInformation(['email' => 'config@helse.test', 'privacy' => '/privacy-policy']);
+        $functions['helse_project_information'] = static fn (): array => [
+            'email' => 'item@helse.test',
+            'legal' => [
+                'privacy' => (object)['id' => 401, 'contentInfo' => (object)['name' => 'Privacy']],
+                'cookies' => (object)['id' => 403, 'contentInfo' => (object)['name' => 'Cookies']],
+            ],
+        ];
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), $functions);
+
+        self::assertStringContainsString('mailto:item@helse.test', $html);
+        self::assertStringNotContainsString('config@helse.test', $html);
+        // Relation links are labelled with the target's name, like headless, and replace the configured paths.
+        self::assertMatchesRegularExpression('#href="/location/401">Privacy</a>\s*<a class="footer__link" href="/location/403">Cookies</a>#', $html);
+        self::assertStringNotContainsString('/privacy-policy', $html);
+        self::assertStringNotContainsString('footer.privacy', $html);
+        self::assertStringContainsString('footer__bottom--after-legal', $html);
+    }
+
     public function testFooterLegalLinksOnlyForConfiguredPages(): void
     {
         $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation(['privacy' => '/privacy-policy']));

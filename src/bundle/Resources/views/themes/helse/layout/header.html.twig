@@ -17,7 +17,8 @@
             {# prototype_logo() renders its own home link (parts/logo.html.twig); wrapping it would nest anchors. #}
             {% include '@ibexadesign/components/logo.html.twig' %}
         {% else %}
-            <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.home'|trans }}" class="site-header__home">
+            {# The label contains the visible wordmark (WCAG 2.5.3 Label in Name); a bare "Home" would not. #}
+            <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.logoHome'|trans }}" class="site-header__home">
                 {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full'} only %}
             </a>
         {% endif %}

@@ -44,3 +44,58 @@ configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
 ```
 
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). On v6d the unprefixed `/_helse/styleguide` also answers 200, because the default siteaccess matches it.
+
+## End-to-end checks (Playwright)
+
+`tests/e2e/` holds four specs, run against the live Twig site and the headless Next.js app:
+
+| Spec | What it checks |
+|------|----------------|
+| `parity.spec.mjs` | Header (`banner`) and footer (`contentinfo`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above a 0.02 diff ratio. Images go to `tests/e2e/output/` (git-ignored). |
+| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs from each siteaccess home in the language switcher; fails on HTTP ≥ 400 or a Twig/exception error page. Plus one intentional 404. |
+| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background. |
+| `a11y.spec.mjs` | axe on home and the styleguide, light and dark, no serious/critical violations; then the same on the generator's default teal palette. |
+
+Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
+
+### Environment variables
+
+- `HELSE_TWIG_URL`: the Twig site, default `http://127.0.0.1:8000`.
+- `HELSE_HEADLESS_URL`: the headless app, default `http://localhost:5173`.
+- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`/Users/kamil/Work/PoC/v6d`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
+
+### Starting the headless app against v6d
+
+The headless repo's committed `.env.local` points at another instance; override on the command line, do not edit it:
+
+```bash
+cd /Users/kamil/Work/Repositories/headless-demo/frontend
+CMS_BASE_URL=http://127.0.0.1:8000 NEXT_PUBLIC_PB_ORIGIN=http://127.0.0.1:8000 npm run dev   # -> http://localhost:5173
+```
+
+It needs v6d's headless companion bundle (`/api/ibexa/v2/prototype/url-lookup`), already enabled in `config/bundles.php`. `CMS_SITEACCESS=site`, `CMS_SITE_ROOT_LOCATION_ID=136` and `CMS_LOCALES=en:eng-GB,fr:fre-FR,de:ger-DE` from its `.env.local` match v6d. Next warns that it picked `/Users/kamil/package-lock.json` as the workspace root; that is harmless for `next dev`. Do not run `npm run build` while `next dev` is running (it breaks `.next`).
+
+### URL pairs compared
+
+| id | Twig | Headless |
+|----|------|----------|
+| home | `/en/` | `/en` |
+| about-us | `/en/about-us` | `/en/about-us` |
+| news | `/en/news` | `/en/news` |
+| news-article | `/en/news/what-you-need-to-know-about-helse-third-quarter-earnings` | same |
+
+Not compared yet: products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`, storefront layout until Phase 4) and search (prototype-base's search redirects anonymous visitors to `/en/login` on v6d; Phase 2 builds the Helse search).
+
+Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text and the element is masked; the headless-only saved-products header link is hidden in headless.
+
+### Running
+
+```bash
+HELSE_V6D_DIR=/Users/kamil/Work/PoC/v6d npm run test:e2e   # all projects; the teal a11y run goes last
+npm run test:parity                                        # parity only
+npx playwright test --project=a11y-teal --no-deps          # teal run alone
+```
+
+### Last run
+
+2026-10-23: `npm run test:e2e` → 28 passed (16 parity, 2 smoke with 184 URLs crawled, 2 no-JS, 4 a11y, 4 a11y teal), 1.7 min. Largest diff ratio: header 0, footer 0.0086 (news-article 1440×900 dark).

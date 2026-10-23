@@ -77,8 +77,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
             padding: var(--space-7);
         }
 
-        .fallback__eyebrow {
-            color: var(--muted-foreground);
+        .fallback__eyebrow,
+        .fallback__note {
+            color: var(--muted-foreground-on-muted);
         }
     }
 
@@ -230,7 +231,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         gap: var(--space-1-5);
         margin-top: auto;
         padding-top: var(--space-2);
-        color: var(--primary);
+        color: var(--primary-text);
         font-size: var(--text-small);
         font-weight: 600;
     }

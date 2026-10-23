@@ -1,12 +1,16 @@
 {# Dark footer band ported from the headless Footer.tsx.
-   - Contact rows and legal links come from prototype-base project information; each row is omitted when its
-     value is empty, as headless degrades when the CMS item lacks a field.
+   - Contact rows and legal links come from the `project_information` content item; each row is omitted when its
+     value is empty, as headless degrades when the CMS item lacks a field. Address and phone are read through
+     prototype-base; e-mail and the privacy/terms/cookies relations through helse_project_information(), because
+     prototype-base cannot read those field types on DXP 6 (see ProjectInformationExtension). Relation links are
+     labelled with the target's content name, as in headless; a string path from prototype-base's siteaccess
+     configuration (no content item) keeps the translated label.
    - Social links: `prototype_project_information_param('socialLinks')` cannot be used. ProjectInformation returns a
      SocialLinks object for that key, which violates the extension's `array|string` return type, and it exposes no
      per-network getter. The same siteaccess setting is read through the config resolver instead.
-   - Legal paths are passed through helse_siteaccess_path(): `/privacy-policy` gets the current siteaccess URI prefix
-     (`/en/privacy-policy`) so the link keeps the language; absolute URLs stay as they are.
-   - Tagline, copyright and legal labels are translations, not the CMS `info`/`copyright` fields: those carry the
+   - Configured legal paths are passed through helse_siteaccess_path(): `/privacy-policy` gets the current
+     siteaccess URI prefix (`/en/privacy-policy`) so the link keeps the language; absolute URLs stay as they are.
+   - Tagline and copyright are translations, not the CMS `info`/`copyright` fields: those carry the
      vendor's brand and a frozen year (same rationale as headless).
    - Menu columns reuse prototype-base's MenuController like the header, so editors manage them in the tree. #}
 {% trans_default_domain 'helse' %}
@@ -26,19 +30,32 @@
         {% set social_links = social_links|merge([social|merge({href: configured[social.field]})]) %}
     {% endif %}
 {% endfor %}
-{% set has_contact = prototype_project_information_param_exists('address') or prototype_project_information_param_exists('email') or prototype_project_information_param_exists('phone') %}
+{% set project = helse_project_information() %}
+{% set email = project.email ?: (prototype_project_information_param_exists('email') ? prototype_project_information_param('email') : null) %}
+{% set legal_links = [] %}
+{% for key, legal_location in project.legal %}
+    {% set legal_links = legal_links|merge([{href: ibexa_path(legal_location), label: ibexa_content_name(legal_location.contentInfo)}]) %}
+{% endfor %}
+{% if legal_links is empty %}
+    {% for key in ['privacy', 'terms'] %}
+        {% if prototype_project_information_param_exists(key) %}
+            {% set legal_links = legal_links|merge([{href: helse_siteaccess_path(prototype_project_information_param(key)), label: ('footer.' ~ key)|trans}]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% set has_contact = prototype_project_information_param_exists('address') or email or prototype_project_information_param_exists('phone') %}
 {% set menu = render(controller(menu_controller, {
     'template': '@ibexadesign/navigation/footer.html.twig',
     'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
     'mergeContentTypes': false,
     'useContentTreeRootLocationIdAsParentLocationId': true
 }))|trim %}
-{% set has_legal = prototype_project_information_param_exists('privacy') or prototype_project_information_param_exists('terms') %}
+{% set has_legal = legal_links is not empty %}
 <footer class="footer" id="footer">
     <div class="container footer__inner">
         <div class="footer__top">
             <div class="footer__brand">
-                <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.home'|trans }}" class="footer__home">
+                <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.logoHome'|trans }}" class="footer__home">
                     {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full', tone: 'on_dark'} only %}
                 </a>
                 <p class="footer__tagline">{{ 'footer.tagline'|trans }}</p>
@@ -47,8 +64,8 @@
                         {% if prototype_project_information_param_exists('address') %}
                             <span class="footer__address-line">{{ prototype_project_information_param('address') }}</span>
                         {% endif %}
-                        {% if prototype_project_information_param_exists('email') %}
-                            <a class="footer__address-line footer__link" href="mailto:{{ prototype_project_information_param('email') }}">{{ prototype_project_information_param('email') }}</a>
+                        {% if email %}
+                            <a class="footer__address-line footer__link" href="mailto:{{ email }}">{{ email }}</a>
                         {% endif %}
                         {% if prototype_project_information_param_exists('phone') %}
                             <a class="footer__address-line footer__link" href="tel:{{ prototype_project_information_param('phone')|replace({' ': ''}) }}">{{ prototype_project_information_param('phone') }}</a>
@@ -73,12 +90,9 @@
 
         {% if has_legal %}
             <nav class="footer__legal" aria-label="{{ 'footer.legal'|trans }}">
-                {% if prototype_project_information_param_exists('privacy') %}
-                    <a class="footer__link" href="{{ helse_siteaccess_path(prototype_project_information_param('privacy')) }}">{{ 'footer.privacy'|trans }}</a>
-                {% endif %}
-                {% if prototype_project_information_param_exists('terms') %}
-                    <a class="footer__link" href="{{ helse_siteaccess_path(prototype_project_information_param('terms')) }}">{{ 'footer.terms'|trans }}</a>
-                {% endif %}
+                {% for link in legal_links %}
+                    <a class="footer__link" href="{{ link.href }}">{{ link.label }}</a>
+                {% endfor %}
             </nav>
         {% endif %}
 

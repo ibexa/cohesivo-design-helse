@@ -26,6 +26,10 @@
         <source>nav.home</source>
         <target>Startseite</target>
       </trans-unit>
+      <trans-unit id="nav.logoHome" resname="nav.logoHome">
+        <source>nav.logoHome</source>
+        <target>Helse – Startseite</target>
+      </trans-unit>
       <trans-unit id="nav.language" resname="nav.language">
         <source>nav.language</source>
         <target>Sprache</target>

@@ -127,7 +127,7 @@ final class HeaderTest extends TemplateTestCase
         $html = $this->render('@ibexadesign/layout/header.html.twig');
 
         self::assertMatchesRegularExpression('#<a href="base.search\?"[^>]*aria-label="search.link"#', $html);
-        self::assertMatchesRegularExpression('#<a href="/location/2"[^>]*aria-label="nav.home"#', $html);
+        self::assertMatchesRegularExpression('#<a href="/location/2"[^>]*aria-label="nav.logoHome"#', $html);
         self::assertStringContainsString('aria-label="nav.primary"', $html);
         self::assertStringContainsString('theme-toggle', $html);
     }

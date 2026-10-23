@@ -34,6 +34,16 @@ $_constants: map.merge(raw.$constant-light, (primary-foreground: derived.hex(der
     --foreground: var(--ink-900);
     --surface-dark: var(--brand-900);
     --muted-foreground: var(--ink-500);
+
+    // Contrast-checked text colours, computed in _derived.scss (see $primary-text there).
+    --muted-foreground-on-muted: #{derived.hex(derived.$muted-foreground-on-muted)};
+
+    @if derived.$primary-text == gen.$primary {
+        --primary-text: var(--primary);
+    } @else {
+        --primary-text: #{derived.hex(derived.$primary-text)};
+    }
+
     --border-strong: var(--ink-200);
     --primary: var(--brand-500);
     --primary-hover: var(--brand-700);

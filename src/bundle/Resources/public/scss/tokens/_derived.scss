@@ -150,6 +150,42 @@ $primary-foreground-dark: readable-on(
     #ffffff
 );
 
+// The colour an ink step resolves to (see the ink scale below).
+@function ink-value($step) {
+    @if $ink-is-helse {
+        @return map.get(raw.$helse-ink, $step);
+    }
+
+    @if $step == 900 {
+        @return gen.$font;
+    }
+
+    @return color.mix(gen.$font, white, map.get($_ink-mix, $step), $method: oklch);
+}
+
+// Light page background and muted fill, as the semantic layer emits them.
+$_light-background: color.mix(gen.$primary, white, 3%, $method: oklch);
+$_light-surface-muted: color.mix(gen.$primary, white, 7%, $method: oklch);
+
+@if $brand-is-helse {
+    $_light-background: map.get(raw.$helse-light, background);
+    $_light-surface-muted: map.get(raw.$helse-light, surface-muted);
+}
+
+// Text colours on light surfaces that headless takes straight from a token which can fall short of 4.5:1.
+// - Primary as text (ghost buttons): the generator primary when it is dark enough, else the next brand step that is.
+//   Helse's primary passes, so Helse keeps headless's colour.
+// - Muted text on a --surface-muted fill (language switcher): headless uses --muted-foreground, 4.4:1 for Helse.
+//   It is nudged towards the font colour only as far as AA needs.
+$primary-text: readable-on($_light-background, gen.$primary, step-value('brand', 600), step-value('brand', 700), step-value('brand', 800));
+$muted-foreground-on-muted: readable-on(
+    $_light-surface-muted,
+    ink-value(500),
+    color.mix(ink-value(500), ink-value(900), 85%, $method: oklab),
+    color.mix(ink-value(500), ink-value(900), 70%, $method: oklab),
+    ink-value(700)
+);
+
 @mixin custom-properties($map, $prefix: '') {
     @each $name, $value in $map {
         --#{$prefix}#{$name}: #{$value};

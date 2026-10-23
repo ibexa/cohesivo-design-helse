@@ -27,8 +27,8 @@ final class TokenCatalogue
 
     private const SEMANTIC = [
         'background', 'surface', 'surface-muted', 'surface-dark', 'surface-highlight',
-        'foreground', 'muted-foreground', 'on-dark', 'quote-foreground',
-        'primary', 'primary-hover', 'primary-foreground',
+        'foreground', 'muted-foreground', 'muted-foreground-on-muted', 'on-dark', 'quote-foreground',
+        'primary', 'primary-hover', 'primary-foreground', 'primary-text',
         'accent', 'accent-foreground', 'accent-on-tint', 'accent-on-tint-hover',
         'brand-on-tint', 'ink-on-tint', 'link', 'link-hover',
         'border', 'border-strong', 'ring',

@@ -19,7 +19,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
     &:hover {
         background-color: var(--surface-muted);
-        color: var(--primary);
+        color: var(--primary-text);
     }
 
     &--sm {
@@ -133,7 +133,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
         &:hover {
             background-color: var(--surface-muted);
-            color: var(--primary);
+            color: var(--primary-text);
         }
     }
 
@@ -184,7 +184,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
         &:hover {
             background-color: var(--surface-muted);
-            color: var(--primary);
+            color: var(--primary-text);
         }
     }
 }
