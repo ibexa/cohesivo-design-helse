@@ -45,3 +45,10 @@ services:
     Ibexa\DesignHelse\Command\LintRawTextCommand:
         tags:
             - console.command
+
+    # A plain invokable controller: the route in config/dist/routes.yaml points at the class name.
+    Ibexa\DesignHelse\Controller\StyleguideController:
+        arguments:
+            $twig: '@twig'
+        tags:
+            - controller.service_arguments

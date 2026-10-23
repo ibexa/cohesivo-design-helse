@@ -122,6 +122,254 @@
         <source>fallback.any</source>
         <target>Denne delen har ennå ingen Helse-mal.</target>
       </trans-unit>
+      <trans-unit id="styleguide.eyebrow" resname="styleguide.eyebrow">
+        <source>styleguide.eyebrow</source>
+        <target>Helse-design</target>
+      </trans-unit>
+      <trans-unit id="styleguide.title" resname="styleguide.title">
+        <source>styleguide.title</source>
+        <target>Designsystem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.intro" resname="styleguide.intro">
+        <source>styleguide.intro</source>
+        <target>Alle tokens og komponenter i Helse-designet, vist med det ekte stilarket. Verdiene leses fra siden slik den vises, så de følger både lyst og mørkt tema og enhver omfarging.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.title" resname="styleguide.colour.title">
+        <source>styleguide.colour.title</source>
+        <target>Farge</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.intro" resname="styleguide.colour.intro">
+        <source>styleguide.colour.intro</source>
+        <target>Rå skalaer, semantiske roller og tilstander. Komponenter bruker de semantiske rollene, som skifter i mørk modus; skalaene er faste.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.brand" resname="styleguide.colour.brand">
+        <source>styleguide.colour.brand</source>
+        <target>Merkevare</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.accent" resname="styleguide.colour.accent">
+        <source>styleguide.colour.accent</source>
+        <target>Aksent</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.ink" resname="styleguide.colour.ink">
+        <source>styleguide.colour.ink</source>
+        <target>Blekk</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.semantic" resname="styleguide.colour.semantic">
+        <source>styleguide.colour.semantic</source>
+        <target>Semantiske roller</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.state" resname="styleguide.colour.state">
+        <source>styleguide.colour.state</source>
+        <target>Tilstander</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.title" resname="styleguide.type.title">
+        <source>styleguide.type.title</source>
+        <target>Typografi</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.intro" resname="styleguide.type.intro">
+        <source>styleguide.type.intro</source>
+        <target>Flytende størrelser skalerer med visningsvinduet. Tokens for linjehøyde og bokstavavstand vises ved siden av hver størrelse.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.families" resname="styleguide.type.families">
+        <source>styleguide.type.families</source>
+        <target>Skriftfamilier</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.scale" resname="styleguide.type.scale">
+        <source>styleguide.type.scale</source>
+        <target>Skriftstørrelser</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.families" resname="styleguide.type.sample.families">
+        <source>styleguide.type.sample.families</source>
+        <target>Omsorg som reiser med deg</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.display" resname="styleguide.type.sample.display">
+        <source>styleguide.type.sample.display</source>
+        <target>Opplev bedre omsorg, nærmere hjemmet</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h1" resname="styleguide.type.sample.h1">
+        <source>styleguide.type.sample.h1</source>
+        <target>Et merke bygget på tillit</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h2" resname="styleguide.type.sample.h2">
+        <source>styleguide.type.sample.h2</source>
+        <target>Slik jobber vi sammen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h3" resname="styleguide.type.sample.h3">
+        <source>styleguide.type.sample.h3</source>
+        <target>Omsorg som reiser med deg</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.lead" resname="styleguide.type.sample.lead">
+        <source>styleguide.type.sample.lead</source>
+        <target>Varm, humanistisk tekst som innleder en seksjon med litt mer tyngde.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.body" resname="styleguide.type.sample.body">
+        <source>styleguide.type.sample.body</source>
+        <target>Standardstørrelsen for avsnitt og grensesnitttekst.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.small" resname="styleguide.type.sample.small">
+        <source>styleguide.type.sample.small</source>
+        <target>Bildetekster, metadata og støttende detaljer.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.short" resname="styleguide.type.sample.short">
+        <source>styleguide.type.sample.short</source>
+        <target>Eksempeltekst</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.title" resname="styleguide.radius.title">
+        <source>styleguide.radius.title</source>
+        <target>Radier</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.intro" resname="styleguide.radius.intro">
+        <source>styleguide.radius.intro</source>
+        <target>Hjørneradier fra små kontroller til store paneler, pluss den helt runde pillen som knappene bruker.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.title" resname="styleguide.shadow.title">
+        <source>styleguide.shadow.title</source>
+        <target>Skygger</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.intro" resname="styleguide.shadow.intro">
+        <source>styleguide.shadow.intro</source>
+        <target>Myke høydetrinn med merkefarget tone.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.title" resname="styleguide.space.title">
+        <source>styleguide.space.title</source>
+        <target>Avstander</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.intro" resname="styleguide.space.intro">
+        <source>styleguide.space.intro</source>
+        <target>Avstandstrinnene komponentene bruker, oppkalt etter Tailwind-multiplikatoren i headless-appen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.title" resname="styleguide.buttons.title">
+        <source>styleguide.buttons.title</source>
+        <target>Knapper</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.intro" resname="styleguide.buttons.intro">
+        <source>styleguide.buttons.intro</source>
+        <target>Tre varianter i tre størrelser. De samme klassene fungerer på lenker og knapper.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.primary" resname="styleguide.buttons.primary">
+        <source>styleguide.buttons.primary</source>
+        <target>Primær</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.secondary" resname="styleguide.buttons.secondary">
+        <source>styleguide.buttons.secondary</source>
+        <target>Sekundær</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.ghost" resname="styleguide.buttons.ghost">
+        <source>styleguide.buttons.ghost</source>
+        <target>Dempet</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.small" resname="styleguide.buttons.small">
+        <source>styleguide.buttons.small</source>
+        <target>liten</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.medium" resname="styleguide.buttons.medium">
+        <source>styleguide.buttons.medium</source>
+        <target>middels</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.large" resname="styleguide.buttons.large">
+        <source>styleguide.buttons.large</source>
+        <target>stor</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.disabled" resname="styleguide.buttons.disabled">
+        <source>styleguide.buttons.disabled</source>
+        <target>Deaktivert</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.title" resname="styleguide.icons.title">
+        <source>styleguide.icons.title</source>
+        <target>Ikoner</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.intro" resname="styleguide.icons.intro">
+        <source>styleguide.icons.intro</source>
+        <target>Innebygde SVG-ikoner som arver tekstfargen. Et ukjent navn gir standardikonet.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.title" resname="styleguide.logo.title">
+        <source>styleguide.logo.title</source>
+        <target>Logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.intro" resname="styleguide.logo.intro">
+        <source>styleguide.logo.intro</source>
+        <target>Den fulle logoen og symbolet. Tonen for mørk bakgrunn er låst til den mørke paletten.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.auto" resname="styleguide.logo.auto">
+        <source>styleguide.logo.auto</source>
+        <target>automatisk tone</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.on_dark" resname="styleguide.logo.on_dark">
+        <source>styleguide.logo.on_dark</source>
+        <target>på mørk</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.full" resname="styleguide.logo.full">
+        <source>styleguide.logo.full</source>
+        <target>Fullt logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.mark" resname="styleguide.logo.mark">
+        <source>styleguide.logo.mark</source>
+        <target>Symbol</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.title" resname="styleguide.prose.title">
+        <source>styleguide.prose.title</source>
+        <target>Brødtekst</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.intro" resname="styleguide.prose.intro">
+        <source>styleguide.prose.intro</source>
+        <target>Rik tekst fra redigeringsverktøyet, formatert av prose-klassen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h2" resname="styleguide.prose.h2">
+        <source>styleguide.prose.h2</source>
+        <target>En overskrift i rik tekst</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.p1" resname="styleguide.prose.p1">
+        <source>styleguide.prose.p1</source>
+        <target>Avsnitt beholder en behagelig lesebredde og rytme, uansett hvor lang teksten er.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h3" resname="styleguide.prose.h3">
+        <source>styleguide.prose.h3</source>
+        <target>En underoverskrift</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li1" resname="styleguide.prose.li1">
+        <source>styleguide.prose.li1</source>
+        <target>Et første punkt</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li2" resname="styleguide.prose.li2">
+        <source>styleguide.prose.li2</source>
+        <target>Et andre punkt</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.quote" resname="styleguide.prose.quote">
+        <source>styleguide.prose.quote</source>
+        <target>Godt design er usynlig helt til det mangler.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.title" resname="styleguide.breadcrumbs.title">
+        <source>styleguide.breadcrumbs.title</source>
+        <target>Brødsmulesti</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.intro" resname="styleguide.breadcrumbs.intro">
+        <source>styleguide.breadcrumbs.intro</source>
+        <target>Vises på undersider. Det siste elementet er gjeldende side.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.section" resname="styleguide.breadcrumbs.section">
+        <source>styleguide.breadcrumbs.section</source>
+        <target>Artikler</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.page" resname="styleguide.breadcrumbs.page">
+        <source>styleguide.breadcrumbs.page</source>
+        <target>Gjeldende side</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.title" resname="styleguide.language.title">
+        <source>styleguide.language.title</source>
+        <target>Språkbytter</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.intro" resname="styleguide.language.intro">
+        <source>styleguide.language.intro</source>
+        <target>Én lenke per installerte språk. Det aktive språket er uthevet.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.title" resname="styleguide.fallback.title">
+        <source>styleguide.fallback.title</source>
+        <target>Reservekort</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.intro" resname="styleguide.fallback.intro">
+        <source>styleguide.fallback.intro</source>
+        <target>Vises for innhold som ennå ikke har en egen mal.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

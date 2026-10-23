@@ -122,6 +122,254 @@
         <source>fallback.any</source>
         <target>This section has no Helse template yet.</target>
       </trans-unit>
+      <trans-unit id="styleguide.eyebrow" resname="styleguide.eyebrow">
+        <source>styleguide.eyebrow</source>
+        <target>Helse design</target>
+      </trans-unit>
+      <trans-unit id="styleguide.title" resname="styleguide.title">
+        <source>styleguide.title</source>
+        <target>Design system</target>
+      </trans-unit>
+      <trans-unit id="styleguide.intro" resname="styleguide.intro">
+        <source>styleguide.intro</source>
+        <target>Every token and component of the Helse design, rendered with the real stylesheet. Values are read from the page as it is displayed, so they follow the light and dark schemes and any recolouring.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.title" resname="styleguide.colour.title">
+        <source>styleguide.colour.title</source>
+        <target>Colour</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.intro" resname="styleguide.colour.intro">
+        <source>styleguide.colour.intro</source>
+        <target>Raw scales, semantic roles and states. Components use the semantic roles, which switch in dark mode; the scales stay fixed.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.brand" resname="styleguide.colour.brand">
+        <source>styleguide.colour.brand</source>
+        <target>Brand</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.accent" resname="styleguide.colour.accent">
+        <source>styleguide.colour.accent</source>
+        <target>Accent</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.ink" resname="styleguide.colour.ink">
+        <source>styleguide.colour.ink</source>
+        <target>Ink</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.semantic" resname="styleguide.colour.semantic">
+        <source>styleguide.colour.semantic</source>
+        <target>Semantic roles</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.state" resname="styleguide.colour.state">
+        <source>styleguide.colour.state</source>
+        <target>States</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.title" resname="styleguide.type.title">
+        <source>styleguide.type.title</source>
+        <target>Typography</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.intro" resname="styleguide.type.intro">
+        <source>styleguide.type.intro</source>
+        <target>Fluid sizes scale with the viewport. The line height and tracking tokens are listed next to each size.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.families" resname="styleguide.type.families">
+        <source>styleguide.type.families</source>
+        <target>Font families</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.scale" resname="styleguide.type.scale">
+        <source>styleguide.type.scale</source>
+        <target>Type scale</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.families" resname="styleguide.type.sample.families">
+        <source>styleguide.type.sample.families</source>
+        <target>Care that travels with you</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.display" resname="styleguide.type.sample.display">
+        <source>styleguide.type.sample.display</source>
+        <target>Discover better care, closer to home</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h1" resname="styleguide.type.sample.h1">
+        <source>styleguide.type.sample.h1</source>
+        <target>A brand built on trust</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h2" resname="styleguide.type.sample.h2">
+        <source>styleguide.type.sample.h2</source>
+        <target>How we work together</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h3" resname="styleguide.type.sample.h3">
+        <source>styleguide.type.sample.h3</source>
+        <target>Care that travels with you</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.lead" resname="styleguide.type.sample.lead">
+        <source>styleguide.type.sample.lead</source>
+        <target>Warm, humanist copy that introduces a section with a little more presence.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.body" resname="styleguide.type.sample.body">
+        <source>styleguide.type.sample.body</source>
+        <target>The default reading size for paragraphs and interface copy.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.small" resname="styleguide.type.sample.small">
+        <source>styleguide.type.sample.small</source>
+        <target>Captions, metadata and supporting detail.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.short" resname="styleguide.type.sample.short">
+        <source>styleguide.type.sample.short</source>
+        <target>Sample text</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.title" resname="styleguide.radius.title">
+        <source>styleguide.radius.title</source>
+        <target>Radii</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.intro" resname="styleguide.radius.intro">
+        <source>styleguide.radius.intro</source>
+        <target>Corner radii from small controls to large panels, plus the full pill used by buttons.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.title" resname="styleguide.shadow.title">
+        <source>styleguide.shadow.title</source>
+        <target>Shadows</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.intro" resname="styleguide.shadow.intro">
+        <source>styleguide.shadow.intro</source>
+        <target>Soft, brand-tinted elevation steps.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.title" resname="styleguide.space.title">
+        <source>styleguide.space.title</source>
+        <target>Spacing</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.intro" resname="styleguide.space.intro">
+        <source>styleguide.space.intro</source>
+        <target>The spacing steps used by components, named after the Tailwind multiplier used in the headless app.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.title" resname="styleguide.buttons.title">
+        <source>styleguide.buttons.title</source>
+        <target>Buttons</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.intro" resname="styleguide.buttons.intro">
+        <source>styleguide.buttons.intro</source>
+        <target>Three variants in three sizes. The same classes work on links and buttons.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.primary" resname="styleguide.buttons.primary">
+        <source>styleguide.buttons.primary</source>
+        <target>Primary</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.secondary" resname="styleguide.buttons.secondary">
+        <source>styleguide.buttons.secondary</source>
+        <target>Secondary</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.ghost" resname="styleguide.buttons.ghost">
+        <source>styleguide.buttons.ghost</source>
+        <target>Ghost</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.small" resname="styleguide.buttons.small">
+        <source>styleguide.buttons.small</source>
+        <target>small</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.medium" resname="styleguide.buttons.medium">
+        <source>styleguide.buttons.medium</source>
+        <target>medium</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.large" resname="styleguide.buttons.large">
+        <source>styleguide.buttons.large</source>
+        <target>large</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.disabled" resname="styleguide.buttons.disabled">
+        <source>styleguide.buttons.disabled</source>
+        <target>Disabled</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.title" resname="styleguide.icons.title">
+        <source>styleguide.icons.title</source>
+        <target>Icons</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.intro" resname="styleguide.icons.intro">
+        <source>styleguide.icons.intro</source>
+        <target>Inline SVG icons that inherit the text colour. An unknown name falls back to the default icon.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.title" resname="styleguide.logo.title">
+        <source>styleguide.logo.title</source>
+        <target>Logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.intro" resname="styleguide.logo.intro">
+        <source>styleguide.logo.intro</source>
+        <target>The full logo and the mark. The on-dark tone is pinned to the dark palette for dark bands.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.auto" resname="styleguide.logo.auto">
+        <source>styleguide.logo.auto</source>
+        <target>automatic tone</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.on_dark" resname="styleguide.logo.on_dark">
+        <source>styleguide.logo.on_dark</source>
+        <target>on dark</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.full" resname="styleguide.logo.full">
+        <source>styleguide.logo.full</source>
+        <target>Full logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.mark" resname="styleguide.logo.mark">
+        <source>styleguide.logo.mark</source>
+        <target>Mark</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.title" resname="styleguide.prose.title">
+        <source>styleguide.prose.title</source>
+        <target>Prose</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.intro" resname="styleguide.prose.intro">
+        <source>styleguide.prose.intro</source>
+        <target>Editor rich text, styled by the prose class.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h2" resname="styleguide.prose.h2">
+        <source>styleguide.prose.h2</source>
+        <target>A heading in rich text</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.p1" resname="styleguide.prose.p1">
+        <source>styleguide.prose.p1</source>
+        <target>Paragraphs keep a comfortable reading width and rhythm, whatever the length of the text.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h3" resname="styleguide.prose.h3">
+        <source>styleguide.prose.h3</source>
+        <target>A subheading</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li1" resname="styleguide.prose.li1">
+        <source>styleguide.prose.li1</source>
+        <target>A first point</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li2" resname="styleguide.prose.li2">
+        <source>styleguide.prose.li2</source>
+        <target>A second point</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.quote" resname="styleguide.prose.quote">
+        <source>styleguide.prose.quote</source>
+        <target>Good design is invisible until it is missing.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.title" resname="styleguide.breadcrumbs.title">
+        <source>styleguide.breadcrumbs.title</source>
+        <target>Breadcrumbs</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.intro" resname="styleguide.breadcrumbs.intro">
+        <source>styleguide.breadcrumbs.intro</source>
+        <target>Shown on inner pages. The last item is the current page.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.section" resname="styleguide.breadcrumbs.section">
+        <source>styleguide.breadcrumbs.section</source>
+        <target>Articles</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.page" resname="styleguide.breadcrumbs.page">
+        <source>styleguide.breadcrumbs.page</source>
+        <target>Current page</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.title" resname="styleguide.language.title">
+        <source>styleguide.language.title</source>
+        <target>Language switcher</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.intro" resname="styleguide.language.intro">
+        <source>styleguide.language.intro</source>
+        <target>One link per installed language. The active language is highlighted.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.title" resname="styleguide.fallback.title">
+        <source>styleguide.fallback.title</source>
+        <target>Fallback card</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.intro" resname="styleguide.fallback.intro">
+        <source>styleguide.fallback.intro</source>
+        <target>Shown for content that has no dedicated template yet.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

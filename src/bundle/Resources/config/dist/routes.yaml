@@ -1,0 +1,6 @@
+# Copied to config/routes/prototype_design_helse.yaml by ibexa.json. A plain route is matched after the
+# siteaccess prefix is stripped, so the page is served as /<siteaccess>/_helse/styleguide (e.g. /en/_helse/styleguide).
+helse.styleguide:
+    path: /_helse/styleguide
+    methods: [GET]
+    controller: Ibexa\DesignHelse\Controller\StyleguideController

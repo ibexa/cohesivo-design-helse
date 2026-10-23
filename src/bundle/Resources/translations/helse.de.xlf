@@ -122,6 +122,254 @@
         <source>fallback.any</source>
         <target>Für diesen Bereich gibt es noch keine Helse-Vorlage.</target>
       </trans-unit>
+      <trans-unit id="styleguide.eyebrow" resname="styleguide.eyebrow">
+        <source>styleguide.eyebrow</source>
+        <target>Helse-Design</target>
+      </trans-unit>
+      <trans-unit id="styleguide.title" resname="styleguide.title">
+        <source>styleguide.title</source>
+        <target>Designsystem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.intro" resname="styleguide.intro">
+        <source>styleguide.intro</source>
+        <target>Alle Tokens und Komponenten des Helse-Designs, dargestellt mit dem echten Stylesheet. Die Werte werden aus der angezeigten Seite gelesen und folgen daher dem hellen und dunklen Farbschema sowie jeder Neufärbung.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.title" resname="styleguide.colour.title">
+        <source>styleguide.colour.title</source>
+        <target>Farbe</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.intro" resname="styleguide.colour.intro">
+        <source>styleguide.colour.intro</source>
+        <target>Rohe Skalen, semantische Rollen und Zustände. Komponenten verwenden die semantischen Rollen, die im dunklen Modus wechseln; die Skalen bleiben fest.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.brand" resname="styleguide.colour.brand">
+        <source>styleguide.colour.brand</source>
+        <target>Marke</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.accent" resname="styleguide.colour.accent">
+        <source>styleguide.colour.accent</source>
+        <target>Akzent</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.ink" resname="styleguide.colour.ink">
+        <source>styleguide.colour.ink</source>
+        <target>Tinte</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.semantic" resname="styleguide.colour.semantic">
+        <source>styleguide.colour.semantic</source>
+        <target>Semantische Rollen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.colour.state" resname="styleguide.colour.state">
+        <source>styleguide.colour.state</source>
+        <target>Zustände</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.title" resname="styleguide.type.title">
+        <source>styleguide.type.title</source>
+        <target>Typografie</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.intro" resname="styleguide.type.intro">
+        <source>styleguide.type.intro</source>
+        <target>Fluide Größen skalieren mit dem Viewport. Die Tokens für Zeilenhöhe und Laufweite stehen neben der jeweiligen Größe.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.families" resname="styleguide.type.families">
+        <source>styleguide.type.families</source>
+        <target>Schriftfamilien</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.scale" resname="styleguide.type.scale">
+        <source>styleguide.type.scale</source>
+        <target>Schriftgrößen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.families" resname="styleguide.type.sample.families">
+        <source>styleguide.type.sample.families</source>
+        <target>Pflege, die mit Ihnen reist</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.display" resname="styleguide.type.sample.display">
+        <source>styleguide.type.sample.display</source>
+        <target>Entdecken Sie bessere Pflege, näher an Ihrem Zuhause</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h1" resname="styleguide.type.sample.h1">
+        <source>styleguide.type.sample.h1</source>
+        <target>Eine Marke, die auf Vertrauen baut</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h2" resname="styleguide.type.sample.h2">
+        <source>styleguide.type.sample.h2</source>
+        <target>Wie wir zusammenarbeiten</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.h3" resname="styleguide.type.sample.h3">
+        <source>styleguide.type.sample.h3</source>
+        <target>Pflege, die mit Ihnen reist</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.lead" resname="styleguide.type.sample.lead">
+        <source>styleguide.type.sample.lead</source>
+        <target>Warme, menschliche Texte, die einen Abschnitt mit etwas mehr Präsenz einleiten.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.body" resname="styleguide.type.sample.body">
+        <source>styleguide.type.sample.body</source>
+        <target>Die Standardgröße für Absätze und Oberflächentexte.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.small" resname="styleguide.type.sample.small">
+        <source>styleguide.type.sample.small</source>
+        <target>Bildunterschriften, Metadaten und ergänzende Details.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.type.sample.short" resname="styleguide.type.sample.short">
+        <source>styleguide.type.sample.short</source>
+        <target>Beispieltext</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.title" resname="styleguide.radius.title">
+        <source>styleguide.radius.title</source>
+        <target>Radien</target>
+      </trans-unit>
+      <trans-unit id="styleguide.radius.intro" resname="styleguide.radius.intro">
+        <source>styleguide.radius.intro</source>
+        <target>Eckenradien von kleinen Bedienelementen bis zu großen Flächen, dazu die volle Pillenform der Schaltflächen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.title" resname="styleguide.shadow.title">
+        <source>styleguide.shadow.title</source>
+        <target>Schatten</target>
+      </trans-unit>
+      <trans-unit id="styleguide.shadow.intro" resname="styleguide.shadow.intro">
+        <source>styleguide.shadow.intro</source>
+        <target>Weiche, in der Markenfarbe getönte Erhebungsstufen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.title" resname="styleguide.space.title">
+        <source>styleguide.space.title</source>
+        <target>Abstände</target>
+      </trans-unit>
+      <trans-unit id="styleguide.space.intro" resname="styleguide.space.intro">
+        <source>styleguide.space.intro</source>
+        <target>Die Abstandsstufen der Komponenten, benannt nach dem Tailwind-Faktor der Headless-App.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.title" resname="styleguide.buttons.title">
+        <source>styleguide.buttons.title</source>
+        <target>Schaltflächen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.intro" resname="styleguide.buttons.intro">
+        <source>styleguide.buttons.intro</source>
+        <target>Drei Varianten in drei Größen. Dieselben Klassen funktionieren bei Links und Schaltflächen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.primary" resname="styleguide.buttons.primary">
+        <source>styleguide.buttons.primary</source>
+        <target>Primär</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.secondary" resname="styleguide.buttons.secondary">
+        <source>styleguide.buttons.secondary</source>
+        <target>Sekundär</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.ghost" resname="styleguide.buttons.ghost">
+        <source>styleguide.buttons.ghost</source>
+        <target>Dezent</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.small" resname="styleguide.buttons.small">
+        <source>styleguide.buttons.small</source>
+        <target>klein</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.medium" resname="styleguide.buttons.medium">
+        <source>styleguide.buttons.medium</source>
+        <target>mittel</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.large" resname="styleguide.buttons.large">
+        <source>styleguide.buttons.large</source>
+        <target>groß</target>
+      </trans-unit>
+      <trans-unit id="styleguide.buttons.disabled" resname="styleguide.buttons.disabled">
+        <source>styleguide.buttons.disabled</source>
+        <target>Deaktiviert</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.title" resname="styleguide.icons.title">
+        <source>styleguide.icons.title</source>
+        <target>Icons</target>
+      </trans-unit>
+      <trans-unit id="styleguide.icons.intro" resname="styleguide.icons.intro">
+        <source>styleguide.icons.intro</source>
+        <target>Inline-SVG-Icons, die die Textfarbe übernehmen. Ein unbekannter Name führt zum Standard-Icon.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.title" resname="styleguide.logo.title">
+        <source>styleguide.logo.title</source>
+        <target>Logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.intro" resname="styleguide.logo.intro">
+        <source>styleguide.logo.intro</source>
+        <target>Das vollständige Logo und die Bildmarke. Der Ton für dunklen Hintergrund ist fest auf die dunkle Palette eingestellt.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.auto" resname="styleguide.logo.auto">
+        <source>styleguide.logo.auto</source>
+        <target>automatischer Ton</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.on_dark" resname="styleguide.logo.on_dark">
+        <source>styleguide.logo.on_dark</source>
+        <target>auf Dunkel</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.full" resname="styleguide.logo.full">
+        <source>styleguide.logo.full</source>
+        <target>Vollständiges Logo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.logo.mark" resname="styleguide.logo.mark">
+        <source>styleguide.logo.mark</source>
+        <target>Bildmarke</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.title" resname="styleguide.prose.title">
+        <source>styleguide.prose.title</source>
+        <target>Fließtext</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.intro" resname="styleguide.prose.intro">
+        <source>styleguide.prose.intro</source>
+        <target>Rich Text aus dem Editor, gestaltet durch die Klasse prose.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h2" resname="styleguide.prose.h2">
+        <source>styleguide.prose.h2</source>
+        <target>Eine Überschrift im Rich Text</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.p1" resname="styleguide.prose.p1">
+        <source>styleguide.prose.p1</source>
+        <target>Absätze behalten eine angenehme Lesebreite und einen angenehmen Rhythmus, egal wie lang der Text ist.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.h3" resname="styleguide.prose.h3">
+        <source>styleguide.prose.h3</source>
+        <target>Eine Zwischenüberschrift</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li1" resname="styleguide.prose.li1">
+        <source>styleguide.prose.li1</source>
+        <target>Ein erster Punkt</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.li2" resname="styleguide.prose.li2">
+        <source>styleguide.prose.li2</source>
+        <target>Ein zweiter Punkt</target>
+      </trans-unit>
+      <trans-unit id="styleguide.prose.quote" resname="styleguide.prose.quote">
+        <source>styleguide.prose.quote</source>
+        <target>Gutes Design bleibt unsichtbar, bis es fehlt.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.title" resname="styleguide.breadcrumbs.title">
+        <source>styleguide.breadcrumbs.title</source>
+        <target>Brotkrumennavigation</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.intro" resname="styleguide.breadcrumbs.intro">
+        <source>styleguide.breadcrumbs.intro</source>
+        <target>Wird auf Unterseiten angezeigt. Der letzte Eintrag ist die aktuelle Seite.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.section" resname="styleguide.breadcrumbs.section">
+        <source>styleguide.breadcrumbs.section</source>
+        <target>Artikel</target>
+      </trans-unit>
+      <trans-unit id="styleguide.breadcrumbs.page" resname="styleguide.breadcrumbs.page">
+        <source>styleguide.breadcrumbs.page</source>
+        <target>Aktuelle Seite</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.title" resname="styleguide.language.title">
+        <source>styleguide.language.title</source>
+        <target>Sprachumschalter</target>
+      </trans-unit>
+      <trans-unit id="styleguide.language.intro" resname="styleguide.language.intro">
+        <source>styleguide.language.intro</source>
+        <target>Ein Link pro installierter Sprache. Die aktive Sprache ist hervorgehoben.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.title" resname="styleguide.fallback.title">
+        <source>styleguide.fallback.title</source>
+        <target>Ersatzkarte</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fallback.intro" resname="styleguide.fallback.intro">
+        <source>styleguide.fallback.intro</source>
+        <target>Wird für Inhalte angezeigt, für die es noch keine eigene Vorlage gibt.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

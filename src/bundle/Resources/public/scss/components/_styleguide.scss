@@ -1,0 +1,226 @@
+// Styleguide page (/_helse/styleguide). Only layout and chrome for the documentation itself; the samples are
+// the real components, so none of them is restyled here.
+
+$_sm: 40rem;
+
+.styleguide {
+    padding-block: var(--space-12) var(--space-24);
+
+    &__hero {
+        margin-bottom: var(--space-12);
+    }
+
+    &__eyebrow {
+        margin: 0;
+        color: var(--accent-on-tint);
+        font-size: var(--text-eyebrow);
+        font-weight: 600;
+        letter-spacing: var(--tracking-eyebrow);
+        text-transform: uppercase;
+    }
+
+    &__page-title {
+        margin: var(--space-2) 0 0;
+        font-family: var(--font-serif);
+        font-size: var(--text-h1);
+        font-weight: 600;
+        line-height: var(--leading-h1);
+        letter-spacing: var(--tracking-h1);
+    }
+
+    &__lead {
+        max-width: 42rem;
+        margin: var(--space-4) 0 0;
+        color: var(--muted-foreground);
+        font-size: var(--text-lead);
+        line-height: var(--leading-lead);
+    }
+
+    &__section {
+        margin-bottom: var(--space-8);
+        padding: var(--space-6);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-sm);
+
+        @media (width >= $_sm) {
+            padding: var(--space-8);
+        }
+    }
+
+    &__heading {
+        max-width: 42rem;
+        margin-bottom: var(--space-6);
+    }
+
+    &__title {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: var(--text-h2);
+        font-weight: 600;
+        line-height: var(--leading-h2);
+        letter-spacing: var(--tracking-h2);
+    }
+
+    &__intro {
+        margin: var(--space-3) 0 0;
+        color: var(--muted-foreground);
+    }
+
+    &__subtitle {
+        margin: var(--space-8) 0 var(--space-4);
+        font-size: var(--text-h4);
+        font-weight: 600;
+    }
+
+    &__grid {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+
+        &--wide {
+            grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        }
+
+        &--icons {
+            grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+        }
+    }
+
+    &__stack {
+        display: grid;
+        gap: var(--space-6);
+    }
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+    }
+
+    // The breadcrumb bar is full-width by design; clip it to the card instead of the viewport.
+    &__bleed {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+    }
+
+    // The pill group stretches across a block parent; the sample should show its natural width.
+    .language-switcher {
+        width: fit-content;
+    }
+
+    &__card-sample {
+        max-width: 22rem;
+    }
+}
+
+.styleguide-token {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+
+    &__sample {
+        display: block;
+        height: var(--space-16);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--surface);
+    }
+
+    &--space &__sample {
+        height: var(--space-4);
+        border: 0;
+        border-radius: var(--radius-xs);
+        background-color: var(--primary);
+    }
+
+    &--font &__specimen {
+        font-size: var(--text-h3);
+        line-height: var(--leading-h3);
+    }
+
+    &__name {
+        font-size: var(--text-small);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    &__value {
+        color: var(--muted-foreground);
+        font-size: var(--text-pill);
+        overflow-wrap: anywhere;
+    }
+}
+
+.styleguide-type {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+
+    &__sample {
+        margin: 0;
+        font-family: var(--font-sans);
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin: var(--space-2) 0 0;
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+    }
+}
+
+.styleguide-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+
+    .icon {
+        // Icons ship at 12 to 28 CSS px depending on role; scaling them up makes the glyphs comparable here.
+        transform: scale(1.5);
+    }
+
+    &__name {
+        margin-top: var(--space-1);
+        color: var(--muted-foreground);
+        font-size: var(--text-pill);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
+
+.styleguide-logo {
+    margin: 0;
+
+    &__stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--space-28);
+        padding: var(--space-6);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--surface);
+    }
+
+    // The on-dark tone is for permanently dark bands, so show it on one in either scheme.
+    &--dark &__stage {
+        background-color: var(--surface-dark);
+    }
+
+    figcaption {
+        margin-top: var(--space-2);
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+    }
+}

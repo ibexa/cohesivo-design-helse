@@ -3,20 +3,9 @@
    page heading, so nothing is rendered (headless behaves the same). #}
 {% trans_default_domain 'helse' %}
 {% if contentObjects|length >= 2 %}
-<nav class="breadcrumbs" aria-label="{{ 'breadcrumb.label'|trans }}">
-    <div class="container">
-        <ol class="breadcrumbs__list">
-            {% for content in contentObjects %}
-                <li class="breadcrumbs__item">
-                    {% if not loop.first %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-right', class: 'breadcrumbs__separator'} only %}{% endif %}
-                    {% if loop.last %}
-                        <span class="breadcrumbs__current" aria-current="page">{{ ibexa_content_name(content) }}</span>
-                    {% else %}
-                        <a class="breadcrumbs__link" href="{{ ibexa_path(content.contentInfo.mainLocation) }}">{{ ibexa_content_name(content) }}</a>
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ol>
-    </div>
-</nav>
+    {% set items = [] %}
+    {% for content in contentObjects %}
+        {% set items = items|merge([{label: ibexa_content_name(content), href: loop.last ? '' : ibexa_path(content.contentInfo.mainLocation)}]) %}
+    {% endfor %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: items} only %}
 {% endif %}

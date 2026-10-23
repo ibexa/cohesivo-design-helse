@@ -15,6 +15,7 @@ different meaning, so their translations were written for this package and need 
 | `fallback.read_more` | Read more | de fr es da nl no sv pl it | No headless key. |
 | `fallback.block.lead` | This block type has no Helse template yet. | de fr es da nl no sv pl it | Adapted from headless `block.unsupportedLead` ("…no renderer in this frontend yet"). |
 | `fallback.any` | This section has no Helse template yet. | de fr es da nl no sv pl it | No headless key. |
+| `styleguide.*` (62 keys: page and section titles, intros, sample texts) | e.g. `styleguide.title` = Design system; `styleguide.type.sample.display` = Discover better care, closer to home | de fr es da nl no sv pl it | The styleguide is a reference page for sales and partners. The type sample texts reuse headless styleguide copy (`styleguide/page.tsx`), translated for this package; the rest has no headless equivalent. Terms such as "ghost" button, "on dark" and "prose" (the CSS class name) are the least certain. |
 
 Not listed: `logo.title`, `logo.alt` and `footer.social.*` hold brand names (Helse, LinkedIn, Instagram, Facebook, X)
 and are identical in every locale. `search.link` reuses headless `search.metaTitle` (the noun "Search"), since it labels

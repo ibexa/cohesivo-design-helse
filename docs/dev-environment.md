@@ -31,3 +31,16 @@ php bin/console debug:config ibexa_design_engine design_list --env=dev
 Expected: `helse: [helse_commerce, helse, storefront, standard]`. In the `prod` environment `debug:config` fails on this instance for every extension ("Adding definition to a compiled container"), so use `--env=dev` for it.
 
 The front page returns 500 until the `helse` templates exist (`@helse/full/landing_page.html.twig` is not found); that is expected during the foundation phase.
+
+## Styleguide route
+
+`ibexa.json` copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml` when the package is installed through Flex. Flex does not run on v6d, so copy it by hand after changing the route:
+
+```bash
+cp /Users/kamil/Work/Repositories/design-helse/src/bundle/Resources/config/dist/routes.yaml \
+   /Users/kamil/Work/PoC/v6d/config/routes/prototype_design_helse.yaml
+php bin/console cache:clear --env=prod
+configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
+```
+
+The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). On v6d the unprefixed `/_helse/styleguide` also answers 200, because the default siteaccess matches it.

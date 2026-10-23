@@ -1,0 +1,20 @@
+{# The breadcrumb markup, split from breadcrumbs.html.twig so the styleguide can render a static sample: the
+   real template needs Content objects and Ibexa routing. `items` is a list of {label, href}; the last item is the
+   current page (plain text with aria-current), so its href is ignored. #}
+{% trans_default_domain 'helse' %}
+<nav class="breadcrumbs" aria-label="{{ 'breadcrumb.label'|trans }}">
+    <div class="container">
+        <ol class="breadcrumbs__list">
+            {% for item in items %}
+                <li class="breadcrumbs__item">
+                    {% if not loop.first %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-right', class: 'breadcrumbs__separator'} only %}{% endif %}
+                    {% if loop.last %}
+                        <span class="breadcrumbs__current" aria-current="page">{{ item.label }}</span>
+                    {% else %}
+                        <a class="breadcrumbs__link" href="{{ item.href }}">{{ item.label }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+</nav>

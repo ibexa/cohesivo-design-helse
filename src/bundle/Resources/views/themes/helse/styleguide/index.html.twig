@@ -1,0 +1,218 @@
+{# Living reference of the Helse design: every token and component, rendered with the real stylesheet.
+   Mirrors the sections of the headless demo's /styleguide. Token names come from the controller (single source:
+   TokenCatalogue, checked against the SCSS by a test); values are never written here, public/js/modules/
+   styleguide.js reads them from the browser so they follow the light/dark scheme and any recolouring.
+   Later phases append their components as new sections below. #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% macro heading(id, title, intro) %}
+    <header class="styleguide__heading">
+        <h2 class="styleguide__title" id="{{ id }}">{{ title }}</h2>
+        <p class="styleguide__intro">{{ intro }}</p>
+    </header>
+{% endmacro %}
+
+{# One documented token. `kind` tells styleguide.js what to display: the painted colour or the raw value. #}
+{% macro token(name, kind, style) %}
+    <div class="styleguide-token styleguide-token--{{ kind }}" data-helse="styleguide-token" data-token="{{ name }}" data-kind="{{ kind }}">
+        <span class="styleguide-token__sample" aria-hidden="true"{% if style %} style="{{ style }}"{% endif %}></span>
+        <code class="styleguide-token__name">{{ name }}</code>
+        <code class="styleguide-token__value" data-helse-value></code>
+    </div>
+{% endmacro %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block content %}
+{% import _self as sg %}
+<div class="styleguide container">
+    <header class="styleguide__hero">
+        <p class="styleguide__eyebrow">{{ 'styleguide.eyebrow'|trans }}</p>
+        <h1 class="styleguide__page-title">{{ 'styleguide.title'|trans }}</h1>
+        <p class="styleguide__lead">{{ 'styleguide.intro'|trans }}</p>
+    </header>
+
+    {# ---- Colour ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-colour">
+        {{ sg.heading('sg-colour', 'styleguide.colour.title'|trans, 'styleguide.colour.intro'|trans) }}
+        {% set scale_titles = {brand: 'styleguide.colour.brand'|trans, accent: 'styleguide.colour.accent'|trans, ink: 'styleguide.colour.ink'|trans} %}
+        {% for scale, names in scales %}
+            <h3 class="styleguide__subtitle">{{ scale_titles[scale] }}</h3>
+            <div class="styleguide__grid styleguide__grid--swatches">
+                {% for name in names %}{{ sg.token(name, 'color', 'background-color: var(' ~ name ~ ')') }}{% endfor %}
+            </div>
+        {% endfor %}
+        <h3 class="styleguide__subtitle">{{ 'styleguide.colour.semantic'|trans }}</h3>
+        <div class="styleguide__grid styleguide__grid--swatches">
+            {% for name in semantic %}{{ sg.token(name, 'color', 'background-color: var(' ~ name ~ ')') }}{% endfor %}
+        </div>
+        <h3 class="styleguide__subtitle">{{ 'styleguide.colour.state'|trans }}</h3>
+        <div class="styleguide__grid styleguide__grid--swatches">
+            {% for name in state %}{{ sg.token(name, 'color', 'background-color: var(' ~ name ~ ')') }}{% endfor %}
+        </div>
+    </section>
+
+    {# ---- Typography ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-type">
+        {{ sg.heading('sg-type', 'styleguide.type.title'|trans, 'styleguide.type.intro'|trans) }}
+        <h3 class="styleguide__subtitle">{{ 'styleguide.type.families'|trans }}</h3>
+        <div class="styleguide__grid styleguide__grid--wide">
+            {% for name in fonts %}
+                <div class="styleguide-token styleguide-token--font" data-helse="styleguide-token" data-token="{{ name }}" data-kind="value">
+                    <span class="styleguide-token__specimen" style="font-family: var({{ name }})">{{ 'styleguide.type.sample.families'|trans }}</span>
+                    <code class="styleguide-token__name">{{ name }}</code>
+                    <code class="styleguide-token__value" data-helse-value></code>
+                </div>
+            {% endfor %}
+        </div>
+        <h3 class="styleguide__subtitle">{{ 'styleguide.type.scale'|trans }}</h3>
+        {% set samples = {
+            '--text-display': 'styleguide.type.sample.display'|trans,
+            '--text-h1': 'styleguide.type.sample.h1'|trans,
+            '--text-h2': 'styleguide.type.sample.h2'|trans,
+            '--text-h3': 'styleguide.type.sample.h3'|trans,
+            '--text-lead': 'styleguide.type.sample.lead'|trans,
+            '--text-body': 'styleguide.type.sample.body'|trans,
+            '--text-small': 'styleguide.type.sample.small'|trans,
+        } %}
+        {% set short_sample = 'styleguide.type.sample.short'|trans %}
+        <div class="styleguide__stack">
+            {% for row in type_scale %}
+                <div class="styleguide-type" data-helse="styleguide-token" data-token="{{ row.size }}" data-kind="value">
+                    <p class="styleguide-type__sample" style="font-size: var({{ row.size }});{% if row.leading %} line-height: var({{ row.leading }});{% endif %}{% if row.tracking %} letter-spacing: var({{ row.tracking }});{% endif %}">{{ samples[row.size]|default(short_sample) }}</p>
+                    <p class="styleguide-type__meta">
+                        <code>{{ row.size }}</code>
+                        {% if row.leading %}<code>{{ row.leading }}</code>{% endif %}
+                        {% if row.tracking %}<code>{{ row.tracking }}</code>{% endif %}
+                        <code class="styleguide-token__value" data-helse-value></code>
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---- Radii ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-radius">
+        {{ sg.heading('sg-radius', 'styleguide.radius.title'|trans, 'styleguide.radius.intro'|trans) }}
+        <div class="styleguide__grid styleguide__grid--swatches">
+            {% for name in radii %}{{ sg.token(name, 'value', 'border-radius: var(' ~ name ~ ')') }}{% endfor %}
+        </div>
+    </section>
+
+    {# ---- Shadows ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-shadow">
+        {{ sg.heading('sg-shadow', 'styleguide.shadow.title'|trans, 'styleguide.shadow.intro'|trans) }}
+        <div class="styleguide__grid styleguide__grid--swatches">
+            {% for name in shadows %}{{ sg.token(name, 'value', 'box-shadow: var(' ~ name ~ ')') }}{% endfor %}
+        </div>
+    </section>
+
+    {# ---- Spacing ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-space">
+        {{ sg.heading('sg-space', 'styleguide.space.title'|trans, 'styleguide.space.intro'|trans) }}
+        <div class="styleguide__grid styleguide__grid--wide">
+            {% for name in space %}{{ sg.token(name, 'space', 'width: var(' ~ name ~ ')') }}{% endfor %}
+        </div>
+    </section>
+
+    {# ---- Buttons ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-buttons">
+        {{ sg.heading('sg-buttons', 'styleguide.buttons.title'|trans, 'styleguide.buttons.intro'|trans) }}
+        {% set variants = {primary: 'styleguide.buttons.primary'|trans, secondary: 'styleguide.buttons.secondary'|trans, ghost: 'styleguide.buttons.ghost'|trans} %}
+        {% set sizes = {sm: 'styleguide.buttons.small'|trans, md: 'styleguide.buttons.medium'|trans, lg: 'styleguide.buttons.large'|trans} %}
+        <div class="styleguide__stack">
+            {% for variant, variant_label in variants %}
+                <div class="styleguide__row">
+                    {% for size, size_label in sizes %}
+                        <button type="button" class="btn btn--{{ variant }} btn--{{ size }}">{{ variant_label }} · {{ size_label }}</button>
+                    {% endfor %}
+                    <button type="button" class="btn btn--{{ variant }} btn--md" disabled>{{ 'styleguide.buttons.disabled'|trans }}</button>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---- Icons ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-icons">
+        {{ sg.heading('sg-icons', 'styleguide.icons.title'|trans, 'styleguide.icons.intro'|trans) }}
+        <div class="styleguide__grid styleguide__grid--icons">
+            {% for name in icons %}
+                <div class="styleguide-icon" data-icon="{{ name }}">
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: name} only %}
+                    <code class="styleguide-icon__name">{{ name }}</code>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---- Logo ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-logo">
+        {{ sg.heading('sg-logo', 'styleguide.logo.title'|trans, 'styleguide.logo.intro'|trans) }}
+        <div class="styleguide__grid styleguide__grid--wide">
+            {% set logo_tones = {auto: 'styleguide.logo.auto'|trans, on_dark: 'styleguide.logo.on_dark'|trans} %}
+            {% set logo_variants = {full: 'styleguide.logo.full'|trans, mark: 'styleguide.logo.mark'|trans} %}
+            {% for tone, tone_label in logo_tones %}
+                {% for variant, variant_label in logo_variants %}
+                    <figure class="styleguide-logo{{ tone == 'on_dark' ? ' styleguide-logo--dark' }}">
+                        <div class="styleguide-logo__stage">
+                            {% include '@ibexadesign/components/logo.html.twig' with {variant: variant, tone: tone} only %}
+                        </div>
+                        <figcaption>{{ variant_label }} · {{ tone_label }}</figcaption>
+                    </figure>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---- Prose ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-prose">
+        {{ sg.heading('sg-prose', 'styleguide.prose.title'|trans, 'styleguide.prose.intro'|trans) }}
+        <div class="prose">
+            <h2>{{ 'styleguide.prose.h2'|trans }}</h2>
+            <p>{{ 'styleguide.prose.p1'|trans }}</p>
+            <h3>{{ 'styleguide.prose.h3'|trans }}</h3>
+            <ul>
+                <li>{{ 'styleguide.prose.li1'|trans }}</li>
+                <li>{{ 'styleguide.prose.li2'|trans }}</li>
+            </ul>
+            <blockquote><p>{{ 'styleguide.prose.quote'|trans }}</p></blockquote>
+            <p><a href="#sg-prose">{{ 'fallback.read_more'|trans }}</a></p>
+        </div>
+    </section>
+
+    {# ---- Breadcrumbs: static sample, the live partial needs Content objects ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-breadcrumbs">
+        {{ sg.heading('sg-breadcrumbs', 'styleguide.breadcrumbs.title'|trans, 'styleguide.breadcrumbs.intro'|trans) }}
+        <div class="styleguide__bleed">
+            {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+                {label: 'nav.home'|trans, href: '#sg-breadcrumbs'},
+                {label: 'styleguide.breadcrumbs.section'|trans, href: '#sg-breadcrumbs'},
+                {label: 'styleguide.breadcrumbs.page'|trans, href: ''},
+            ]} only %}
+        </div>
+    </section>
+
+    {# ---- Language switcher ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-language">
+        {{ sg.heading('sg-language', 'styleguide.language.title'|trans, 'styleguide.language.intro'|trans) }}
+        {% include '@ibexadesign/parts/language_switcher.html.twig' with {siteAccessList: [
+            {name: 'en', uri: '#sg-language', active: true},
+            {name: 'de', uri: '#sg-language', active: false},
+            {name: 'fr', uri: '#sg-language', active: false},
+        ]} only %}
+    </section>
+
+    {# ---- Fallback card ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-fallback">
+        {{ sg.heading('sg-fallback', 'styleguide.fallback.title'|trans, 'styleguide.fallback.intro'|trans) }}
+        <div class="styleguide__card-sample">
+            {% include '@ibexadesign/_fallback/card.html.twig' only %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
