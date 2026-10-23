@@ -125,6 +125,28 @@ final class FallbackTemplatesTest extends TemplateTestCase
         }
     }
 
+    public function testPageRendersTheNoteInsideThePagelayout(): void
+    {
+        // Rendered with no context at all, as prototype-base's ExceptionSubscriber renders exceptions/404.
+        $html = $this->render('@ibexadesign/_fallback/page.html.twig');
+
+        self::assertStringStartsWith('<!doctype html>', ltrim($html));
+        self::assertMatchesRegularExpression('#<main[^>]*>.*<h1[^>]*>\s*fallback.page.title\s*</h1>.*fallback.any.*</main>#s', $html);
+        self::assertStringContainsString('data-fallback-template="@ibexadesign/_fallback/page.html.twig"', $html);
+        self::assertStringContainsString('class="footer', $html);
+    }
+
+    public function testPageContentCanBeReplacedByAChildTemplate(): void
+    {
+        // A real template extending a missing `security_pagelayout` (mapped to this fallback) keeps its own content.
+        $html = $this->render('child.html.twig', [], [], [
+            'child.html.twig' => "{% extends '@ibexadesign/_fallback/page.html.twig' %}{% block content %}<form>LOGIN</form>{% endblock %}",
+        ]);
+
+        self::assertStringContainsString('<form>LOGIN</form>', $html);
+        self::assertStringNotContainsString('fallback.page.title', $html);
+    }
+
     public function testRichtextPassesTheRenderedTextThrough(): void
     {
         $html = $this->render('@ibexadesign/_fallback/richtext.html.twig', ['content' => '<p>Dose <b>daily</b></p>', 'params' => []]);

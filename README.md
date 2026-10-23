@@ -116,7 +116,7 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
 
 ## Fallback loader
 
-Ibexa's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates that a design may not ship yet. Normally that is a 500. `Ibexa\DesignHelse\Twig\FallbackLoader` is the last loader in Twig's chain: when nothing in the design list answers an `@ibexadesign/...` name, it serves a styled placeholder from `_fallback/` (`full`, `line`, `embed`, `card`, `block`, `layout`, `richtext`, `any`), chosen from the first path segment. The page keeps the Helse header and footer, and shows "This section has no Helse template yet."
+Ibexa's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates that a design may not ship yet. Normally that is a 500. `Ibexa\DesignHelse\Twig\FallbackLoader` is the last loader in Twig's chain: when nothing in the design list answers an `@ibexadesign/...` name, it serves a styled placeholder from `_fallback/` (`full`, `line`, `embed`, `card`, `block`, `layout`, `richtext`, `page`, `any`), chosen from the first path segment. The page keeps the Helse header and footer, and shows "This section has no Helse template yet."
 
 - Every use is logged once per template and request as a warning on the `helse` Monolog channel, message `helse.fallback: no template for ...`. Grep the log to find gaps while clicking through a demo.
 - Switch it off with the parameter `ibexa.design_helse.fallback_enabled: false` (in `config/services.yaml`) to get the real error.

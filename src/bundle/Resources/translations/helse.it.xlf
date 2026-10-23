@@ -126,6 +126,10 @@
         <source>fallback.any</source>
         <target>Questa sezione non ha ancora un modello Helse.</target>
       </trans-unit>
+      <trans-unit id="fallback.page.title" resname="fallback.page.title">
+        <source>fallback.page.title</source>
+        <target>Non ancora progettata</target>
+      </trans-unit>
       <trans-unit id="styleguide.eyebrow" resname="styleguide.eyebrow">
         <source>styleguide.eyebrow</source>
         <target>Design Helse</target>

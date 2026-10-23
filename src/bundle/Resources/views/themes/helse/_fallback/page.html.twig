@@ -1,0 +1,19 @@
+{# Fallback for whole-page templates Helse does not ship yet: login, registration and password pages, error pages,
+   search (see FallbackLoader). Ibexa renders these directly, with no surrounding page, so unlike `any` this one
+   brings the pagelayout and shows the note as the page content. It works with no context at all, as
+   prototype-base's ExceptionSubscriber renders error pages. A real template extending a missing page layout
+   (mapped here too) replaces the `content` block and keeps the Helse chrome. #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    <section class="fallback fallback--page" data-fallback-template="{{ _self }}">
+        <div class="container">
+            <div class="fallback__panel">
+                <h1 class="fallback__panel-title">{{ 'fallback.page.title'|trans }}</h1>
+                <p class="fallback__note">{{ 'fallback.any'|trans }}</p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

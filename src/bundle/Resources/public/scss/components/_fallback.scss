@@ -67,6 +67,15 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         padding-block: var(--space-6);
     }
 
+    // Whole page without a Helse template: the block panel, given room as the only content of <main>.
+    &--page {
+        padding-block: var(--space-12) var(--space-16);
+
+        @media (width >= $_sm) {
+            padding-block: var(--space-16) var(--space-20);
+        }
+    }
+
     &__panel {
         padding: var(--space-6);
         border: 1px dashed var(--border-strong);

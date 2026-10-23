@@ -44,7 +44,8 @@ When no theme answers an `@ibexadesign/...` name, the `FallbackLoader` (the last
 | `blocks/` | `block` |
 | `layouts/` | `layout` |
 | `field_type/ibexa_richtext/`, `fields/ibexa_richtext/` (custom tags and styles) | `richtext` (passes the rendered inner text through) |
-| anything else | `any` |
+| `security/`, `user/`, `account/`, `exceptions/`, `errors/`, `search/`, top-level `*pagelayout.html.twig` (whole pages Ibexa renders directly: login, registration, passwords, error pages) | `page` (extends the pagelayout; names with a `/mail/` segment stay `any`) |
+| anything else (partials) | `any` |
 
 `_item.html.twig` is a shared partial of these. Names under `_fallback/` itself are never rewritten: a missing fallback is a real error. The loader logs `helse.fallback` once per template on the `helse` channel and can be disabled with `ibexa.design_helse.fallback_enabled: false`.
 

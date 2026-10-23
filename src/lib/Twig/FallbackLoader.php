@@ -51,7 +51,22 @@ final class FallbackLoader implements LoaderInterface
         'swiper' => 'card',
         'blocks' => 'block',
         'layouts' => 'layout',
+        // Whole pages that Ibexa core, ibexa/user, prototype-base and storefront render directly from a controller
+        // or a siteaccess setting (login, registration, password forms, error pages, search): the partial `any`
+        // note would be the entire response, without doctype, styles or navigation.
+        'security' => 'page',
+        'user' => 'page',
+        'account' => 'page',
+        'exceptions' => 'page',
+        'errors' => 'page',
+        'search' => 'page',
     ];
+
+    /** Top-level page layouts other than Helse's own (Creamy's `security_pagelayout.html.twig`): children extend them. */
+    private const string PAGE_LAYOUT_PATTERN = '#^[a-z0-9_]*pagelayout\.html\.twig$#';
+
+    /** E-mail bodies may sit under a page prefix (`user/…/mail/…`); they must never get the site chrome. */
+    private const string MAIL_SEGMENT = '/mail/';
 
     /**
      * Rich text custom tag and custom style templates get the already-rendered inner text as `content`; the generic
@@ -117,7 +132,13 @@ final class FallbackLoader implements LoaderInterface
             }
         }
 
-        return self::MAP[$directory] ?? self::DEFAULT_FALLBACK;
+        if ($directory === '' && preg_match(self::PAGE_LAYOUT_PATTERN, $path) === 1) {
+            return 'page';
+        }
+
+        $fallback = self::MAP[$directory] ?? self::DEFAULT_FALLBACK;
+
+        return $fallback === 'page' && str_contains($path, self::MAIL_SEGMENT) ? self::DEFAULT_FALLBACK : $fallback;
     }
 
     private function resolveOrFail(string $name): string

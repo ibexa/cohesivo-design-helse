@@ -67,6 +67,17 @@ final class FallbackLoaderTest extends TestCase
         yield 'layouts' => ['@ibexadesign/layouts/left_sidebar.html.twig', 'layout'];
         yield 'richtext custom style' => ['@ibexadesign/field_type/ibexa_richtext/custom_styles/lead.html.twig', 'richtext'];
         yield 'richtext custom tag' => ['@ibexadesign/fields/ibexa_richtext/custom_tags/factbox.html.twig', 'richtext'];
+        // Pages Ibexa renders directly (login, registration, password, error pages): they need the whole chrome.
+        yield 'security page' => ['@ibexadesign/security/register.html.twig', 'page'];
+        yield 'security layout' => ['@ibexadesign/security/_security_layout.html.twig', 'page'];
+        yield 'user page' => ['@ibexadesign/user/forgot_password/index.html.twig', 'page'];
+        yield 'account page' => ['@ibexadesign/account/login/index.html.twig', 'page'];
+        yield 'exception page' => ['@ibexadesign/exceptions/404.html.twig', 'page'];
+        yield 'error page' => ['@ibexadesign/errors/500.html.twig', 'page'];
+        yield 'search page' => ['@ibexadesign/search/index.html.twig', 'page'];
+        yield 'other page layout' => ['@ibexadesign/security_pagelayout.html.twig', 'page'];
+        // An e-mail body must not get the site chrome.
+        yield 'mail under a page prefix' => ['@ibexadesign/user/forgot_password/mail/forgot_user_password.html.twig', 'any'];
         yield 'other field type' => ['@ibexadesign/field_type/ibexa_string/x.html.twig', 'any'];
         yield 'other dir' => ['@ibexadesign/zone/zone.html.twig', 'any'];
         yield 'top level' => ['@ibexadesign/missing.html.twig', 'any'];
@@ -156,6 +167,13 @@ final class FallbackLoaderTest extends TestCase
 
         self::assertStringContainsString('data-fallback-template="@ibexadesign/zone/zone.html.twig"', $html);
         self::assertStringContainsString('fallback.any', $html);
+    }
+
+    public function testRenderedPageFallbackExtendsThePagelayout(): void
+    {
+        $source = $this->fallbackLoader()->getSourceContext('@ibexadesign/security/register.html.twig');
+
+        self::assertStringContainsString("{% extends '@ibexadesign/pagelayout.html.twig' %}", $source->getCode());
     }
 
     public function testCanBeDisabledAtRuntime(): void
