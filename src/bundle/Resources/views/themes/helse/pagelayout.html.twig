@@ -23,15 +23,17 @@
 
     {% block header_scripts_custom %}{% endblock %}
 </head>
-<body class="page-transition">
+<body>
 {% include '@ibexadesign/layout/skip_link.html.twig' %}
 
 {% block navigation %}
     {% include '@ibexadesign/layout/header.html.twig' %}
 {% endblock %}
 
-{# tabindex="-1": the skip link can move focus here without adding <main> to the Tab order. #}
-<main id="main" tabindex="-1" class="main">
+{# tabindex="-1": the skip link can move focus here without adding <main> to the Tab order.
+   .page-transition sits here, not on <body>: its transform animation would make <body> the containing block
+   for the position:fixed mobile backdrop and panel. Headless also animates page content only. #}
+<main id="main" tabindex="-1" class="main page-transition">
 {% block content_header %}{% endblock %}
 {% block content %}
     {% block breadcrumbs %}{% endblock %}

@@ -1,5 +1,6 @@
 {# Desktop top level. Rendered by MenuController with `menuItems.topMenu` (Locations). Each item fetches its
-   children through a second sub-request; an empty result means no dropdown and no chevron. #}
+   children through a second sub-request; an empty result means no dropdown and no chevron.
+   No aria-haspopup: these are plain links revealing a link list on hover/focus, not an ARIA menu. #}
 {% if menuItems.topMenu is defined %}
 <ul class="site-nav__list">
     {% for menuItem in menuItems.topMenu %}
@@ -13,7 +14,7 @@
             'useContentTreeRootLocationIdAsParentLocationId': false
         }))|trim %}
         <li class="site-nav__item{{ submenu is not empty ? ' site-nav__item--has-children' }}">
-            <a class="site-nav__link" href="{{ ibexa_path(menuItem) }}"{% if submenu is not empty %} aria-haspopup="true"{% endif %}>
+            <a class="site-nav__link" href="{{ ibexa_path(menuItem) }}">
                 {{ ibexa_content_name(menuItem.contentInfo) }}
                 {% if submenu is not empty %}
                     {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'site-nav__chevron'} only %}

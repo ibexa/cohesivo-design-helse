@@ -93,9 +93,13 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('<html lang="de-DE">', $html);
     }
 
-    public function testBodyHasPageTransition(): void
+    public function testPageTransitionAnimatesMainNotBody(): void
     {
-        self::assertMatchesRegularExpression('#<body class="page-transition">#', $this->renderChild(''));
+        $html = $this->renderChild('');
+
+        // A transform animation on <body> would make it the containing block for the fixed mobile panel.
+        self::assertMatchesRegularExpression('#<body>#', $html);
+        self::assertMatchesRegularExpression('#<main id="main"[^>]*class="main page-transition"#', $html);
     }
 
     public function testMetaUsesProjectInformation(): void

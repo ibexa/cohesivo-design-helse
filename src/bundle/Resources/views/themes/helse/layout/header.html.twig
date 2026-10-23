@@ -8,6 +8,8 @@
      X-User-Context-Hash), driven by the `base_menu.*` settings, so editors manage navigation in the tree.
    Trade-off kept from headless: no Escape-to-close without JS. #}
 {% trans_default_domain 'helse' %}
+{# Rendered once, used in the bar (desktop) and in the slide-over footer (mobile). #}
+{% set language_switcher = prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'})|default('')|trim %}
 {% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
 <header class="site-header">
     <div class="container site-header__bar">
@@ -39,12 +41,11 @@
                 {% include '@ibexadesign/components/icon.html.twig' with {name: 'search'} only %}
             </a>
 
-            {# Extension point for optional features (search overlay, saved list, cart). Empty in the base theme. #}
-            {% block header_actions %}{% endblock %}
+            {% include '@ibexadesign/layout/header_actions.html.twig' %}
 
-            <div class="site-header__language">
-                {{ prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'}) }}
-            </div>
+            {% if language_switcher is not empty %}
+                <div class="site-header__language">{{ language_switcher|raw }}</div>
+            {% endif %}
 
             <div class="site-header__toggle">
                 <input type="checkbox" id="mobile-nav-toggle" class="sr-only">
@@ -78,7 +79,8 @@
         })) }}
     </nav>
 
-    <div class="mobile-nav__foot">
-        {{ prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'}) }}
-    </div>
+    {# A single-language install renders no switcher, so no empty bordered footer either. #}
+    {% if language_switcher is not empty %}
+        <div class="mobile-nav__foot">{{ language_switcher|raw }}</div>
+    {% endif %}
 </div>

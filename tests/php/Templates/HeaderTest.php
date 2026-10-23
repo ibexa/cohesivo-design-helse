@@ -49,12 +49,13 @@ final class HeaderTest extends TemplateTestCase
         ], ['render' => $this->menuRenderer([10 => [self::location(20, 'Our team', 3)]], $calls)]);
 
         self::assertMatchesRegularExpression(
-            '#<li class="site-nav__item site-nav__item--has-children">\s*<a [^>]*href="/location/10"[^>]*aria-haspopup="true"#',
+            '#<li class="site-nav__item site-nav__item--has-children">\s*<a [^>]*href="/location/10".*?</a>\s*'
+            . '<div class="site-nav__dropdown">\s*<a class="site-nav__dropdown-link" href="/location/20">Our team</a>\s*</div>\s*</li>#s',
             $html
         );
-        self::assertStringContainsString('Our team', $html);
         self::assertMatchesRegularExpression('#<li class="site-nav__item">\s*<a [^>]*href="/location/11"#', $html);
-        self::assertSame(1, substr_count($html, 'aria-haspopup'));
+        self::assertSame(1, substr_count($html, 'site-nav__dropdown"'));
+        self::assertStringNotContainsString('aria-haspopup', $html);
 
         self::assertSame(self::MENU_CONTROLLER, $calls[0]['controller']);
         self::assertSame('@ibexadesign/navigation/sub.html.twig', $calls[0]['params']['template']);
@@ -122,13 +123,40 @@ final class HeaderTest extends TemplateTestCase
         self::assertStringContainsString('theme-toggle', $html);
     }
 
-    public function testHeaderActionsBlockIsOverridable(): void
+    public function testHeaderActionsPartialIsOverridableByPath(): void
     {
-        $html = $this->render('child.html.twig', [], [], [
-            'child.html.twig' => "{% extends '@ibexadesign/layout/header.html.twig' %}{% block header_actions %}CART-SLOT{% endblock %}",
+        self::assertSame('', trim($this->render('@ibexadesign/layout/header_actions.html.twig')));
+
+        $html = $this->render('@ibexadesign/layout/header.html.twig', [], [], [
+            '@ibexadesign/layout/header_actions.html.twig' => '<a class="cart-slot">CART-SLOT</a>',
         ]);
 
-        self::assertStringContainsString('CART-SLOT', $html);
+        self::assertMatchesRegularExpression('#aria-label="search.link".*CART-SLOT.*id="mobile-nav-toggle"#s', $html);
+    }
+
+    public function testSingleSiteaccessRendersNoLanguageWrappers(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig', [], [
+            'prototype_language_switch' => fn (array $o): string => $this->render($o['template'], ['siteAccessList' => [
+                ['name' => 'en', 'uri' => '/en/', 'active' => true],
+            ]]),
+        ]);
+
+        self::assertStringNotContainsString('mobile-nav__foot', $html);
+        self::assertStringNotContainsString('site-header__language', $html);
+    }
+
+    public function testTwoSiteaccessesRenderSwitcherInBarAndPanelFooter(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig', [], [
+            'prototype_language_switch' => fn (array $o): string => $this->render($o['template'], ['siteAccessList' => [
+                ['name' => 'en', 'uri' => '/en/', 'active' => true],
+                ['name' => 'fr', 'uri' => '/fr/', 'active' => false],
+            ]]),
+        ]);
+
+        self::assertMatchesRegularExpression('#<div class="site-header__language">\s*<nav aria-label="nav.language"#', $html);
+        self::assertMatchesRegularExpression('#<div class="mobile-nav__foot">\s*<nav aria-label="nav.language"#', $html);
     }
 
     public function testHeaderDelegatesLanguageSwitcherToPrototypeBase(): void
@@ -142,7 +170,7 @@ final class HeaderTest extends TemplateTestCase
             },
         ]);
 
-        self::assertCount(2, $options);
+        self::assertCount(1, $options);
         self::assertSame('@ibexadesign/parts/language_switcher.html.twig', $options[0]['template']);
     }
 
