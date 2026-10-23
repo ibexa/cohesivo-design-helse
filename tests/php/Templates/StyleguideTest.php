@@ -96,6 +96,25 @@ final class StyleguideTest extends TemplateTestCase
         self::assertStringContainsString('name="robots" content="noindex, nofollow"', $html);
     }
 
+    public function testCardsSectionShowsEveryVariant(): void
+    {
+        $html = $this->render_page();
+
+        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-cards">(.*?)</section>#s', $html, $section));
+        self::assertStringContainsString('id="sg-cards"', $section[1]);
+        self::assertGreaterThanOrEqual(3, preg_match_all('#<article class="card[ "]#', $section[1]));
+        self::assertMatchesRegularExpression('#<article class="card card--accent-\w+#', $section[1]);
+        self::assertStringContainsString('card--wide', $section[1]);
+        self::assertStringContainsString('card--rail', $section[1]);
+        self::assertStringContainsString('card__avatar', $section[1]);
+        self::assertStringContainsString('class="listing-grid', $section[1]);
+        self::assertStringContainsString('class="section-heading"', $section[1]);
+        self::assertStringContainsString('class="empty-state"', $section[1]);
+        self::assertStringContainsString('class="meta-row', $section[1]);
+        // The styleguide has no content to show: every card carries the image placeholder, never a photo.
+        self::assertStringNotContainsString('<img', $section[1]);
+    }
+
     public function testNoHexColourIsWrittenInTheTemplate(): void
     {
         $source = (string)file_get_contents(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/styleguide/index.html.twig');
@@ -109,7 +128,7 @@ final class StyleguideTest extends TemplateTestCase
         $response = (new StyleguideController($twig))();
 
         self::assertSame(200, $response->getStatusCode());
-        self::assertSame('3-24', $response->getContent());
+        self::assertSame('3-26', $response->getContent());
     }
 
     /** Names appear as `<code>` produced from data; other markup around them is irrelevant here. */

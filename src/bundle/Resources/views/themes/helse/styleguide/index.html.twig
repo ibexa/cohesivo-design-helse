@@ -213,6 +213,33 @@
             {% include '@ibexadesign/_fallback/card.html.twig' only %}
         </div>
     </section>
+
+    {# ---- Cards and listing parts: no content here, so every media slot shows the placeholder ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-cards">
+        {{ sg.heading('sg-cards', 'styleguide.cards.title'|trans, 'styleguide.cards.intro'|trans) }}
+        {% set sample_meta = ['2026-01-15'|format_date('long'), 'editorial.minRead'|trans({'%minutes%': 4})] %}
+        {% set sample_tags = ['styleguide.cards.tag_cardiology'|trans, 'styleguide.cards.tag_prevention'|trans, 'styleguide.cards.tag_nutrition'|trans, 'styleguide.cards.tag_research'|trans] %}
+        {% set article_card = {href: '#sg-cards', eyebrow: 'eyebrow.article'|trans, icon: 'article', title: 'styleguide.cards.sample_title'|trans, snippet: 'styleguide.cards.sample_snippet'|trans, meta: sample_meta, tags: sample_tags} %}
+        {% set grid_cards = [] %}
+        {% for card in [
+            article_card,
+            {href: '#sg-cards', eyebrow: 'eyebrow.news'|trans, icon: 'news', accent: 'accent', title: 'styleguide.cards.sample_news'|trans, snippet: 'styleguide.cards.sample_snippet'|trans, meta: sample_meta|slice(0, 1)},
+            {href: '#sg-cards', eyebrow: 'eyebrow.team'|trans, icon: 'person', avatar: {content: null, field: null}, title: 'styleguide.cards.sample_person'|trans, meta: ['styleguide.cards.sample_role'|trans], footer_cta: 'card.viewProfile'|trans},
+        ] %}
+            {% set grid_cards = grid_cards|merge([include('@ibexadesign/components/card.html.twig', card, false)]) %}
+        {% endfor %}
+        {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'eyebrow.explore'|trans, heading: 'heading.inThisSection'|trans} only %}
+        {% include '@ibexadesign/components/listing_grid.html.twig' with {items: grid_cards, reveal: false} only %}
+        <div class="styleguide__stack styleguide__cards">
+            {% include '@ibexadesign/components/card.html.twig' with article_card|merge({variant: 'wide'}) only %}
+            <div class="styleguide__rail">
+                {% include '@ibexadesign/components/card.html.twig' with article_card|merge({variant: 'rail', eyebrow: 'eyebrow.news'|trans, icon: 'news', accent: 'ink'}) only %}
+                {% include '@ibexadesign/components/card.html.twig' with {href: '#sg-cards', variant: 'rail', eyebrow: 'eyebrow.team'|trans, icon: 'person', avatar: {content: null, field: null}, title: 'styleguide.cards.sample_person'|trans, meta: ['styleguide.cards.sample_role'|trans], footer_cta: 'card.viewProfile'|trans} only %}
+            </div>
+            {% include '@ibexadesign/components/meta_row.html.twig' with {items: sample_meta} only %}
+            {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'empty.section'|trans} only %}
+        </div>
+    </section>
 </div>
 {% endblock %}
 

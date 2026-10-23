@@ -18,7 +18,7 @@ final class IconAndLogoTest extends TemplateTestCase
     private const NAMES = [
         'search', 'chevron-down', 'chevron-right', 'menu', 'close', 'sun', 'moon', 'bookmark',
         'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail',
-        'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download',
+        'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder',
     ];
 
     public function testEveryIconRendersA24Svg(): void

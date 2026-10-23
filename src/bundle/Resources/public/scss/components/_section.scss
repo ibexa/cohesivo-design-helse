@@ -1,0 +1,96 @@
+// Section heading and listing empty state, ported from headless `components/ui/Heading.tsx` (with
+// the listing header row of FolderView) and `ListingEmptyState` (components/views/listingShared.tsx).
+//
+// Headless paints both eyebrows and the empty-state glyph with the raw `--accent-700`. They use
+// `--accent-on-tint` here, which is that same shade in light mode and a readable light shade in dark
+// mode, where the raw shade fails contrast on the dark surfaces.
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.section-heading__titles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.section-heading__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.section-heading__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    text-wrap: balance;
+
+    &--1 {
+        font-size: var(--text-h1);
+        line-height: var(--leading-h1);
+        letter-spacing: var(--tracking-h1);
+    }
+
+    &--2 {
+        font-size: var(--text-h2);
+        line-height: var(--leading-h2);
+        letter-spacing: var(--tracking-h2);
+    }
+
+    &--3 {
+        font-size: var(--text-h3);
+        line-height: var(--leading-h3);
+    }
+}
+
+.section-heading__count {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.empty-state {
+    padding: var(--space-16) var(--space-8);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    text-align: center;
+}
+
+.empty-state__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    margin-inline: auto;
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent-500) 12%, transparent);
+    color: var(--accent-on-tint);
+}
+
+.empty-state__heading {
+    margin-top: var(--space-5);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.empty-state__body {
+    max-width: 28rem;
+    margin: var(--space-2) auto 0;
+    color: var(--muted-foreground);
+}

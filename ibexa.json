@@ -4,7 +4,8 @@
   "variables": [],
   "actions": {
     "copy-file": {
-      "src/bundle/Resources/config/dist/routes.yaml": "config/routes/prototype_design_helse.yaml"
+      "src/bundle/Resources/config/dist/routes.yaml": "config/routes/prototype_design_helse.yaml",
+      "src/bundle/Resources/config/dist/design_helse.yaml": "config/packages/prototype_design_helse.yaml"
     }
   }
 }

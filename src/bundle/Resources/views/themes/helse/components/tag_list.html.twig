@@ -1,0 +1,16 @@
+{# Display-only chip row for taxonomy tag names, after headless TagList + Tag. Params: tags (labels), max (cap,
+   default none: full views show every tag), class. With a cap, the rest is summed up in a "+N" chip so a heavily
+   tagged item stays secondary on a card. Renders nothing for an empty list, so callers never print an empty row. #}
+{% set labels = tags|default([]) %}
+{% if labels is not empty %}
+    {% set shown = max|default(null) is not null ? labels|slice(0, max) : labels %}
+    {% set overflow = labels|length - shown|length %}
+    <ul class="tag-list{{ class|default(null) ? ' ' ~ class }}">
+        {% for label in shown %}
+            <li><span class="tag"><span class="tag__dot" aria-hidden="true"></span>{{ label }}</span></li>
+        {% endfor %}
+        {% if overflow > 0 %}
+            <li><span class="tag-list__more">+{{ overflow }}</span></li>
+        {% endif %}
+    </ul>
+{% endif %}

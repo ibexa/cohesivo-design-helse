@@ -1,0 +1,12 @@
+{# The 1/2/3-column listing grid (headless ListingGrid). Params: items (rendered HTML, e.g. card views), columns
+   (2 or 3, default 3), reveal (default true). Each item reveals on scroll with a stagger capped at six steps, so
+   a long listing does not keep its last row waiting for a second. #}
+{% set entries = items|default([]) %}
+{% if entries is not empty %}
+    {% set animate = reveal ?? true %}
+    <div class="listing-grid listing-grid--cols-{{ columns|default(3) }}">
+        {% for entry in entries %}
+            <div class="listing-grid__item{{ animate ? ' reveal' }}"{% if animate %} style="--reveal-delay: {{ min(loop.index0, 6) * 60 }}ms"{% endif %}>{{ entry|raw }}</div>
+        {% endfor %}
+    </div>
+{% endif %}

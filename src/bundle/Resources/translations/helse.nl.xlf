@@ -378,6 +378,106 @@
         <source>styleguide.fallback.intro</source>
         <target>Wordt getoond voor inhoud waarvoor nog geen eigen sjabloon bestaat.</target>
       </trans-unit>
+      <trans-unit id="pagination.label" resname="pagination.label">
+        <source>pagination.label</source>
+        <target>Paginering</target>
+      </trans-unit>
+      <trans-unit id="pagination.previous" resname="pagination.previous">
+        <source>pagination.previous</source>
+        <target>Vorige</target>
+      </trans-unit>
+      <trans-unit id="pagination.next" resname="pagination.next">
+        <source>pagination.next</source>
+        <target>Volgende</target>
+      </trans-unit>
+      <trans-unit id="pagination.page" resname="pagination.page">
+        <source>pagination.page</source>
+        <target>Pagina %page%</target>
+      </trans-unit>
+      <trans-unit id="pagination.ofTotal" resname="pagination.ofTotal">
+        <source>pagination.ofTotal</source>
+        <target>van %total%</target>
+      </trans-unit>
+      <trans-unit id="listing.emptyHeading" resname="listing.emptyHeading">
+        <source>listing.emptyHeading</source>
+        <target>Hier staat nog niets</target>
+      </trans-unit>
+      <trans-unit id="editorial.minRead" resname="editorial.minRead">
+        <source>editorial.minRead</source>
+        <target>%minutes% min. leestijd</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.article" resname="eyebrow.article">
+        <source>eyebrow.article</source>
+        <target>Artikel</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.news" resname="eyebrow.news">
+        <source>eyebrow.news</source>
+        <target>Nieuws</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.team" resname="eyebrow.team">
+        <source>eyebrow.team</source>
+        <target>Team</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.explore" resname="eyebrow.explore">
+        <source>eyebrow.explore</source>
+        <target>Ontdekken</target>
+      </trans-unit>
+      <trans-unit id="heading.inThisSection" resname="heading.inThisSection">
+        <source>heading.inThisSection</source>
+        <target>In deze sectie</target>
+      </trans-unit>
+      <trans-unit id="empty.section" resname="empty.section">
+        <source>empty.section</source>
+        <target>Deze sectie heeft nog geen gepubliceerde inhoud. Kom snel terug.</target>
+      </trans-unit>
+      <trans-unit id="card.viewProfile" resname="card.viewProfile">
+        <source>card.viewProfile</source>
+        <target>Bekijk profiel</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
+        <source>styleguide.cards.title</source>
+        <target>Kaarten</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.intro" resname="styleguide.cards.intro">
+        <source>styleguide.cards.intro</source>
+        <target>Eén kaartsjabloon voor elk inhoudstype: standaard in rasters, breed in uitgelichte lijsten, compact in dichte stapels. Zonder afbeelding toont het mediavlak een tijdelijke afbeelding.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_title" resname="styleguide.cards.sample_title">
+        <source>styleguide.cards.sample_title</source>
+        <target>Vijf gewoonten voor een gezonder hart</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_snippet" resname="styleguide.cards.sample_snippet">
+        <source>styleguide.cards.sample_snippet</source>
+        <target>Kleine dagelijkse veranderingen die je bloeddruk verlagen en je hart jarenlang sterk houden.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_news" resname="styleguide.cards.sample_news">
+        <source>styleguide.cards.sample_news</source>
+        <target>Nieuw screeningsprogramma voor vroege diagnose</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_person" resname="styleguide.cards.sample_person">
+        <source>styleguide.cards.sample_person</source>
+        <target>Maria Lind</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_role" resname="styleguide.cards.sample_role">
+        <source>styleguide.cards.sample_role</source>
+        <target>Hoofd onderzoek</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_cardiology" resname="styleguide.cards.tag_cardiology">
+        <source>styleguide.cards.tag_cardiology</source>
+        <target>Cardiologie</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_prevention" resname="styleguide.cards.tag_prevention">
+        <source>styleguide.cards.tag_prevention</source>
+        <target>Preventie</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_nutrition" resname="styleguide.cards.tag_nutrition">
+        <source>styleguide.cards.tag_nutrition</source>
+        <target>Voeding</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_research" resname="styleguide.cards.tag_research">
+        <source>styleguide.cards.tag_research</source>
+        <target>Onderzoek</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

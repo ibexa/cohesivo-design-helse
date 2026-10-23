@@ -378,6 +378,106 @@
         <source>styleguide.fallback.intro</source>
         <target>Vises for innhold som ennå ikke har en egen mal.</target>
       </trans-unit>
+      <trans-unit id="pagination.label" resname="pagination.label">
+        <source>pagination.label</source>
+        <target>Paginering</target>
+      </trans-unit>
+      <trans-unit id="pagination.previous" resname="pagination.previous">
+        <source>pagination.previous</source>
+        <target>Forrige</target>
+      </trans-unit>
+      <trans-unit id="pagination.next" resname="pagination.next">
+        <source>pagination.next</source>
+        <target>Neste</target>
+      </trans-unit>
+      <trans-unit id="pagination.page" resname="pagination.page">
+        <source>pagination.page</source>
+        <target>Side %page%</target>
+      </trans-unit>
+      <trans-unit id="pagination.ofTotal" resname="pagination.ofTotal">
+        <source>pagination.ofTotal</source>
+        <target>av %total%</target>
+      </trans-unit>
+      <trans-unit id="listing.emptyHeading" resname="listing.emptyHeading">
+        <source>listing.emptyHeading</source>
+        <target>Her er ingenting ennå</target>
+      </trans-unit>
+      <trans-unit id="editorial.minRead" resname="editorial.minRead">
+        <source>editorial.minRead</source>
+        <target>%minutes% min lesetid</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.article" resname="eyebrow.article">
+        <source>eyebrow.article</source>
+        <target>Artikkel</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.news" resname="eyebrow.news">
+        <source>eyebrow.news</source>
+        <target>Nyheter</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.team" resname="eyebrow.team">
+        <source>eyebrow.team</source>
+        <target>Team</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.explore" resname="eyebrow.explore">
+        <source>eyebrow.explore</source>
+        <target>Utforsk</target>
+      </trans-unit>
+      <trans-unit id="heading.inThisSection" resname="heading.inThisSection">
+        <source>heading.inThisSection</source>
+        <target>I denne seksjonen</target>
+      </trans-unit>
+      <trans-unit id="empty.section" resname="empty.section">
+        <source>empty.section</source>
+        <target>Denne seksjonen har ikke publisert innhold ennå. Kom tilbake snart.</target>
+      </trans-unit>
+      <trans-unit id="card.viewProfile" resname="card.viewProfile">
+        <source>card.viewProfile</source>
+        <target>Se profil</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
+        <source>styleguide.cards.title</source>
+        <target>Kort</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.intro" resname="styleguide.cards.intro">
+        <source>styleguide.cards.intro</source>
+        <target>Én kortmal for alle innholdstyper: standard i rutenett, bred i fremhevede lister, kompakt i tette stabler. Uten bilde viser bildefeltet en plassholder.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_title" resname="styleguide.cards.sample_title">
+        <source>styleguide.cards.sample_title</source>
+        <target>Fem vaner for et sunnere hjerte</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_snippet" resname="styleguide.cards.sample_snippet">
+        <source>styleguide.cards.sample_snippet</source>
+        <target>Små daglige endringer som senker blodtrykket og holder hjertet ditt sterkt i mange år.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_news" resname="styleguide.cards.sample_news">
+        <source>styleguide.cards.sample_news</source>
+        <target>Nytt screeningprogram for tidlig diagnose</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_person" resname="styleguide.cards.sample_person">
+        <source>styleguide.cards.sample_person</source>
+        <target>Maria Lind</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_role" resname="styleguide.cards.sample_role">
+        <source>styleguide.cards.sample_role</source>
+        <target>Forskningssjef</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_cardiology" resname="styleguide.cards.tag_cardiology">
+        <source>styleguide.cards.tag_cardiology</source>
+        <target>Kardiologi</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_prevention" resname="styleguide.cards.tag_prevention">
+        <source>styleguide.cards.tag_prevention</source>
+        <target>Forebygging</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_nutrition" resname="styleguide.cards.tag_nutrition">
+        <source>styleguide.cards.tag_nutrition</source>
+        <target>Ernæring</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_research" resname="styleguide.cards.tag_research">
+        <source>styleguide.cards.tag_research</source>
+        <target>Forskning</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

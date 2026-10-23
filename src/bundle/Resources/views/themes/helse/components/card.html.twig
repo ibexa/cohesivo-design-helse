@@ -1,0 +1,67 @@
+{# Card shell, the port of headless components/cards/CardShell.tsx: media (or a round avatar), eyebrow, title,
+   snippet, tags, meta and an optional footer call-to-action. Every content-type card view fills it.
+   Params (texts are already translated strings):
+    - href: target of the card (no link when empty); title (an <h3>); eyebrow;
+    - accent: brand | accent | ink (default brand), the eyebrow and avatar ring colour;
+    - variant: default (vertical, grid) | wide (horizontal, featured list) | rail (dense stack beside a lead);
+    - image / avatar: {content, field} or null. avatar is the round person treatment and wins over image; with
+      neither, the media slot shows the placeholder glyph;
+    - icon: eyebrow glyph name (components/icon) or null;
+    - snippet (not on rail, which must stay short); meta: list of strings, joined by " · ";
+    - footer_cta: label of a non-interactive pill (the card is already the link);
+    - tags: labels, capped at 3 (2 on rail); hover_lift (default true): the card owns its hover shadow.
+   The whole card is one link: the title's <a>, stretched over the card in CSS, so the accessible name is the title
+   and there is never a nested interactive element. #}
+{% set kind = variant|default('default') %}
+{% set is_rail = kind == 'rail' %}
+{% set tone = accent|default('brand') %}
+{% set picture = image|default(null) %}
+{% set face = avatar|default(null) %}
+{% set link = href|default(null) %}
+{% set lines = meta|default([])|filter(line => line is not null and line|trim != '') %}
+{% set cta = footer_cta|default(null) %}
+{% set modifiers = [
+    kind != 'default' ? 'card--' ~ kind : null,
+    'card--accent-' ~ tone,
+    (hover_lift ?? true) ? 'card--lift' : null,
+]|filter(m => m) %}
+<article class="card {{ modifiers|join(' ') }}">
+    {% if face %}
+        <div class="card__avatar card__avatar--{{ tone }}">
+            {% include '@ibexadesign/components/image.html.twig' with {content: face.content|default(null), field: face.field|default(null), alias: 'helse_thumb', class: 'card__image', sizes: '6rem'} only %}
+        </div>
+    {% else %}
+        <div class="card__media">
+            {% include '@ibexadesign/components/image.html.twig' with {content: picture ? picture.content|default(null) : null, field: picture ? picture.field|default(null) : null, alias: 'helse_card', class: 'card__image', sizes: is_rail ? '12rem' : '(min-width: 64rem) 24rem, 100vw'} only %}
+        </div>
+    {% endif %}
+    <div class="card__body">
+        {% if eyebrow|default(null) %}
+            <span class="card__eyebrow card__eyebrow--{{ tone }}">
+                {%- if icon|default(null) %}<span class="card__eyebrow-icon">{% include '@ibexadesign/components/icon.html.twig' with {name: icon} only %}</span>{% endif %}
+                {{ eyebrow }}
+            </span>
+        {% endif %}
+        <h3 class="card__title">{% if link %}<a class="card__link" href="{{ link }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h3>
+        {% if not is_rail and snippet|default(null) %}
+            <p class="card__snippet">{{ snippet }}</p>
+        {% endif %}
+        {% include '@ibexadesign/components/tag_list.html.twig' with {tags: tags|default([]), max: is_rail ? 2 : 3, class: 'card__tags'} only %}
+        {% if is_rail %}
+            {# One footer line on a rail card: the meta and the call-to-action share it instead of stacking. #}
+            {% if lines is not empty or cta %}
+                <div class="card__footer-line">
+                    <span class="card__meta">{{ lines|join(' · ') }}</span>
+                    {% if cta %}<span class="card-cta card-cta--sm">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>{% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            {% if lines is not empty %}
+                <div class="card__meta">{{ lines|join(' · ') }}</div>
+            {% endif %}
+            {% if cta %}
+                <div class="card__footer{{ lines is empty ? ' card__footer--alone' }}"><span class="card-cta">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span></div>
+            {% endif %}
+        {% endif %}
+    </div>
+</article>

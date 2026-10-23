@@ -378,6 +378,106 @@
         <source>styleguide.fallback.intro</source>
         <target>Mostrata per i contenuti che non hanno ancora un template dedicato.</target>
       </trans-unit>
+      <trans-unit id="pagination.label" resname="pagination.label">
+        <source>pagination.label</source>
+        <target>Paginazione</target>
+      </trans-unit>
+      <trans-unit id="pagination.previous" resname="pagination.previous">
+        <source>pagination.previous</source>
+        <target>Precedente</target>
+      </trans-unit>
+      <trans-unit id="pagination.next" resname="pagination.next">
+        <source>pagination.next</source>
+        <target>Successiva</target>
+      </trans-unit>
+      <trans-unit id="pagination.page" resname="pagination.page">
+        <source>pagination.page</source>
+        <target>Pagina %page%</target>
+      </trans-unit>
+      <trans-unit id="pagination.ofTotal" resname="pagination.ofTotal">
+        <source>pagination.ofTotal</source>
+        <target>di %total%</target>
+      </trans-unit>
+      <trans-unit id="listing.emptyHeading" resname="listing.emptyHeading">
+        <source>listing.emptyHeading</source>
+        <target>Non c'è ancora nulla qui</target>
+      </trans-unit>
+      <trans-unit id="editorial.minRead" resname="editorial.minRead">
+        <source>editorial.minRead</source>
+        <target>%minutes% min di lettura</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.article" resname="eyebrow.article">
+        <source>eyebrow.article</source>
+        <target>Articolo</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.news" resname="eyebrow.news">
+        <source>eyebrow.news</source>
+        <target>Notizie</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.team" resname="eyebrow.team">
+        <source>eyebrow.team</source>
+        <target>Team</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.explore" resname="eyebrow.explore">
+        <source>eyebrow.explore</source>
+        <target>Esplora</target>
+      </trans-unit>
+      <trans-unit id="heading.inThisSection" resname="heading.inThisSection">
+        <source>heading.inThisSection</source>
+        <target>In questa sezione</target>
+      </trans-unit>
+      <trans-unit id="empty.section" resname="empty.section">
+        <source>empty.section</source>
+        <target>Questa sezione non ha ancora contenuti pubblicati. Torna presto a trovarci.</target>
+      </trans-unit>
+      <trans-unit id="card.viewProfile" resname="card.viewProfile">
+        <source>card.viewProfile</source>
+        <target>Vedi profilo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
+        <source>styleguide.cards.title</source>
+        <target>Schede</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.intro" resname="styleguide.cards.intro">
+        <source>styleguide.cards.intro</source>
+        <target>Un unico modello di scheda per ogni tipo di contenuto: standard nelle griglie, larga negli elenchi in evidenza, compatta nelle colonne dense. Senza immagine, l'area media mostra un segnaposto.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_title" resname="styleguide.cards.sample_title">
+        <source>styleguide.cards.sample_title</source>
+        <target>Cinque abitudini per un cuore più sano</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_snippet" resname="styleguide.cards.sample_snippet">
+        <source>styleguide.cards.sample_snippet</source>
+        <target>Piccoli cambiamenti quotidiani che abbassano la pressione e mantengono il cuore forte per anni.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_news" resname="styleguide.cards.sample_news">
+        <source>styleguide.cards.sample_news</source>
+        <target>Nuovo programma di screening per la diagnosi precoce</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_person" resname="styleguide.cards.sample_person">
+        <source>styleguide.cards.sample_person</source>
+        <target>Maria Lind</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.sample_role" resname="styleguide.cards.sample_role">
+        <source>styleguide.cards.sample_role</source>
+        <target>Responsabile della ricerca</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_cardiology" resname="styleguide.cards.tag_cardiology">
+        <source>styleguide.cards.tag_cardiology</source>
+        <target>Cardiologia</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_prevention" resname="styleguide.cards.tag_prevention">
+        <source>styleguide.cards.tag_prevention</source>
+        <target>Prevenzione</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_nutrition" resname="styleguide.cards.tag_nutrition">
+        <source>styleguide.cards.tag_nutrition</source>
+        <target>Nutrizione</target>
+      </trans-unit>
+      <trans-unit id="styleguide.cards.tag_research" resname="styleguide.cards.tag_research">
+        <source>styleguide.cards.tag_research</source>
+        <target>Ricerca</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

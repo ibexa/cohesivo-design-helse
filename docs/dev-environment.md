@@ -60,6 +60,19 @@ php bin/console cache:clear --env=prod
 configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
 ```
 
+## Image variations and other shipped configuration
+
+`ibexa.json` also copies `src/bundle/Resources/config/dist/design_helse.yaml` to
+`config/packages/prototype_design_helse.yaml`: the `helse_card`, `helse_hero`, `helse_portrait` and `helse_thumb`
+image variations, scoped to `site_group`. Without Flex, copy it by hand (also after changing it):
+
+```bash
+cp <design-helse-dir>/src/bundle/Resources/config/dist/design_helse.yaml \
+   <ibexa-dir>/config/packages/prototype_design_helse.yaml
+php bin/console cache:clear --env=prod
+php bin/console debug:config ibexa --env=dev | grep helse_card   # the variation is listed
+```
+
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.
 
 ## End-to-end checks (Playwright)

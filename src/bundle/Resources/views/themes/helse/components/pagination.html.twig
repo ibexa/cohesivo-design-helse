@@ -1,0 +1,43 @@
+{# Previous / "Page X of Y" / next bar, after headless PaginationBar. Renders nothing when everything fits on one
+   page. Params:
+    - pager: a Pagerfanta;
+    - route_params: query parameters kept on every link (e.g. {'search[query]': query});
+    - page_param: name of the page parameter (default `page`; the search form uses `search[page]`).
+   Links go to the current path. Page 1 links carry no page parameter, so they point at the canonical URL. #}
+{% trans_default_domain 'helse' %}
+{% macro href(base, kept, param, page) %}
+    {%- set query = page > 1 ? kept|merge({(param): page}) : kept -%}
+    {{- base }}{% if query is not empty %}?{{ query|url_encode }}{% endif -%}
+{% endmacro %}
+{% import _self as pages %}
+{% if pager.nbPages > 1 %}
+    {% set base = app.request.baseUrl ~ app.request.pathInfo %}
+    {% set kept = route_params|default({}) %}
+    {% set param = page_param|default('page') %}
+    {% set next_arrow %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right'} only %}{% endset %}
+    {% set prev_arrow %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'pagination__arrow pagination__arrow--prev'} only %}{% endset %}
+    <nav class="pagination" aria-label="{{ 'pagination.label'|trans }}">
+        {% if pager.hasPreviousPage %}
+            <a class="pagination__link" href="{{ pages.href(base, kept, param, pager.previousPage) }}" rel="prev">
+                {{ prev_arrow }}{{ 'pagination.previous'|trans }}
+            </a>
+        {% else %}
+            <span class="pagination__link pagination__link--disabled" aria-disabled="true">
+                {{ prev_arrow }}{{ 'pagination.previous'|trans }}
+            </span>
+        {% endif %}
+        <p class="pagination__status">
+            {{ 'pagination.page'|trans({'%page%': pager.currentPage}) }}
+            <span class="pagination__total">{{ 'pagination.ofTotal'|trans({'%total%': pager.nbPages}) }}</span>
+        </p>
+        {% if pager.hasNextPage %}
+            <a class="pagination__link" href="{{ pages.href(base, kept, param, pager.nextPage) }}" rel="next">
+                {{ 'pagination.next'|trans }}{{ next_arrow }}
+            </a>
+        {% else %}
+            <span class="pagination__link pagination__link--disabled" aria-disabled="true">
+                {{ 'pagination.next'|trans }}{{ next_arrow }}
+            </span>
+        {% endif %}
+    </nav>
+{% endif %}

@@ -1,0 +1,45 @@
+// Tag chips, ported from headless `components/ui/Tag.tsx` and `TagList.tsx`: display-only pills
+// with an accent dot, and a muted "+N" counter when a card caps the list.
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+}
+
+// `bg-surface/70 backdrop-blur-sm`: chips stay legible over an image or a tinted band.
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    backdrop-filter: blur(8px);
+}
+
+.tag__dot {
+    flex-shrink: 0;
+    width: var(--space-1-5);
+    height: var(--space-1-5);
+    border-radius: var(--radius-full);
+    background-color: var(--accent-500);
+}
+
+.tag-list__more {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-full);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}

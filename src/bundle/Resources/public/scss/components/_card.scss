@@ -1,0 +1,401 @@
+// Card shell, ported from headless `components/cards/CardShell.tsx` and the `CardCta` pill
+// (`components/ui/CardCta.tsx`). Tailwind classes map to tokens one to one; the variants are
+// `.card--wide` / `.card--rail` and the eyebrow tint is `.card__eyebrow--{brand,accent,ink}`.
+//
+// Headless wraps the whole shell in a link. Here the title's `.card__link` is stretched over the card
+// with a pseudo-element instead, so the card has one accessible name (the title) and a hover anywhere
+// on it still reaches the link. `:hover` on the card stands in for Tailwind's `group-hover`.
+
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+    transition: all 200ms $_ease;
+
+    // Horizontal variants: the image column stretches to the text column's height.
+    &--wide,
+    &--rail {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    // A rail card sits in a vertical stack, not an equal-height grid row: with height: 100% each card of
+    // the stack would claim the whole column and be squeezed to a third of it.
+    &--rail {
+        height: auto;
+    }
+
+    // `hover_lift`: the card is its own hover target (headless `hoverLift`).
+    &--lift:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+// Covers the whole card, so the card is clickable everywhere but stays a single link.
+.card__link {
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+            border-radius: var(--radius-xl);
+        }
+    }
+}
+
+// ---- Media slot (full-bleed image) ----
+
+.card__media {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    .card:not(.card--wide, .card--rail) & {
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    // min-height is only a floor for a short text column; the height comes from the row's stretch.
+    // An explicit height: 100% would resolve against the row's indefinite height and collapse to the floor.
+    .card--wide & {
+        width: 38%;
+        min-height: 10rem;
+        border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+    }
+
+    .card--rail & {
+        width: 30%;
+        min-height: var(--space-28);
+        border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+    }
+}
+
+// object-fit crops the scaled-down variation to the slot (the helse_* variations never crop).
+.card__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card__media .card__image {
+    transition: transform 300ms $_ease;
+}
+
+.card:hover .card__media .card__image {
+    transform: scale(1.05);
+}
+
+// ---- Avatar slot (person cards) ----
+
+.card__avatar {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-20);
+    height: var(--space-20);
+    overflow: hidden;
+    border: 2px solid;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+    transition: border-color 200ms $_ease;
+
+    // A round avatar cannot sit flush to the card edge, so on the rail (no body padding around it)
+    // it insets itself.
+    .card--rail & {
+        width: var(--space-14);
+        height: var(--space-14);
+        margin: var(--space-3);
+    }
+
+    .image-placeholder {
+        width: 1.375rem;
+        height: 1.375rem;
+
+        .card--rail & {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    &--brand {
+        border-color: var(--brand-200);
+
+        .card:hover & {
+            border-color: var(--brand-300);
+        }
+    }
+
+    &--accent {
+        border-color: var(--accent-300);
+
+        .card:hover & {
+            border-color: var(--accent-400);
+        }
+    }
+
+    &--ink {
+        border-color: var(--ink-300);
+
+        .card:hover & {
+            border-color: var(--ink-400);
+        }
+    }
+}
+
+// ---- Body ----
+
+.card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-5);
+
+    .card--wide & {
+        justify-content: center;
+        padding: var(--space-6);
+    }
+
+    .card--rail & {
+        justify-content: center;
+        gap: var(--space-1-5);
+        padding: var(--space-4);
+    }
+}
+
+.card__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: fit-content;
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.card__eyebrow-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-4);
+    height: var(--space-4);
+    border-radius: var(--radius-full);
+}
+
+// Eyebrow tints go through the `*-on-tint` tokens, which switch to a light shade in dark mode; the raw
+// scale shades drop to a 1.4–2.0 contrast ratio on the dark card surface (headless CardShell note).
+.card__eyebrow--brand {
+    color: var(--brand-on-tint);
+}
+
+.card__eyebrow--accent {
+    color: var(--accent-on-tint);
+}
+
+.card__eyebrow--ink {
+    color: var(--ink-on-tint);
+}
+
+// Icon chip: a translucent tint of the scale colour behind the on-tint glyph.
+.card__eyebrow--brand .card__eyebrow-icon {
+    background-color: color-mix(in srgb, var(--brand-500) 10%, transparent);
+}
+
+.card__eyebrow--accent .card__eyebrow-icon {
+    background-color: color-mix(in srgb, var(--accent-500) 12%, transparent);
+}
+
+.card__eyebrow--ink .card__eyebrow-icon {
+    background-color: color-mix(in srgb, var(--ink-700) 10%, transparent);
+}
+
+// Tailwind `leading-snug` (1.375) overrides the h3 line height in headless.
+.card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.375;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    .card--rail & {
+        font-size: var(--text-body);
+    }
+}
+
+.card__snippet {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.card__tags {
+    padding-top: var(--space-1);
+
+    .card--rail & {
+        padding-top: 0;
+    }
+}
+
+// Meta sits at the bottom of an equal-height card (margin-top: auto).
+.card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.card__footer {
+    display: flex;
+    padding-top: var(--space-3);
+
+    &--alone {
+        margin-top: auto;
+        padding-top: var(--space-1);
+    }
+}
+
+// Rail: meta and call-to-action share one line, which keeps three stacked cards short.
+.card__footer-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 500;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+
+    .card__meta {
+        display: block;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        font-size: inherit;
+        line-height: inherit;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// ---- Call-to-action pill (never a link: the card already is one) ----
+
+.card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: fit-content;
+    padding: var(--space-1-5) var(--space-3-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    transition: all 200ms $_ease;
+
+    .card:hover & {
+        gap: var(--space-2-5);
+        box-shadow: inset 0 0 0 1px var(--brand-300), var(--shadow-sm);
+    }
+
+    // The rail footer line sets the wide eyebrow tracking, which would otherwise be inherited.
+    &--sm {
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-3);
+        letter-spacing: normal;
+
+        .card:hover & {
+            gap: var(--space-2);
+        }
+
+        .card-cta__arrow {
+            width: 0.75rem;
+            height: 0.75rem;
+        }
+    }
+}
+
+.card-cta__arrow {
+    transition: transform 200ms $_ease;
+
+    .card:hover & {
+        transform: translateX(var(--space-0-5));
+    }
+}
+
+// No zoom, lift or sliding arrow for visitors who asked for less motion; the colour changes stay.
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .card__avatar,
+    .card-cta,
+    .card-cta__arrow,
+    .card__media .card__image {
+        transition: none;
+    }
+
+    .card:hover .card__media .card__image,
+    .card:hover .card-cta__arrow {
+        transform: none;
+    }
+
+    .card:hover .card-cta {
+        gap: var(--space-1-5);
+    }
+
+    .card:hover .card-cta--sm {
+        gap: var(--space-1);
+    }
+}

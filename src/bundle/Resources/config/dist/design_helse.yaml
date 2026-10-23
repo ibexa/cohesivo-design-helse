@@ -1,0 +1,26 @@
+# Copied to config/packages/prototype_design_helse.yaml by ibexa.json. Holds the design-helse configuration that
+# applies whenever the package is installed; scoped to site_group like prototype_design_views.yaml, so the back office
+# is untouched.
+ibexa:
+    system:
+        site_group:
+            # Card, hero, portrait and thumbnail sizes for the Helse templates. They only scale down from the original:
+            # each slot crops in CSS (object-fit: cover), so one variation serves every aspect ratio the slot takes
+            # at different breakpoints, and no editor crop is lost to a fixed geometry/crop.
+            image_variations:
+                helse_card:
+                    reference: original
+                    filters:
+                        - { name: geometry/scaledownonly, params: [960, 720] }
+                helse_hero:
+                    reference: original
+                    filters:
+                        - { name: geometry/scaledownonly, params: [2400, 1200] }
+                helse_portrait:
+                    reference: original
+                    filters:
+                        - { name: geometry/scaledownonly, params: [720, 960] }
+                helse_thumb:
+                    reference: original
+                    filters:
+                        - { name: geometry/scaledownonly, params: [320, 320] }

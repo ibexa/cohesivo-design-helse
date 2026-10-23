@@ -15,6 +15,7 @@ use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
@@ -36,7 +37,13 @@ use Twig\TwigFunction;
  * Stubs (all HTML-safe, each overridable through `$functions`):
  *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string;
  *    given an object instead of a route name (a Location), they return `/location/<id>`
- *  - ibexa_content_name: returns the `name` property of the given object (tests pass stdClass content infos)
+ *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
+ *  - content fields, read from a {@see FakeContent} (any other object has no fields):
+ *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field_value its `value`;
+ *    ibexa_field_is_empty its `empty` flag (true for a missing field); ibexa_has_field whether it exists;
+ *    prototype_image_field_value `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
+ *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field
+ *  - filters format_date/format_datetime: the date as ISO `Y-m-d`
  *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
@@ -86,7 +93,7 @@ abstract class TemplateTestCase extends TestCase
 
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
-        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en']]);
+        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing']]);
         $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
 
         $route = static fn (string|object $name = '', array $params = []): string => is_object($name)
@@ -108,11 +115,37 @@ abstract class TemplateTestCase extends TestCase
             'helse_logo_source' => static fn (): string => 'svg',
             'helse_siteaccess_path' => static fn (string $path): string => $path,
             'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],
+            'ibexa_render_field' => static fn (object $content, string $identifier, array $params = []): string => self::field($content, $identifier)?->html
+                ?? '<field:' . $identifier . '>',
+            'ibexa_field_value' => static fn (object $content, string $identifier): mixed => self::field($content, $identifier)?->value,
+            'ibexa_field_is_empty' => static fn (object $content, string $identifier): bool => self::field($content, $identifier)?->empty ?? true,
+            'ibexa_has_field' => static fn (object $content, string $identifier): bool => self::field($content, $identifier) !== null,
+            'prototype_image_field_value' => static fn (object $content, string $identifier, string $alias = 'original'): object => (object)[
+                'uri' => '/img/' . $identifier . '/' . $alias,
+                'alternativeText' => 'alt',
+                'width' => 800,
+                'height' => 600,
+            ],
+            'prototype_content_field_identifier_first_filled_image_or_asset' => static function (object $content): ?string {
+                foreach ($content instanceof FakeContent ? $content->fieldsByLanguage : [] as $identifier => $field) {
+                    if (in_array($field->fieldTypeIdentifier, ['ibexa_image', 'ibexa_image_asset'], true) && !$field->empty) {
+                        return $identifier;
+                    }
+                }
+
+                return null;
+            },
         ];
 
         foreach ($functions + $stubs as $name => $callable) {
             $twig->addFunction(new TwigFunction($name, $callable, ['is_safe' => ['html']]));
         }
+
+        $isoDate = static fn (\DateTimeInterface|string|int|null $date): string => $date === null
+            ? ''
+            : ($date instanceof \DateTimeInterface ? $date : new \DateTimeImmutable(is_int($date) ? '@' . $date : $date))->format('Y-m-d');
+        $twig->addFilter(new TwigFilter('format_date', $isoDate));
+        $twig->addFilter(new TwigFilter('format_datetime', $isoDate));
 
         $twig->registerUndefinedFunctionCallback(
             static fn (string $name): TwigFunction|false => str_starts_with($name, 'prototype_') || str_starts_with($name, 'helse_')
@@ -121,5 +154,10 @@ abstract class TemplateTestCase extends TestCase
         );
 
         return $twig->render($template, $context);
+    }
+
+    private static function field(object $content, string $identifier): ?object
+    {
+        return $content instanceof FakeContent ? $content->getField($identifier) : null;
     }
 }

@@ -1,0 +1,13 @@
+{# Byline row after headless MetaRow: the items (already translated strings) separated by small accent dots.
+   Params: items, tone (default | dark, for text on a dark hero). Null or blank items are skipped, and the row is
+   left out when nothing remains. #}
+{% set present = items|default([])|filter(item => item is not null and item|trim != '') %}
+{% if present is not empty %}
+    <p class="meta-row{{ tone|default('default') == 'dark' ? ' meta-row--dark' }}">
+        {% for item in present %}
+            <span class="meta-row__item">
+                {%- if not loop.first %}<span class="meta-row__dot" aria-hidden="true"></span>{% endif %}{{ item -}}
+            </span>
+        {% endfor %}
+    </p>
+{% endif %}

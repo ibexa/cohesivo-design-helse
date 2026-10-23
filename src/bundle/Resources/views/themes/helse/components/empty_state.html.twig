@@ -1,0 +1,8 @@
+{# Designed empty state for a listing with nothing in it, never a blank grid (headless ListingEmptyState).
+   Params: body (already translated), heading (default: listing.emptyHeading). #}
+{% trans_default_domain 'helse' %}
+<div class="empty-state">
+    <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'folder'} only %}</span>
+    <p class="empty-state__heading">{{ heading|default('listing.emptyHeading'|trans) }}</p>
+    {% if body|default(null) %}<p class="empty-state__body">{{ body }}</p>{% endif %}
+</div>
