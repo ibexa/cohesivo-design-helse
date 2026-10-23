@@ -33,6 +33,10 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
         $container->setParameter('ibexa.design_helse.has_wishlist', isset($bundles['IbexaShoppingListBundle']));
         $container->setParameter('ibexa.design_helse.logo_source', 'svg');
+        // Fallback templates for not-yet-designed views; a project may switch them off in its own parameters.
+        if (!$container->hasParameter('ibexa.design_helse.fallback_enabled')) {
+            $container->setParameter('ibexa.design_helse.fallback_enabled', true);
+        }
     }
 
     public function load(array $configs, ContainerBuilder $container): void

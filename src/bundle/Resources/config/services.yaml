@@ -7,3 +7,14 @@ services:
             $requestStack: '@request_stack'
         tags:
             - twig.extension
+
+    # Not tagged `twig.loader`: FallbackLoaderPass appends it as the last loader of the chain.
+    # `twig.loader.native_filesystem` is decorated by the design engine, so this is the `@ibexadesign` resolver.
+    Ibexa\DesignHelse\Twig\FallbackLoader:
+        public: true
+        arguments:
+            $designLoader: '@twig.loader.native_filesystem'
+            $logger: '@?logger'
+            $enabled: '%ibexa.design_helse.fallback_enabled%'
+        tags:
+            - { name: monolog.logger, channel: helse }

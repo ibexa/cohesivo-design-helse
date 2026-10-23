@@ -1,0 +1,35 @@
+{# Shared body of the line, card and embed fallbacks: a linked card in the shape of headless CardShell
+   (media, eyebrow, title). `variant` is `card` (vertical), `line` or `embed` (horizontal).
+   Any of `content` / `location` may be missing (e.g. an embed whose target was deleted), so every lookup
+   has a default. #}
+{% trans_default_domain 'helse' %}
+{% set item = content|default(null) %}
+{% set item_location = location|default(null) %}
+{% set item_type = item ? item.contentType.identifier|default('') : '' %}
+{% set item_name = item ? ibexa_content_name(item) : '' %}
+{% set item_href = item_location
+    ? ibexa_path(item_location)
+    : (item and item.contentInfo.mainLocationId|default(null) ? ibexa_path(item) : null) %}
+{% set image_field = item ? prototype_content_field_identifier_first_filled_image_or_asset(item) : null %}
+{% set tag = item_href ? 'a' : 'div' %}
+<{{ tag }} class="fallback fallback-card fallback-card--{{ variant }}"{% if item_href %} href="{{ item_href }}"{% endif %} data-fallback-template="{{ requested_template }}">
+    <span class="fallback-card__media">
+        {% if image_field %}
+            {{ ibexa_render_field(item, image_field, {parameters: {alias: variant == 'card' ? 'medium' : 'small'}}) }}
+        {% else %}
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'image-placeholder', class: 'fallback-card__placeholder'} only %}
+        {% endif %}
+    </span>
+    <span class="fallback-card__body">
+        {% if item %}
+            <span class="fallback-card__eyebrow">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: item_type, class: 'fallback-card__eyebrow-icon'} only %}
+                {{ item.contentType.name|default(item_type) }}
+            </span>
+        {% endif %}
+        <span class="fallback-card__title">{{ item_name ?: 'fallback.untitled'|trans }}</span>
+        {% if item_href and variant == 'card' %}
+            <span class="fallback-card__cta">{{ 'fallback.read_more'|trans }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-right'} only %}</span>
+        {% endif %}
+    </span>
+</{{ tag }}>

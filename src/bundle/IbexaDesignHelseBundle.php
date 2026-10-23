@@ -8,12 +8,23 @@ declare(strict_types=1);
 
 namespace Ibexa\Bundle\DesignHelse;
 
+use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\FallbackLoaderPass;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 class IbexaDesignHelseBundle extends Bundle
 {
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        // Negative priority: must run after TwigBundle's TwigLoaderPass (priority 0, same type) has wired the loaders.
+        $container->addCompilerPass(new FallbackLoaderPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -100);
+    }
+
     public function getContainerExtension(): ExtensionInterface
     {
         // Explicit instance: the extension alias follows the bundle name by convention anyway,

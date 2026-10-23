@@ -1,0 +1,16 @@
+{# Fallback for `@ibexadesign/blocks/…` Page Builder block templates that Helse does not ship yet (see
+   FallbackLoader). As in the headless FallbackBlock, an undesigned block is a normal state, so it shows a
+   calm, labelled placeholder instead of nothing: an editor must be able to tell "not designed" from "broken".
+   Block templates receive the block attributes plus `block_name` (TemplateAttributesListener). #}
+{% trans_default_domain 'helse' %}
+<section class="fallback fallback--block" data-fallback-template="{{ _self }}">
+    <div class="container">
+        <div class="fallback__panel">
+            <p class="fallback__eyebrow">{{ 'fallback.block.unsupported'|trans }}</p>
+            {% if block_name|default('') is not empty %}
+                <h2 class="fallback__panel-title">{{ block_name }}</h2>
+            {% endif %}
+            <p class="fallback__note">{{ 'fallback.block.lead'|trans }}</p>
+        </div>
+    </div>
+</section>

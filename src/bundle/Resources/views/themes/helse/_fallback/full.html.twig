@@ -1,0 +1,51 @@
+{# Fallback for `@ibexadesign/full/…` templates that Helse does not ship yet (see FallbackLoader).
+   Ibexa passes `no_layout` (and `view_base_layout`) when a full view is rendered as a fragment, e.g. from a
+   sub-request; then only the content block is rendered. The pagelayout is named directly, as the Creamy full
+   templates do, because `page_layout` can point at a storefront layout this design does not ship. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# Long text only: a text line (`ibexa_string`) usually repeats the name already shown as the heading, and other
+   field types (relations, taxonomy, SEO…) need a designed template to make sense. #}
+{% set text_types = ['ibexa_text', 'ibexa_richtext'] %}
+
+{% block content %}
+    {{ parent() }}
+    {% set item = content|default(null) %}
+    {% set fields = item ? item.fieldsByLanguage|default([]) : [] %}
+    {% set page_fields = fields|filter(f => f.fieldTypeIdentifier == 'ibexa_landing_page') %}
+    {% set text_fields = fields|filter(f => f.fieldTypeIdentifier in text_types and not ibexa_field_is_empty(item, f)) %}
+    {% set image_field = item ? prototype_content_field_identifier_first_filled_image_or_asset(item) : null %}
+    {% set item_type = item ? item.contentType.identifier|default('') : '' %}
+    <article class="fallback fallback--full" data-fallback-template="{{ _self }}">
+        {# A Page Builder page brings its own blocks, a hero usually among them: its name stays for assistive
+           technology only. #}
+        <header class="fallback__header{{ page_fields is not empty ? ' sr-only' : '' }}">
+            <div class="container">
+                {% if item_type %}
+                    <p class="fallback__eyebrow">{{ item.contentType.name|default(item_type) }}</p>
+                {% endif %}
+                <h1 class="fallback__title">{{ item ? ibexa_content_name(item) : 'fallback.untitled'|trans }}</h1>
+            </div>
+        </header>
+        {% if page_fields is empty %}
+            <div class="container fallback__body">
+                {% if image_field %}
+                    <figure class="fallback__media">
+                        {{ ibexa_render_field(item, image_field, {parameters: {alias: 'large'}}) }}
+                    </figure>
+                {% endif %}
+                {% if text_fields is not empty %}
+                    <div class="prose">
+                        {% for field in text_fields %}
+                            {{ ibexa_render_field(item, field.fieldDefIdentifier) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% for field in page_fields %}
+            {{ ibexa_render_field(item, field.fieldDefIdentifier) }}
+        {% endfor %}
+    </article>
+{% endblock %}

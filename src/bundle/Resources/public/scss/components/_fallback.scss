@@ -1,0 +1,237 @@
+// Fallback views (FallbackLoader): generic but deliberate, modelled on headless GenericContentView,
+// CardShell and FallbackBlock, so an undesigned template still reads as part of the Helse site.
+
+$_sm: 40rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.fallback {
+    &__header {
+        padding-block: var(--space-12) var(--space-8);
+
+        @media (width >= $_sm) {
+            padding-block: var(--space-16) var(--space-10);
+        }
+    }
+
+    &__eyebrow {
+        margin: 0;
+        color: var(--brand-on-tint);
+        font-size: var(--text-eyebrow);
+        font-weight: 600;
+        line-height: var(--leading-eyebrow);
+        letter-spacing: var(--tracking-eyebrow);
+        text-transform: uppercase;
+    }
+
+    &__title {
+        max-width: 48rem;
+        margin: var(--space-4) 0 0;
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-h1);
+        font-weight: 600;
+        line-height: var(--leading-h1);
+        letter-spacing: var(--tracking-h1);
+        text-wrap: balance;
+    }
+
+    &__body {
+        display: grid;
+        gap: var(--space-10);
+        padding-bottom: var(--space-16);
+
+        @media (width >= $_sm) {
+            padding-bottom: var(--space-20);
+        }
+    }
+
+    &__media {
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface-muted);
+        box-shadow: var(--shadow-sm);
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 32rem;
+            object-fit: cover;
+        }
+    }
+
+    // Unsupported Page Builder block: dashed, muted panel, as headless FallbackBlock.
+    &--block {
+        padding-block: var(--space-6);
+    }
+
+    &__panel {
+        padding: var(--space-6);
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-lg);
+        background-color: var(--surface-muted);
+
+        @media (width >= $_sm) {
+            padding: var(--space-7);
+        }
+
+        .fallback__eyebrow {
+            color: var(--muted-foreground);
+        }
+    }
+
+    &__panel-title {
+        margin: var(--space-1-5) 0 0;
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-h3);
+        font-weight: 600;
+        line-height: var(--leading-h3);
+    }
+
+    &__note {
+        max-width: 42rem;
+        margin: var(--space-3) 0 0;
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+    }
+
+    &--any {
+        margin-block: var(--space-4);
+
+        .fallback__note {
+            margin: 0;
+        }
+    }
+}
+
+// Card / line / embed fallback, after headless CardShell.
+.fallback-card {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+    transition:
+        box-shadow 200ms $_ease,
+        border-color 200ms $_ease;
+
+    &--card {
+        flex-direction: column;
+        height: 100%;
+    }
+
+    &--line,
+    &--embed {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    &--embed {
+        max-width: 36rem;
+        margin-block: var(--space-4);
+    }
+
+    &:is(a):hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+    }
+
+    &:is(a):focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &__media {
+        display: flex;
+        position: relative;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background-color: var(--surface-muted);
+        color: var(--ink-300);
+
+        .fallback-card--card & {
+            aspect-ratio: 4 / 3;
+            width: 100%;
+        }
+
+        .fallback-card--line &,
+        .fallback-card--embed & {
+            width: 30%;
+            min-height: 7rem;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 300ms $_ease;
+        }
+    }
+
+    &:is(a):hover &__media img {
+        transform: scale(1.05);
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--space-2);
+        min-width: 0;
+        padding: var(--space-5);
+    }
+
+    &__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1-5);
+        color: var(--brand-on-tint);
+        font-size: var(--text-eyebrow);
+        font-weight: 600;
+        line-height: var(--leading-eyebrow);
+        letter-spacing: var(--tracking-eyebrow);
+        text-transform: uppercase;
+    }
+
+    &__eyebrow-icon {
+        flex-shrink: 0;
+    }
+
+    &__title {
+        display: -webkit-box;
+        overflow: hidden;
+        font-family: var(--font-serif);
+        font-size: var(--text-h3);
+        font-weight: 600;
+        line-height: var(--leading-h3);
+        text-wrap: balance;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+
+        .fallback-card--line &,
+        .fallback-card--embed & {
+            font-size: var(--text-body);
+            line-height: var(--leading-body);
+        }
+    }
+
+    &__cta {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1-5);
+        margin-top: auto;
+        padding-top: var(--space-2);
+        color: var(--primary);
+        font-size: var(--text-small);
+        font-weight: 600;
+    }
+}

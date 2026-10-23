@@ -1,0 +1,178 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Twig;
+
+use Ibexa\DesignHelse\Twig\FallbackLoader;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Symfony\Bridge\Twig\Extension\TranslationExtension;
+use Symfony\Component\Translation\IdentityTranslator;
+use Twig\Environment;
+use Twig\Error\LoaderError;
+use Twig\Loader\ChainLoader;
+use Twig\Loader\FilesystemLoader;
+
+final class FallbackLoaderTest extends TestCase
+{
+    private const THEME = __DIR__ . '/../../../src/bundle/Resources/views/themes/helse';
+
+    /** @var list<array{string, string, array<string, mixed>}> */
+    private array $logs = [];
+
+    private function designLoader(): FilesystemLoader
+    {
+        $loader = new FilesystemLoader();
+        $loader->addPath(self::THEME, 'ibexadesign');
+
+        return $loader;
+    }
+
+    private function fallbackLoader(?FilesystemLoader $designLoader = null): FallbackLoader
+    {
+        $logs = &$this->logs;
+        $logger = new class($logs) extends AbstractLogger {
+            /** @param list<array{string, string, array<string, mixed>}> $logs */
+            public function __construct(private array &$logs)
+            {
+            }
+
+            public function log($level, \Stringable|string $message, array $context = []): void
+            {
+                $this->logs[] = [(string)$level, (string)$message, $context];
+            }
+        };
+
+        return new FallbackLoader($designLoader ?? $this->designLoader(), $logger);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function mappings(): iterable
+    {
+        yield 'full' => ['@ibexadesign/full/article.html.twig', 'full'];
+        yield 'line' => ['@ibexadesign/line/article.html.twig', 'line'];
+        yield 'embed' => ['@ibexadesign/embed/image.html.twig', 'embed'];
+        yield 'embed_inline' => ['@ibexadesign/embed_inline/article.html.twig', 'embed'];
+        foreach (['card', 'card_tall', 'card_dark', 'postcard', 'teaser', 'carousel', 'collection', 'gallery', 'swiper'] as $dir) {
+            yield $dir => ['@ibexadesign/' . $dir . '/article.html.twig', 'card'];
+        }
+        yield 'blocks' => ['@ibexadesign/blocks/teaser/grid.html.twig', 'block'];
+        yield 'layouts' => ['@ibexadesign/layouts/left_sidebar.html.twig', 'layout'];
+        yield 'richtext custom style' => ['@ibexadesign/field_type/ibexa_richtext/custom_styles/lead.html.twig', 'richtext'];
+        yield 'richtext custom tag' => ['@ibexadesign/fields/ibexa_richtext/custom_tags/factbox.html.twig', 'richtext'];
+        yield 'other field type' => ['@ibexadesign/field_type/ibexa_string/x.html.twig', 'any'];
+        yield 'other dir' => ['@ibexadesign/zone/zone.html.twig', 'any'];
+        yield 'top level' => ['@ibexadesign/missing.html.twig', 'any'];
+    }
+
+    /**
+     * @dataProvider mappings
+     */
+    public function testMapsMissingDesignTemplateToFallback(string $name, string $fallback): void
+    {
+        $loader = $this->fallbackLoader();
+
+        self::assertTrue($loader->exists($name));
+        $source = $loader->getSourceContext($name);
+        self::assertSame(realpath(self::THEME . '/_fallback/' . $fallback . '.html.twig'), realpath($source->getPath()));
+        // The requested name is kept so `_self` and Twig error messages point at the template that is missing.
+        self::assertSame($name, $source->getName());
+    }
+
+    public function testIgnoresOtherNamespaces(): void
+    {
+        $loader = $this->fallbackLoader();
+
+        self::assertFalse($loader->exists('@AnythingElse/x.html.twig'));
+        self::assertFalse($loader->exists('base.html.twig'));
+        $this->expectException(LoaderError::class);
+        $loader->getSourceContext('@AnythingElse/x.html.twig');
+    }
+
+    public function testNeverMapsFallbackTemplatesThemselves(): void
+    {
+        self::assertFalse($this->fallbackLoader()->exists('@ibexadesign/_fallback/missing.html.twig'));
+    }
+
+    public function testDoesNothingWhenTheActiveDesignHasNoFallbacks(): void
+    {
+        // E.g. the back office: its design does not include the Helse theme, so `_fallback/` does not resolve there.
+        self::assertFalse($this->fallbackLoader(new FilesystemLoader())->exists('@ibexadesign/full/article.html.twig'));
+    }
+
+    public function testRealTemplatesWinInTheChain(): void
+    {
+        $chain = new ChainLoader([$this->designLoader(), $this->fallbackLoader()]);
+
+        $source = $chain->getSourceContext('@ibexadesign/pagelayout.html.twig');
+
+        self::assertSame(realpath(self::THEME . '/pagelayout.html.twig'), realpath($source->getPath()));
+        self::assertSame([], $this->logs);
+    }
+
+    public function testLogsOneWarningPerName(): void
+    {
+        $loader = $this->fallbackLoader();
+
+        foreach ([1, 2] as $_) {
+            $loader->exists('@ibexadesign/full/article.html.twig');
+            $loader->getCacheKey('@ibexadesign/full/article.html.twig');
+            $loader->getSourceContext('@ibexadesign/full/article.html.twig');
+        }
+        $loader->exists('@ibexadesign/line/article.html.twig');
+
+        self::assertCount(2, $this->logs);
+        [$level, $message, $context] = $this->logs[0];
+        self::assertSame('warning', $level);
+        self::assertStringContainsString('helse.fallback', $message);
+        self::assertSame('@ibexadesign/full/article.html.twig', $context['template']);
+        self::assertSame('@ibexadesign/line/article.html.twig', $this->logs[1][2]['template']);
+    }
+
+    public function testCacheKeyIsPerRequestedName(): void
+    {
+        $loader = $this->fallbackLoader();
+
+        self::assertNotSame(
+            $loader->getCacheKey('@ibexadesign/full/article.html.twig'),
+            $loader->getCacheKey('@ibexadesign/full/news.html.twig')
+        );
+        self::assertTrue($loader->isFresh('@ibexadesign/full/article.html.twig', time() + 1));
+    }
+
+    public function testRenderedFallbackKnowsTheRequestedName(): void
+    {
+        $twig = new Environment(new ChainLoader([$this->designLoader(), $this->fallbackLoader()]), ['cache' => false]);
+        $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
+
+        $html = $twig->render('@ibexadesign/zone/zone.html.twig');
+
+        self::assertStringContainsString('data-fallback-template="@ibexadesign/zone/zone.html.twig"', $html);
+        self::assertStringContainsString('fallback.any', $html);
+    }
+
+    public function testCanBeDisabledAtRuntime(): void
+    {
+        $loader = $this->fallbackLoader();
+
+        $loader->setEnabled(false);
+        self::assertFalse($loader->exists('@ibexadesign/full/article.html.twig'));
+
+        $loader->setEnabled(true);
+        self::assertTrue($loader->exists('@ibexadesign/full/article.html.twig'));
+    }
+
+    public function testDisabledThroughConstructor(): void
+    {
+        $loader = new FallbackLoader($this->designLoader(), null, false);
+
+        self::assertFalse($loader->exists('@ibexadesign/full/article.html.twig'));
+    }
+}

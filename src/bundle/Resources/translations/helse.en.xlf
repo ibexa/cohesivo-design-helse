@@ -102,6 +102,26 @@
         <source>footer.social.x</source>
         <target>X</target>
       </trans-unit>
+      <trans-unit id="fallback.untitled" resname="fallback.untitled">
+        <source>fallback.untitled</source>
+        <target>Untitled</target>
+      </trans-unit>
+      <trans-unit id="fallback.read_more" resname="fallback.read_more">
+        <source>fallback.read_more</source>
+        <target>Read more</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.unsupported" resname="fallback.block.unsupported">
+        <source>fallback.block.unsupported</source>
+        <target>Unsupported block</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.lead" resname="fallback.block.lead">
+        <source>fallback.block.lead</source>
+        <target>This block type has no Helse template yet.</target>
+      </trans-unit>
+      <trans-unit id="fallback.any" resname="fallback.any">
+        <source>fallback.any</source>
+        <target>This section has no Helse template yet.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

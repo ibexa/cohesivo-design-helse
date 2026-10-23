@@ -1,0 +1,4 @@
+{# Fallback for rich text custom tag / custom style templates Helse does not ship yet (see FallbackLoader).
+   `content` is the inner text the RichText converter has already rendered from the editor's DocBook, so it is
+   output as-is (Ibexa's own custom style templates do the same); only the decoration of the tag or style is lost. #}
+{{ content|default('')|raw }}
