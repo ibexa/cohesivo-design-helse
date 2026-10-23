@@ -51,6 +51,37 @@ final class TemplateReferenceCollectorTest extends TestCase
         self::assertSame(['content_view.full.article' => '@ibexadesign/full/article.html.twig'], self::bySource($references));
     }
 
+    public function testCollectsFieldTemplatesViewDefaultsAndEnabledRichTextTagsAndStyles(): void
+    {
+        $collector = new TemplateReferenceCollector(
+            new ArrayConfigResolver([
+                'field_templates' => [['template' => '@ibexadesign/fields.html.twig', 'priority' => 10]],
+                'content_view_defaults' => ['full' => ['default' => ['template' => '@ibexadesign/full/default.html.twig', 'match' => []]]],
+                'fieldtypes.ibexa_richtext.custom_tags' => ['ezyoutube'],
+                'fieldtypes.ibexa_richtext.custom_styles' => ['button_dark'],
+            ]),
+            null,
+            null,
+            [
+                'ezyoutube' => ['template' => '@ibexadesign/richtext/youtube.html.twig'],
+                'qualifio' => ['template' => '@ibexadesign/richtext/not-enabled.html.twig'],
+            ],
+            ['button_dark' => ['template' => '@ibexadesign/richtext/button_dark.html.twig']],
+        );
+
+        self::assertSame([
+            'field_templates.0' => '@ibexadesign/fields.html.twig',
+            'content_view_defaults.full.default' => '@ibexadesign/full/default.html.twig',
+            'richtext.custom_tag.ezyoutube' => '@ibexadesign/richtext/youtube.html.twig',
+            'richtext.custom_style.button_dark' => '@ibexadesign/richtext/button_dark.html.twig',
+        ], self::bySource($collector->collect('en')));
+    }
+
+    public function testPhase2SourcesAreOptional(): void
+    {
+        self::assertSame([], (new TemplateReferenceCollector(new ArrayConfigResolver([])))->collect('en'));
+    }
+
     public function testCollectsBlockViewsAndReturnsBothReferences(): void
     {
         $block = new BlockDefinition();

@@ -26,12 +26,14 @@ services:
         tags:
             - { name: monolog.logger, channel: helse }
 
-    # Block definitions and layouts are optional so the check still runs without Page Builder.
+    # Block definitions, layouts and the rich text tag and style definitions are optional so the check still runs without Page Builder.
     Ibexa\DesignHelse\Coverage\TemplateReferenceCollector:
         arguments:
             $configResolver: '@ibexa.config.resolver'
             $blockDefinitionFactory: '@?Ibexa\FieldTypePage\FieldType\Page\Block\Definition\BlockDefinitionFactoryInterface'
             $layoutDefinitionRegistry: '@?Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry'
+            $richTextCustomTags: '@=container.hasParameter("ibexa.field_type.richtext.custom_tags") ? parameter("ibexa.field_type.richtext.custom_tags") : []'
+            $richTextCustomStyles: '@=container.hasParameter("ibexa.field_type.richtext.custom_styles") ? parameter("ibexa.field_type.richtext.custom_styles") : []'
 
     # Resolves through the design-engine loader directly, not the Twig chain: the chain ends in FallbackLoader.
     Ibexa\DesignHelse\Command\CheckTemplatesCommand:

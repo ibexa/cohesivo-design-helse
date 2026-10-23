@@ -19,7 +19,9 @@ use Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry;
  * configuration (`content_view` and friends, merged per siteaccess by the config resolver, which is why the
  * siteaccess is explicit), the pagelayouts, Page Builder block views (minus the back-office dashboard blocks) and
  * layouts (global, not siteaccess-aware)
- * and the storefront's siteaccess-aware template settings. Templates that are only reached through `include` or
+ * and the storefront's siteaccess-aware template settings, plus the field templates, the Helse-owned
+ * `content_view_defaults` (the view types no `content_view` rule answers) and the rich text custom tags and styles
+ * the siteaccess enables. Templates that are only reached through `include` or
  * `extends` inside other templates are not configuration and are not listed.
  */
 final class TemplateReferenceCollector
@@ -59,6 +61,10 @@ final class TemplateReferenceCollector
         private readonly ConfigResolverInterface $configResolver,
         private readonly ?BlockDefinitionFactoryInterface $blockDefinitionFactory = null,
         private readonly ?LayoutDefinitionRegistry $layoutDefinitionRegistry = null,
+        /** @var array<string, array{template?: mixed}> `ibexa.field_type.richtext.custom_tags`, global */
+        private readonly array $richTextCustomTags = [],
+        /** @var array<string, array{template?: mixed}> `ibexa.field_type.richtext.custom_styles`, global */
+        private readonly array $richTextCustomStyles = [],
     ) {
     }
 
@@ -71,6 +77,9 @@ final class TemplateReferenceCollector
             ...$this->pagelayouts($siteAccess),
             ...$this->views($siteAccess),
             ...$this->templateSettings($siteAccess),
+            ...$this->fieldTemplates($siteAccess),
+            ...$this->contentViewDefaults($siteAccess),
+            ...$this->richText($siteAccess),
             ...$this->blocks(),
             ...$this->layouts(),
         ];
@@ -132,6 +141,56 @@ final class TemplateReferenceCollector
             foreach (is_array($entries) ? $entries : [] as $key => $entry) {
                 if (is_string($entry['template'] ?? null)) {
                     yield new TemplateReference($entry['template'], $parameter . '.' . $key);
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function fieldTemplates(string $siteAccess): iterable
+    {
+        $entries = $this->parameter('field_templates', $siteAccess);
+        foreach (is_array($entries) ? $entries : [] as $index => $entry) {
+            if (is_string($entry['template'] ?? null)) {
+                yield new TemplateReference($entry['template'], 'field_templates.' . $index);
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function contentViewDefaults(string $siteAccess): iterable
+    {
+        $viewTypes = $this->parameter('content_view_defaults', $siteAccess);
+        foreach (is_array($viewTypes) ? $viewTypes : [] as $viewType => $matches) {
+            foreach (is_array($matches) ? $matches : [] as $name => $view) {
+                if (is_string($view['template'] ?? null)) {
+                    yield new TemplateReference($view['template'], sprintf('content_view_defaults.%s.%s', $viewType, $name));
+                }
+            }
+        }
+    }
+
+    /**
+     * Only the tags and styles the siteaccess enables are rendered there; the definitions are global.
+     *
+     * @return iterable<TemplateReference>
+     */
+    private function richText(string $siteAccess): iterable
+    {
+        $kinds = [
+            'custom_tag' => ['fieldtypes.ibexa_richtext.custom_tags', $this->richTextCustomTags],
+            'custom_style' => ['fieldtypes.ibexa_richtext.custom_styles', $this->richTextCustomStyles],
+        ];
+        foreach ($kinds as $kind => [$parameter, $definitions]) {
+            $enabled = $this->parameter($parameter, $siteAccess);
+            foreach (is_array($enabled) ? $enabled : [] as $name) {
+                $template = is_string($name) ? ($definitions[$name]['template'] ?? null) : null;
+                if (is_string($template) && $template !== '') {
+                    yield new TemplateReference($template, sprintf('richtext.%s.%s', $kind, $name));
                 }
             }
         }

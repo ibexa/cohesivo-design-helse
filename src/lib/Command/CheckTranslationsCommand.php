@@ -23,6 +23,7 @@ use Twig\Environment;
 use Twig\Error\Error as TwigError;
 use Twig\Loader\ArrayLoader;
 use Twig\Source;
+use Twig\TokenParser\TokenParserInterface;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
@@ -34,7 +35,7 @@ use Twig\TwigTest;
  * Keys are extracted with Symfony's TwigExtractor, which honours `{% trans_default_domain %}`; a key extracted into
  * any domain other than `helse` means a template forgot to declare the domain and would render the raw key.
  *
- * Templates are parsed by a private Twig environment that accepts any function, filter or test, so the check
+ * Templates are parsed by a private Twig environment that accepts any function, filter, test or tag, so the check
  * runs without Ibexa or the storefront installed. TwigExtractor skips templates it cannot parse, so parse errors
  * are reported here instead of silently hiding their keys.
  *
@@ -54,6 +55,15 @@ final class CheckTranslationsCommand extends Command
     private const string DEFAULT_TRANSLATIONS_DIR = __DIR__ . '/../../bundle/Resources/translations';
 
     private const string DYNAMIC_PREFIX_PATTERN = "#\\(\\s*'([A-Za-z0-9_.]+\\.)'\\s*~[^)]*\\)\\s*\\|\\s*trans\\b#";
+
+    /**
+     * `with { label: 'x.y' }` hashes: a key handed to an included template that translates it later
+     * (`{{ label|trans }}`), which the extractor cannot follow. Only arguments named like text count, and only
+     * dotted lower-case literals, which is how every Helse key looks.
+     */
+    private const string WITH_HASH_PATTERN = '#\\bwith\\s*\\{([^}]*)\\}#';
+    private const string TEXT_ARGUMENT_PATTERN = "#\\b[A-Za-z0-9_]*(?:label|title|text|key)\\s*:\\s*'([^']*)'#i";
+    private const string KEY_PATTERN = '#^[a-z0-9_]+(\\.[a-z0-9_]+)+$#';
 
     private readonly string $templatesDir;
 
@@ -87,6 +97,9 @@ final class CheckTranslationsCommand extends Command
                 continue;
             }
             $extractor->extract($file->getPathname(), $extracted);
+            foreach (self::passedKeys($code) as $key) {
+                $extracted->set($key, $key, self::DOMAIN);
+            }
             if (preg_match_all(self::DYNAMIC_PREFIX_PATTERN, $code, $m)) {
                 array_push($dynamicPrefixes, ...$m[1]);
             }
@@ -154,6 +167,27 @@ final class CheckTranslationsCommand extends Command
     }
 
     /**
+     * @return list<string>
+     */
+    private static function passedKeys(string $code): array
+    {
+        $keys = [];
+        if (preg_match_all(self::WITH_HASH_PATTERN, $code, $hashes)) {
+            foreach ($hashes[1] as $hash) {
+                if (preg_match_all(self::TEXT_ARGUMENT_PATTERN, $hash, $arguments)) {
+                    foreach ($arguments[1] as $literal) {
+                        if (preg_match(self::KEY_PATTERN, $literal) === 1) {
+                            $keys[] = $literal;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
      * @param string[] $prefixes
      */
     private static function hasPrefix(string $key, array $prefixes): bool
@@ -173,6 +207,8 @@ final class CheckTranslationsCommand extends Command
         $twig->addExtension(new TranslationExtension());
         $twig->registerUndefinedFunctionCallback(static fn (string $name): TwigFunction => new TwigFunction($name, static fn (): string => ''));
         $twig->registerUndefinedFilterCallback(static fn (string $name): TwigFilter => new TwigFilter($name, static fn (mixed $value): mixed => $value));
+        // Ibexa and bundle tags (`ibexa_*`) are not installed here; skipping them keeps the rest of the file's keys.
+        $twig->registerUndefinedTokenParserCallback(static fn (string $name): TokenParserInterface => new IgnoredTagTokenParser($name));
         $twig->registerUndefinedTestCallback(static fn (string $name): TwigTest => new TwigTest($name, static fn (): bool => true));
 
         return $twig;

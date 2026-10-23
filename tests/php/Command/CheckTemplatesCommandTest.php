@@ -84,6 +84,37 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+missing/', $display);
     }
 
+    public function testOnlyAndExceptScopeTheRowsAndTheExitCode(): void
+    {
+        $parameters = ['content_view' => ['full' => [
+            'article' => ['template' => '@ibexadesign/full/article.html.twig'],
+            'product' => ['template' => '@ibexadesign/full/product.html.twig'],
+        ]]];
+        $options = ['--siteaccess' => 'en', '--only' => 'content_view.full', '--except' => '*product*'];
+
+        $tester = $this->tester($parameters);
+        self::assertSame(1, $tester->execute($options));
+        self::assertStringContainsString('full/article.html.twig', $tester->getDisplay());
+        self::assertStringNotContainsString('full/product.html.twig', $tester->getDisplay());
+
+        $tester = $this->tester($parameters, $this->appLevelTheme('helse'));
+        self::assertSame(0, $tester->execute($options));
+        self::assertStringNotContainsString('full/product.html.twig', $tester->getDisplay());
+    }
+
+    public function testOnlyDropsRowsOutsideThePrefixesAndReportStaysFullWithoutFilters(): void
+    {
+        $parameters = self::article() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig'];
+        $report = $this->tmp . '/matrix.md';
+
+        $tester = $this->tester($parameters);
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--only' => 'pagelayout,page_layout', '--report' => $report]));
+        self::assertStringNotContainsString('full/article', (string)file_get_contents($report));
+
+        $tester->execute(['--siteaccess' => 'en', '--report' => $report]);
+        self::assertStringContainsString('full/article', (string)file_get_contents($report));
+    }
+
     public function testExitsSuccessfullyWhenEveryTemplateIsAHelseTemplate(): void
     {
         $tester = $this->tester(['pagelayout' => '@ibexadesign/pagelayout.html.twig']);

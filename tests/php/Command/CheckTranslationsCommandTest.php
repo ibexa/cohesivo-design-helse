@@ -74,6 +74,32 @@ final class CheckTranslationsCommandTest extends TestCase
         self::assertStringContainsString('orphan.key', $tester->getDisplay());
     }
 
+    public function testKeysPassedToIncludedTemplatesAsTextArgumentsAreExtracted(): void
+    {
+        $this->template('search.html.twig', "{% trans_default_domain 'helse' %}{% include 'x' with { label: 'search.placeholder', other: 'not.a.key' } %}");
+        foreach (CheckTranslationsCommand::LOCALES as $locale) {
+            $this->catalogue($locale, $locale === 'pl' ? [] : ['search.placeholder' => 'Search']);
+        }
+
+        $tester = $this->check();
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertMatchesRegularExpression('/search\.placeholder.*\bpl\b/', $tester->getDisplay());
+        self::assertStringNotContainsString('not.a.key', $tester->getDisplay());
+    }
+
+    public function testUnknownTagsDoNotAbortExtractionOfTheRestOfTheFile(): void
+    {
+        $this->template('x.html.twig', "{% trans_default_domain 'helse' %}{% ibexa_unknown_tag foo %}{{ 'x.one'|trans }}{% endibexa_unknown_tag %}{{ ibexa_unknown_fn() }}");
+        foreach (CheckTranslationsCommand::LOCALES as $locale) {
+            $this->catalogue($locale, $locale === 'pl' ? [] : ['x.one' => 'One']);
+        }
+
+        $tester = $this->check();
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertMatchesRegularExpression('/x\.one.*\bpl\b/', $tester->getDisplay());
+        self::assertStringNotContainsString('does not parse', $tester->getDisplay());
+    }
+
     public function testKeysBuiltFromALiteralPrefixCountAsUsed(): void
     {
         $this->template('footer.html.twig', "{% trans_default_domain 'helse' %}{{ ('footer.social.' ~ network)|trans }}");
