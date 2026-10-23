@@ -1,15 +1,18 @@
 {# An image field rendered at one image variation, or a muted placeholder glyph when there is nothing to show.
    Params: content, field (identifier or null), alias (default helse_card), class, sizes, loading (default lazy),
    fallback_icon (default image-placeholder).
-   prototype_image_field_value() throws for a field the content type does not have, and returns a value without
-   `uri` for an image asset that points nowhere, so both are checked before and after the call.
+   An image that cannot be shown never breaks the page:
+    - a field the content type does not have is probed with ibexa_has_field() first (reading it would throw);
+    - an image asset whose content is trashed, deleted or not readable makes helse_image_value() return null
+      (prototype_image_field_value() would throw loading it);
+    - an asset that points nowhere returns a value without `uri`.
    Each variation is a single URL (no srcset), and `sizes` is only valid HTML next to a srcset, so `sizes` is
    accepted for callers that describe the slot but not printed until variations get a srcset.
    Cropping to the slot is done in CSS (object-fit), so the variations only scale down. #}
 {% set item = content|default(null) %}
 {% set identifier = field|default(null) %}
 {% set image = item and identifier and ibexa_has_field(item, identifier) and not ibexa_field_is_empty(item, identifier)
-    ? prototype_image_field_value(item, identifier, alias|default('helse_card'))
+    ? helse_image_value(item, identifier, alias|default('helse_card'))
     : null %}
 {% if image and image.uri|default(null) %}
     <img{% if class|default(null) %} class="{{ class }}"{% endif %} src="{{ image.uri }}"

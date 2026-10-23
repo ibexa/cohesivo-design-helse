@@ -38,11 +38,15 @@ use Twig\TwigFunction;
  *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string;
  *    given an object instead of a route name (a Location), they return `/location/<id>`
  *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
- *  - content fields, read from a {@see FakeContent} (any other object has no fields):
+ *  - content fields, read from a {@see FakeContent}:
  *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field_value its `value`;
- *    ibexa_field_is_empty its `empty` flag (true for a missing field); ibexa_has_field whether it exists;
- *    prototype_image_field_value `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
- *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field
+ *    ibexa_field_is_empty its `empty` flag; ibexa_has_field whether it exists;
+ *    prototype_image_field_value and helse_image_value
+ *    `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
+ *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field.
+ *    As in Ibexa, all but ibexa_has_field throw for a field the FakeContent does not declare, so a template that
+ *    reads a field without probing it fails here instead of on a real site. Other objects (stdClass doubles of
+ *    older tests) have no fields and get lenient answers: empty, null, `<field:<identifier>>`
  *  - filters format_date/format_datetime: the date as ISO `Y-m-d`
  *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
@@ -99,6 +103,11 @@ abstract class TemplateTestCase extends TestCase
         $route = static fn (string|object $name = '', array $params = []): string => is_object($name)
             ? '/location/' . $name->id
             : $name . '?' . http_build_query($params);
+        $image = static function (object $content, string $identifier, string $alias = 'original'): object {
+            self::field($content, $identifier);
+
+            return (object)['uri' => '/img/' . $identifier . '/' . $alias, 'alternativeText' => 'alt', 'width' => 800, 'height' => 600];
+        };
         $stubs = [
             'path' => $route,
             'url' => $route,
@@ -119,13 +128,9 @@ abstract class TemplateTestCase extends TestCase
                 ?? '<field:' . $identifier . '>',
             'ibexa_field_value' => static fn (object $content, string $identifier): mixed => self::field($content, $identifier)?->value,
             'ibexa_field_is_empty' => static fn (object $content, string $identifier): bool => self::field($content, $identifier)?->empty ?? true,
-            'ibexa_has_field' => static fn (object $content, string $identifier): bool => self::field($content, $identifier) !== null,
-            'prototype_image_field_value' => static fn (object $content, string $identifier, string $alias = 'original'): object => (object)[
-                'uri' => '/img/' . $identifier . '/' . $alias,
-                'alternativeText' => 'alt',
-                'width' => 800,
-                'height' => 600,
-            ],
+            'ibexa_has_field' => static fn (object $content, string $identifier): bool => $content instanceof FakeContent && $content->getField($identifier) !== null,
+            'prototype_image_field_value' => $image,
+            'helse_image_value' => static fn (?object $content, string $identifier, string $alias = 'original'): ?object => $content === null ? null : $image($content, $identifier, $alias),
             'prototype_content_field_identifier_first_filled_image_or_asset' => static function (object $content): ?string {
                 foreach ($content instanceof FakeContent ? $content->fieldsByLanguage : [] as $identifier => $field) {
                     if (in_array($field->fieldTypeIdentifier, ['ibexa_image', 'ibexa_image_asset'], true) && !$field->empty) {
@@ -156,8 +161,19 @@ abstract class TemplateTestCase extends TestCase
         return $twig->render($template, $context);
     }
 
+    /**
+     * The FakeContent's field, throwing like Ibexa when the content type has no such field; null for other objects.
+     */
     private static function field(object $content, string $identifier): ?object
     {
-        return $content instanceof FakeContent ? $content->getField($identifier) : null;
+        if (!$content instanceof FakeContent) {
+            return null;
+        }
+
+        return $content->getField($identifier) ?? throw new \InvalidArgumentException(sprintf(
+            "Field '%s' does not exist on the %s FakeContent; probe it with ibexa_has_field() first",
+            $identifier,
+            $content->contentType->identifier,
+        ));
     }
 }

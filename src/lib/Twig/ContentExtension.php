@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -26,10 +28,14 @@ final class ContentExtension extends AbstractExtension
     /**
      * @param ?object $seoRenderer `Ibexa\Bundle\Seo\Templating\Twig\Functions\SeoRenderer`, null when ibexa/seo is not
      *     installed. Typed loosely because that class is not a dependency of this package.
+     * @param ?object $imageExtension prototype-base's `Ibexa\Prototype\Bundle\Base\Templating\Twig\ImageExtension`, the
+     *     implementation of `prototype_image_field_value()`. Typed loosely because the class is final, so a test can only
+     *     stand in for it with another object that has `getImageFieldValue()`.
      */
     public function __construct(
         private readonly bool $hasSeo,
         private readonly ?object $seoRenderer = null,
+        private readonly ?object $imageExtension = null,
     ) {
     }
 
@@ -38,7 +44,27 @@ final class ContentExtension extends AbstractExtension
         return [
             new TwigFunction('helse_seo_meta', $this->seoMeta(...), ['is_safe' => ['html']]),
             new TwigFunction('helse_meta_description', $this->metaDescription(...)),
+            new TwigFunction('helse_image_value', $this->imageValue(...)),
         ];
+    }
+
+    /**
+     * `prototype_image_field_value()`, or null when an image asset field points to content that is gone (trashed,
+     * deleted) or that the current user may not read. prototype-base loads the asset's content, which throws in those
+     * cases, and a card or hero image must never take the whole page down: the template shows its placeholder instead.
+     * Every other error (unknown field, unsupported field type) still throws, because it is a template bug.
+     */
+    public function imageValue(?Content $content, string $fieldIdentifier, string $alias = 'original'): ?object
+    {
+        if ($content === null || $this->imageExtension === null) {
+            return null;
+        }
+
+        try {
+            return $this->imageExtension->getImageFieldValue($content, $fieldIdentifier, $alias);
+        } catch (NotFoundException|UnauthorizedException) {
+            return null;
+        }
     }
 
     /**

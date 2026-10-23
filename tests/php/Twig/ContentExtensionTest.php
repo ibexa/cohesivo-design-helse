@@ -118,4 +118,72 @@ final class ContentExtensionTest extends TestCase
         self::assertSame('', $functions['helse_meta_description']($this->content()));
         self::assertSame('', $functions['helse_meta_description'](null));
     }
+
+    /**
+     * Stand-in for prototype-base's ImageExtension (a final class), which the extension calls by method name.
+     */
+    private function imageExtension(?\Throwable $error, ?object $value = null): object
+    {
+        return new class($error, $value) {
+            /** @var list<array{string, string}> */
+            public array $calls = [];
+
+            public function __construct(private readonly ?\Throwable $error, private readonly ?object $value)
+            {
+            }
+
+            public function getImageFieldValue(Content $content, string $fieldIdentifier, string $imageAlias): ?object
+            {
+                $this->calls[] = [$fieldIdentifier, $imageAlias];
+                if ($this->error !== null) {
+                    throw $this->error;
+                }
+
+                return $this->value;
+            }
+        };
+    }
+
+    public function testImageValueDelegatesToThePrototypeImageFunction(): void
+    {
+        $value = (object)['uri' => '/var/x.jpg'];
+        $images = $this->imageExtension(null, $value);
+        $functions = $this->functions(new ContentExtension(false, null, $images));
+
+        self::assertSame($value, $functions['helse_image_value']($this->content(), 'image', 'helse_card'));
+        self::assertSame([['image', 'helse_card']], $images->calls);
+    }
+
+    /**
+     * @return iterable<string, array{\Throwable}>
+     */
+    public static function unavailableAssets(): iterable
+    {
+        yield 'asset content trashed or deleted' => [new \Ibexa\Core\Base\Exceptions\NotFoundException('Content', 404)];
+        yield 'asset content not readable' => [new \Ibexa\Core\Base\Exceptions\UnauthorizedException('content', 'read')];
+    }
+
+    /**
+     * @dataProvider unavailableAssets
+     */
+    public function testImageValueIsNullWhenTheAssetIsUnavailable(\Throwable $error): void
+    {
+        $functions = $this->functions(new ContentExtension(false, null, $this->imageExtension($error)));
+
+        self::assertNull($functions['helse_image_value']($this->content(), 'image', 'helse_card'));
+    }
+
+    public function testImageValueLetsOtherErrorsThrough(): void
+    {
+        $functions = $this->functions(new ContentExtension(false, null, $this->imageExtension(new \LogicException('bug'))));
+
+        $this->expectException(\LogicException::class);
+        $functions['helse_image_value']($this->content(), 'image', 'helse_card');
+    }
+
+    public function testImageValueIsNullWithoutContentOrImageService(): void
+    {
+        self::assertNull($this->functions(new ContentExtension(false, null, null))['helse_image_value']($this->content(), 'image'));
+        self::assertNull($this->functions(new ContentExtension(false, null, $this->imageExtension(null, (object)[])))['helse_image_value'](null, 'image'));
+    }
 }

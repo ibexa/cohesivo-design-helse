@@ -15,11 +15,13 @@ services:
         tags:
             - twig.extension
 
-    # The SEO renderer is optional: ibexa/seo is not a dependency of this package.
+    # The SEO renderer is optional: ibexa/seo is not a dependency of this package. The image extension is
+    # prototype-base's implementation of prototype_image_field_value(), wrapped by helse_image_value().
     Ibexa\DesignHelse\Twig\ContentExtension:
         arguments:
             $hasSeo: '%ibexa.design_helse.has_seo%'
             $seoRenderer: '@?Ibexa\Bundle\Seo\Templating\Twig\Functions\SeoRenderer'
+            $imageExtension: '@Ibexa\Prototype\Bundle\Base\Templating\Twig\ImageExtension'
         tags:
             - twig.extension
 

@@ -74,8 +74,18 @@ final class ContentComponentsTest extends TemplateTestCase
         $html = $this->render(
             self::DIR . 'image.html.twig',
             ['content' => $content, 'field' => 'image'],
-            ['prototype_image_field_value' => static fn (): object => (object)['uri' => null, 'alternativeText' => null, 'width' => null, 'height' => null]],
+            ['helse_image_value' => static fn (): object => (object)['uri' => null, 'alternativeText' => null, 'width' => null, 'height' => null]],
         );
+
+        self::assertStringNotContainsString('<img', $html);
+        self::assertStringContainsString('image-placeholder', $html);
+    }
+
+    public function testImageAssetToUnavailableContentFallsBackToThePlaceholder(): void
+    {
+        // helse_image_value() returns null when the asset's content is trashed, deleted or not readable.
+        $content = FakeContent::create('article', ['image' => ['type' => 'ibexa_image_asset', 'value' => (object)['destinationContentId' => 404]]]);
+        $html = $this->render(self::DIR . 'image.html.twig', ['content' => $content, 'field' => 'image'], ['helse_image_value' => static fn (): ?object => null]);
 
         self::assertStringNotContainsString('<img', $html);
         self::assertStringContainsString('image-placeholder', $html);
