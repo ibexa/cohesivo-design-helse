@@ -72,6 +72,43 @@ final class TemplateReferenceCollectorTest extends TestCase
         ], self::bySource($collector->collect('en')));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function dashboardTemplates(): iterable
+    {
+        yield 'dashboard' => ['@ibexadesign/dashboard/blocks/my_content.html.twig'];
+        yield 'order management' => ['@ibexadesign/order_management/dashboard/blocks/recent_orders.html.twig'];
+        yield 'product catalog' => ['@ibexadesign/product_catalog/dashboard/blocks/product_by_category.html.twig'];
+        yield 'personalization' => ['@ibexadesign/personalization/dashboard/blocks/top_clicked_items.html.twig'];
+        yield 'prototype' => ['@ibexadesign/prototype/dashboard/blocks/prototype_help.html.twig'];
+    }
+
+    /**
+     * @dataProvider dashboardTemplates
+     */
+    public function testSkipsBackOfficeDashboardBlocks(string $template): void
+    {
+        $dashboard = new BlockDefinition();
+        $dashboard->setIdentifier('dash');
+        $dashboard->setViews(['default' => ['template' => $template]]);
+        $site = new BlockDefinition();
+        $site->setIdentifier('site');
+        // A front-end block of a commerce package, under the same package prefix but not under `dashboard/`.
+        $site->setViews(['default' => ['template' => '@ibexadesign/product_catalog/page_builder/blocks/catalog.html.twig']]);
+
+        $factory = $this->createMock(BlockDefinitionFactoryInterface::class);
+        $factory->method('getBlockIdentifiers')->willReturn(['dash', 'site']);
+        $factory->method('getBlockDefinition')->willReturnMap([['dash', $dashboard], ['site', $site]]);
+
+        $collector = new TemplateReferenceCollector(new ArrayConfigResolver([]), $factory);
+
+        self::assertSame(
+            ['block.site.default' => '@ibexadesign/product_catalog/page_builder/blocks/catalog.html.twig'],
+            self::bySource($collector->collect('en'))
+        );
+    }
+
     public function testCollectsPagelayoutsLayoutsViewParamsAndStorefrontSettings(): void
     {
         $registry = new LayoutDefinitionRegistry();
