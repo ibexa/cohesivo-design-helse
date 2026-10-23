@@ -32,6 +32,15 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertSame('svg', $container->getParameter('ibexa.design_helse.logo_source'));
     }
 
+    public function testProjectMayOverrideLogoSource(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->setParameter('ibexa.design_helse.logo_source', 'cms');
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame('cms', $container->getParameter('ibexa.design_helse.logo_source'));
+    }
+
     public function testDesignListWithStorefront(): void
     {
         $container = $this->containerWithBundles(self::STOREFRONT);

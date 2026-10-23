@@ -1,0 +1,53 @@
+# Themes
+
+Ibexa resolves a template name written as `@ibexadesign/<path>` against the **design list** of the current siteaccess: it looks for `<path>` in each theme directory in order and takes the first hit. That is why every Helse template refers to others only as `@ibexadesign/...` and never by bundle path: a project theme placed earlier in the list can then replace any one file.
+
+## The Helse lists
+
+Chosen at container build time (`IbexaDesignHelseExtension::prepend()`):
+
+```
+without ibexa/storefront:  helse: [helse, standard]
+with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
+```
+
+| Theme | Directory | Role |
+|---|---|---|
+| `helse_commerce` | `helse_commerce/` | Overrides for storefront templates. Empty in Phase 1; storefront views arrive in Phase 4 |
+| `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, `styleguide/`, `_fallback/` |
+| `storefront` | (ibexa/storefront) | Stock storefront templates, inherited |
+| `standard` | (ibexa/core) | Ibexa's default templates, last resort |
+
+`base`, `creamy` and `creamy_commerce` are deliberately absent: Helse is self-contained and does not depend on another design's markup.
+
+A project adds a prospect theme by listing it first: `helse: [prospect, helse_commerce, helse, storefront, standard]`. See the root README.
+
+## What is in `helse/`
+
+- `pagelayout.html.twig` keeps the block names Creamy used (`header_meta`, `header_styles`, `navigation`, `content`, `footer`, `footer_scripts_custom`, ...). Prototype-package and storefront templates extend `@ibexadesign/pagelayout.html.twig` and fill these blocks, so the names must not change.
+- `components/` are small reusable pieces (`logo`, `icon`, `theme_toggle`) taking explicit variables, included with `only`.
+- `parts/` are templates that prototype-base calls by name (`parts/logo.html.twig` is what `prototype_logo()` renders, `parts/breadcrumbs.html.twig`, `parts/language_switcher.html.twig`).
+- `_fallback/` is explained next.
+
+Every template that renders text starts with `{% trans_default_domain 'helse' %}`; no raw UI text (`helse:lint:raw-text` enforces it).
+
+## Fallback
+
+When no theme answers an `@ibexadesign/...` name, the `FallbackLoader` (the last loader in Twig's chain) serves one of the templates in `helse/_fallback/`, chosen from the first path segment:
+
+| Requested under `@ibexadesign/` | Fallback |
+|---|---|
+| `full/` | `_fallback/full.html.twig` |
+| `line/` | `line` |
+| `embed/`, `embed_inline/` | `embed` |
+| `card/`, `card_tall/`, `card_dark/`, `postcard/`, `teaser/`, `carousel/`, `collection/`, `gallery/`, `swiper/` | `card` |
+| `blocks/` | `block` |
+| `layouts/` | `layout` |
+| `field_type/ibexa_richtext/`, `fields/ibexa_richtext/` (custom tags and styles) | `richtext` (passes the rendered inner text through) |
+| anything else | `any` |
+
+`_item.html.twig` is a shared partial of these. Names under `_fallback/` itself are never rewritten: a missing fallback is a real error. The loader logs `helse.fallback` once per template on the `helse` channel and can be disabled with `ibexa.design_helse.fallback_enabled: false`.
+
+To replace a fallback with a real template, add the file at the requested path inside `helse/`; the design engine then finds it first. `php bin/console helse:check:templates --siteaccess=en` lists what is still open (`docs/coverage-matrix.md` is its last report).
+
+Because the fallback answers every `@ibexadesign/` name, `exists()` and `ignore missing` checks in custom code always succeed in a Helse siteaccess.
