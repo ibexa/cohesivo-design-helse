@@ -78,6 +78,13 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('MARKER-' . $name, $html);
     }
 
+    public function testNavProgressBarIsRenderedOutsideTheNavigationBlock(): void
+    {
+        $html = $this->render('@ibexadesign/pagelayout.html.twig');
+
+        self::assertStringContainsString('data-helse="nav-progress" data-stage="hidden"', $html);
+    }
+
     public function testSkipLinkTargetsMain(): void
     {
         $html = $this->renderChild('');

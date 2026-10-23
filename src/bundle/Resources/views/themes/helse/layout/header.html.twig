@@ -6,7 +6,7 @@
      them to the header bar. They react to `:root:has(#mobile-nav-toggle:checked)` instead (see _header.scss).
    - Menus come from prototype-base's MenuController (sub-requests rendered per siteaccess, cached with
      X-User-Context-Hash), driven by the `base_menu.*` settings, so editors manage navigation in the tree.
-   Trade-off kept from headless: no Escape-to-close without JS. #}
+   Escape-to-close is a progressive enhancement (modules/mobile-nav.js); without JS the labels still open and close it. #}
 {% trans_default_domain 'helse' %}
 {# Rendered once, used in the bar (desktop) and in the slide-over footer (mobile). #}
 {% set language_switcher = prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'})|default('')|trim %}
@@ -48,8 +48,9 @@
             {% endif %}
 
             <div class="site-header__toggle">
-                <input type="checkbox" id="mobile-nav-toggle" class="sr-only">
-                <label for="mobile-nav-toggle" aria-label="{{ 'nav.openMenu'|trans }}" class="icon-button icon-button--quiet site-header__menu-button">
+                <input type="checkbox" id="mobile-nav-toggle" class="sr-only" data-helse="mobile-nav">
+                {# tabindex="-1": modules/mobile-nav.js returns focus here on Escape without adding a Tab stop. #}
+                <label for="mobile-nav-toggle" tabindex="-1" data-helse="mobile-nav-open" aria-label="{{ 'nav.openMenu'|trans }}" class="icon-button icon-button--quiet site-header__menu-button">
                     {% include '@ibexadesign/components/icon.html.twig' with {name: 'menu'} only %}
                 </label>
             </div>

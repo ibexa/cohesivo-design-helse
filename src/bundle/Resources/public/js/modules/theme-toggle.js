@@ -1,8 +1,10 @@
-// Light/dark toggle for `[data-helse-theme-toggle]` buttons (components/theme_toggle.html.twig).
-// The current theme is read from storage/OS preference at click time, never cached, so it cannot drift from
-// what the no-FOUC head script (layout/_no_fouc_script.html.twig) applied. Keep STORAGE_KEY in sync with it.
+// Light/dark toggle for `[data-helse="theme-toggle"]` buttons (components/theme_toggle.html.twig).
+// The current theme is read from the <html> attribute/storage/OS preference at click time, never cached, so it
+// cannot drift from what the no-FOUC head script (layout/_no_fouc_script.html.twig) applied.
+// Keep STORAGE_KEY in sync with it.
 
 export const STORAGE_KEY = 'helse-theme';
+const SELECTOR = '[data-helse="theme-toggle"]';
 
 const storedTheme = (win) => {
     try {
@@ -25,6 +27,12 @@ export const currentTheme = (win) => {
     return storedTheme(win) ?? (win.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 };
 
+const syncPressed = (win, theme) => {
+    win.document.querySelectorAll(SELECTOR).forEach((button) => {
+        button.setAttribute('aria-pressed', String(theme === 'dark'));
+    });
+};
+
 export const toggleTheme = (win) => {
     const next = currentTheme(win) === 'dark' ? 'light' : 'dark';
 
@@ -34,14 +42,19 @@ export const toggleTheme = (win) => {
     } catch {
         // The theme still applies to this page view; it just won't persist.
     }
+    syncPressed(win, next);
 
     return next;
 };
 
 // One delegated listener covers every toggle, including ones injected later.
-export const initThemeToggle = (win = window) => {
-    win.document.addEventListener('click', (event) => {
-        if (event.target.closest?.('[data-helse-theme-toggle]')) {
+export const init = (root = document) => {
+    const doc = root.ownerDocument ?? root;
+    const win = doc.defaultView;
+
+    syncPressed(win, currentTheme(win));
+    root.addEventListener('click', (event) => {
+        if (event.target.closest?.(SELECTOR)) {
             toggleTheme(win);
         }
     });

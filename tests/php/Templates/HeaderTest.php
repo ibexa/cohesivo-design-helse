@@ -103,6 +103,15 @@ final class HeaderTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<label for="mobile-nav-toggle"[^>]*aria-label="nav.closeMenu"#', $html);
     }
 
+    public function testJsHooksAreRendered(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig');
+
+        self::assertMatchesRegularExpression('#<input type="checkbox" id="mobile-nav-toggle"[^>]*data-helse="mobile-nav"#', $html);
+        self::assertMatchesRegularExpression('#<label for="mobile-nav-toggle" tabindex="-1" data-helse="mobile-nav-open"#', $html);
+        self::assertStringContainsString('data-helse="theme-toggle"', $html);
+    }
+
     public function testBackdropAndPanelAreSiblingsOfHeader(): void
     {
         $html = $this->render('@ibexadesign/layout/header.html.twig');
@@ -198,7 +207,7 @@ final class HeaderTest extends TemplateTestCase
         $html = $this->render('@ibexadesign/components/theme_toggle.html.twig');
 
         self::assertMatchesRegularExpression('#<button type="button"[^>]*aria-label="theme.toggle"#', $html);
-        self::assertStringContainsString('data-helse-theme-toggle', $html);
+        self::assertStringContainsString('data-helse="theme-toggle"', $html);
         self::assertMatchesRegularExpression('#theme-toggle__icon--sun">\s*<svg#', $html);
         self::assertMatchesRegularExpression('#theme-toggle__icon--moon">\s*<svg#', $html);
         self::assertStringContainsString('M20.2 14.4', $html);

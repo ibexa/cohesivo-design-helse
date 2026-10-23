@@ -1,68 +1,71 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentTheme, initThemeToggle, STORAGE_KEY, toggleTheme } from '../../src/bundle/Resources/public/js/theme-toggle.js';
+import fs from 'node:fs';
+import { init, STORAGE_KEY } from '../../src/bundle/Resources/public/js/modules/theme-toggle.js';
+import { makeDom } from './helpers/dom.mjs';
 
-const fakeWindow = ({ stored = null, attr = null, prefersDark = false, storageThrows = false } = {}) => {
-    const attrs = attr ? { 'data-theme': attr } : {};
-    const store = stored ? { [STORAGE_KEY]: stored } : {};
-    const listeners = {};
-    const guard = () => { if (storageThrows) throw new Error('blocked'); };
+const BUTTON = '<button data-helse="theme-toggle" aria-pressed="false"><span id="inner"></span></button>';
 
-    return {
-        store,
-        listeners,
-        localStorage: {
-            getItem: (k) => { guard(); return store[k] ?? null; },
-            setItem: (k, v) => { guard(); store[k] = v; },
-        },
-        matchMedia: () => ({ matches: prefersDark }),
-        document: {
-            documentElement: {
-                getAttribute: (n) => attrs[n] ?? null,
-                setAttribute: (n, v) => { attrs[n] = v; },
-            },
-            addEventListener: (type, fn) => { listeners[type] = fn; },
-        },
-    };
-};
-
-test('the storage key matches the no-FOUC head script', async () => {
-    const fs = await import('node:fs');
+test('the storage key matches the no-FOUC head script', () => {
     const partial = fs.readFileSync(new URL('../../src/bundle/Resources/views/themes/helse/layout/_no_fouc_script.html.twig', import.meta.url), 'utf8');
 
     assert.match(partial, new RegExp(`localStorage\\.getItem\\('${STORAGE_KEY}'\\)`));
 });
 
-test('current theme prefers the html attribute, then storage, then the OS', () => {
-    assert.equal(currentTheme(fakeWindow({ attr: 'dark', stored: 'light' })), 'dark');
-    assert.equal(currentTheme(fakeWindow({ stored: 'dark' })), 'dark');
-    assert.equal(currentTheme(fakeWindow({ prefersDark: true })), 'dark');
-    assert.equal(currentTheme(fakeWindow()), 'light');
+test('a click flips light to dark, persists it and sets aria-pressed', () => {
+    const win = makeDom(BUTTON);
+    init(win.document);
+
+    win.document.getElementById('inner').click();
+
+    assert.equal(win.document.documentElement.dataset.theme, 'dark');
+    assert.equal(win.localStorage.getItem('helse-theme'), 'dark');
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'true');
+
+    win.document.querySelector('button').click();
+    assert.equal(win.document.documentElement.dataset.theme, 'light');
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'false');
 });
 
-test('toggle flips, stamps <html> and persists', () => {
-    const win = fakeWindow({ prefersDark: true });
+test('starts from the effective theme: prefers-color-scheme dark flips to light', () => {
+    const win = makeDom(BUTTON, { prefersDark: true });
+    init(win.document);
 
-    assert.equal(toggleTheme(win), 'light');
-    assert.equal(win.document.documentElement.getAttribute('data-theme'), 'light');
-    assert.equal(win.store[STORAGE_KEY], 'light');
-    assert.equal(toggleTheme(win), 'dark');
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'true');
+    win.document.querySelector('button').click();
+
+    assert.equal(win.document.documentElement.dataset.theme, 'light');
 });
 
-test('blocked storage still toggles for the page view', () => {
-    const win = fakeWindow({ storageThrows: true });
+test('a stored theme wins over the OS preference when no attribute is set', () => {
+    const win = makeDom(BUTTON, { prefersDark: true });
+    win.localStorage.setItem('helse-theme', 'light');
+    init(win.document);
 
-    assert.equal(toggleTheme(win), 'dark');
-    assert.equal(win.document.documentElement.getAttribute('data-theme'), 'dark');
+    win.document.querySelector('button').click();
+
+    assert.equal(win.document.documentElement.dataset.theme, 'dark');
 });
 
-test('clicks inside a toggle button switch the theme, other clicks do not', () => {
-    const win = fakeWindow();
-    initThemeToggle(win);
+test('storage throwing still toggles', () => {
+    const win = makeDom(BUTTON);
+    const boom = () => { throw new Error('blocked'); };
+    Object.defineProperty(win, 'localStorage', { value: { getItem: boom, setItem: boom } });
+    init(win.document);
 
-    win.listeners.click({ target: { closest: () => null } });
-    assert.equal(win.document.documentElement.getAttribute('data-theme'), null);
+    win.document.querySelector('button').click();
 
-    win.listeners.click({ target: { closest: (s) => (s === '[data-helse-theme-toggle]' ? {} : null) } });
-    assert.equal(win.document.documentElement.getAttribute('data-theme'), 'dark');
+    assert.equal(win.document.documentElement.dataset.theme, 'dark');
+});
+
+test('other clicks and later-injected toggles are handled by the delegated listener', () => {
+    const win = makeDom('<p id="p"></p>');
+    init(win.document);
+
+    win.document.getElementById('p').click();
+    assert.equal(win.document.documentElement.dataset.theme, undefined);
+
+    win.document.body.insertAdjacentHTML('beforeend', BUTTON);
+    win.document.querySelector('button').click();
+    assert.equal(win.document.documentElement.dataset.theme, 'dark');
 });

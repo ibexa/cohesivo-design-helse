@@ -85,7 +85,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     // The focusable element is the clipped sr-only checkbox; show its keyboard focus on the visible label.
-    #mobile-nav-toggle:focus-visible + &__menu-button {
+    #mobile-nav-toggle:focus-visible + &__menu-button,
+    &__menu-button:focus-visible {
         outline: 2px solid var(--ring);
         outline-offset: 2px;
     }

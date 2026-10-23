@@ -1,0 +1,76 @@
+// Navigation progress bar (modules/nav-progress.js sets data-stage). The trickle is a single transform
+// keyframe, so the bar costs no layout and reduced motion only has to drop the animation.
+
+.nav-progress-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100; // Above the sticky header (40) and the mobile panel (50).
+    height: 2px;
+    pointer-events: none;
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+    background: linear-gradient(90deg, var(--accent-400), var(--accent-500) 60%, var(--accent-600));
+
+    &[data-stage='showing'] {
+        opacity: 1;
+        transition: opacity 120ms ease-out;
+        animation: nav-progress-trickle 5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    &[data-stage='complete'] {
+        opacity: 1;
+        transform: scaleX(1);
+        transition: transform 200ms ease-out;
+    }
+
+    &[data-stage='fading'] {
+        opacity: 0;
+        transform: scaleX(1);
+        transition: opacity 220ms ease-in;
+    }
+}
+
+@keyframes nav-progress-trickle {
+    0% {
+        transform: scaleX(0);
+    }
+
+    15% {
+        transform: scaleX(0.3);
+    }
+
+    40% {
+        transform: scaleX(0.58);
+    }
+
+    70% {
+        transform: scaleX(0.76);
+    }
+
+    100% {
+        transform: scaleX(0.85);
+    }
+}
+
+// Feedback stays, motion goes: a calm static bar that still appears and disappears.
+@media (prefers-reduced-motion: reduce) {
+    .nav-progress-bar {
+        &[data-stage='showing'] {
+            animation: none;
+            transition: none;
+            transform: scaleX(0.6);
+        }
+
+        &[data-stage='complete'],
+        &[data-stage='fading'] {
+            transition: none;
+        }
+    }
+}
+
+@media print {
+    .nav-progress-bar {
+        display: none;
+    }
+}

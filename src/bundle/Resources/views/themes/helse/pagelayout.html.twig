@@ -24,6 +24,8 @@
     {% block header_scripts_custom %}{% endblock %}
 </head>
 <body>
+{# Here, not in header.html.twig: the `navigation` block is routinely overridden, and the bar must survive that. #}
+<div aria-hidden="true" class="nav-progress-bar" data-helse="nav-progress" data-stage="hidden"></div>
 {% include '@ibexadesign/layout/skip_link.html.twig' %}
 
 {% block navigation %}
