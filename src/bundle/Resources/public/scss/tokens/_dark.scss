@@ -19,7 +19,7 @@ $_derived-dark: (
     muted-foreground: color-mix(in oklch, var(--brand-300) 45%, var(--ink-300)),
     border: color-mix(in oklch, var(--brand-700) 45%, var(--brand-900)),
     border-strong: color-mix(in oklch, var(--brand-700) 75%, var(--brand-900)),
-    primary-foreground: color-mix(in oklch, var(--brand-900) 70%, black),
+    primary-foreground: derived.hex(derived.$primary-foreground-dark),
     quote-foreground: var(--brand-200),
     surface-highlight: color-mix(in oklch, var(--brand-900) 85%, var(--brand-500)),
     logo-cyan: color-mix(in oklch, var(--accent-500) 80%, white),

@@ -5,8 +5,11 @@
 // scale computed in the browser with color-mix() in OKLCH: steps keep the hue and move
 // lightness evenly, which reads far better than Sass lighten()/darken() in sRGB. The mix
 // percentages were fitted against the Helse scales, so a recoloured site keeps the same rhythm.
+@use 'sass:color';
 @use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
 @use '../generator' as gen;
 @use 'raw';
 
@@ -44,6 +47,107 @@ $_ink-mix: (
     400: 35%,
     300: 18%,
     200: 9%,
+);
+
+// --- Compile-time colour maths ------------------------------------------------
+// The scales are mixed in the browser, but text that sits ON a filled surface (button labels,
+// badges) must be picked here, before the browser sees anything: CSS cannot choose a colour by
+// contrast. Sass mixes in OKLCH exactly like color-mix(), so the colour we test is the colour
+// the browser paints.
+
+// The colour a scale step resolves to, whichever way the scale is emitted.
+@function step-value($scale, $step) {
+    @if $scale == 'brand' {
+        @if $brand-is-helse {
+            @return map.get(raw.$helse-brand, $step);
+        }
+
+        @return _mix($scale, gen.$primary, $_brand-mix, $step);
+    }
+
+    @if $accent-is-helse {
+        @return map.get(raw.$helse-accent, $step);
+    }
+
+    @return _mix($scale, gen.$accent, $_accent-mix, $step);
+}
+
+@function _mix($scale, $base, $recipes, $step) {
+    @if $step == 500 {
+        @return $base;
+    }
+
+    $recipe: map.get($recipes, $step);
+    $mixed: color.mix($base, list.nth($recipe, 2), list.nth($recipe, 1), $method: oklch);
+
+    @return color.to-gamut($mixed, $space: rgb, $method: local-minde);
+}
+
+@function _linear($channel) {
+    $c: math.div($channel, 255);
+
+    @if $c <= 0.04045 {
+        @return math.div($c, 12.92);
+    }
+
+    @return math.pow(math.div($c + 0.055, 1.055), 2.4);
+}
+
+// WCAG 2 relative luminance and contrast ratio.
+@function _luminance($color) {
+    $r: _linear(color.channel($color, 'red', $space: rgb));
+    $g: _linear(color.channel($color, 'green', $space: rgb));
+    $b: _linear(color.channel($color, 'blue', $space: rgb));
+
+    @return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+@function contrast($a, $b) {
+    $la: _luminance($a);
+    $lb: _luminance($b);
+
+    @return math.div(math.max($la, $lb) + 0.05, math.min($la, $lb) + 0.05);
+}
+
+// First candidate that reaches WCAG AA for normal text (4.5:1) on $background. If none does,
+// black or white, whichever is stronger; one of them always clears 4.5:1.
+@function readable-on($background, $candidates...) {
+    @each $candidate in $candidates {
+        @if contrast($background, $candidate) >= 4.5 {
+            @return $candidate;
+        }
+    }
+
+    @if contrast($background, #000000) > contrast($background, #ffffff) {
+        @return #000000;
+    }
+
+    @return #ffffff;
+}
+
+// Serialises a computed colour as #rrggbb, so the output stays readable and stylable.
+@function hex($color) {
+    $digits: '0123456789abcdef';
+    $out: '#';
+
+    @each $channel in ('red', 'green', 'blue') {
+        $value: math.round(color.channel($color, $channel, $space: rgb));
+        $out: $out + string.slice($digits, math.floor(math.div($value, 16)) + 1, math.floor(math.div($value, 16)) + 1);
+        $out: $out + string.slice($digits, $value % 16 + 1, $value % 16 + 1);
+    }
+
+    @return string.unquote($out);
+}
+
+// Text colours for filled surfaces. White is preferred in light mode and a deep brand shade
+// in dark mode, mirroring headless; another colour is used only when the preferred one fails.
+$brand-ink: step-value('brand', 900);
+$primary-foreground: readable-on(gen.$primary, #ffffff, $brand-ink);
+$accent-foreground: readable-on(gen.$accent, #ffffff, $brand-ink);
+$primary-foreground-dark: readable-on(
+    step-value('brand', 300),
+    color.to-gamut(color.mix($brand-ink, black, 70%, $method: oklch), $space: rgb, $method: local-minde),
+    #ffffff
 );
 
 @mixin custom-properties($map, $prefix: '') {

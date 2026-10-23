@@ -22,6 +22,7 @@ export default {
         // A leading underscore marks a Sass module-private member; it is not exported by @use.
         'scss/dollar-variable-pattern': '^_?[a-z][a-z0-9]*(-[a-z0-9]+)*$',
         'scss/at-mixin-pattern': '^_?[a-z][a-z0-9]*(-[a-z0-9]+)*$',
+        'scss/at-function-pattern': '^_?[a-z][a-z0-9]*(-[a-z0-9]+)*$',
         'scss/dollar-variable-empty-line-before': null,
         // Blank `//` lines separate paragraphs in the explanatory comments.
         'scss/comment-no-empty': null,
@@ -37,6 +38,8 @@ export default {
                 'color-no-hex': null,
                 // Hex values are copied verbatim from headless (#ffffff, not #fff).
                 'color-hex-length': null,
+                // The WCAG luminance formula needs its exact constants (0.04045).
+                'number-max-precision': 5,
                 'declaration-property-value-disallowed-list': null,
             },
         },

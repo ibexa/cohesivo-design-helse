@@ -26,6 +26,7 @@ const css = {
     helse: compileWith('helse'),
     teal: compileWith('teal'),
     empty: compileWith('empty'),
+    bright: compileWith('bright'),
 };
 
 // Sass drops the optional quotes around attribute values; `[data-theme=dark]` is the same selector.
@@ -145,6 +146,80 @@ test('base classes and fonts are emitted', () => {
     assert.match(css.helse, /font-family: "Hanken Grotesk";/);
     assert.match(css.helse, /font-family: "Fraunces";/);
     assert.match(css.helse, /font-display: swap;/);
+});
+
+// --- WCAG contrast on the compiled output ------------------------------------
+// Custom properties from the light :root blocks, optionally overlaid with the dark block.
+const tokens = (output, dark = false) => {
+    const map = {};
+    const collect = (body) => {
+        for (const [, name, value] of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+            map[name] = value.trim();
+        }
+    };
+    const light = output.split(/@media|:root\[data-theme/)[0];
+    for (const [, body] of light.matchAll(/:root\s*\{([^}]*)\}/g)) {
+        collect(body);
+    }
+    if (dark) {
+        collect(block(output, DARK_ATTR));
+    }
+
+    return map;
+};
+
+// Resolves var() references, then lets Sass evaluate color-mix(in oklch, …) with color.mix(),
+// which uses the same OKLCH interpolation and gamut mapping as the browser.
+const rgb = (map, name) => {
+    let value = map[name];
+    while (/var\(--/.test(value)) {
+        value = value.replace(/var\(--([\w-]+)\)/g, (_, ref) => map[ref]);
+    }
+    const mix = /color-mix\(in (\w+), ([^(),]+) ([\d.]+%), ([^(),]+)\)/;
+    while (mix.test(value)) {
+        value = value.replace(mix, (_, space, a, pct, b) => `color.mix(${a}, ${b}, ${pct}, $method: ${space})`);
+    }
+    const out = sass.compileString(`@use 'sass:color';
+        $c: color.to-gamut(${value}, $space: rgb, $method: local-minde);
+        a { r: color.channel($c, 'red', $space: rgb); g: color.channel($c, 'green', $space: rgb); b: color.channel($c, 'blue', $space: rgb); }`).css;
+
+    return ['r', 'g', 'b'].map((ch) => Number(out.match(new RegExp(`${ch}: ([\\d.]+)`))[1]));
+};
+
+const luminance = (channels) => {
+    const [r, g, b] = channels.map((c) => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (map, fg, bg) => {
+    const [a, b] = [luminance(rgb(map, fg)), luminance(rgb(map, bg))];
+
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+
+for (const fixture of ['helse', 'teal', 'bright']) {
+    test(`${fixture}: text on filled surfaces reaches WCAG AA (4.5:1) in light and dark`, () => {
+        const light = tokens(css[fixture]);
+        const dark = tokens(css[fixture], true);
+
+        assert.ok(contrast(light, 'primary-foreground', 'primary') >= 4.5, `light primary ${contrast(light, 'primary-foreground', 'primary')}`);
+        assert.ok(contrast(dark, 'primary-foreground', 'primary') >= 4.5, `dark primary ${contrast(dark, 'primary-foreground', 'primary')}`);
+        assert.ok(contrast(light, 'accent-foreground', 'accent') >= 4.5, `light accent ${contrast(light, 'accent-foreground', 'accent')}`);
+        assert.ok(contrast(dark, 'accent-foreground', 'accent') >= 4.5, `dark accent ${contrast(dark, 'accent-foreground', 'accent')}`);
+    });
+}
+
+test('helse keeps white button text and the headless dark foreground', () => {
+    assert.match(css.helse, /--primary-foreground: #ffffff;/);
+    assert.match(block(css.helse, DARK_ATTR), /--primary-foreground: #0d223a;/);
+});
+
+test('teal primary does not get white text (4.24:1 fails AA)', () => {
+    assert.doesNotMatch(tokens(css.teal)['primary-foreground'], /#ffffff/);
 });
 
 test('stylelint passes on the package scss', () => {

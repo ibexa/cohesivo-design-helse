@@ -65,7 +65,8 @@ $helse-dark: (
     logo-wordmark: #e7f2fb,
 );
 
-// Palette-independent values: identical for every generator palette.
+// Palette-independent values: identical for every generator palette (primary-foreground only
+// for the Helse brand; _semantic.scss computes it for any other).
 $constant-light: (
     surface: #ffffff,
     primary-foreground: #ffffff,

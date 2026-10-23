@@ -1,5 +1,6 @@
 // Semantic light layer, mirroring headless globals.css. Components style against these names
 // only, so the dark blocks in _dark.scss can remap them without touching a single component.
+@use 'sass:map';
 @use '../generator' as gen;
 @use 'derived';
 @use 'raw';
@@ -17,13 +18,18 @@ $_derived-light: (
 
 $_light: $_derived-light;
 
+// White text fails on light or mid-tone brand colours; a non-Helse primary gets the
+// foreground that actually reaches 4.5:1 on it.
+$_constants: map.merge(raw.$constant-light, (primary-foreground: derived.hex(derived.$primary-foreground)));
+
 @if derived.$brand-is-helse {
     $_light: raw.$helse-light;
+    $_constants: raw.$constant-light;
 }
 
 :root {
     @include derived.custom-properties($_light);
-    @include derived.custom-properties(raw.$constant-light);
+    @include derived.custom-properties($_constants);
 
     --foreground: var(--ink-900);
     --surface-dark: var(--brand-900);
@@ -32,6 +38,11 @@ $_light: $_derived-light;
     --primary: var(--brand-500);
     --primary-hover: var(--brand-700);
     --accent: var(--accent-500);
+
+    // Text on an accent fill. Cyan and most generated accents are too light for white text,
+    // so this is computed for contrast (see derived.readable-on) and holds in both schemes,
+    // because --accent itself is not remapped in dark mode.
+    --accent-foreground: #{derived.hex(derived.$accent-foreground)};
     --ring: var(--brand-400);
 
     // Raw scales are not remapped in dark mode, so anything styled straight off a scale step
