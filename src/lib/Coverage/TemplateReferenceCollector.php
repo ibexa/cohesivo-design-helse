@@ -1,0 +1,163 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\DesignHelse\Coverage;
+
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\FieldTypePage\FieldType\Page\Block\Definition\BlockDefinitionFactoryInterface;
+use Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry;
+
+/**
+ * Lists every template the configuration of one siteaccess can ask the design to render.
+ *
+ * A design only has to answer what the configuration asks for, so this is the definition of "complete": view
+ * configuration (`content_view` and friends, merged per siteaccess by the config resolver, which is why the
+ * siteaccess is explicit), the pagelayouts, Page Builder block views and layouts (global, not siteaccess-aware)
+ * and the storefront's siteaccess-aware template settings. Templates that are only reached through `include` or
+ * `extends` inside other templates are not configuration and are not listed.
+ */
+final class TemplateReferenceCollector
+{
+    /** View configurations shaped `<view type>.<match name>.template`. */
+    private const array VIEW_PARAMETERS = ['content_view', 'location_view', 'user_settings_update_view'];
+
+    private const array PAGELAYOUT_PARAMETERS = ['pagelayout', 'page_layout'];
+
+    /** Siteaccess-aware single-template settings of the storefront and user bundles. */
+    private const array TEMPLATE_PARAMETERS = [
+        'security.login_template',
+        'user_registration.templates.form',
+        'user_change_password.templates.form',
+        'user_settings.templates.list',
+    ];
+
+    /** Siteaccess-aware lists of `{template: …}` entries. */
+    private const array TEMPLATE_LIST_PARAMETERS = ['product_catalog.assets.templates'];
+
+    public function __construct(
+        private readonly ConfigResolverInterface $configResolver,
+        private readonly ?BlockDefinitionFactoryInterface $blockDefinitionFactory = null,
+        private readonly ?LayoutDefinitionRegistry $layoutDefinitionRegistry = null,
+    ) {
+    }
+
+    /**
+     * @return list<TemplateReference>
+     */
+    public function collect(string $siteAccess): array
+    {
+        return [
+            ...$this->pagelayouts($siteAccess),
+            ...$this->views($siteAccess),
+            ...$this->templateSettings($siteAccess),
+            ...$this->blocks(),
+            ...$this->layouts(),
+        ];
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function pagelayouts(string $siteAccess): iterable
+    {
+        foreach (self::PAGELAYOUT_PARAMETERS as $parameter) {
+            $template = $this->parameter($parameter, $siteAccess);
+            if (is_string($template) && $template !== '') {
+                yield new TemplateReference($template, $parameter);
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function views(string $siteAccess): iterable
+    {
+        foreach (self::VIEW_PARAMETERS as $parameter) {
+            $viewTypes = $this->parameter($parameter, $siteAccess);
+            if (!is_array($viewTypes)) {
+                continue;
+            }
+
+            foreach ($viewTypes as $viewType => $matches) {
+                foreach (is_array($matches) ? $matches : [] as $matchName => $view) {
+                    $source = sprintf('%s.%s.%s', $parameter, $viewType, $matchName);
+                    if (is_string($view['template'] ?? null)) {
+                        yield new TemplateReference($view['template'], $source);
+                    }
+                    // Storefront views pass their own pagelayout to the controller instead of using `page_layout`.
+                    if (is_string($view['params']['page_layout'] ?? null)) {
+                        yield new TemplateReference($view['params']['page_layout'], $source . '.page_layout');
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function templateSettings(string $siteAccess): iterable
+    {
+        foreach (self::TEMPLATE_PARAMETERS as $parameter) {
+            $template = $this->parameter($parameter, $siteAccess);
+            if (is_string($template) && $template !== '') {
+                yield new TemplateReference($template, $parameter);
+            }
+        }
+
+        foreach (self::TEMPLATE_LIST_PARAMETERS as $parameter) {
+            $entries = $this->parameter($parameter, $siteAccess);
+            foreach (is_array($entries) ? $entries : [] as $key => $entry) {
+                if (is_string($entry['template'] ?? null)) {
+                    yield new TemplateReference($entry['template'], $parameter . '.' . $key);
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function blocks(): iterable
+    {
+        if ($this->blockDefinitionFactory === null) {
+            return;
+        }
+
+        foreach ($this->blockDefinitionFactory->getBlockIdentifiers() as $identifier) {
+            foreach ($this->blockDefinitionFactory->getBlockDefinition($identifier)->getViews() as $view => $config) {
+                $template = is_array($config) ? ($config['template'] ?? null) : $config;
+                if (is_string($template) && $template !== '') {
+                    yield new TemplateReference($template, sprintf('block.%s.%s', $identifier, $view));
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<TemplateReference>
+     */
+    private function layouts(): iterable
+    {
+        if ($this->layoutDefinitionRegistry === null) {
+            return;
+        }
+
+        foreach ($this->layoutDefinitionRegistry->getLayoutDefinitions() as $id => $layout) {
+            yield new TemplateReference($layout->getTemplate(), 'layout.' . $id);
+        }
+    }
+
+    private function parameter(string $name, string $siteAccess): mixed
+    {
+        return $this->configResolver->hasParameter($name, null, $siteAccess)
+            ? $this->configResolver->getParameter($name, null, $siteAccess)
+            : null;
+    }
+}

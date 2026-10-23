@@ -1,0 +1,243 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\DesignHelse\Command;
+
+use Ibexa\DesignHelse\Coverage\TemplateReference;
+use Ibexa\DesignHelse\Coverage\TemplateReferenceCollector;
+use Ibexa\DesignHelse\Twig\FallbackLoader;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Finder\Finder;
+use Twig\Loader\LoaderInterface;
+
+/**
+ * Guards against missing templates: resolves every template the siteaccess configuration references and says
+ * whether Helse ships it (`helse`), another theme of the design list answers it (`stock`: storefront, standard)
+ * or nothing does (`missing`).
+ *
+ * The styled fallbacks would otherwise make every missing template look fine at runtime, so the fallback loader
+ * is switched off and names are resolved through the design-engine loader directly, which maps `@ibexadesign/`
+ * onto the themes of the current siteaccess' design. Run it with Ibexa's global `--siteaccess` option so the
+ * design and the configuration are those of the site being checked.
+ */
+#[AsCommand(name: self::NAME, description: 'Checks which configured templates Helse provides, inherits or misses')]
+final class CheckTemplatesCommand extends Command
+{
+    public const string NAME = 'helse:check:templates';
+
+    public const string HELSE = 'helse';
+    public const string STOCK = 'stock';
+    public const string MISSING = 'missing';
+
+    private const string THEMES_DIR = __DIR__ . '/../../bundle/Resources/views/themes';
+    private const array HELSE_THEMES = ['helse', 'helse_commerce'];
+
+    /** Theme inventories listed in the report: title => glob of theme roots under the project directory. */
+    private const array INVENTORIES = [
+        'Creamy' => 'vendor/ibexa/prototype-design-creamy*/src/bundle/Resources/views/themes/{creamy,creamy_commerce}',
+        'Storefront' => 'vendor/ibexa/storefront/src/bundle/Resources/views/themes/storefront',
+    ];
+
+    public function __construct(
+        private readonly TemplateReferenceCollector $collector,
+        private readonly LoaderInterface $designLoader,
+        private readonly ?FallbackLoader $fallbackLoader,
+        private readonly string $defaultSiteAccess,
+        private readonly string $projectDir,
+    ) {
+        parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this
+            ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write the coverage matrix as Markdown to this file')
+            ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
+            ->setHelp(<<<'HELP'
+                Statuses: <info>helse</info> (a Helse theme ships it), <info>stock</info> (storefront/standard theme), <info>missing</info>.
+                Exit code 1 when anything is missing, or with <info>--strict</info> also when anything is stock.
+                Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
+                HELP);
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        // First thing: Twig's ChainLoader memoises exists(), so nothing may be resolved with fallbacks on.
+        $this->fallbackLoader?->setEnabled(false);
+
+        $siteAccess = $input->hasOption('siteaccess') && is_string($input->getOption('siteaccess'))
+            ? $input->getOption('siteaccess')
+            : $this->defaultSiteAccess;
+
+        $rows = $this->classify($this->collector->collect($siteAccess));
+        $counts = array_count_values(array_column($rows, 'status')) + [self::HELSE => 0, self::STOCK => 0, self::MISSING => 0];
+
+        $io = new SymfonyStyle($input, $output);
+        $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
+        $io->table(['source', 'template', 'status'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status']], $rows));
+        $io->writeln(sprintf('helse: %d, stock: %d, missing: %d', $counts[self::HELSE], $counts[self::STOCK], $counts[self::MISSING]));
+
+        $report = $input->getOption('report');
+        if (is_string($report) && $report !== '') {
+            $this->writeReport($report, $siteAccess, $rows, $counts);
+            $io->writeln(sprintf('Coverage matrix written to %s', $report));
+        }
+
+        $failed = $counts[self::MISSING] > 0 || ($input->getOption('strict') && $counts[self::STOCK] > 0);
+
+        return $failed ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    /**
+     * @param list<TemplateReference> $references
+     *
+     * @return list<array{source: string, template: string, status: string}>
+     */
+    private function classify(array $references): array
+    {
+        $rows = [];
+        foreach ($references as $reference) {
+            $rows[$reference->source . "\0" . $reference->template] = [
+                'source' => $reference->source,
+                'template' => $reference->template,
+                'status' => $this->status($reference->template),
+            ];
+        }
+        ksort($rows);
+
+        return array_values($rows);
+    }
+
+    private function status(string $template): string
+    {
+        if (!$this->designLoader->exists($template)) {
+            return self::MISSING;
+        }
+
+        $path = realpath($this->designLoader->getSourceContext($template)->getPath());
+
+        return $path !== false && $this->helseThemeOf($path) !== null ? self::HELSE : self::STOCK;
+    }
+
+    private function helseThemeOf(string $path): ?string
+    {
+        foreach (self::HELSE_THEMES as $theme) {
+            $root = realpath(self::THEMES_DIR . '/' . $theme);
+            if ($root !== false && str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+                return $theme;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<array{source: string, template: string, status: string}> $rows
+     * @param array<string, int> $counts
+     */
+    private function writeReport(string $file, string $siteAccess, array $rows, array $counts): void
+    {
+        $lines = [
+            '# Helse template coverage matrix',
+            '',
+            sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
+            '',
+            '`helse`: a Helse theme ships the template. `stock`: another theme of the design list (storefront, standard) answers it. `missing`: nothing does; at runtime the styled `_fallback/` template renders instead.',
+            '',
+            '| status | count |',
+            '| --- | ---: |',
+        ];
+        foreach ([self::HELSE, self::STOCK, self::MISSING] as $status) {
+            $lines[] = sprintf('| %s | %d |', $status, $counts[$status]);
+        }
+
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[self::group($row['source'])][] = $row;
+        }
+        ksort($groups);
+
+        foreach ($groups as $group => $groupRows) {
+            array_push($lines, '', '## ' . $group, '', '| source | template | status |', '| --- | --- | --- |');
+            foreach ($groupRows as $row) {
+                $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status']);
+            }
+        }
+
+        foreach (self::INVENTORIES as $title => $glob) {
+            array_push($lines, ...$this->inventory($title, $glob));
+        }
+
+        $directory = dirname($file);
+        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+            throw new \RuntimeException(sprintf('Cannot create directory "%s".', $directory));
+        }
+        file_put_contents($file, implode("\n", $lines) . "\n");
+    }
+
+    /**
+     * Template paths of another theme (paths only, never content), each marked present when a Helse theme has a
+     * template at the same path, which is how Helse overrides or replaces it.
+     *
+     * @return list<string>
+     */
+    private function inventory(string $title, string $glob): array
+    {
+        $roots = glob($this->projectDir . '/' . $glob, GLOB_BRACE | GLOB_ONLYDIR) ?: [];
+        if ($roots === []) {
+            return [];
+        }
+
+        $lines = [
+            '',
+            sprintf('## %s theme inventory', $title),
+            '',
+            sprintf('Every template path of the %s theme(s), relative to the theme root, and whether a Helse theme has the same path.', $title),
+        ];
+        sort($roots);
+        foreach ($roots as $root) {
+            array_push($lines, '', '### ' . basename($root), '', '| template | status | helse theme |', '| --- | --- | --- |');
+            $finder = (new Finder())->files()->in($root)->name('*.twig')->sortByName();
+            foreach ($finder as $file) {
+                $path = str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
+                $theme = $this->helseThemeHaving($path);
+                $lines[] = sprintf('| `%s` | %s | %s |', $path, $theme !== null ? 'present' : 'absent', $theme ?? '');
+            }
+        }
+
+        return $lines;
+    }
+
+    private function helseThemeHaving(string $path): ?string
+    {
+        foreach (self::HELSE_THEMES as $theme) {
+            if (is_file(self::THEMES_DIR . '/' . $theme . '/' . $path)) {
+                return $theme;
+            }
+        }
+
+        return null;
+    }
+
+    private static function group(string $source): string
+    {
+        $segments = explode('.', $source);
+
+        return match (true) {
+            in_array($segments[0], ['pagelayout', 'page_layout'], true) => 'pagelayout',
+            str_ends_with($segments[0], '_view') => $segments[0] . '.' . ($segments[1] ?? ''),
+            in_array($segments[0], ['block', 'layout'], true) => $segments[0],
+            default => 'settings',
+        };
+    }
+}

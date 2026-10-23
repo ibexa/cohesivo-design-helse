@@ -18,3 +18,21 @@ services:
             $enabled: '%ibexa.design_helse.fallback_enabled%'
         tags:
             - { name: monolog.logger, channel: helse }
+
+    # Block definitions and layouts are optional so the check still runs without Page Builder.
+    Ibexa\DesignHelse\Coverage\TemplateReferenceCollector:
+        arguments:
+            $configResolver: '@ibexa.config.resolver'
+            $blockDefinitionFactory: '@?Ibexa\FieldTypePage\FieldType\Page\Block\Definition\BlockDefinitionFactoryInterface'
+            $layoutDefinitionRegistry: '@?Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry'
+
+    # Resolves through the design-engine loader directly, not the Twig chain: the chain ends in FallbackLoader.
+    Ibexa\DesignHelse\Command\CheckTemplatesCommand:
+        arguments:
+            $collector: '@Ibexa\DesignHelse\Coverage\TemplateReferenceCollector'
+            $designLoader: '@twig.loader.native_filesystem'
+            $fallbackLoader: '@?Ibexa\DesignHelse\Twig\FallbackLoader'
+            $defaultSiteAccess: '%ibexa.site_access.default%'
+            $projectDir: '%kernel.project_dir%'
+        tags:
+            - console.command

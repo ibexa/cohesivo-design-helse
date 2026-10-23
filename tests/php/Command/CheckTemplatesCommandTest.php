@@ -1,0 +1,150 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Command;
+
+use Ibexa\DesignHelse\Command\CheckTemplatesCommand;
+use Ibexa\DesignHelse\Coverage\TemplateReferenceCollector;
+use Ibexa\DesignHelse\Twig\FallbackLoader;
+use Ibexa\Tests\DesignHelse\Coverage\ArrayConfigResolver;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Filesystem;
+use Twig\Loader\FilesystemLoader;
+
+final class CheckTemplatesCommandTest extends TestCase
+{
+    private const THEMES = __DIR__ . '/../../../src/bundle/Resources/views/themes';
+
+    private string $tmp;
+
+    protected function setUp(): void
+    {
+        $this->tmp = sys_get_temp_dir() . '/helse-check-templates-' . bin2hex(random_bytes(4));
+        mkdir($this->tmp, 0777, true);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->tmp);
+    }
+
+    private function designLoader(): FilesystemLoader
+    {
+        $loader = new FilesystemLoader();
+        $loader->addPath(self::THEMES . '/helse', 'ibexadesign');
+
+        return $loader;
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null): CommandTester
+    {
+        $designLoader ??= $this->designLoader();
+        $command = new CheckTemplatesCommand(
+            new TemplateReferenceCollector(new ArrayConfigResolver($parameters)),
+            $designLoader,
+            $fallbackLoader ?? new FallbackLoader($designLoader),
+            'en',
+            $this->tmp,
+        );
+
+        // Ibexa's console adds `--siteaccess` to the application definition, not to each command.
+        $application = new Application();
+        $application->getDefinition()->addOption(new InputOption('siteaccess', null, InputOption::VALUE_OPTIONAL));
+        $application->add($command);
+
+        return new CommandTester($application->find('helse:check:templates'));
+    }
+
+    private static function article(): array
+    {
+        return ['content_view' => ['full' => ['article' => ['template' => '@ibexadesign/full/article.html.twig']]]];
+    }
+
+    public function testExitsWithFailureAndListsMissingTemplate(): void
+    {
+        $tester = $this->tester(self::article());
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('content_view.full.article', $display);
+        self::assertStringContainsString('@ibexadesign/full/article.html.twig', $display);
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+missing/', $display);
+    }
+
+    public function testExitsSuccessfullyWhenEveryTemplateIsAHelseTemplate(): void
+    {
+        $tester = $this->tester(['pagelayout' => '@ibexadesign/pagelayout.html.twig']);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/pagelayout\.html\.twig[\s|]+helse/', $tester->getDisplay());
+    }
+
+    public function testFallbackLoaderIsDisabledSoFallbacksDoNotHideMissingTemplates(): void
+    {
+        $designLoader = $this->designLoader();
+        $fallbackLoader = new FallbackLoader($designLoader);
+        self::assertTrue($fallbackLoader->exists('@ibexadesign/full/article.html.twig'));
+
+        $tester = $this->tester(self::article(), $designLoader, $fallbackLoader);
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        self::assertFalse($fallbackLoader->exists('@ibexadesign/full/article.html.twig'));
+    }
+
+    public function testStockTemplatesPassUnlessStrict(): void
+    {
+        mkdir($this->tmp . '/standard/full', 0777, true);
+        touch($this->tmp . '/standard/full/article.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($this->tmp . '/standard', 'ibexadesign');
+
+        $tester = $this->tester(self::article(), $designLoader);
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+stock/', $tester->getDisplay());
+
+        $tester = $this->tester(self::article(), $designLoader);
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+    }
+
+    public function testUsesTheGivenSiteAccess(): void
+    {
+        $tester = $this->tester(self::article());
+
+        // ArrayConfigResolver only answers for scope "en": another siteaccess has no references at all.
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'de']));
+        self::assertStringNotContainsString('content_view.full.article', $tester->getDisplay());
+    }
+
+    public function testReportIsWrittenGroupedBySourceWithTheCreamyInventory(): void
+    {
+        $creamy = $this->tmp . '/vendor/ibexa/prototype-design-creamy/src/bundle/Resources/views/themes/creamy';
+        mkdir($creamy . '/full', 0777, true);
+        touch($creamy . '/full/article.html.twig');
+        touch($creamy . '/pagelayout.html.twig');
+        $report = $this->tmp . '/docs/coverage-matrix.md';
+
+        $tester = $this->tester(self::article() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig']);
+        $tester->execute(['--siteaccess' => 'en', '--report' => $report]);
+
+        self::assertFileExists($report);
+        $markdown = (string)file_get_contents($report);
+        self::assertStringContainsString('| source | template | status |', $markdown);
+        self::assertStringContainsString('## content_view', $markdown);
+        self::assertStringContainsString('## pagelayout', $markdown);
+        self::assertStringContainsString('| content_view.full.article | `@ibexadesign/full/article.html.twig` | missing |', $markdown);
+        self::assertStringContainsString('| pagelayout | `@ibexadesign/pagelayout.html.twig` | helse |', $markdown);
+        self::assertStringContainsString('| `full/article.html.twig` | absent |', $markdown);
+        self::assertStringContainsString('| `pagelayout.html.twig` | present |', $markdown);
+    }
+}
