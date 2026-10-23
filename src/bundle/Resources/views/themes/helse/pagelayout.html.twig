@@ -36,12 +36,19 @@
 <main id="main" tabindex="-1" class="main page-transition">
 {% block content_header %}{% endblock %}
 {% block content %}
-    {% block breadcrumbs %}{% endblock %}
+    {# `ibexa.rootLocation` is the siteaccess tree root: the home page gets no trail. #}
+    {% block breadcrumbs %}
+        {% if location is defined and location is not null and location.id != ibexa.rootLocation.id %}
+            {{ prototype_render_breadcrumbs(location, true) }}
+        {% endif %}
+    {% endblock %}
 {% endblock %}
 {% block content_footer %}{% endblock %}
 </main>
 
-{% block footer %}{% endblock %}
+{% block footer %}
+    {% include '@ibexadesign/layout/footer.html.twig' %}
+{% endblock %}
 
 {% block footer_styles %}{% endblock %}
 

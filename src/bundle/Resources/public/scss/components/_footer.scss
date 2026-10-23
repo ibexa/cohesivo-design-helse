@@ -1,0 +1,167 @@
+// Dark footer band ported from headless Footer.tsx. `--surface-dark` / `--on-dark` stay dark in both themes.
+// Text tints are brand-200 at 80/70% alpha, as in the Tailwind source (`text-brand-200/80`).
+
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.footer {
+    background-color: var(--surface-dark);
+    color: var(--on-dark);
+
+    &__inner {
+        padding-block: var(--space-16);
+
+        @media (width >= 40rem) {
+            padding-block: var(--space-20);
+        }
+    }
+
+    &__top {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-12);
+
+        @media (width >= $_lg) {
+            grid-template-columns: 1.1fr 2fr;
+        }
+    }
+
+    &__brand {
+        max-width: 24rem;
+    }
+
+    &__home {
+        display: inline-flex;
+        align-items: center;
+        border-radius: var(--radius-sm);
+
+        &:focus-visible {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__tagline {
+        margin: var(--space-5) 0 0;
+        color: color-mix(in oklab, var(--brand-200) 80%, transparent);
+        font-size: var(--text-small);
+        line-height: 1.625;
+    }
+
+    &__address {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        margin-top: var(--space-5);
+        color: color-mix(in oklab, var(--brand-200) 80%, transparent);
+        font-size: var(--text-small);
+        font-style: normal;
+        line-height: var(--leading-small);
+    }
+
+    &__link {
+        transition: color 150ms $_ease;
+
+        &:hover {
+            color: var(--on-dark);
+        }
+    }
+
+    &__socials {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-top: var(--space-7);
+    }
+
+    &__social {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: var(--radius-full);
+        background-color: color-mix(in oklab, white 5%, transparent);
+        color: var(--brand-200);
+        transition: color 150ms $_ease, background-color 150ms $_ease;
+
+        &:hover {
+            background-color: color-mix(in oklab, white 10%, transparent);
+            color: var(--on-dark);
+        }
+    }
+
+    &__columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-content: start;
+
+        @media (width >= 40rem) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    &__column-title {
+        color: var(--on-dark);
+        font-size: var(--text-small);
+        font-weight: 600;
+        letter-spacing: 0.025em;
+        line-height: var(--leading-small);
+        text-transform: uppercase;
+        transition: color 150ms $_ease;
+
+        &:hover {
+            color: var(--brand-200);
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: 0;
+        margin: var(--space-4) 0 0;
+        list-style: none;
+        color: color-mix(in oklab, var(--brand-200) 80%, transparent);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+    }
+
+    &__legal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-6);
+        padding-top: var(--space-7);
+        margin-top: var(--space-12);
+        border-top: 1px solid color-mix(in oklab, white 10%, transparent);
+        color: color-mix(in oklab, var(--brand-200) 80%, transparent);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+    }
+
+    &__bottom {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding-top: var(--space-7);
+        margin-top: var(--space-14);
+        border-top: 1px solid color-mix(in oklab, white 10%, transparent);
+        color: color-mix(in oklab, var(--brand-200) 70%, transparent);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+
+        @media (width >= 40rem) {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        // The legal row already draws the divider and spacing.
+        &--after-legal {
+            padding-top: 0;
+            margin-top: var(--space-8);
+            border-top: 0;
+        }
+    }
+}

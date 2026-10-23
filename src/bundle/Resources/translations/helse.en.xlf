@@ -54,6 +54,54 @@
         <source>meta.rootTitle</source>
         <target>Helse — Health, humanised</target>
       </trans-unit>
+      <trans-unit id="nav.footer" resname="nav.footer">
+        <source>nav.footer</source>
+        <target>Footer</target>
+      </trans-unit>
+      <trans-unit id="breadcrumb.label" resname="breadcrumb.label">
+        <source>breadcrumb.label</source>
+        <target>Breadcrumb</target>
+      </trans-unit>
+      <trans-unit id="footer.tagline" resname="footer.tagline">
+        <source>footer.tagline</source>
+        <target>Health, humanised. Helse Corp. delivers compassionate, evidence-based care — and builds the research, products, and people behind it in the open.</target>
+      </trans-unit>
+      <trans-unit id="footer.copyright" resname="footer.copyright">
+        <source>footer.copyright</source>
+        <target>© %year% Helse Corp. All rights reserved.</target>
+      </trans-unit>
+      <trans-unit id="footer.builtOn" resname="footer.builtOn">
+        <source>footer.builtOn</source>
+        <target>A headless demo built on Ibexa DXP.</target>
+      </trans-unit>
+      <trans-unit id="footer.legal" resname="footer.legal">
+        <source>footer.legal</source>
+        <target>Legal</target>
+      </trans-unit>
+      <trans-unit id="footer.privacy" resname="footer.privacy">
+        <source>footer.privacy</source>
+        <target>Privacy policy</target>
+      </trans-unit>
+      <trans-unit id="footer.terms" resname="footer.terms">
+        <source>footer.terms</source>
+        <target>Terms and conditions</target>
+      </trans-unit>
+      <trans-unit id="footer.social.linkedin" resname="footer.social.linkedin">
+        <source>footer.social.linkedin</source>
+        <target>LinkedIn</target>
+      </trans-unit>
+      <trans-unit id="footer.social.instagram" resname="footer.social.instagram">
+        <source>footer.social.instagram</source>
+        <target>Instagram</target>
+      </trans-unit>
+      <trans-unit id="footer.social.facebook" resname="footer.social.facebook">
+        <source>footer.social.facebook</source>
+        <target>Facebook</target>
+      </trans-unit>
+      <trans-unit id="footer.social.x" resname="footer.social.x">
+        <source>footer.social.x</source>
+        <target>X</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

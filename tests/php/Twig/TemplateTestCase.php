@@ -30,7 +30,8 @@ use Twig\TwigFunction;
  *
  * Globals (overridable through `$context`):
  *  - app: `app.request.locale` = 'en'
- *  - ibexa: `ibexa.rootLocation` = object with id 2
+ *  - ibexa: `ibexa.rootLocation` = object with id 2; `ibexa.configResolver` = {@see self::configResolver()} with no
+ *    parameters (tests override the whole `ibexa` global through `$context`)
  *
  * Stubs (all HTML-safe, each overridable through `$functions`):
  *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string;
@@ -43,6 +44,32 @@ use Twig\TwigFunction;
  */
 abstract class TemplateTestCase extends TestCase
 {
+    /**
+     * Stand-in for Ibexa's ConfigResolver as exposed by `ibexa.configResolver`: getParameter()/hasParameter() over a
+     * flat `name => value` map.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    protected static function configResolver(array $parameters = []): object
+    {
+        return new class($parameters) {
+            /** @param array<string, mixed> $parameters */
+            public function __construct(private readonly array $parameters)
+            {
+            }
+
+            public function hasParameter(string $name): bool
+            {
+                return array_key_exists($name, $this->parameters);
+            }
+
+            public function getParameter(string $name): mixed
+            {
+                return $this->parameters[$name];
+            }
+        };
+    }
+
     /**
      * @param array<string, mixed> $context
      * @param array<string, callable> $functions Twig function name => callable, replacing the default stub
@@ -59,7 +86,7 @@ abstract class TemplateTestCase extends TestCase
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
         $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en']]);
-        $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2]]);
+        $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
 
         $route = static fn (string|object $name = '', array $params = []): string => is_object($name)
             ? '/location/' . $name->id

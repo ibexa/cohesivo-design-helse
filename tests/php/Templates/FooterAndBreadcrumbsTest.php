@@ -1,0 +1,162 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Templates;
+
+use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+
+final class FooterAndBreadcrumbsTest extends TemplateTestCase
+{
+    /**
+     * @param array<string, string> $info project-information values; keys missing here are "not set"
+     *
+     * @return array<string, callable>
+     */
+    private static function projectInformation(array $info): array
+    {
+        return [
+            'prototype_project_information_param' => static fn (string $key): string => $info[$key] ?? '',
+            'prototype_project_information_param_exists' => static fn (string $key): bool => !empty($info[$key] ?? ''),
+            'render' => static fn (): string => '',
+        ];
+    }
+
+    /**
+     * @param array<string, string> $social
+     *
+     * @return array<string, mixed>
+     */
+    private static function context(array $social = []): array
+    {
+        return ['ibexa' => (object)[
+            'rootLocation' => (object)['id' => 2],
+            'configResolver' => self::configResolver(['project_information.socialLinks' => $social]),
+        ]];
+    }
+
+    public function testFooterOmitsEachProjectInformationRowThatIsNotSet(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation(['email' => 'hi@helse.test']));
+
+        self::assertStringContainsString('mailto:hi@helse.test', $html);
+        self::assertStringNotContainsString('tel:', $html);
+        self::assertSame(1, substr_count($html, 'footer__address-line'));
+    }
+
+    public function testFooterWithoutAnyContactDataRendersNoAddressBlock(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation([]));
+
+        self::assertStringNotContainsString('<address', $html);
+    }
+
+    public function testFooterRendersAllContactRowsAndPhoneHrefWithoutSpaces(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation([
+            'address' => 'Solligata 2, Oslo', 'email' => 'a@b.test', 'phone' => '+47 35 58 70 20',
+        ]));
+
+        self::assertStringContainsString('Solligata 2, Oslo', $html);
+        self::assertStringContainsString('href="tel:+4735587020"', $html);
+    }
+
+    public function testFooterRendersOnDarkLogoAndSocialIconsWithTranslatedLabels(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(['linkedin' => 'https://li.test/helse']), self::projectInformation([]));
+
+        self::assertStringContainsString('logo--on-dark', $html);
+        self::assertStringContainsString('href="https://li.test/helse"', $html);
+        foreach (['linkedin', 'instagram', 'facebook', 'x'] as $network) {
+            self::assertStringContainsString('aria-label="footer.social.' . $network . '"', $html);
+        }
+        self::assertStringContainsString('rel="noreferrer noopener"', $html);
+    }
+
+    public function testFooterLegalLinksOnlyForConfiguredPages(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation(['privacy' => '/privacy-policy']));
+
+        self::assertStringContainsString('href="/privacy-policy"', $html);
+        self::assertStringContainsString('footer.privacy', $html);
+        self::assertStringNotContainsString('footer.terms', $html);
+    }
+
+    public function testFooterMenuColumnsComeFromTheMenuSubRequest(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation([]));
+        self::assertStringNotContainsString('footer__columns', $html);
+
+        $functions = self::projectInformation([]);
+        $functions['render'] = static fn (): string => '<div class="footer__column">About</div>';
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), $functions);
+        self::assertStringContainsString('aria-label="nav.footer"', $html);
+        self::assertStringContainsString('footer__column', $html);
+    }
+
+    /**
+     * @return list<object>
+     */
+    private static function crumbs(int $n): array
+    {
+        $items = [];
+        for ($i = 1; $i <= $n; ++$i) {
+            $items[] = (object)['name' => 'Crumb ' . $i, 'contentInfo' => (object)['name' => 'Crumb ' . $i, 'mainLocation' => (object)['id' => 10 + $i]]];
+        }
+
+        return $items;
+    }
+
+    public function testBreadcrumbsRenderNavOrderedListWithCurrentPageUnlinked(): void
+    {
+        $html = $this->render('@ibexadesign/parts/breadcrumbs.html.twig', ['contentObjects' => self::crumbs(3)]);
+
+        self::assertStringContainsString('aria-label="breadcrumb.label"', $html);
+        self::assertSame(3, substr_count($html, '<li '));
+        self::assertStringContainsString('<nav class="breadcrumbs"', $html);
+        self::assertStringContainsString('<ol', $html);
+        self::assertSame(2, substr_count($html, '<a '));
+        self::assertStringContainsString('href="/location/11"', $html);
+        self::assertSame(1, substr_count($html, 'aria-current="page"'));
+        self::assertMatchesRegularExpression('#<span[^>]*aria-current="page"[^>]*>\s*Crumb 3\s*</span>#', $html);
+    }
+
+    public function testBreadcrumbsWithASingleItemRenderNothing(): void
+    {
+        self::assertSame('', trim($this->render('@ibexadesign/parts/breadcrumbs.html.twig', ['contentObjects' => self::crumbs(1)])));
+        self::assertSame('', trim($this->render('@ibexadesign/parts/breadcrumbs.html.twig', ['contentObjects' => []])));
+    }
+
+    public function testPagelayoutRendersBreadcrumbsOnlyOffTheSiteRoot(): void
+    {
+        $calls = [];
+        $functions = ['prototype_render_breadcrumbs' => static function (object $location, bool $addCurrent = false) use (&$calls): string {
+            $calls[] = [$location->id, $addCurrent];
+
+            return '<nav class="crumbs-stub"></nav>';
+        }];
+        $templates = ['child.html.twig' => "{% extends '@ibexadesign/pagelayout.html.twig' %}"];
+
+        $off = $this->render('child.html.twig', ['location' => (object)['id' => 55]], $functions, $templates);
+        self::assertStringContainsString('crumbs-stub', $off);
+        self::assertSame([[55, true]], $calls);
+
+        $calls = [];
+        $root = $this->render('child.html.twig', ['location' => (object)['id' => 2]], $functions, $templates);
+        self::assertStringNotContainsString('crumbs-stub', $root);
+        self::assertSame([], $calls);
+
+        self::assertStringNotContainsString('crumbs-stub', $this->render('child.html.twig', [], $functions, $templates));
+    }
+
+    public function testPagelayoutRendersTheFooter(): void
+    {
+        $html = $this->render('@ibexadesign/pagelayout.html.twig', [], self::projectInformation([]));
+
+        self::assertStringContainsString('<footer class="footer"', $html);
+    }
+}

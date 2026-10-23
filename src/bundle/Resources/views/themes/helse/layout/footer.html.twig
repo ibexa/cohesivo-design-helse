@@ -1,0 +1,79 @@
+{# Dark footer band ported from the headless Footer.tsx.
+   - Contact rows and legal links come from prototype-base project information; each row is omitted when its
+     value is empty, as headless degrades when the CMS item lacks a field.
+   - Social links: `prototype_project_information_param('socialLinks')` cannot be used. ProjectInformation returns a
+     SocialLinks object for that key, which violates the extension's `array|string` return type, and it exposes no
+     per-network getter. The same siteaccess setting is read through the config resolver instead.
+   - Tagline, copyright and legal labels are translations, not the CMS `info`/`copyright` fields: those carry the
+     vendor's brand and a frozen year (same rationale as headless).
+   - Menu columns reuse prototype-base's MenuController like the header, so editors manage them in the tree. #}
+{% trans_default_domain 'helse' %}
+{% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
+{# Display order matches headless: LinkedIn, Instagram, Facebook, X. `twitter` is the prototype-base key for X. #}
+{% set socials = [
+    {network: 'linkedin', field: 'linkedin', fallback: 'https://www.linkedin.com'},
+    {network: 'instagram', field: 'instagram', fallback: 'https://www.instagram.com'},
+    {network: 'facebook', field: 'facebook', fallback: 'https://www.facebook.com'},
+    {network: 'x', field: 'twitter', fallback: 'https://x.com'},
+] %}
+{% set configured = ibexa.configResolver.hasParameter('project_information.socialLinks') ? ibexa.configResolver.getParameter('project_information.socialLinks') : {} %}
+{% set has_contact = prototype_project_information_param_exists('address') or prototype_project_information_param_exists('email') or prototype_project_information_param_exists('phone') %}
+{% set menu = render(controller(menu_controller, {
+    'template': '@ibexadesign/navigation/footer.html.twig',
+    'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+    'mergeContentTypes': false,
+    'useContentTreeRootLocationIdAsParentLocationId': true
+}))|trim %}
+{% set has_legal = prototype_project_information_param_exists('privacy') or prototype_project_information_param_exists('terms') %}
+<footer class="footer" id="footer">
+    <div class="container footer__inner">
+        <div class="footer__top">
+            <div class="footer__brand">
+                <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.home'|trans }}" class="footer__home">
+                    {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full', tone: 'on_dark'} only %}
+                </a>
+                <p class="footer__tagline">{{ 'footer.tagline'|trans }}</p>
+                {% if has_contact %}
+                    <address class="footer__address">
+                        {% if prototype_project_information_param_exists('address') %}
+                            <span class="footer__address-line">{{ prototype_project_information_param('address') }}</span>
+                        {% endif %}
+                        {% if prototype_project_information_param_exists('email') %}
+                            <a class="footer__address-line footer__link" href="mailto:{{ prototype_project_information_param('email') }}">{{ prototype_project_information_param('email') }}</a>
+                        {% endif %}
+                        {% if prototype_project_information_param_exists('phone') %}
+                            <a class="footer__address-line footer__link" href="tel:{{ prototype_project_information_param('phone')|replace({' ': ''}) }}">{{ prototype_project_information_param('phone') }}</a>
+                        {% endif %}
+                    </address>
+                {% endif %}
+                <div class="footer__socials">
+                    {% for social in socials %}
+                        <a class="footer__social" href="{{ configured[social.field]|default(social.fallback) }}" aria-label="{{ ('footer.social.' ~ social.network)|trans }}" target="_blank" rel="noreferrer noopener">
+                            {% include '@ibexadesign/components/icon.html.twig' with {name: social.network} only %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if menu is not empty %}
+                <nav class="footer__columns" aria-label="{{ 'nav.footer'|trans }}">{{ menu|raw }}</nav>
+            {% endif %}
+        </div>
+
+        {% if has_legal %}
+            <nav class="footer__legal" aria-label="{{ 'footer.legal'|trans }}">
+                {% if prototype_project_information_param_exists('privacy') %}
+                    <a class="footer__link" href="{{ prototype_project_information_param('privacy') }}">{{ 'footer.privacy'|trans }}</a>
+                {% endif %}
+                {% if prototype_project_information_param_exists('terms') %}
+                    <a class="footer__link" href="{{ prototype_project_information_param('terms') }}">{{ 'footer.terms'|trans }}</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+        <div class="footer__bottom{{ has_legal ? ' footer__bottom--after-legal' }}">
+            <span>{{ 'footer.copyright'|trans({'%year%': 'now'|date('Y')}) }}</span>
+            <span>{{ 'footer.builtOn'|trans }}</span>
+        </div>
+    </div>
+</footer>

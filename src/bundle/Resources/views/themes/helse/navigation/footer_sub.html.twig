@@ -1,0 +1,8 @@
+{# Child links under one footer column; renders nothing when the item has no children. #}
+{% if menuItems.topMenu is defined and menuItems.topMenu is not empty %}
+<ul class="footer__list">
+    {% for menuItem in menuItems.topMenu %}
+        <li><a class="footer__link" href="{{ ibexa_path(menuItem) }}">{{ ibexa_content_name(menuItem.contentInfo) }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
