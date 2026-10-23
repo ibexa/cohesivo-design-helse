@@ -4,19 +4,28 @@
    - Social links: `prototype_project_information_param('socialLinks')` cannot be used. ProjectInformation returns a
      SocialLinks object for that key, which violates the extension's `array|string` return type, and it exposes no
      per-network getter. The same siteaccess setting is read through the config resolver instead.
+   - Legal paths are passed through helse_siteaccess_path(): `/privacy-policy` gets the current siteaccess URI prefix
+     (`/en/privacy-policy`) so the link keeps the language; absolute URLs stay as they are.
    - Tagline, copyright and legal labels are translations, not the CMS `info`/`copyright` fields: those carry the
      vendor's brand and a frozen year (same rationale as headless).
    - Menu columns reuse prototype-base's MenuController like the header, so editors manage them in the tree. #}
 {% trans_default_domain 'helse' %}
 {% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
-{# Display order matches headless: LinkedIn, Instagram, Facebook, X. `twitter` is the prototype-base key for X. #}
+{# Display order matches headless: LinkedIn, Instagram, Facebook, X. `twitter` is the prototype-base key for X.
+   A network is rendered only when its link is configured; no placeholder URLs. #}
 {% set socials = [
-    {network: 'linkedin', field: 'linkedin', fallback: 'https://www.linkedin.com'},
-    {network: 'instagram', field: 'instagram', fallback: 'https://www.instagram.com'},
-    {network: 'facebook', field: 'facebook', fallback: 'https://www.facebook.com'},
-    {network: 'x', field: 'twitter', fallback: 'https://x.com'},
+    {network: 'linkedin', field: 'linkedin'},
+    {network: 'instagram', field: 'instagram'},
+    {network: 'facebook', field: 'facebook'},
+    {network: 'x', field: 'twitter'},
 ] %}
 {% set configured = ibexa.configResolver.hasParameter('project_information.socialLinks') ? ibexa.configResolver.getParameter('project_information.socialLinks') : {} %}
+{% set social_links = [] %}
+{% for social in socials %}
+    {% if configured[social.field]|default('') is not empty %}
+        {% set social_links = social_links|merge([social|merge({href: configured[social.field]})]) %}
+    {% endif %}
+{% endfor %}
 {% set has_contact = prototype_project_information_param_exists('address') or prototype_project_information_param_exists('email') or prototype_project_information_param_exists('phone') %}
 {% set menu = render(controller(menu_controller, {
     'template': '@ibexadesign/navigation/footer.html.twig',
@@ -46,13 +55,15 @@
                         {% endif %}
                     </address>
                 {% endif %}
+                {% if social_links is not empty %}
                 <div class="footer__socials">
-                    {% for social in socials %}
-                        <a class="footer__social" href="{{ configured[social.field]|default(social.fallback) }}" aria-label="{{ ('footer.social.' ~ social.network)|trans }}" target="_blank" rel="noreferrer noopener">
+                    {% for social in social_links %}
+                        <a class="footer__social" href="{{ social.href }}" aria-label="{{ ('footer.social.' ~ social.network)|trans }}" target="_blank" rel="noreferrer noopener">
                             {% include '@ibexadesign/components/icon.html.twig' with {name: social.network} only %}
                         </a>
                     {% endfor %}
                 </div>
+                {% endif %}
             </div>
 
             {% if menu is not empty %}
@@ -63,10 +74,10 @@
         {% if has_legal %}
             <nav class="footer__legal" aria-label="{{ 'footer.legal'|trans }}">
                 {% if prototype_project_information_param_exists('privacy') %}
-                    <a class="footer__link" href="{{ prototype_project_information_param('privacy') }}">{{ 'footer.privacy'|trans }}</a>
+                    <a class="footer__link" href="{{ helse_siteaccess_path(prototype_project_information_param('privacy')) }}">{{ 'footer.privacy'|trans }}</a>
                 {% endif %}
                 {% if prototype_project_information_param_exists('terms') %}
-                    <a class="footer__link" href="{{ prototype_project_information_param('terms') }}">{{ 'footer.terms'|trans }}</a>
+                    <a class="footer__link" href="{{ helse_siteaccess_path(prototype_project_information_param('terms')) }}">{{ 'footer.terms'|trans }}</a>
                 {% endif %}
             </nav>
         {% endif %}

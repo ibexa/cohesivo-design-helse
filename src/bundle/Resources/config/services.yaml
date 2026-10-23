@@ -4,5 +4,6 @@ services:
             $hasStorefront: '%ibexa.design_helse.has_storefront%'
             $hasWishlist: '%ibexa.design_helse.has_wishlist%'
             $logoSource: '%ibexa.design_helse.logo_source%'
+            $requestStack: '@request_stack'
         tags:
             - twig.extension

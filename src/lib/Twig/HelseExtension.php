@@ -8,6 +8,9 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Ibexa\Core\MVC\Symfony\SiteAccess\URILexer;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -20,6 +23,7 @@ final class HelseExtension extends AbstractExtension
         private readonly bool $hasStorefront,
         private readonly bool $hasWishlist,
         private readonly string $logoSource = 'svg',
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -29,6 +33,25 @@ final class HelseExtension extends AbstractExtension
             new TwigFunction('helse_has_storefront', fn (): bool => $this->hasStorefront),
             new TwigFunction('helse_has_wishlist', fn (): bool => $this->hasWishlist),
             new TwigFunction('helse_logo_source', fn (): string => $this->logoSource),
+            new TwigFunction('helse_siteaccess_path', $this->siteAccessPath(...)),
         ];
+    }
+
+    /**
+     * Makes a site-relative path (e.g. the project-information `privacy` value `/privacy-policy`) follow the current
+     * language. With URI-matched siteaccesses (`URIElement: 1`) `/privacy-policy` would leave `/en/...`, so the
+     * matcher's own link rewriting (URILexer::analyseLink, what Ibexa's routers use) adds the prefix. Absolute URLs,
+     * protocol-relative URLs and paths with no URI-based siteaccess are returned unchanged.
+     */
+    public function siteAccessPath(string $path): string
+    {
+        if ($path === '' || $path[0] !== '/' || str_starts_with($path, '//')) {
+            return $path;
+        }
+
+        $siteAccess = $this->requestStack?->getCurrentRequest()?->attributes->get('siteaccess');
+        $matcher = $siteAccess instanceof SiteAccess ? $siteAccess->matcher : null;
+
+        return $matcher instanceof URILexer ? $matcher->analyseLink($path) : $path;
     }
 }

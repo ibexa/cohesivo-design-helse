@@ -71,10 +71,29 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
 
         self::assertStringContainsString('logo--on-dark', $html);
         self::assertStringContainsString('href="https://li.test/helse"', $html);
-        foreach (['linkedin', 'instagram', 'facebook', 'x'] as $network) {
-            self::assertStringContainsString('aria-label="footer.social.' . $network . '"', $html);
+        self::assertStringContainsString('aria-label="footer.social.linkedin"', $html);
+        foreach (['instagram', 'facebook', 'x'] as $network) {
+            self::assertStringNotContainsString('footer.social.' . $network, $html);
         }
+        self::assertSame(1, substr_count($html, 'class="footer__social"'));
         self::assertStringContainsString('rel="noreferrer noopener"', $html);
+    }
+
+    public function testFooterOmitsTheSocialListWhenNothingIsConfigured(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation([]));
+
+        self::assertStringNotContainsString('footer__socials', $html);
+        self::assertStringNotContainsString('linkedin.com', $html);
+    }
+
+    public function testFooterLegalHrefsGoThroughTheSiteaccessPathHelper(): void
+    {
+        $functions = self::projectInformation(['privacy' => '/privacy-policy', 'terms' => 'https://x.test/t']);
+        $functions['helse_siteaccess_path'] = static fn (string $p): string => '/en' . $p;
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), $functions);
+
+        self::assertStringContainsString('href="/en/privacy-policy"', $html);
     }
 
     public function testFooterLegalLinksOnlyForConfiguredPages(): void

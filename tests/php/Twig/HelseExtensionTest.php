@@ -9,7 +9,11 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Twig;
 
 use Ibexa\DesignHelse\Twig\HelseExtension;
+use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Ibexa\Core\MVC\Symfony\SiteAccess\Matcher\URIElement;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\TwigFunction;
 
 final class HelseExtensionTest extends TestCase
@@ -29,6 +33,35 @@ final class HelseExtensionTest extends TestCase
 
         self::assertFalse($functions['helse_has_storefront']());
         self::assertSame('svg', $functions['helse_logo_source']());
+    }
+
+    private function extensionWithUriSiteAccess(): HelseExtension
+    {
+        $request = new Request();
+        $request->attributes->set('siteaccess', new SiteAccess('en', 'uri:element', new URIElement(1)));
+        // URIElement derives its prefix from the analysed URI, as it does when the router matched `/en/...`.
+        $request->attributes->get('siteaccess')->matcher->setRequest(new \Ibexa\Core\MVC\Symfony\Routing\SimplifiedRequest('http', 'helse.test', 80, '/en/about'));
+        $stack = new RequestStack();
+        $stack->push($request);
+
+        return new HelseExtension(false, false, 'svg', $stack);
+    }
+
+    public function testSiteAccessPathPrefixesRelativePathsOnly(): void
+    {
+        $path = $this->functions($this->extensionWithUriSiteAccess())['helse_siteaccess_path'];
+
+        self::assertSame('/en/privacy-policy', $path('/privacy-policy'));
+        self::assertSame('https://x.test/p', $path('https://x.test/p'));
+        self::assertSame('//cdn.test/p', $path('//cdn.test/p'));
+        self::assertSame('', $path(''));
+    }
+
+    public function testSiteAccessPathIsUnchangedWithoutARequest(): void
+    {
+        $path = $this->functions(new HelseExtension(false, false))['helse_siteaccess_path'];
+
+        self::assertSame('/privacy-policy', $path('/privacy-policy'));
     }
 
     /**
