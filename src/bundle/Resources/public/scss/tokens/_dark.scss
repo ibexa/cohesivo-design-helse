@@ -5,6 +5,7 @@
 //   explicitly picked light (`data-theme="light"`);
 // - `data-theme="dark"` → dark regardless of the OS.
 // The theme toggle script writes the attribute from localStorage key `helse-theme`.
+@use 'sass:map';
 @use 'derived';
 @use 'raw';
 
@@ -32,6 +33,14 @@ $_palette: $_derived-dark;
 @if derived.$brand-is-helse {
     $_palette: raw.$helse-dark;
 }
+
+// The logo triple as selected above, exported so the permanently-dark `.logo--on-dark` pin
+// follows the same palette switch instead of repeating it.
+$logo: (
+    cyan: map.get($_palette, logo-cyan),
+    blue: map.get($_palette, logo-blue),
+    wordmark: map.get($_palette, logo-wordmark),
+);
 
 @mixin _overrides {
     @include derived.custom-properties($_palette);

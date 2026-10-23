@@ -225,3 +225,17 @@ test('teal primary does not get white text (4.24:1 fails AA)', () => {
 test('stylelint passes on the package scss', () => {
     execFileSync(path.join(root, 'node_modules/.bin/stylelint'), ['src/**/*.scss'], { cwd: root, stdio: 'pipe' });
 });
+
+test('on-dark logo pins the Helse dark hexes for helse and derived values for a non-helse brand', () => {
+    const logo = (output) => block(output, /\.logo--on-dark\s*\{/);
+
+    const helse = logo(css.helse);
+    assert.match(helse, /--logo-cyan: #38c6ff;/);
+    assert.match(helse, /--logo-blue: #4a97d6;/);
+    assert.match(helse, /--logo-wordmark: #e7f2fb;/);
+
+    const teal = logo(css.teal);
+    assert.match(teal, /--logo-cyan: color-mix\(in oklch, var\(--accent-500\) 80%, white\);/);
+    assert.match(teal, /--logo-blue: color-mix\(in oklch, var\(--brand-500\) 80%, white\);/);
+    assert.match(teal, /--logo-wordmark: var\(--on-dark\);/);
+});

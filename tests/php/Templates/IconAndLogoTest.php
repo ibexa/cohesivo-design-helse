@@ -83,7 +83,6 @@ final class IconAndLogoTest extends TemplateTestCase
 
     public function testClipPathIdsAreUniquePerRender(): void
     {
-        preg_match('/clipPath id="([^"]+)"/', $this->render(self::LOGO), $a);
         $ids = [];
         for ($i = 0; $i < 5; ++$i) {
             preg_match('/clipPath id="([^"]+)"/', $this->render(self::LOGO), $m);
