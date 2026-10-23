@@ -1,0 +1,9 @@
+{
+    "name": "ibexa-design-helse",
+    "private": true,
+    "license": "MIT",
+    "description": "Dev-only tooling for the design-helse package; nothing here is shipped to Encore.",
+    "scripts": {
+        "test": "node --test \"tests/js/**/*.test.mjs\""
+    }
+}
