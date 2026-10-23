@@ -49,7 +49,8 @@ test('helse generator values emit the hand-tuned scales verbatim', () => {
     assert.match(css.helse, /--accent-700: #0a7099;/);
     assert.match(css.helse, /--ink-900: #101828;/);
     assert.match(css.helse, /--ink-500: #667085;/);
-    assert.doesNotMatch(css.helse, /color-mix\(/);
+    // Only token values must be verbatim; component rules may still use color-mix() for alpha tints.
+    assert.doesNotMatch(css.helse, /--[\w-]+:[^;]*color-mix\(/);
 });
 
 test('missing generator file yields exactly the helse output', () => {

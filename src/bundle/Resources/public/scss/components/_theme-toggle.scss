@@ -1,0 +1,34 @@
+// Both glyphs are in the markup; these rules show the one for the active palette using the same selectors
+// as tokens/_dark.scss (explicit [data-theme], else the OS preference).
+
+.theme-toggle__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-toggle__icon--moon {
+    display: none;
+}
+
+:root[data-theme='dark'] {
+    .theme-toggle__icon--sun {
+        display: none;
+    }
+
+    .theme-toggle__icon--moon {
+        display: inline-flex;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        .theme-toggle__icon--sun {
+            display: none;
+        }
+
+        .theme-toggle__icon--moon {
+            display: inline-flex;
+        }
+    }
+}

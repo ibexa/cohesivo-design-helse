@@ -1,0 +1,13 @@
+{# Head metadata. Company name, description and favicon come from prototype-base's "Project information"
+   content, so editors change them in the back office; the translated root title is the fallback. #}
+{% trans_default_domain 'helse' %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set site_name = prototype_project_information_param_exists('company') ? prototype_project_information_param('company') : 'meta.rootTitle'|trans %}
+<title>{% if content is defined %}{{ ibexa_content_name(content) }} · {% endif %}{{ site_name }}</title>
+{% if prototype_project_information_param_exists('description') %}
+<meta name="description" content="{{ prototype_project_information_param('description') }}">
+{% endif %}
+{% if prototype_project_information_param_exists('favicon') %}
+<link rel="icon" href="{{ prototype_project_information_param('favicon') }}">
+{% endif %}

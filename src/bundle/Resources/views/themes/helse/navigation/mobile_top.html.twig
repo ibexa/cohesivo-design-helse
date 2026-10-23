@@ -1,0 +1,21 @@
+{# Slide-over menu: top level plus an indented child list per item (same sub-request pattern as top.html.twig). #}
+{% if menuItems.topMenu is defined %}
+<ul class="mobile-nav__list">
+    {% for menuItem in menuItems.topMenu %}
+        <li>
+            <a class="mobile-nav__link" href="{{ ibexa_path(menuItem) }}">
+                {{ ibexa_content_name(menuItem.contentInfo) }}
+            </a>
+            {{ render(controller('Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction', {
+                'template': '@ibexadesign/navigation/mobile_sub.html.twig',
+                'pathString': menuItem.pathString,
+                'parentLocationId': menuItem.id,
+                'maxLocationDepth': menuItem.depth + 1,
+                'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+                'mergeContentTypes': false,
+                'useContentTreeRootLocationIdAsParentLocationId': false
+            })) }}
+        </li>
+    {% endfor %}
+</ul>
+{% endif %}

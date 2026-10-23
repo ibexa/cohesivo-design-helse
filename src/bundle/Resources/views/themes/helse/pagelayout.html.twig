@@ -1,0 +1,54 @@
+{# Base layout every Helse page extends. The block names are the ones Creamy's pagelayout exposes, so
+   prototype-package and storefront templates written against `@ibexadesign/pagelayout.html.twig` fill them
+   unchanged when Helse is the active design. #}
+{% trans_default_domain 'helse' %}
+<!doctype html>
+<html lang="{{ app.request.locale|replace({'_': '-'}) }}">
+<head>
+    {% block header_meta %}
+        {% include '@ibexadesign/layout/meta.html.twig' %}
+    {% endblock %}
+    {# Outside any block so a child overriding header_styles can never move the stylesheet above it. #}
+    {% include '@ibexadesign/layout/_no_fouc_script.html.twig' %}
+    {# .reveal and .page-transition start pre-animation; without JS (no IntersectionObserver) show them as-is. #}
+    <noscript><style>.reveal, .page-transition { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }</style></noscript>
+
+    {% block header_styles %}
+        {{ encore_entry_link_tags('helse-styles', null, 'ibexa') }}
+    {% endblock %}
+
+    {% block header_styles_custom %}{% endblock %}
+
+    {% block header_scripts %}{% endblock %}
+
+    {% block header_scripts_custom %}{% endblock %}
+</head>
+<body class="page-transition">
+{% include '@ibexadesign/layout/skip_link.html.twig' %}
+
+{% block navigation %}
+    {% include '@ibexadesign/layout/header.html.twig' %}
+{% endblock %}
+
+{# tabindex="-1": the skip link can move focus here without adding <main> to the Tab order. #}
+<main id="main" tabindex="-1" class="main">
+{% block content_header %}{% endblock %}
+{% block content %}
+    {% block breadcrumbs %}{% endblock %}
+{% endblock %}
+{% block content_footer %}{% endblock %}
+</main>
+
+{% block footer %}{% endblock %}
+
+{% block footer_styles %}{% endblock %}
+
+{% block footer_styles_custom %}{% endblock %}
+
+{% block footer_scripts %}
+    {{ encore_entry_script_tags('helse-js', null, 'ibexa') }}
+{% endblock %}
+
+{% block footer_scripts_custom %}{% endblock %}
+</body>
+</html>

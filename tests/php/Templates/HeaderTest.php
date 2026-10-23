@@ -1,0 +1,178 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Templates;
+
+use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+
+final class HeaderTest extends TemplateTestCase
+{
+    private const MENU_CONTROLLER = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction';
+
+    private static function location(int $id, string $name, int $depth = 2): object
+    {
+        return (object)[
+            'id' => $id,
+            'depth' => $depth,
+            'pathString' => '/1/2/' . $id . '/',
+            'contentInfo' => (object)['name' => $name],
+        ];
+    }
+
+    /**
+     * A `render` stub that plays MenuController: it renders the requested template with the children registered
+     * for `parentLocationId`, the way getChildNodesAction groups them under `menuItems.topMenu`.
+     *
+     * @param array<int, list<object>> $children
+     * @param list<array<string, mixed>> $calls
+     */
+    private function menuRenderer(array $children, array &$calls = []): callable
+    {
+        return function (array $ref) use ($children, &$calls): string {
+            $calls[] = $ref;
+            $items = $children[$ref['params']['parentLocationId'] ?? 0] ?? [];
+
+            return $this->render($ref['params']['template'], $items ? ['menuItems' => ['topMenu' => $items]] : ['menuItems' => []]);
+        };
+    }
+
+    public function testTopItemWithChildrenRendersDropdown(): void
+    {
+        $calls = [];
+        $html = $this->render('@ibexadesign/navigation/top.html.twig', [
+            'menuItems' => ['topMenu' => [self::location(10, 'About'), self::location(11, 'Contact')]],
+        ], ['render' => $this->menuRenderer([10 => [self::location(20, 'Our team', 3)]], $calls)]);
+
+        self::assertMatchesRegularExpression(
+            '#<li class="site-nav__item site-nav__item--has-children">\s*<a [^>]*href="/location/10"[^>]*aria-haspopup="true"#',
+            $html
+        );
+        self::assertStringContainsString('Our team', $html);
+        self::assertMatchesRegularExpression('#<li class="site-nav__item">\s*<a [^>]*href="/location/11"#', $html);
+        self::assertSame(1, substr_count($html, 'aria-haspopup'));
+
+        self::assertSame(self::MENU_CONTROLLER, $calls[0]['controller']);
+        self::assertSame('@ibexadesign/navigation/sub.html.twig', $calls[0]['params']['template']);
+        self::assertSame('/1/2/10/', $calls[0]['params']['pathString']);
+        self::assertSame(3, $calls[0]['params']['maxLocationDepth']);
+        self::assertFalse($calls[0]['params']['useContentTreeRootLocationIdAsParentLocationId']);
+    }
+
+    public function testMobileTopRendersNestedList(): void
+    {
+        $html = $this->render('@ibexadesign/navigation/mobile_top.html.twig', [
+            'menuItems' => ['topMenu' => [self::location(10, 'About')]],
+        ], ['render' => $this->menuRenderer([10 => [self::location(20, 'Our team', 3)]])]);
+
+        self::assertMatchesRegularExpression('#href="/location/10"[^>]*>\s*About.*<ul class="mobile-nav__sublist">.*Our team#s', $html);
+    }
+
+    public function testNavigationTemplatesRenderNothingWithoutItems(): void
+    {
+        foreach (['top', 'sub', 'mobile_top', 'mobile_sub'] as $name) {
+            self::assertSame('', trim($this->render('@ibexadesign/navigation/' . $name . '.html.twig', ['menuItems' => []])), $name);
+        }
+    }
+
+    public function testHeaderRequestsTopMenusFromContentTreeRoot(): void
+    {
+        $calls = [];
+        $this->render('@ibexadesign/layout/header.html.twig', [], ['render' => $this->menuRenderer([], $calls)]);
+
+        $templates = array_map(static fn (array $c): string => $c['params']['template'], $calls);
+        self::assertSame(['@ibexadesign/navigation/top.html.twig', '@ibexadesign/navigation/mobile_top.html.twig'], $templates);
+        foreach ($calls as $call) {
+            self::assertSame(self::MENU_CONTROLLER, $call['controller']);
+            self::assertTrue($call['params']['useContentTreeRootLocationIdAsParentLocationId']);
+            self::assertFalse($call['params']['mergeContentTypes']);
+        }
+    }
+
+    public function testMobileToggleIsSrOnlyCheckboxWithLabels(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig');
+
+        self::assertMatchesRegularExpression('#<input type="checkbox" id="mobile-nav-toggle" class="sr-only"#', $html);
+        self::assertMatchesRegularExpression('#<label for="mobile-nav-toggle"[^>]*aria-label="nav.openMenu"#', $html);
+        self::assertMatchesRegularExpression('#<label for="mobile-nav-toggle"[^>]*aria-label="nav.closeMenu"#', $html);
+    }
+
+    public function testBackdropAndPanelAreSiblingsOfHeader(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig');
+        $headerEnd = strpos($html, '</header>');
+
+        self::assertNotFalse($headerEnd);
+        self::assertGreaterThan($headerEnd, strpos($html, 'class="mobile-nav-backdrop"'));
+        self::assertGreaterThan($headerEnd, strpos($html, 'class="mobile-nav"'));
+    }
+
+    public function testHeaderHasSearchLinkHomeLinkAndToggle(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig');
+
+        self::assertMatchesRegularExpression('#<a href="base.search\?"[^>]*aria-label="search.link"#', $html);
+        self::assertMatchesRegularExpression('#<a href="/location/2"[^>]*aria-label="nav.home"#', $html);
+        self::assertStringContainsString('aria-label="nav.primary"', $html);
+        self::assertStringContainsString('theme-toggle', $html);
+    }
+
+    public function testHeaderActionsBlockIsOverridable(): void
+    {
+        $html = $this->render('child.html.twig', [], [], [
+            'child.html.twig' => "{% extends '@ibexadesign/layout/header.html.twig' %}{% block header_actions %}CART-SLOT{% endblock %}",
+        ]);
+
+        self::assertStringContainsString('CART-SLOT', $html);
+    }
+
+    public function testHeaderDelegatesLanguageSwitcherToPrototypeBase(): void
+    {
+        $options = [];
+        $this->render('@ibexadesign/layout/header.html.twig', [], [
+            'prototype_language_switch' => static function (array $o) use (&$options): string {
+                $options[] = $o;
+
+                return '';
+            },
+        ]);
+
+        self::assertCount(2, $options);
+        self::assertSame('@ibexadesign/parts/language_switcher.html.twig', $options[0]['template']);
+    }
+
+    public function testLanguageSwitcherMarksActiveSiteaccess(): void
+    {
+        $html = $this->render('@ibexadesign/parts/language_switcher.html.twig', ['siteAccessList' => [
+            ['name' => 'en', 'uri' => '/en/about', 'active' => true],
+            ['name' => 'fr', 'uri' => '/fr/about', 'active' => false],
+        ]]);
+
+        self::assertStringContainsString('aria-label="nav.language"', $html);
+        self::assertMatchesRegularExpression('#<a href="/en/about"[^>]*aria-current="true"[^>]*>EN</a>#', $html);
+        self::assertMatchesRegularExpression('#<a href="/fr/about"(?![^>]*aria-current)[^>]*>FR</a>#', $html);
+    }
+
+    public function testLanguageSwitcherIsEmptyForASingleLanguage(): void
+    {
+        foreach ([[], [['name' => 'en', 'uri' => '/en/', 'active' => true]]] as $list) {
+            self::assertSame('', trim($this->render('@ibexadesign/parts/language_switcher.html.twig', ['siteAccessList' => $list])));
+        }
+    }
+
+    public function testThemeToggleHasBothIconsAndLabel(): void
+    {
+        $html = $this->render('@ibexadesign/components/theme_toggle.html.twig');
+
+        self::assertMatchesRegularExpression('#<button type="button"[^>]*aria-label="theme.toggle"#', $html);
+        self::assertStringContainsString('data-helse-theme-toggle', $html);
+        self::assertMatchesRegularExpression('#theme-toggle__icon--sun">\s*<svg#', $html);
+        self::assertMatchesRegularExpression('#theme-toggle__icon--moon">\s*<svg#', $html);
+        self::assertStringContainsString('M20.2 14.4', $html);
+    }
+}

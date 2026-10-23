@@ -1,0 +1,7 @@
+{% if menuItems.topMenu is defined and menuItems.topMenu is not empty %}
+<ul class="mobile-nav__sublist">
+    {% for menuItem in menuItems.topMenu %}
+        <li><a class="mobile-nav__sublink" href="{{ ibexa_path(menuItem) }}">{{ ibexa_content_name(menuItem.contentInfo) }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}

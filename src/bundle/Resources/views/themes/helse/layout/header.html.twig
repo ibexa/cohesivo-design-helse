@@ -1,0 +1,84 @@
+{# Sticky glass header with CSS-only interactivity, ported from the headless Header.tsx.
+   - Desktop dropdowns open on :hover and :focus-within, so keyboard users get them by tabbing in.
+   - The mobile slide-over is driven by the sr-only checkbox #mobile-nav-toggle and <label for> controls; it
+     works with JavaScript disabled. The backdrop and panel are siblings of <header>, not children: the
+     header's backdrop-filter makes it the containing block for position:fixed descendants, which would clip
+     them to the header bar. They react to `:root:has(#mobile-nav-toggle:checked)` instead (see _header.scss).
+   - Menus come from prototype-base's MenuController (sub-requests rendered per siteaccess, cached with
+     X-User-Context-Hash), driven by the `base_menu.*` settings, so editors manage navigation in the tree.
+   Trade-off kept from headless: no Escape-to-close without JS. #}
+{% trans_default_domain 'helse' %}
+{% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
+<header class="site-header">
+    <div class="container site-header__bar">
+        {% if helse_logo_source() == 'cms' %}
+            {# prototype_logo() renders its own home link (parts/logo.html.twig); wrapping it would nest anchors. #}
+            {% include '@ibexadesign/components/logo.html.twig' %}
+        {% else %}
+            <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.home'|trans }}" class="site-header__home">
+                {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full'} only %}
+            </a>
+        {% endif %}
+
+        <nav aria-label="{{ 'nav.primary'|trans }}" class="site-nav">
+            {{ render(controller(menu_controller, {
+                'template': '@ibexadesign/navigation/top.html.twig',
+                'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+                'mergeContentTypes': false,
+                'useContentTreeRootLocationIdAsParentLocationId': true
+            })) }}
+        </nav>
+
+        <div class="site-header__actions">
+            {# One toggle for every viewport, as in headless: two copies could disagree after a click. #}
+            {% include '@ibexadesign/components/theme_toggle.html.twig' %}
+
+            {# Plain link to prototype-base's search page (route `base.search`, siteaccess-aware);
+               Phase 2 upgrades it to the ⌘K overlay. `ibexa.search` is the back-office search, not this. #}
+            <a href="{{ path('base.search') }}" aria-label="{{ 'search.link'|trans }}" class="icon-button">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'search'} only %}
+            </a>
+
+            {# Extension point for optional features (search overlay, saved list, cart). Empty in the base theme. #}
+            {% block header_actions %}{% endblock %}
+
+            <div class="site-header__language">
+                {{ prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'}) }}
+            </div>
+
+            <div class="site-header__toggle">
+                <input type="checkbox" id="mobile-nav-toggle" class="sr-only">
+                <label for="mobile-nav-toggle" aria-label="{{ 'nav.openMenu'|trans }}" class="icon-button icon-button--quiet site-header__menu-button">
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'menu'} only %}
+                </label>
+            </div>
+        </div>
+    </div>
+</header>
+
+{# Click-away close for the mobile slide-over. #}
+<label for="mobile-nav-toggle" aria-hidden="true" class="mobile-nav-backdrop"></label>
+
+{# visibility:hidden while closed keeps the panel's links out of the Tab order. #}
+<div class="mobile-nav">
+    <div class="mobile-nav__head">
+        <span class="mobile-nav__title">{{ 'nav.menuTitle'|trans }}</span>
+        <label for="mobile-nav-toggle" aria-label="{{ 'nav.closeMenu'|trans }}" class="icon-button icon-button--sm icon-button--quiet">
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
+        </label>
+    </div>
+
+    <nav aria-label="{{ 'nav.mobile'|trans }}" class="mobile-nav__body">
+        {{ render(controller(menu_controller, {
+            'template': '@ibexadesign/navigation/mobile_top.html.twig',
+            'maxLocationDepth': 3,
+            'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+            'mergeContentTypes': false,
+            'useContentTreeRootLocationIdAsParentLocationId': true
+        })) }}
+    </nav>
+
+    <div class="mobile-nav__foot">
+        {{ prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'}) }}
+    </div>
+</div>

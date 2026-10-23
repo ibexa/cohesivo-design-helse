@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Templates;
+
+use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+
+final class PagelayoutTest extends TemplateTestCase
+{
+    private const CHILD = 'child.html.twig';
+
+    private function renderChild(string $blocks, array $functions = [], array $context = []): string
+    {
+        return $this->render(
+            self::CHILD,
+            $context,
+            $functions,
+            [self::CHILD => "{% extends '@ibexadesign/pagelayout.html.twig' %}" . $blocks]
+        );
+    }
+
+    public function testChildFillingContentIsRendered(): void
+    {
+        $html = $this->renderChild('{% block content %}<p>hello-content</p>{% endblock %}');
+
+        self::assertStringStartsWith('<!doctype html>', ltrim($html));
+        self::assertMatchesRegularExpression('#<main[^>]*>.*hello-content.*</main>#s', $html);
+    }
+
+    public function testNoFoucScriptPrecedesTheStylesheet(): void
+    {
+        $html = $this->renderChild('', [
+            'encore_entry_link_tags' => static fn (string $entry): string => '<link rel="stylesheet" href="/build/' . $entry . '.css">',
+        ]);
+
+        $script = strpos($html, "localStorage.getItem('helse-theme')");
+        $styles = strpos($html, 'helse-styles.css');
+        self::assertNotFalse($script);
+        self::assertNotFalse($styles);
+        self::assertLessThan($styles, $script);
+    }
+
+    public function testScriptsEntryIsLoaded(): void
+    {
+        $html = $this->renderChild('', [
+            'encore_entry_script_tags' => static fn (string $entry): string => '<script src="/build/' . $entry . '.js"></script>',
+        ]);
+
+        self::assertStringContainsString('/build/helse-js.js', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function blockNames(): iterable
+    {
+        foreach ([
+            'header_meta', 'header_styles', 'header_styles_custom', 'header_scripts', 'header_scripts_custom',
+            'navigation', 'content_header', 'content', 'breadcrumbs', 'content_footer', 'footer',
+            'footer_styles', 'footer_styles_custom', 'footer_scripts', 'footer_scripts_custom',
+        ] as $name) {
+            yield $name => [$name];
+        }
+    }
+
+    /**
+     * @dataProvider blockNames
+     */
+    public function testBlockIsOverridable(string $name): void
+    {
+        $html = $this->renderChild(sprintf('{%% block %s %%}MARKER-%s{%% endblock %%}', $name, $name));
+
+        self::assertStringContainsString('MARKER-' . $name, $html);
+    }
+
+    public function testSkipLinkTargetsMain(): void
+    {
+        $html = $this->renderChild('');
+
+        self::assertMatchesRegularExpression('#<a href="\#main"[^>]*>skipToContent</a>#', $html);
+        self::assertMatchesRegularExpression('#<main id="main"[^>]*tabindex="-1"#', $html);
+    }
+
+    public function testHtmlLangComesFromRequestLocale(): void
+    {
+        $html = $this->renderChild('', [], ['app' => (object)['request' => (object)['locale' => 'de_DE']]]);
+
+        self::assertStringContainsString('<html lang="de-DE">', $html);
+    }
+
+    public function testBodyHasPageTransition(): void
+    {
+        self::assertMatchesRegularExpression('#<body class="page-transition">#', $this->renderChild(''));
+    }
+
+    public function testMetaUsesProjectInformation(): void
+    {
+        $info = ['company' => 'Acme', 'description' => 'Desc', 'favicon' => '/fav.ico'];
+        $html = $this->renderChild('', [
+            'prototype_project_information_param_exists' => static fn (string $k): bool => isset($info[$k]),
+            'prototype_project_information_param' => static fn (string $k): string => $info[$k],
+        ]);
+
+        self::assertStringContainsString('<title>Acme</title>', $html);
+        self::assertStringContainsString('<meta name="description" content="Desc">', $html);
+        self::assertStringContainsString('<link rel="icon" href="/fav.ico">', $html);
+    }
+
+    public function testMetaFallsBackToTranslatedTitle(): void
+    {
+        self::assertStringContainsString('<title>meta.rootTitle</title>', $this->renderChild(''));
+    }
+}

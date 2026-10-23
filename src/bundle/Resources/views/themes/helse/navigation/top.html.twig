@@ -1,0 +1,26 @@
+{# Desktop top level. Rendered by MenuController with `menuItems.topMenu` (Locations). Each item fetches its
+   children through a second sub-request; an empty result means no dropdown and no chevron. #}
+{% if menuItems.topMenu is defined %}
+<ul class="site-nav__list">
+    {% for menuItem in menuItems.topMenu %}
+        {% set submenu = render(controller('Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction', {
+            'template': '@ibexadesign/navigation/sub.html.twig',
+            'pathString': menuItem.pathString,
+            'parentLocationId': menuItem.id,
+            'maxLocationDepth': menuItem.depth + 1,
+            'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+            'mergeContentTypes': false,
+            'useContentTreeRootLocationIdAsParentLocationId': false
+        }))|trim %}
+        <li class="site-nav__item{{ submenu is not empty ? ' site-nav__item--has-children' }}">
+            <a class="site-nav__link" href="{{ ibexa_path(menuItem) }}"{% if submenu is not empty %} aria-haspopup="true"{% endif %}>
+                {{ ibexa_content_name(menuItem.contentInfo) }}
+                {% if submenu is not empty %}
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'site-nav__chevron'} only %}
+                {% endif %}
+            </a>
+            {{ submenu|raw }}
+        </li>
+    {% endfor %}
+</ul>
+{% endif %}

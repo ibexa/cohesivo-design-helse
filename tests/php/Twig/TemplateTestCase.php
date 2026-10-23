@@ -12,6 +12,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
 
@@ -23,9 +25,19 @@ use Twig\TwigFunction;
  *
  * Translator: IdentityTranslator, so `'some.key'|trans` renders the key itself; assert on keys, not English.
  *
+ * Extra templates: `$templates` (name => source) are served before the filesystem, so a test can render an
+ * ad-hoc child such as `{% extends '@ibexadesign/pagelayout.html.twig' %}…` under any name.
+ *
+ * Globals (overridable through `$context`):
+ *  - app: `app.request.locale` = 'en'
+ *  - ibexa: `ibexa.rootLocation` = object with id 2
+ *
  * Stubs (all HTML-safe, each overridable through `$functions`):
- *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string
- *  - asset: returns its argument; render/controller/encore_entry_*_tags: return ''
+ *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string;
+ *    given an object instead of a route name (a Location), they return `/location/<id>`
+ *  - ibexa_content_name: returns the `name` property of the given object (tests pass stdClass content infos)
+ *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
+ *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
  *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; any other `helse_*`: ''
  */
@@ -34,26 +46,33 @@ abstract class TemplateTestCase extends TestCase
     /**
      * @param array<string, mixed> $context
      * @param array<string, callable> $functions Twig function name => callable, replacing the default stub
+     * @param array<string, string> $templates extra template name => Twig source, resolved before the filesystem
      */
-    protected function render(string $template, array $context = [], array $functions = []): string
+    protected function render(string $template, array $context = [], array $functions = [], array $templates = []): string
     {
         $base = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes';
-        $loader = new FilesystemLoader();
-        $loader->addPath($base . '/helse_commerce', 'ibexadesign');
-        $loader->addPath($base . '/helse', 'ibexadesign');
+        $filesystem = new FilesystemLoader();
+        $filesystem->addPath($base . '/helse_commerce', 'ibexadesign');
+        $filesystem->addPath($base . '/helse', 'ibexadesign');
+        $loader = new ChainLoader([new ArrayLoader($templates), $filesystem]);
 
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
+        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en']]);
+        $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2]]);
 
-        $route = static fn (string $name = '', array $params = []): string => $name . '?' . http_build_query($params);
+        $route = static fn (string|object $name = '', array $params = []): string => is_object($name)
+            ? '/location/' . $name->id
+            : $name . '?' . http_build_query($params);
         $stubs = [
             'path' => $route,
             'url' => $route,
             'ibexa_url' => $route,
             'ibexa_path' => $route,
+            'ibexa_content_name' => static fn (object $content): string => (string)($content->name ?? ''),
             'asset' => static fn (string $p = ''): string => $p,
             'render' => static fn (): string => '',
-            'controller' => static fn (): string => '',
+            'controller' => static fn (string $controller, array $params = []): array => ['controller' => $controller, 'params' => $params],
             'encore_entry_link_tags' => static fn (): string => '',
             'encore_entry_script_tags' => static fn (): string => '',
             'helse_has_storefront' => static fn (): bool => false,

@@ -9,6 +9,10 @@
 @use 'base/grid';
 @use 'base/prose';
 @use 'base/motion';
+@use 'base/page';
 @use 'components/button';
 @use 'components/logo';
 @use 'components/icon';
+@use 'components/header';
+@use 'components/language-switcher';
+@use 'components/theme-toggle';

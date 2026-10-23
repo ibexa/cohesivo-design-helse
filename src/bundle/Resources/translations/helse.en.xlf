@@ -10,6 +10,50 @@
         <source>logo.alt</source>
         <target>Helse</target>
       </trans-unit>
+      <trans-unit id="skipToContent" resname="skipToContent">
+        <source>skipToContent</source>
+        <target>Skip to content</target>
+      </trans-unit>
+      <trans-unit id="nav.primary" resname="nav.primary">
+        <source>nav.primary</source>
+        <target>Primary</target>
+      </trans-unit>
+      <trans-unit id="nav.mobile" resname="nav.mobile">
+        <source>nav.mobile</source>
+        <target>Mobile primary</target>
+      </trans-unit>
+      <trans-unit id="nav.home" resname="nav.home">
+        <source>nav.home</source>
+        <target>Home</target>
+      </trans-unit>
+      <trans-unit id="nav.language" resname="nav.language">
+        <source>nav.language</source>
+        <target>Language</target>
+      </trans-unit>
+      <trans-unit id="nav.openMenu" resname="nav.openMenu">
+        <source>nav.openMenu</source>
+        <target>Open menu</target>
+      </trans-unit>
+      <trans-unit id="nav.closeMenu" resname="nav.closeMenu">
+        <source>nav.closeMenu</source>
+        <target>Close menu</target>
+      </trans-unit>
+      <trans-unit id="nav.menuTitle" resname="nav.menuTitle">
+        <source>nav.menuTitle</source>
+        <target>Menu</target>
+      </trans-unit>
+      <trans-unit id="theme.toggle" resname="theme.toggle">
+        <source>theme.toggle</source>
+        <target>Toggle theme</target>
+      </trans-unit>
+      <trans-unit id="search.link" resname="search.link">
+        <source>search.link</source>
+        <target>Search</target>
+      </trans-unit>
+      <trans-unit id="meta.rootTitle" resname="meta.rootTitle">
+        <source>meta.rootTitle</source>
+        <target>Helse — Health, humanised</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

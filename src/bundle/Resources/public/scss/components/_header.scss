@@ -1,0 +1,310 @@
+// Header, dropdown navigation and mobile slide-over, ported from headless Header.tsx (Tailwind → tokens).
+// Breakpoint `lg` = 64rem, as in the headless app. See layout/header.html.twig for the CSS-only behaviour.
+
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// Round icon control shared by the theme toggle, search link and menu labels (headless `size-10 rounded-full`).
+.icon-button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    cursor: pointer;
+    transition: color 150ms $_ease, background-color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-muted);
+        color: var(--primary);
+    }
+
+    &--sm {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    // Menu open/close controls only tint the background on hover, as in headless.
+    &--quiet:hover {
+        color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    }
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    background-color: color-mix(in oklab, var(--surface) 75%, transparent);
+    backdrop-filter: blur(12px);
+
+    @supports (backdrop-filter: blur(0)) {
+        background-color: color-mix(in oklab, var(--surface) 60%, transparent);
+    }
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        height: 4.5rem;
+    }
+
+    &__home {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        border-radius: var(--radius-sm);
+
+        &:focus-visible {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+        }
+
+        .logo__mark {
+            width: 1.9rem;
+            height: 1.9rem;
+        }
+
+        .logo__wordmark {
+            font-size: var(--text-wordmark-header);
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1-5);
+    }
+
+    &__language {
+        display: none;
+    }
+
+    // The focusable element is the clipped sr-only checkbox; show its keyboard focus on the visible label.
+    #mobile-nav-toggle:focus-visible + &__menu-button {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (width >= $_lg) {
+        &__language {
+            display: block;
+        }
+
+        &__toggle {
+            display: none;
+        }
+    }
+}
+
+// Desktop navigation with hover / focus-within dropdowns.
+.site-nav {
+    display: none;
+
+    @media (width >= $_lg) {
+        display: block;
+    }
+
+    &__list {
+        display: flex;
+        align-items: center;
+        gap: var(--space-0-5);
+    }
+
+    &__item {
+        position: relative;
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        padding: var(--space-2) var(--space-3-5);
+        border-radius: var(--radius-full);
+        color: color-mix(in oklab, var(--foreground) 90%, transparent);
+        font-size: var(--text-nav);
+        font-weight: 500;
+        transition: color 150ms $_ease, background-color 150ms $_ease;
+
+        &:hover {
+            background-color: var(--surface-muted);
+            color: var(--primary);
+        }
+    }
+
+    &__chevron {
+        width: 0.875rem;
+        height: 0.875rem;
+        color: var(--ink-400);
+        transition: transform 200ms $_ease;
+    }
+
+    &__dropdown {
+        visibility: hidden;
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        z-index: 50;
+        width: 16rem;
+        padding: var(--space-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-lg);
+        opacity: 0;
+        transform: translate(-50%, var(--space-1));
+        transition: all 200ms $_ease;
+    }
+
+    &__item:hover &__chevron,
+    &__item:focus-within &__chevron {
+        transform: rotate(180deg);
+    }
+
+    &__item:hover &__dropdown,
+    &__item:focus-within &__dropdown {
+        visibility: visible;
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    &__dropdown-link {
+        display: block;
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-lg);
+        color: color-mix(in oklab, var(--foreground) 90%, transparent);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+        transition: color 150ms $_ease, background-color 150ms $_ease;
+
+        &:hover {
+            background-color: var(--surface-muted);
+            color: var(--primary);
+        }
+    }
+}
+
+// Mobile slide-over. Backdrop and panel live outside <header>, so they key off the checkbox through :has().
+.mobile-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background-color: color-mix(in oklab, var(--ink-900) 50%, transparent);
+    cursor: default;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms $_ease;
+}
+
+.mobile-nav {
+    visibility: hidden;
+    position: fixed;
+    inset-block: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: 86vw;
+    max-width: 24rem;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+
+    // Visibility flips only after the slide-out finishes, so closing still animates.
+    transition: transform 300ms ease-out, visibility 0s 300ms;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border);
+    }
+
+    &__title {
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-lg);
+        font-weight: 600;
+        line-height: var(--leading-lg);
+    }
+
+    &__body {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--space-4) var(--space-5);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    &__link {
+        display: block;
+        padding: var(--space-2-5) var(--space-3);
+        border-radius: var(--radius-lg);
+        color: var(--foreground);
+        font-size: var(--text-nav-mobile);
+        font-weight: 500;
+        transition: color 150ms $_ease, background-color 150ms $_ease;
+
+        &:hover {
+            background-color: var(--surface-muted);
+        }
+    }
+
+    &__sublist {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-0-5);
+        margin-left: var(--space-3);
+        padding-left: var(--space-3);
+        border-left: 1px solid var(--border);
+    }
+
+    &__sublink {
+        display: block;
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-lg);
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+        transition: color 150ms $_ease, background-color 150ms $_ease;
+
+        &:hover {
+            background-color: var(--surface-muted);
+            color: var(--foreground);
+        }
+    }
+
+    &__foot {
+        padding: var(--space-4) var(--space-5);
+        border-top: 1px solid var(--border);
+    }
+}
+
+:root:has(#mobile-nav-toggle:checked) {
+    .mobile-nav-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .mobile-nav {
+        visibility: visible;
+        transform: translateX(0);
+        transition: transform 300ms ease-out;
+    }
+}
+
+@media (width >= $_lg) {
+    .mobile-nav-backdrop,
+    .mobile-nav {
+        display: none;
+    }
+}

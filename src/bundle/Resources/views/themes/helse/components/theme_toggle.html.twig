@@ -1,0 +1,12 @@
+{# Light/dark switch. Both icons are always rendered and CSS shows the one matching the active palette
+   (_theme-toggle.scss), so the markup never depends on the stored choice. The label is theme-neutral for the
+   same reason. Clicks are handled by public/js/theme-toggle.js via the data attribute. #}
+{% trans_default_domain 'helse' %}
+<button type="button" class="icon-button theme-toggle" aria-label="{{ 'theme.toggle'|trans }}" data-helse-theme-toggle>
+    <span class="theme-toggle__icon theme-toggle__icon--sun">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'sun'} only %}
+    </span>
+    <span class="theme-toggle__icon theme-toggle__icon--moon">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'moon'} only %}
+    </span>
+</button>

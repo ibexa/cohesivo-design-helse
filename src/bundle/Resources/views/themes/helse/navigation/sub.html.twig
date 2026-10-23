@@ -1,0 +1,8 @@
+{# Desktop dropdown panel for one top-level item; renders nothing when the item has no children. #}
+{% if menuItems.topMenu is defined and menuItems.topMenu is not empty %}
+<div class="site-nav__dropdown">
+    {% for menuItem in menuItems.topMenu %}
+        <a class="site-nav__dropdown-link" href="{{ ibexa_path(menuItem) }}">{{ ibexa_content_name(menuItem.contentInfo) }}</a>
+    {% endfor %}
+</div>
+{% endif %}

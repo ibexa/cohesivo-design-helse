@@ -54,6 +54,14 @@ $_shadow: $_derived-shadow;
     --text-h4: 1.15rem;
     --text-button-md: 0.95rem;
     --text-button-lg: 1.05rem;
+    --text-nav: 0.92rem;
+    --text-nav-mobile: 1.02rem;
+    --text-pill: 0.7rem;
+    --text-wordmark-header: 1.3rem;
+
+    // Tailwind's `text-lg` (size and its paired line height).
+    --text-lg: 1.125rem;
+    --leading-lg: 1.75rem;
 
     @include derived.custom-properties(raw.$radius, 'radius-');
     @include derived.custom-properties($_shadow, 'shadow-');
