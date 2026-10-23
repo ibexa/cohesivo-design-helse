@@ -2,5 +2,5 @@
    It is deliberately an inline, render-blocking <script> placed ahead of the stylesheet and not part of the
    `helse-js` Encore entry: Encore entries load at the end of <body>, after the page has painted, which would
    flash the wrong palette. With no stored value nothing is set and the prefers-color-scheme rules decide.
-   The storage key must match public/js/theme-toggle.js. #}
+   The storage key must match public/js/modules/theme-toggle.js. #}
 <script>(function(){try{var t=localStorage.getItem('helse-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
