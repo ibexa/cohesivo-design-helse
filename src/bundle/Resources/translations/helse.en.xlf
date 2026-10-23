@@ -72,7 +72,7 @@
       </trans-unit>
       <trans-unit id="footer.builtOn" resname="footer.builtOn">
         <source>footer.builtOn</source>
-        <target>A headless demo built on Ibexa DXP.</target>
+        <target>Built on Ibexa DXP.</target>
       </trans-unit>
       <trans-unit id="footer.legal" resname="footer.legal">
         <source>footer.legal</source>

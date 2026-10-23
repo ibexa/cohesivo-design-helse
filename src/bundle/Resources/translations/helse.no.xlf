@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="no" datatype="plaintext" original="helse.no.xlf">
+    <body>
+      <trans-unit id="logo.title" resname="logo.title">
+        <source>logo.title</source>
+        <target>Helse</target>
+      </trans-unit>
+      <trans-unit id="logo.alt" resname="logo.alt">
+        <source>logo.alt</source>
+        <target>Helse</target>
+      </trans-unit>
+      <trans-unit id="skipToContent" resname="skipToContent">
+        <source>skipToContent</source>
+        <target>Gå til innhold</target>
+      </trans-unit>
+      <trans-unit id="nav.primary" resname="nav.primary">
+        <source>nav.primary</source>
+        <target>Primær</target>
+      </trans-unit>
+      <trans-unit id="nav.mobile" resname="nav.mobile">
+        <source>nav.mobile</source>
+        <target>Primær (mobil)</target>
+      </trans-unit>
+      <trans-unit id="nav.home" resname="nav.home">
+        <source>nav.home</source>
+        <target>Hjem</target>
+      </trans-unit>
+      <trans-unit id="nav.language" resname="nav.language">
+        <source>nav.language</source>
+        <target>Språk</target>
+      </trans-unit>
+      <trans-unit id="nav.openMenu" resname="nav.openMenu">
+        <source>nav.openMenu</source>
+        <target>Åpne meny</target>
+      </trans-unit>
+      <trans-unit id="nav.closeMenu" resname="nav.closeMenu">
+        <source>nav.closeMenu</source>
+        <target>Lukk meny</target>
+      </trans-unit>
+      <trans-unit id="nav.menuTitle" resname="nav.menuTitle">
+        <source>nav.menuTitle</source>
+        <target>Meny</target>
+      </trans-unit>
+      <trans-unit id="theme.toggle" resname="theme.toggle">
+        <source>theme.toggle</source>
+        <target>Bytt tema</target>
+      </trans-unit>
+      <trans-unit id="search.link" resname="search.link">
+        <source>search.link</source>
+        <target>Søk</target>
+      </trans-unit>
+      <trans-unit id="meta.rootTitle" resname="meta.rootTitle">
+        <source>meta.rootTitle</source>
+        <target>Helse — Helse, gjort menneskelig</target>
+      </trans-unit>
+      <trans-unit id="nav.footer" resname="nav.footer">
+        <source>nav.footer</source>
+        <target>Bunntekst</target>
+      </trans-unit>
+      <trans-unit id="breadcrumb.label" resname="breadcrumb.label">
+        <source>breadcrumb.label</source>
+        <target>Brødsmulesti</target>
+      </trans-unit>
+      <trans-unit id="footer.tagline" resname="footer.tagline">
+        <source>footer.tagline</source>
+        <target>Helse, gjort menneskelig. Helse Corp. leverer omsorgsfull, kunnskapsbasert helsehjelp — og bygger åpent forskningen, produktene og menneskene bak.</target>
+      </trans-unit>
+      <trans-unit id="footer.copyright" resname="footer.copyright">
+        <source>footer.copyright</source>
+        <target>© %year% Helse Corp. Alle rettigheter forbeholdt.</target>
+      </trans-unit>
+      <trans-unit id="footer.builtOn" resname="footer.builtOn">
+        <source>footer.builtOn</source>
+        <target>Bygget på Ibexa DXP.</target>
+      </trans-unit>
+      <trans-unit id="footer.legal" resname="footer.legal">
+        <source>footer.legal</source>
+        <target>Juridisk</target>
+      </trans-unit>
+      <trans-unit id="footer.privacy" resname="footer.privacy">
+        <source>footer.privacy</source>
+        <target>Personvernerklæring</target>
+      </trans-unit>
+      <trans-unit id="footer.terms" resname="footer.terms">
+        <source>footer.terms</source>
+        <target>Vilkår og betingelser</target>
+      </trans-unit>
+      <trans-unit id="footer.social.linkedin" resname="footer.social.linkedin">
+        <source>footer.social.linkedin</source>
+        <target>LinkedIn</target>
+      </trans-unit>
+      <trans-unit id="footer.social.instagram" resname="footer.social.instagram">
+        <source>footer.social.instagram</source>
+        <target>Instagram</target>
+      </trans-unit>
+      <trans-unit id="footer.social.facebook" resname="footer.social.facebook">
+        <source>footer.social.facebook</source>
+        <target>Facebook</target>
+      </trans-unit>
+      <trans-unit id="footer.social.x" resname="footer.social.x">
+        <source>footer.social.x</source>
+        <target>X</target>
+      </trans-unit>
+      <trans-unit id="fallback.untitled" resname="fallback.untitled">
+        <source>fallback.untitled</source>
+        <target>Uten tittel</target>
+      </trans-unit>
+      <trans-unit id="fallback.read_more" resname="fallback.read_more">
+        <source>fallback.read_more</source>
+        <target>Les mer</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.unsupported" resname="fallback.block.unsupported">
+        <source>fallback.block.unsupported</source>
+        <target>Blokktype som ikke støttes</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.lead" resname="fallback.block.lead">
+        <source>fallback.block.lead</source>
+        <target>Denne blokktypen har ennå ingen Helse-mal.</target>
+      </trans-unit>
+      <trans-unit id="fallback.any" resname="fallback.any">
+        <source>fallback.any</source>
+        <target>Denne delen har ennå ingen Helse-mal.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

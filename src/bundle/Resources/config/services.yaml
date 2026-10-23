@@ -36,3 +36,12 @@ services:
             $projectDir: '%kernel.project_dir%'
         tags:
             - console.command
+
+    # Both gates read the bundle's own templates and catalogues, so they need no services and also run in CI.
+    Ibexa\DesignHelse\Command\CheckTranslationsCommand:
+        tags:
+            - console.command
+
+    Ibexa\DesignHelse\Command\LintRawTextCommand:
+        tags:
+            - console.command

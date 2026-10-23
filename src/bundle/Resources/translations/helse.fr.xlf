@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="helse.fr.xlf">
+    <body>
+      <trans-unit id="logo.title" resname="logo.title">
+        <source>logo.title</source>
+        <target>Helse</target>
+      </trans-unit>
+      <trans-unit id="logo.alt" resname="logo.alt">
+        <source>logo.alt</source>
+        <target>Helse</target>
+      </trans-unit>
+      <trans-unit id="skipToContent" resname="skipToContent">
+        <source>skipToContent</source>
+        <target>Aller au contenu</target>
+      </trans-unit>
+      <trans-unit id="nav.primary" resname="nav.primary">
+        <source>nav.primary</source>
+        <target>Navigation principale</target>
+      </trans-unit>
+      <trans-unit id="nav.mobile" resname="nav.mobile">
+        <source>nav.mobile</source>
+        <target>Navigation principale (mobile)</target>
+      </trans-unit>
+      <trans-unit id="nav.home" resname="nav.home">
+        <source>nav.home</source>
+        <target>Accueil</target>
+      </trans-unit>
+      <trans-unit id="nav.language" resname="nav.language">
+        <source>nav.language</source>
+        <target>Langue</target>
+      </trans-unit>
+      <trans-unit id="nav.openMenu" resname="nav.openMenu">
+        <source>nav.openMenu</source>
+        <target>Ouvrir le menu</target>
+      </trans-unit>
+      <trans-unit id="nav.closeMenu" resname="nav.closeMenu">
+        <source>nav.closeMenu</source>
+        <target>Fermer le menu</target>
+      </trans-unit>
+      <trans-unit id="nav.menuTitle" resname="nav.menuTitle">
+        <source>nav.menuTitle</source>
+        <target>Menu</target>
+      </trans-unit>
+      <trans-unit id="theme.toggle" resname="theme.toggle">
+        <source>theme.toggle</source>
+        <target>Changer de thème</target>
+      </trans-unit>
+      <trans-unit id="search.link" resname="search.link">
+        <source>search.link</source>
+        <target>Recherche</target>
+      </trans-unit>
+      <trans-unit id="meta.rootTitle" resname="meta.rootTitle">
+        <source>meta.rootTitle</source>
+        <target>Helse — Santé, version humaine</target>
+      </trans-unit>
+      <trans-unit id="nav.footer" resname="nav.footer">
+        <source>nav.footer</source>
+        <target>Pied de page</target>
+      </trans-unit>
+      <trans-unit id="breadcrumb.label" resname="breadcrumb.label">
+        <source>breadcrumb.label</source>
+        <target>Fil d’Ariane</target>
+      </trans-unit>
+      <trans-unit id="footer.tagline" resname="footer.tagline">
+        <source>footer.tagline</source>
+        <target>La santé, version humaine. Helse Corp. propose des soins fondés sur les preuves et empreints de bienveillance — et développe en toute transparence la recherche, les produits et les équipes qui les rendent possibles.</target>
+      </trans-unit>
+      <trans-unit id="footer.copyright" resname="footer.copyright">
+        <source>footer.copyright</source>
+        <target>© %year% Helse Corp. Tous droits réservés.</target>
+      </trans-unit>
+      <trans-unit id="footer.builtOn" resname="footer.builtOn">
+        <source>footer.builtOn</source>
+        <target>Construit sur Ibexa DXP.</target>
+      </trans-unit>
+      <trans-unit id="footer.legal" resname="footer.legal">
+        <source>footer.legal</source>
+        <target>Mentions légales</target>
+      </trans-unit>
+      <trans-unit id="footer.privacy" resname="footer.privacy">
+        <source>footer.privacy</source>
+        <target>Politique de confidentialité</target>
+      </trans-unit>
+      <trans-unit id="footer.terms" resname="footer.terms">
+        <source>footer.terms</source>
+        <target>Conditions générales</target>
+      </trans-unit>
+      <trans-unit id="footer.social.linkedin" resname="footer.social.linkedin">
+        <source>footer.social.linkedin</source>
+        <target>LinkedIn</target>
+      </trans-unit>
+      <trans-unit id="footer.social.instagram" resname="footer.social.instagram">
+        <source>footer.social.instagram</source>
+        <target>Instagram</target>
+      </trans-unit>
+      <trans-unit id="footer.social.facebook" resname="footer.social.facebook">
+        <source>footer.social.facebook</source>
+        <target>Facebook</target>
+      </trans-unit>
+      <trans-unit id="footer.social.x" resname="footer.social.x">
+        <source>footer.social.x</source>
+        <target>X</target>
+      </trans-unit>
+      <trans-unit id="fallback.untitled" resname="fallback.untitled">
+        <source>fallback.untitled</source>
+        <target>Sans titre</target>
+      </trans-unit>
+      <trans-unit id="fallback.read_more" resname="fallback.read_more">
+        <source>fallback.read_more</source>
+        <target>Lire la suite</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.unsupported" resname="fallback.block.unsupported">
+        <source>fallback.block.unsupported</source>
+        <target>Bloc non pris en charge</target>
+      </trans-unit>
+      <trans-unit id="fallback.block.lead" resname="fallback.block.lead">
+        <source>fallback.block.lead</source>
+        <target>Ce type de bloc n’a pas encore de modèle Helse.</target>
+      </trans-unit>
+      <trans-unit id="fallback.any" resname="fallback.any">
+        <source>fallback.any</source>
+        <target>Cette section n’a pas encore de modèle Helse.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
