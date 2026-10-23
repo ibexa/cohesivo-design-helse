@@ -122,23 +122,73 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('<link rel="icon" href="/fav.ico">', $html);
     }
 
-    public function testMetaFallsBackToTranslatedTitle(): void
+    public function testTitleFallsBackToKeyWhenNoProjectInformation(): void
     {
-        self::assertStringContainsString('<title>meta.rootTitle</title>', $this->renderChild(''));
+        self::assertStringContainsString('<title>meta.site_name_fallback</title>', $this->renderChild(''));
     }
 
-    public function testMetaTitleIgnoresANullContent(): void
+    public function testTitleFallsBackToRootLocationNameBeforeTheKey(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', [
+            'ibexa' => (object)['rootLocation' => (object)['id' => 2, 'contentInfo' => (object)['name' => 'Root Name']], 'configResolver' => self::configResolver()],
+        ]);
+
+        self::assertStringContainsString('<title>Root Name</title>', $html);
+    }
+
+    public function testTitleWithoutContentIsSiteName(): void
     {
         // Some controllers pass `content: null` (e.g. a form for content that does not exist yet).
-        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => null]);
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => null], $this->companyStubs());
 
-        self::assertStringContainsString('<title>meta.rootTitle</title>', $html);
+        self::assertStringContainsString('<title>Acme</title>', $html);
     }
 
-    public function testMetaTitlePrefixesTheContentName(): void
+    public function testTitleUsesContentAndSiteName(): void
     {
-        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'Cardio Care']]);
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'Cardio Care']], $this->companyStubs());
 
-        self::assertStringContainsString('<title>Cardio Care · meta.rootTitle</title>', $html);
+        self::assertStringContainsString('<title>Cardio Care · Acme</title>', $html);
+    }
+
+    public function testDescriptionPrefersTheContentsOwnText(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'X']], [
+            'helse_meta_description' => static fn (): string => 'Own "text"',
+        ] + $this->companyStubs());
+
+        self::assertStringContainsString('<meta name="description" content="Own &quot;text&quot;">', $html);
+        self::assertStringNotContainsString('content="Desc"', $html);
+    }
+
+    public function testDescriptionFallsBackToProjectInformation(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'X']], [
+            'helse_meta_description' => static fn (): string => '',
+        ] + $this->companyStubs());
+
+        self::assertStringContainsString('<meta name="description" content="Desc">', $html);
+    }
+
+    public function testSeoMetaRendersAfterTheDescription(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'X']], [
+            'helse_seo_meta' => static fn (): string => '<meta name="robots" content="noindex">',
+        ] + $this->companyStubs());
+
+        self::assertGreaterThan(strpos($html, 'name="description"'), strpos($html, 'name="robots"'));
+    }
+
+    /**
+     * @return array<string, callable>
+     */
+    private function companyStubs(): array
+    {
+        $info = ['company' => 'Acme', 'description' => 'Desc'];
+
+        return [
+            'prototype_project_information_param_exists' => static fn (string $k): bool => isset($info[$k]),
+            'prototype_project_information_param' => static fn (string $k): string => $info[$k],
+        ];
     }
 }

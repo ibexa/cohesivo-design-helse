@@ -47,6 +47,7 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
 
         $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
         $container->setParameter('ibexa.design_helse.has_wishlist', isset($bundles['IbexaShoppingListBundle']));
+        $container->setParameter('ibexa.design_helse.has_seo', isset($bundles['IbexaSeoBundle']));
         // Both parameters are defaults a project may override in its own parameters (`cms` logo, fallbacks off).
         if (!$container->hasParameter('ibexa.design_helse.logo_source')) {
             $container->setParameter('ibexa.design_helse.logo_source', 'svg');

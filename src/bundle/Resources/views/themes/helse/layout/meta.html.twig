@@ -3,11 +3,21 @@
 {% trans_default_domain 'helse' %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{% set site_name = prototype_project_information_param_exists('company') ? prototype_project_information_param('company') : 'meta.rootTitle'|trans %}
-<title>{% if content is defined and content is not null %}{{ ibexa_content_name(content) }} · {% endif %}{{ site_name }}</title>
-{% if prototype_project_information_param_exists('description') %}
+{# Site name: company from Project information, else the siteaccess root's content name, else a translated key. #}
+{% set root_info = ibexa.rootLocation.contentInfo ?? null %}
+{% set company = prototype_project_information_param_exists('company') ? prototype_project_information_param('company') : '' %}
+{% set site_name = company ?: (root_info is not null ? ibexa_content_name(root_info) : '') %}
+{% set site_name = site_name ?: 'meta.site_name_fallback'|trans %}
+{% set page = content ?? null %}
+<title>{% if page is not null %}{{ ibexa_content_name(page) }} · {% endif %}{{ site_name }}</title>
+{# The content's own summary wins over the site-wide description. #}
+{% set own_description = page is not null ? helse_meta_description(page) : '' %}
+{% if own_description %}
+<meta name="description" content="{{ own_description }}">
+{% elseif prototype_project_information_param_exists('description') %}
 <meta name="description" content="{{ prototype_project_information_param('description') }}">
 {% endif %}
+{% if page is not null %}{{ helse_seo_meta(page) }}{% endif %}
 {% if prototype_project_information_param_exists('favicon') %}
 <link rel="icon" href="{{ prototype_project_information_param('favicon') }}">
 {% endif %}

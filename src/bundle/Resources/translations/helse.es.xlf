@@ -54,8 +54,8 @@
         <source>search.link</source>
         <target>Búsqueda</target>
       </trans-unit>
-      <trans-unit id="meta.rootTitle" resname="meta.rootTitle">
-        <source>meta.rootTitle</source>
+      <trans-unit id="meta.site_name_fallback" resname="meta.site_name_fallback">
+        <source>meta.site_name_fallback</source>
         <target>Helse — Salud, con un toque humano</target>
       </trans-unit>
       <trans-unit id="nav.footer" resname="nav.footer">

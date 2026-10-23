@@ -34,6 +34,17 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertSame('svg', $container->getParameter('ibexa.design_helse.logo_source'));
     }
 
+    public function testHasSeoFollowsTheSeoBundle(): void
+    {
+        $without = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        (new IbexaDesignHelseExtension())->prepend($without);
+        $with = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class, 'IbexaSeoBundle' => 'Ibexa\\Bundle\\Seo\\IbexaSeoBundle']);
+        (new IbexaDesignHelseExtension())->prepend($with);
+
+        self::assertFalse($without->getParameter('ibexa.design_helse.has_seo'));
+        self::assertTrue($with->getParameter('ibexa.design_helse.has_seo'));
+    }
+
     public function testPrependRegistersPrependFilesAsResources(): void
     {
         $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);

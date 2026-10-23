@@ -15,6 +15,14 @@ services:
         tags:
             - twig.extension
 
+    # The SEO renderer is optional: ibexa/seo is not a dependency of this package.
+    Ibexa\DesignHelse\Twig\ContentExtension:
+        arguments:
+            $hasSeo: '%ibexa.design_helse.has_seo%'
+            $seoRenderer: '@?Ibexa\Bundle\Seo\Templating\Twig\Functions\SeoRenderer'
+        tags:
+            - twig.extension
+
     # Not tagged `twig.loader`: FallbackLoaderPass appends it as the last loader of the chain.
     # `twig.loader.native_filesystem` is decorated by the design engine, so this is the `@ibexadesign` resolver.
     Ibexa\DesignHelse\Twig\FallbackLoader:
