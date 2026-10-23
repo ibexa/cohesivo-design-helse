@@ -47,7 +47,7 @@ final class CheckTemplatesCommandTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null): CommandTester
+    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = []): CommandTester
     {
         $designLoader ??= $this->designLoader();
         $command = new CheckTemplatesCommand(
@@ -56,6 +56,8 @@ final class CheckTemplatesCommandTest extends TestCase
             $fallbackLoader ?? new FallbackLoader($designLoader),
             'en',
             $this->tmp,
+            $prospectThemes,
+            $this->tmp . '/templates',
         );
 
         // Ibexa's console adds `--siteaccess` to the application definition, not to each command.
@@ -144,6 +146,60 @@ final class CheckTemplatesCommandTest extends TestCase
 
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
         self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+bundle/', $tester->getDisplay());
+    }
+
+    private function appLevelTheme(string $theme): FilesystemLoader
+    {
+        // Ibexa's design engine registers `%twig.default_path%/themes/<theme>/` ahead of the bundle themes.
+        $dir = $this->tmp . '/templates/themes/' . $theme;
+        mkdir($dir . '/full', 0777, true);
+        touch($dir . '/full/article.html.twig');
+        $designLoader = new FilesystemLoader();
+        $designLoader->addPath($dir, 'ibexadesign');
+        $designLoader->addPath(self::THEMES . '/helse', 'ibexadesign');
+
+        return $designLoader;
+    }
+
+    public function testAppLevelProspectThemeTemplateIsHelse(): void
+    {
+        $tester = $this->tester(self::article(), $this->appLevelTheme('acme'), null, ['acme']);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay());
+    }
+
+    public function testAppLevelHelseThemeOverrideIsHelse(): void
+    {
+        foreach (['helse', 'helse_commerce'] as $theme) {
+            $tester = $this->tester(self::article(), $this->appLevelTheme($theme));
+
+            self::assertSame(0, $tester->execute(['--siteaccess' => 'en']), $theme);
+            self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay(), $theme);
+        }
+    }
+
+    public function testAppLevelTemplateOfAnotherThemeIsStock(): void
+    {
+        // Not a prospect theme and not a Helse override: an app-level theme like any other in the design list.
+        $tester = $this->tester(self::article(), $this->appLevelTheme('standard'));
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+stock/', $tester->getDisplay());
+    }
+
+    public function testBundleLevelProspectThemeTemplateIsHelse(): void
+    {
+        $dir = $this->tmp . '/AcmeBundle/Resources/views/themes/acme';
+        mkdir($dir . '/full', 0777, true);
+        touch($dir . '/full/article.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->prependPath($dir, 'ibexadesign');
+
+        $tester = $this->tester(self::article(), $designLoader, null, ['acme']);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay());
     }
 
     public function testWarnsWhenNoViewTemplatesWereFound(): void

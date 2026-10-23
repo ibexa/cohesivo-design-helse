@@ -41,6 +41,8 @@ services:
             $fallbackLoader: '@?Ibexa\DesignHelse\Twig\FallbackLoader'
             $defaultSiteAccess: '%ibexa.site_access.default%'
             $projectDir: '%kernel.project_dir%'
+            $prospectThemes: '%ibexa.design_helse.prospect_themes%'
+            $twigDefaultPath: '%twig.default_path%'
         tags:
             - console.command
 

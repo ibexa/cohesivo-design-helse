@@ -25,6 +25,9 @@ use Twig\Loader\LoaderInterface;
  * whether Helse ships it (`helse`), another theme of the design list answers it (`stock`: storefront, standard),
  * a bundle answers it outside any theme (`bundle`) or nothing does (`missing`).
  *
+ * `helse` also covers the project's deliberate Helse-design overrides: templates in a prospect theme
+ * (`ibexa.design_helse.prospect_themes`, bundle- or app-level) and in app-level `templates/themes/helse*` directories.
+ *
  * `bundle` fails like `missing`: a bundle template (`@IbexaFieldTypePage/blocks/banner.html.twig`) is not part of
  * any design, so it renders the bundle's own unstyled markup inside a Helse page and Helse has to take it over.
  *
@@ -48,8 +51,14 @@ final class CheckTemplatesCommand extends Command
     private const string DESIGN_NAMESPACE = '@ibexadesign/';
     private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::MISSING];
 
-    /** Design-engine themes live in `views/themes/<theme>/` of their bundle; anything else is not a theme. */
-    private const string THEME_PATH_PATTERN = '#[/\\\\]views[/\\\\]themes[/\\\\][^/\\\\]+[/\\\\]#';
+    /**
+     * Design-engine themes live in `views/themes/<theme>/` of their bundle (captured: the theme name); anything
+     * else, except the app-level theme directory below, is not a theme.
+     */
+    private const string THEME_PATH_PATTERN = '#[/\\\\]views[/\\\\]themes[/\\\\]([^/\\\\]+)[/\\\\]#';
+
+    /** App-level themes whose name starts with this are the project's own overrides of the Helse themes. */
+    private const string HELSE_THEME_PREFIX = 'helse';
 
     /** View configurations; none at all usually means the siteaccess name is wrong. */
     private const array VIEW_SOURCES = ['content_view.', 'location_view.'];
@@ -60,12 +69,19 @@ final class CheckTemplatesCommand extends Command
         'Storefront' => 'vendor/ibexa/storefront/src/bundle/Resources/views/themes/storefront',
     ];
 
+    /**
+     * @param list<string> $prospectThemes `ibexa.design_helse.prospect_themes`
+     * @param string|null $twigDefaultPath `twig.default_path`; the design engine reads app-level themes from its
+     *                                     `themes/<theme>/` subdirectories (default `%kernel.project_dir%/templates`)
+     */
     public function __construct(
         private readonly TemplateReferenceCollector $collector,
         private readonly LoaderInterface $designLoader,
         private readonly ?FallbackLoader $fallbackLoader,
         private readonly string $defaultSiteAccess,
         private readonly string $projectDir,
+        private readonly array $prospectThemes = [],
+        private readonly ?string $twigDefaultPath = null,
     ) {
         parent::__construct();
     }
@@ -76,7 +92,7 @@ final class CheckTemplatesCommand extends Command
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write the coverage matrix as Markdown to this file')
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'
-                Statuses: <info>helse</info> (a Helse theme ships it), <info>stock</info> (resolved in another theme of the design list),
+                Statuses: <info>helse</info> (a Helse theme, a prospect theme or an app-level templates/themes/helse* override ships it), <info>stock</info> (resolved in another theme of the design list),
                 <info>bundle</info> (a bundle template outside any theme), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
@@ -153,11 +169,43 @@ final class CheckTemplatesCommand extends Command
             return self::HELSE;
         }
 
-        if (!str_starts_with($template, self::DESIGN_NAMESPACE) || $path === false || preg_match(self::THEME_PATH_PATTERN, $path) !== 1) {
+        if (!str_starts_with($template, self::DESIGN_NAMESPACE) || $path === false) {
             return self::BUNDLE;
         }
 
-        return self::STOCK;
+        $appTheme = $this->appLevelThemeOf($path);
+        if ($appTheme !== null) {
+            return $this->isHelseOverride($appTheme, true) ? self::HELSE : self::STOCK;
+        }
+
+        if (preg_match(self::THEME_PATH_PATTERN, $path, $match) !== 1) {
+            return self::BUNDLE;
+        }
+
+        return $this->isHelseOverride($match[1], false) ? self::HELSE : self::STOCK;
+    }
+
+    /**
+     * Prospect themes are Helse's own front layer wherever they live; a `helse*` theme counts only at app level,
+     * where the project overrides the bundle's templates on purpose.
+     */
+    private function isHelseOverride(string $theme, bool $appLevel): bool
+    {
+        return in_array($theme, $this->prospectThemes, true)
+            || ($appLevel && str_starts_with($theme, self::HELSE_THEME_PREFIX));
+    }
+
+    /** Theme name when $path is inside `<twig.default_path>/themes/<theme>/`, the design engine's app-level themes. */
+    private function appLevelThemeOf(string $path): ?string
+    {
+        $root = realpath(($this->twigDefaultPath ?? $this->projectDir . '/templates') . '/themes');
+        if ($root === false || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+        $relative = substr($path, strlen($root) + 1);
+        $separator = strpos($relative, DIRECTORY_SEPARATOR);
+
+        return $separator === false ? null : substr($relative, 0, $separator);
     }
 
     /**
@@ -199,7 +247,7 @@ final class CheckTemplatesCommand extends Command
             '',
             sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
             '',
-            '`helse`: a Helse theme ships the template. `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a `views/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
+            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
             '',
             '| status | count |',
             '| --- | ---: |',
