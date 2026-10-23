@@ -23,8 +23,9 @@ const REGIONS = {
 
 /**
  * Known differences that are not design drift, applied to each app before the screenshot.
- * - `normalise`: the element gets the same text in both apps (so the layout around it lines up even though the
- *   strings differ in length) and is then masked (Playwright `mask`), so its glyphs are not compared either.
+ * - `normalise`: the element gets the same text in both apps, so the layout around it lines up even though the
+ *   strings differ in length. It is not masked: with identical text, its colour, weight, size and tracking are
+ *   still compared. Each selector must match exactly one element in its app, or the test fails.
  * - `hide`: removed from the layout; only for features the other app does not have at all.
  */
 // Long enough to wrap on every viewport, so the normalised tagline still exercises its line-height.
@@ -88,6 +89,11 @@ async function capture(browser, { app, url, viewport, theme, regions }) {
     if (known.hide.length > 0) {
         await page.addStyleTag({ content: `${known.hide.join(', ')} { display: none !important; }` });
     }
+    // A selector that stops matching (markup change) would silently skip normalisation and surface as an
+    // unexplained diff; one that matches several elements would rewrite the wrong ones.
+    for (const { selector } of known.normalise) {
+        await expect(page.locator(selector), `${app} normalise selector ${selector}`).toHaveCount(1);
+    }
     await page.evaluate((normalise) => {
         for (const { selector, text } of normalise) {
             document.querySelectorAll(selector).forEach((el) => {
@@ -95,7 +101,6 @@ async function capture(browser, { app, url, viewport, theme, regions }) {
             });
         }
     }, known.normalise);
-    const mask = known.normalise.map(({ selector }) => page.locator(selector));
 
     const shots = {};
     for (const region of regions) {
@@ -106,7 +111,7 @@ async function capture(browser, { app, url, viewport, theme, regions }) {
         }
         const locator = REGIONS[region](page);
         await expect(locator, `${app} ${region} landmark`).toHaveCount(1);
-        shots[region] = await locator.screenshot({ animations: 'disabled', mask, maskColor: '#ff00ff' });
+        shots[region] = await locator.screenshot({ animations: 'disabled' });
     }
     await context.close();
 

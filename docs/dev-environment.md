@@ -86,7 +86,7 @@ It needs v6d's headless companion bundle (`/api/ibexa/v2/prototype/url-lookup`),
 
 Not compared yet: products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`, storefront layout until Phase 4) and search (prototype-base's search redirects anonymous visitors to `/en/login` on v6d; Phase 2 builds the Helse search).
 
-Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text and the element is masked; the headless-only saved-products header link is hidden in headless.
+Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless.
 
 ### Running
 
@@ -98,4 +98,4 @@ npx playwright test --project=a11y-teal --no-deps          # teal run alone
 
 ### Last run
 
-2026-10-23: `npm run test:e2e` → 28 passed (16 parity, 2 smoke with 184 URLs crawled, 2 no-JS, 4 a11y, 4 a11y teal), 1.7 min. Largest diff ratio: header 0, footer 0.0086 (news-article 1440×900 dark).
+2026-10-23: `npm run test:e2e` → 28 passed (16 parity, 2 smoke with 184 URLs crawled, 2 no-JS, 4 a11y, 4 a11y teal), 1.7 min. Largest diff ratio: header 0, footer 0.0086 (news-article 1440×900 dark). After fix round 1 (no masks on normalised text), `npm run test:parity` → 16 passed; largest footer ratio 0.0085 (news-article 1440×900 dark).
