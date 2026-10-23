@@ -478,6 +478,42 @@
         <source>styleguide.cards.tag_research</source>
         <target>Recherche</target>
       </trans-unit>
+      <trans-unit id="field.notSet" resname="field.notSet">
+        <source>field.notSet</source>
+        <target>Non défini</target>
+      </trans-unit>
+      <trans-unit id="field.imageUnavailable" resname="field.imageUnavailable">
+        <source>field.imageUnavailable</source>
+        <target>Image indisponible</target>
+      </trans-unit>
+      <trans-unit id="field.relationUnavailable" resname="field.relationUnavailable">
+        <source>field.relationUnavailable</source>
+        <target>Contenu référencé indisponible</target>
+      </trans-unit>
+      <trans-unit id="field.noTags" resname="field.noTags">
+        <source>field.noTags</source>
+        <target>Aucun tag associé</target>
+      </trans-unit>
+      <trans-unit id="field.mapTitle" resname="field.mapTitle">
+        <source>field.mapTitle</source>
+        <target>Localisation sur la carte</target>
+      </trans-unit>
+      <trans-unit id="field.yes" resname="field.yes">
+        <source>field.yes</source>
+        <target>Oui</target>
+      </trans-unit>
+      <trans-unit id="field.no" resname="field.no">
+        <source>field.no</source>
+        <target>Non</target>
+      </trans-unit>
+      <trans-unit id="field.unnamedAuthor" resname="field.unnamedAuthor">
+        <source>field.unnamedAuthor</source>
+        <target>Auteur inconnu</target>
+      </trans-unit>
+      <trans-unit id="field.download" resname="field.download">
+        <source>field.download</source>
+        <target>Télécharger</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

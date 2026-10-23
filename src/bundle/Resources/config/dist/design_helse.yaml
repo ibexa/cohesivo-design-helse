@@ -24,3 +24,11 @@ ibexa:
                     reference: original
                     filters:
                         - { name: geometry/scaledownonly, params: [320, 320] }
+
+            # Helse's own block per field type (`fields/content_fields.html.twig`). Ibexa takes the first template, by
+            # priority, that has the block, and it counts the blocks a template inherits from its parents: stock
+            # templates that extend @IbexaCore/content_fields.html.twig (taxonomy at 50, ezdam at 40) therefore answer
+            # for every core block ahead of anything below them. 100 keeps Helse in front; the types Helse does not
+            # define still fall through to core and the field-type bundles.
+            field_templates:
+                - { template: '@ibexadesign/fields/content_fields.html.twig', priority: 100 }

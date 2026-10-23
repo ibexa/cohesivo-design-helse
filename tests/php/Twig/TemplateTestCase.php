@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;
 use Twig\Environment;
+use Twig\Extra\Intl\IntlExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
@@ -40,14 +41,16 @@ use Twig\TwigFunction;
  *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
  *  - content fields, read from a {@see FakeContent}:
  *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field_value its `value`;
- *    ibexa_field_is_empty its `empty` flag; ibexa_has_field whether it exists;
+ *    ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Ibexa); ibexa_has_field whether it exists;
  *    prototype_image_field_value and helse_image_value
  *    `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
  *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field.
  *    As in Ibexa, all but ibexa_has_field throw for a field the FakeContent does not declare, so a template that
  *    reads a field without probing it fails here instead of on a real site. Other objects (stdClass doubles of
  *    older tests) have no fields and get lenient answers: empty, null, `<field:<identifier>>`
- *  - filters format_date/format_datetime: the date as ISO `Y-m-d`
+ *  - ibexa_route: the route name, `?` and the sorted params without the content object, like path()
+ *  - filters format_date/format_datetime: the date as ISO `Y-m-d` (the intl-extra arguments, named ones included, are accepted and ignored);
+ *    format_number/country_name: the real intl-extra ones; ibexa_richtext_to_html5: returns its argument as HTML
  *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
@@ -113,6 +116,7 @@ abstract class TemplateTestCase extends TestCase
             'url' => $route,
             'ibexa_url' => $route,
             'ibexa_path' => $route,
+            'ibexa_route' => static fn (string $name, array $params = []): string => $name . '?' . http_build_query(array_diff_key($params, ['content' => 1])),
             'ibexa_content_name' => static fn (object $content): string => (string)($content->name ?? ''),
             'asset' => static fn (string $p = ''): string => $p,
             'render' => static fn (): string => '',
@@ -127,7 +131,7 @@ abstract class TemplateTestCase extends TestCase
             'ibexa_render_field' => static fn (object $content, string $identifier, array $params = []): string => self::field($content, $identifier)?->html
                 ?? '<field:' . $identifier . '>',
             'ibexa_field_value' => static fn (object $content, string $identifier): mixed => self::field($content, $identifier)?->value,
-            'ibexa_field_is_empty' => static fn (object $content, string $identifier): bool => self::field($content, $identifier)?->empty ?? true,
+            'ibexa_field_is_empty' => static fn (object $content, string|object $field): bool => self::field($content, is_object($field) ? $field->fieldDefIdentifier : $field)?->empty ?? true,
             'ibexa_has_field' => static fn (object $content, string $identifier): bool => $content instanceof FakeContent && $content->getField($identifier) !== null,
             'prototype_image_field_value' => $image,
             'helse_image_value' => static fn (?object $content, string $identifier, string $alias = 'original'): ?object => $content === null ? null : $image($content, $identifier, $alias),
@@ -146,11 +150,15 @@ abstract class TemplateTestCase extends TestCase
             $twig->addFunction(new TwigFunction($name, $callable, ['is_safe' => ['html']]));
         }
 
-        $isoDate = static fn (\DateTimeInterface|string|int|null $date): string => $date === null
+        $isoDate = static fn (\DateTimeInterface|string|int|null $date, mixed $dateFormat = null, mixed $timeFormat = null, mixed $pattern = null, mixed $timezone = null, mixed $calendar = null, mixed $locale = null): string => $date === null
             ? ''
             : ($date instanceof \DateTimeInterface ? $date : new \DateTimeImmutable(is_int($date) ? '@' . $date : $date))->format('Y-m-d');
         $twig->addFilter(new TwigFilter('format_date', $isoDate));
         $twig->addFilter(new TwigFilter('format_datetime', $isoDate));
+        $twig->addFilter(new TwigFilter('ibexa_richtext_to_html5', static fn (mixed $xml): string => (string)$xml, ['is_safe' => ['html']]));
+        $intl = new IntlExtension();
+        $twig->addFilter(new TwigFilter('format_number', static fn (mixed $number, array $attrs = []): string => $intl->formatNumber($number, $attrs)));
+        $twig->addFilter(new TwigFilter('country_name', static fn (?string $country): string => $intl->getCountryName($country)));
 
         $twig->registerUndefinedFunctionCallback(
             static fn (string $name): TwigFunction|false => str_starts_with($name, 'prototype_') || str_starts_with($name, 'helse_')

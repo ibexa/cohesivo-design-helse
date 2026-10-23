@@ -478,6 +478,42 @@
         <source>styleguide.cards.tag_research</source>
         <target>Onderzoek</target>
       </trans-unit>
+      <trans-unit id="field.notSet" resname="field.notSet">
+        <source>field.notSet</source>
+        <target>Niet ingesteld</target>
+      </trans-unit>
+      <trans-unit id="field.imageUnavailable" resname="field.imageUnavailable">
+        <source>field.imageUnavailable</source>
+        <target>Afbeelding niet beschikbaar</target>
+      </trans-unit>
+      <trans-unit id="field.relationUnavailable" resname="field.relationUnavailable">
+        <source>field.relationUnavailable</source>
+        <target>Gerefereerde inhoud niet beschikbaar</target>
+      </trans-unit>
+      <trans-unit id="field.noTags" resname="field.noTags">
+        <source>field.noTags</source>
+        <target>Geen tags toegewezen</target>
+      </trans-unit>
+      <trans-unit id="field.mapTitle" resname="field.mapTitle">
+        <source>field.mapTitle</source>
+        <target>Kaartlocatie</target>
+      </trans-unit>
+      <trans-unit id="field.yes" resname="field.yes">
+        <source>field.yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="field.no" resname="field.no">
+        <source>field.no</source>
+        <target>Nee</target>
+      </trans-unit>
+      <trans-unit id="field.unnamedAuthor" resname="field.unnamedAuthor">
+        <source>field.unnamedAuthor</source>
+        <target>Onbekende auteur</target>
+      </trans-unit>
+      <trans-unit id="field.download" resname="field.download">
+        <source>field.download</source>
+        <target>Downloaden</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

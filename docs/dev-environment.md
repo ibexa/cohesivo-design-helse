@@ -64,7 +64,7 @@ configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
 
 `ibexa.json` also copies `src/bundle/Resources/config/dist/design_helse.yaml` to
 `config/packages/prototype_design_helse.yaml`: the `helse_card`, `helse_hero`, `helse_portrait` and `helse_thumb`
-image variations, scoped to `site_group`. Without Flex, copy it by hand (also after changing it):
+image variations and the `field_templates` entry for `fields/content_fields.html.twig` (priority 100: stock templates that extend the core field template sit at 40 and 50 and would otherwise win every core block), scoped to `site_group`. Without Flex, copy it by hand (also after changing it):
 
 ```bash
 cp <design-helse-dir>/src/bundle/Resources/config/dist/design_helse.yaml \

@@ -1,0 +1,343 @@
+{# Helse field renderers, registered through `field_templates` (config/dist/design_helse.yaml). One block per field
+   type, named `<fieldtype>_field` like the blocks of @IbexaCore/content_fields.html.twig; types not defined here
+   fall through to the next field template. The markup follows headless `components/fields/*`.
+
+   Ibexa hands every block `field`, `content`, `versionInfo`, `fieldSettings` and `parameters`. A block renders
+   nothing for an empty field, unless the caller passes `parameters.show_empty: true`: then it renders the headless
+   empty-state text (field.notSet, field.imageUnavailable, field.noTags, field.relationUnavailable).
+
+   The blocks do not use core's `simple_inline_field` or `field_attributes` helpers: a field template only sees
+   its own blocks, so relying on core's would break when this file is used without it. #}
+{% trans_default_domain 'helse' %}
+
+{# Prints `empty_text` when the caller asked for empty states. Expects `empty_text` (already translated). #}
+{% block helse_field_empty %}
+    {%- if parameters.show_empty|default(false) -%}
+        <span class="field-empty">{{ empty_text }}</span>
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_string_field %}
+    {%- if not ibexa_field_is_empty(content, field) -%}
+        <span class="field-string">{{ field.value.text }}</span>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# One <p> per paragraph (a blank line); single newlines inside become <br>. nl2br escapes the text first. #}
+{% block ibexa_text_field %}
+    {%- set paragraphs = ((field.value ~ '')|replace({"\r\n": "\n"})|split("\n\n")) -%}
+    {%- if not ibexa_field_is_empty(content, field) and (field.value ~ '')|trim is not empty -%}
+        <div class="field-text">
+            {%- for paragraph in paragraphs|filter(paragraph => paragraph|trim is not empty) %}
+            <p>{{ paragraph|trim|nl2br }}</p>
+            {%- endfor %}
+        </div>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_richtext_field %}
+    {%- if not ibexa_field_is_empty(content, field) -%}
+        <div class="prose">{{ field.value.xml|ibexa_richtext_to_html5|raw }}</div>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# Shared by ibexa_image and ibexa_image_asset. helse_image_value() is null for an asset whose content is gone or
+   not readable, and the partial would only print its placeholder glyph, so that case is an empty state instead. #}
+{% block helse_field_image %}
+    {%- set alias = parameters.alias|default('helse_card') -%}
+    {%- set image = not ibexa_field_is_empty(content, field) ? helse_image_value(content, field.fieldDefIdentifier, alias) : null -%}
+    {%- if image and image.uri|default(null) -%}
+        <figure class="field-image">
+            {%- include '@ibexadesign/components/image.html.twig' with {content: content, field: field.fieldDefIdentifier, alias: alias, class: 'field-image__img'} only -%}
+        </figure>
+    {%- else -%}
+        {%- set empty_text = (ibexa_field_is_empty(content, field) ? 'field.notSet' : 'field.imageUnavailable')|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_image_field %}{{ block('helse_field_image') }}{% endblock %}
+
+{% block ibexa_image_asset_field %}{{ block('helse_field_image') }}{% endblock %}
+
+{# Cards for the related content. `relation_ids` are the targets, `relation_available` maps id => bool: Ibexa fills
+   `parameters.available` with whether the current user may see each target, so deleted, hidden and forbidden
+   content is never handed to the controller. Unavailable targets are left out; when none is left the field says
+   so, because the editor did fill it. #}
+{% block helse_field_relations %}
+    {%- set shown = [] -%}
+    {%- for id in relation_ids -%}
+        {%- if relation_available[id]|default(false) -%}
+            {%- set shown = shown|merge([id]) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- if shown is not empty -%}
+        <div class="field-relations field-relations--cols-{{ min(shown|length, 3) }}">
+            {%- for id in shown %}
+            <div class="field-relations__item">
+                {{- render(controller('ibexa_content::viewAction', {contentId: id, viewType: 'card', layout: false})) -}}
+            </div>
+            {%- endfor %}
+        </div>
+    {%- elseif relation_ids is not empty -%}
+        <span class="field-empty">{{ 'field.relationUnavailable'|trans }}</span>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_object_relation_list_field %}
+    {%- set relation_ids = field.value.destinationContentIds|default([]) -%}
+    {%- set relation_available = parameters.available|default({}) -%}
+    {{- block('helse_field_relations') -}}
+{% endblock %}
+
+{# `parameters.available` is a single boolean here, not a map. #}
+{% block ibexa_object_relation_field %}
+    {%- set id = field.value.destinationContentId|default(null) -%}
+    {%- set relation_ids = id is null ? [] : [id] -%}
+    {%- set relation_available = id is null ? {} : {(id): parameters.available|default(false)} -%}
+    {{- block('helse_field_relations') -}}
+{% endblock %}
+
+{% block ibexa_taxonomy_entry_assignment_field %}
+    {%- set language = field.languageCode|default('') -%}
+    {%- set labels = field.value.taxonomyEntries|default([])|map(entry => entry.names[language]|default(entry.name)) -%}
+    {%- if labels is not empty -%}
+        {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: labels} only -%}
+    {%- else -%}
+        {%- set empty_text = 'field.noTags'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_keyword_field %}
+    {%- if not ibexa_field_is_empty(content, field) and field.value.values|default([]) is not empty -%}
+        {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: field.value.values} only -%}
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_matrix_field %}
+    {%- set columns = fieldSettings.columns|default([]) -%}
+    {%- set rows = field.value.rows|default([]) -%}
+    {%- if columns is not empty and rows is not empty -%}
+        <div class="field-table-wrap">
+            <table class="field-table">
+                <thead>
+                    <tr>
+                        {%- for column in columns %}
+                        <th scope="col">{{ column.name }}</th>
+                        {%- endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {%- for row in rows %}
+                    <tr class="field-table__row">
+                        {%- for column in columns %}
+                        <td>{{ row.cells[column.identifier]|default('') }}</td>
+                        {%- endfor %}
+                    </tr>
+                    {%- endfor %}
+                </tbody>
+            </table>
+        </div>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# OpenStreetMap's embed (no script, no key): a box of +-0.01 degrees around the point, with its marker. The
+   title names the frame for assistive tech; the address is a visible caption, as in headless. #}
+{% block ibexa_gmap_location_field %}
+    {%- set lat = field.value.latitude|default(null) -%}
+    {%- set lon = field.value.longitude|default(null) -%}
+    {%- if lat is not null and lon is not null -%}
+        {%- set bbox = [(lon - 0.01)|round(6), (lat - 0.01)|round(6), (lon + 0.01)|round(6), (lat + 0.01)|round(6)]|join('%2C') -%}
+        {%- set address = field.value.address|default('') -%}
+        <figure class="field-map">
+            <iframe class="field-map__frame" title="{{ 'field.mapTitle'|trans }}" src="https://www.openstreetmap.org/export/embed.html?bbox={{ bbox }}&amp;layer=mapnik&amp;marker={{ lat|round(6) }}%2C{{ lon|round(6) }}" loading="lazy"></iframe>
+            {%- if address is not empty %}
+            <figcaption class="field-map__caption">{{ address }}</figcaption>
+            {%- endif %}
+        </figure>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# A link with a scheme opens in a new tab. A script-like scheme (editors can type anything into this field) is
+   shown as text, never as a link. #}
+{% block ibexa_url_field %}
+    {%- set link = field.value.link|default('')|trim -%}
+    {%- if link is not empty -%}
+        {%- set label = field.value.text|default(link) -%}
+        {%- if link matches '#^(javascript|data|vbscript):#i' -%}
+            <span class="field-string">{{ label }}</span>
+        {%- elseif link matches '#^https?://#i' -%}
+            <a class="field-link" href="{{ link }}" target="_blank" rel="noopener">{{ label }}</a>
+        {%- else -%}
+            <a class="field-link" href="{{ link }}">{{ label }}</a>
+        {%- endif -%}
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_email_field %}
+    {%- set email = field.value.email|default('') -%}
+    {%- if email is not empty -%}
+        <a class="field-link" href="mailto:{{ email }}">{{ email }}</a>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# A date has no time of day: it is stored as midnight UTC, so it is formatted in UTC or it could show the day before. #}
+{% block ibexa_date_field %}
+    {%- if not ibexa_field_is_empty(content, field) and field.value.date|default(null) is not null -%}
+        <time datetime="{{ field.value.date|date('Y-m-d', 'UTC') }}">{{ field.value.date|format_date('long', timezone='UTC') }}</time>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_datetime_field %}
+    {%- if not ibexa_field_is_empty(content, field) and field.value.value|default(null) is not null -%}
+        <time datetime="{{ field.value.value|date('c') }}">{{ field.value.value|format_datetime('long', 'short') }}</time>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_integer_field %}
+    {%- if not ibexa_field_is_empty(content, field) and field.value.value|default(null) is not null -%}
+        <span class="field-number">{{ field.value.value|format_number }}</span>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_float_field %}{{ block('ibexa_integer_field') }}{% endblock %}
+
+{# Labels come from the field definition: the language's own options when it has them, else the main language's,
+   else the base list. An index with no label is left out rather than shown as a number. #}
+{% block ibexa_selection_field %}
+    {%- set options = fieldSettings.options|default([]) -%}
+    {%- set language = field.languageCode|default('') -%}
+    {%- set main_language = content.contentInfo.mainLanguageCode|default('') -%}
+    {%- if fieldSettings.multilingualOptions[language] is defined -%}
+        {%- set options = fieldSettings.multilingualOptions[language] -%}
+    {%- elseif fieldSettings.multilingualOptions[main_language] is defined -%}
+        {%- set options = fieldSettings.multilingualOptions[main_language] -%}
+    {%- endif -%}
+    {%- set labels = [] -%}
+    {%- for index in field.value.selection|default([]) -%}
+        {%- if options[index] is defined -%}
+            {%- set labels = labels|merge([options[index]]) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- if labels is not empty -%}
+        {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: labels} only -%}
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# The names come from the ICU data in the reader's language; the stored English name is the fallback. #}
+{% block ibexa_country_field %}
+    {%- set labels = [] -%}
+    {%- for code, country in field.value.countries|default([]) -%}
+        {%- set labels = labels|merge([(country.Alpha2|default(code))|country_name]) -%}
+    {%- endfor -%}
+    {%- if labels is not empty -%}
+        {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: labels} only -%}
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_author_field %}
+    {%- if field.value.authors|default([]) is not empty -%}
+        <ul class="field-authors">
+            {%- for author in field.value.authors %}
+            <li>{{ author.name|default('field.unnamedAuthor'|trans) }}
+                {%- if author.email|default('') is not empty %} — <a class="field-link" href="mailto:{{ author.email }}">{{ author.email }}</a>{% endif -%}
+            </li>
+            {%- endfor %}
+        </ul>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{# Download pill for ibexa_binaryfile and ibexa_media: icon, file name, "MIME · size". The URL is core's download
+   route, so it honours the version and language of the field. #}
+{% block helse_field_file %}
+    {%- if not ibexa_field_is_empty(content, field) and field.value.fileName|default('') is not empty -%}
+        {%- set bytes = field.value.fileSize|default(0) -%}
+        {%- if bytes >= 1048576 -%}
+            {%- set amount = bytes / 1048576 -%}
+            {%- set size = (amount|format_number({fraction_digit: amount < 10 ? 1 : 0})) ~ ' MB' -%}
+        {%- elseif bytes >= 1024 -%}
+            {%- set amount = bytes / 1024 -%}
+            {%- set size = (amount|format_number({fraction_digit: amount < 10 ? 1 : 0})) ~ ' KB' -%}
+        {%- elseif bytes > 0 -%}
+            {%- set size = (bytes|format_number) ~ ' B' -%}
+        {%- else -%}
+            {%- set size = '' -%}
+        {%- endif -%}
+        {%- set meta = [field.value.mimeType|default(''), size]|filter(part => part is not empty)|join(' · ') -%}
+        {%- set route = ibexa_route('ibexa.content.download', {
+            content: content,
+            fieldIdentifier: field.fieldDefIdentifier,
+            inLanguage: field.languageCode|default(null),
+            version: versionInfo.versionNo
+        }) -%}
+        <a class="field-file" href="{{ ibexa_path(route) }}" download title="{{ 'field.download'|trans }}">
+            <span class="field-file__icon" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}</span>
+            <span class="field-file__text">
+                <span class="field-file__name">{{ field.value.fileName }}</span>
+                <span class="field-file__meta">{{ meta is not empty ? meta : 'field.download'|trans }}</span>
+            </span>
+        </a>
+    {%- else -%}
+        {%- set empty_text = 'field.notSet'|trans -%}
+        {{- block('helse_field_empty') -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block ibexa_binaryfile_field %}{{ block('helse_field_file') }}{% endblock %}
+
+{% block ibexa_media_field %}{{ block('helse_field_file') }}{% endblock %}
+
+{# A boolean is never empty: "no" is a value. #}
+{% block ibexa_boolean_field %}
+    {%- set yes = field.value.bool|default(false) -%}
+    <span class="tag field-boolean field-boolean--{{ yes ? 'yes' : 'no' }}"><span class="tag__dot" aria-hidden="true"></span>{{ (yes ? 'field.yes' : 'field.no')|trans }}</span>
+{% endblock %}
+
+{# The SEO field is rendered in the head by helse_seo_meta(), so it prints nothing in the body. #}
+{% block ibexa_seo_field %}{% endblock %}
