@@ -1,0 +1,47 @@
+{# Helse logo. Ported from the headless Logo.tsx (our own artwork).
+   `cms` source delegates to prototype-base so editors can swap in an uploaded logo; the default is inline SVG
+   so the mark follows the --logo-* tokens in light and dark. tone `on_dark` forces the dark palette (see _logo.scss). #}
+{% trans_default_domain 'helse' %}
+{% set variant = variant|default('full') %}
+{% set tone = tone|default('auto') %}
+{% if helse_logo_source() == 'cms' %}
+{{ prototype_logo('helse-logo') }}
+{% else %}
+{# Unique ids: the mark can render several times per page (header, footer) and duplicate clipPath ids would collide. #}
+{% set uid = 'helse-bar-' ~ random(1000000) %}
+{% set mark %}
+<svg class="logo__mark" viewBox="0 0 96 96"{% if variant == 'mark' %} role="img"{% else %} aria-hidden="true"{% endif %} focusable="false">
+    {%- if variant == 'mark' %}<title>{{ 'logo.title'|trans }}</title>{% endif %}
+    <defs>
+        <clipPath id="{{ uid }}-vA"><rect x="32" y="2.5" width="13" height="91" rx="6.5"/></clipPath>
+        <clipPath id="{{ uid }}-vB"><rect x="50.5" y="2.5" width="13" height="91" rx="6.5"/></clipPath>
+        <clipPath id="{{ uid }}-hC"><rect x="2.5" y="32" width="91" height="13" rx="6.5"/></clipPath>
+        <clipPath id="{{ uid }}-hD"><rect x="2.5" y="50.5" width="91" height="13" rx="6.5"/></clipPath>
+    </defs>
+    <g clip-path="url(#{{ uid }}-vA)">
+        <rect x="32" y="0" width="13" height="48" fill="var(--logo-cyan)"/>
+        <rect x="32" y="48" width="13" height="48" fill="var(--logo-blue)"/>
+    </g>
+    <g clip-path="url(#{{ uid }}-vB)">
+        <rect x="50.5" y="0" width="13" height="48" fill="var(--logo-blue)"/>
+        <rect x="50.5" y="48" width="13" height="48" fill="var(--logo-cyan)"/>
+    </g>
+    <g clip-path="url(#{{ uid }}-hC)">
+        <rect x="0" y="32" width="48" height="13" fill="var(--logo-blue)"/>
+        <rect x="48" y="32" width="48" height="13" fill="var(--logo-cyan)"/>
+    </g>
+    <g clip-path="url(#{{ uid }}-hD)">
+        <rect x="0" y="50.5" width="48" height="13" fill="var(--logo-cyan)"/>
+        <rect x="48" y="50.5" width="48" height="13" fill="var(--logo-blue)"/>
+    </g>
+    <rect x="32" y="32" width="13" height="13" fill="var(--logo-cyan)"/>
+    <rect x="50.5" y="50.5" width="13" height="13" fill="var(--logo-cyan)"/>
+</svg>
+{% endset %}
+{% set classes = 'logo' ~ (variant == 'mark' ? ' logo--mark' : '') ~ (tone == 'on_dark' ? ' logo--on-dark' : '') %}
+{% if variant == 'mark' %}
+<span class="{{ classes }}">{{ mark }}</span>
+{% else %}
+<span class="{{ classes }}">{{ mark }}<span class="logo__wordmark">HELSE</span>{# helse:raw-ok #}</span>
+{% endif %}
+{% endif %}

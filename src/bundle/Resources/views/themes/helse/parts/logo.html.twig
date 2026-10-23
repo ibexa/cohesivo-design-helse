@@ -1,0 +1,5 @@
+{# Rendered by prototype-base's prototype_logo() with {location, uri, class}; this is the CMS-uploaded-logo path. #}
+{% trans_default_domain 'helse' %}
+<a href="{{ path('ibexa.url.alias', {locationId: location.id}) }}" class="{{ class }}">
+    <img src="{{ uri }}" alt="{{ 'logo.alt'|trans }}">
+</a>

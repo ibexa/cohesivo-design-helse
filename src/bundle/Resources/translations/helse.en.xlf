@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="helse.en.xlf">
+    <body>
+      <trans-unit id="logo.title" resname="logo.title">
+        <source>logo.title</source>
+        <target>Helse</target>
+      </trans-unit>
+      <trans-unit id="logo.alt" resname="logo.alt">
+        <source>logo.alt</source>
+        <target>Helse</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

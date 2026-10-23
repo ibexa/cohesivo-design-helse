@@ -1,0 +1,31 @@
+@use 'sass:map';
+@use '../tokens/raw';
+
+// Logo lockup. Fills come from --logo-* tokens so the mark follows light/dark.
+// `--on-dark` pins the dark-mode logo values from the raw token map (same as headless ON_DARK_VARS) for permanently dark surfaces (footer band),
+// where the theme-driven grey wordmark would lose contrast.
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2-5);
+
+    &__mark {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    &__wordmark {
+        color: var(--logo-wordmark);
+        font-family: var(--font-sans);
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+    }
+
+    &--on-dark {
+        --logo-cyan: #{map.get(raw.$helse-dark, logo-cyan)};
+        --logo-blue: #{map.get(raw.$helse-dark, logo-blue)};
+        --logo-wordmark: #{map.get(raw.$helse-dark, logo-wordmark)};
+    }
+}

@@ -1,0 +1,5 @@
+// Icons are inline SVG sized by width/height attributes; this only keeps them from shrinking in flex rows.
+
+.icon {
+    flex-shrink: 0;
+}
