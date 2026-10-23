@@ -4,11 +4,13 @@
 // otherwise it would be lost on the now-hidden panel.
 
 export const init = (root = document) => {
-    const checkbox = root.querySelector('[data-helse="mobile-nav"]');
+    const checkbox = root.querySelector('[data-helse="mobile-nav"]:not([data-helse-bound])');
 
     if (!checkbox) {
         return;
     }
+
+    checkbox.setAttribute('data-helse-bound', '');
 
     const doc = root.ownerDocument ?? root;
 

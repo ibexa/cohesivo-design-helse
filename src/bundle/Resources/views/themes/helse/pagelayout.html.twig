@@ -10,8 +10,10 @@
     {% endblock %}
     {# Outside any block so a child overriding header_styles can never move the stylesheet above it. #}
     {% include '@ibexadesign/layout/_no_fouc_script.html.twig' %}
-    {# .reveal and .page-transition start pre-animation; without JS (no IntersectionObserver) show them as-is. #}
-    <noscript><style>.reveal, .page-transition { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }</style></noscript>
+    {# .reveal and .page-transition start pre-animation; without JS (no IntersectionObserver) show them as-is.
+       Raw CSS on purpose: a <noscript> block must be inline in the head to work before any stylesheet or script
+       runs, and it holds no UI text, so the raw-text lint exempts it. #}
+    <noscript><style>.reveal, .page-transition { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }</style></noscript>{# helse:raw-ok #}
 
     {% block header_styles %}
         {{ encore_entry_link_tags('helse-styles', null, 'ibexa') }}

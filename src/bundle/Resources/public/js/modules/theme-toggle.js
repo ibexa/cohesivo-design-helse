@@ -47,13 +47,20 @@ export const toggleTheme = (win) => {
     return next;
 };
 
-// One delegated listener covers every toggle, including ones injected later.
+// One delegated listener per document covers every toggle, including ones injected later; init() may run again
+// for each new fragment, so the listener is bound once and only the aria-pressed sync repeats.
+const bound = new WeakSet();
+
 export const init = (root = document) => {
     const doc = root.ownerDocument ?? root;
     const win = doc.defaultView;
 
     syncPressed(win, currentTheme(win));
-    root.addEventListener('click', (event) => {
+    if (bound.has(doc)) {
+        return;
+    }
+    bound.add(doc);
+    doc.addEventListener('click', (event) => {
         if (event.target.closest?.(SELECTOR)) {
             toggleTheme(win);
         }

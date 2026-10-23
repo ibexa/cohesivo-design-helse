@@ -13,11 +13,13 @@ export const HOLD_MS = 150;
 export const FADE_MS = 220;
 
 export const init = (root = document) => {
-    const bar = root.querySelector('[data-helse="nav-progress"]');
+    const bar = root.querySelector('[data-helse="nav-progress"]:not([data-helse-bound])');
 
     if (!bar) {
         return;
     }
+
+    bar.setAttribute('data-helse-bound', '');
 
     const doc = root.ownerDocument ?? root;
     const win = doc.defaultView;

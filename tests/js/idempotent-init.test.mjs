@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { initAll } from '../../src/bundle/Resources/public/js/helse.js';
+import { makeDom } from './helpers/dom.mjs';
+
+const MARKUP = `
+<button data-helse="theme-toggle" aria-pressed="false"></button>
+<input type="checkbox" id="nav" data-helse="mobile-nav" checked>
+<label data-helse="mobile-nav-open" for="nav" tabindex="-1"></label>`;
+
+test('double initAll then one theme click flips the theme exactly once', () => {
+    const win = makeDom(MARKUP);
+
+    initAll(win.document);
+    initAll(win.document);
+    win.document.querySelector('[data-helse="theme-toggle"]').click();
+
+    assert.equal(win.document.documentElement.dataset.theme, 'dark');
+});
+
+test('double initAll then Escape focuses the label once', () => {
+    const win = makeDom(MARKUP);
+    const label = win.document.querySelector('label');
+    let focused = 0;
+
+    label.focus = () => { focused += 1; };
+    initAll(win.document);
+    initAll(win.document);
+    win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    assert.equal(focused, 1);
+});

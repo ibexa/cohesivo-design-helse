@@ -39,6 +39,9 @@ export const render = (root) => {
     });
 };
 
+// Rendering is idempotent and runs on every init (new tokens may have arrived); the observers are per document.
+const bound = new WeakSet();
+
 export const init = (root = document) => {
     if (!root.querySelector(SELECTOR)) {
         return;
@@ -46,9 +49,13 @@ export const init = (root = document) => {
 
     const doc = root.ownerDocument ?? root;
     const win = doc.defaultView;
-    const refresh = () => render(root);
+    const refresh = () => render(doc);
 
-    refresh();
+    render(root);
+    if (bound.has(doc)) {
+        return;
+    }
+    bound.add(doc);
 
     // The theme toggle flips data-theme on <html>; the OS preference can change underneath an unset attribute.
     if (win.MutationObserver) {
