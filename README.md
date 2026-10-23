@@ -32,7 +32,7 @@ Until Phase 2-5 ship, views without a Helse template render a styled placeholder
 The package is not on Packagist yet. Add it to your project as a path or VCS repository, then require it:
 
 ```bash
-composer config repositories.design-helse vcs git@github.com:ibexa/design-helse.git   # or: path /path/to/design-helse
+composer config repositories.design-helse vcs <repository-url>   # placeholder; or: composer config repositories.design-helse path /path/to/design-helse
 composer require ibexa/design-helse:@dev
 ```
 
@@ -103,15 +103,15 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
    - add a prospect theme (below) containing `components/logo.html.twig`.
 3. **Fonts.** In a prospect theme stylesheet declare your `@font-face` and set `--font-sans` and `--font-serif` on `:root`. Helse's own fonts (Hanken Grotesk, Fraunces) are only the default values of those tokens.
 4. **Texts.** `logo.alt` and `logo.title` in the `helse` translation domain say "Helse". Override them in your project's `translations/helse.<locale>.xlf`, or the logo's alt text stays "Helse".
-5. **Prospect theme, if you need one.** Create `templates/themes/prospect/` in your project (Ibexa finds themes there) and put it *in front* of `helse` in the design list. Give the complete list in the order you want and confirm it with `debug:config ibexa_design_engine design_list`:
+5. **Prospect theme, if you need one.** Put templates in `templates/themes/acme/` in your project (Ibexa finds themes there) and list the theme in a container parameter:
 
    ```yaml
-   ibexa_design_engine:
-       design_list:
-           helse: [prospect, helse_commerce, helse, storefront, standard]   # without storefront: [prospect, helse, standard]
+   # config/services.yaml
+   parameters:
+       ibexa.design_helse.prospect_themes: [acme]
    ```
 
-   Anything you put in `templates/themes/prospect/` (for example `components/logo.html.twig`) now wins over the Helse file of the same path. Templates are always referenced as `@ibexadesign/...`, never by bundle path, which is what makes this work.
+   Helse puts those themes in front of its own, so the `helse` design becomes `[acme, helse_commerce, helse, storefront, standard]` (without storefront: `[acme, helse, standard]`). Anything in `templates/themes/acme/` (for example `components/logo.html.twig`) wins over the Helse file of the same path. Do not redefine `ibexa_design_engine.design_list.helse` yourself: Ibexa appends a project's list to the one the bundle prepends, so your theme would end up behind `helse` and never win. Confirm with `php bin/console debug:config ibexa_design_engine design_list`.
 6. Rebuild and clear the cache.
 
 ## Fallback loader

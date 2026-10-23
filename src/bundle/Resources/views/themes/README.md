@@ -20,7 +20,7 @@ with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
 
 `base`, `creamy` and `creamy_commerce` are deliberately absent: Helse is self-contained and does not depend on another design's markup.
 
-A project adds a prospect theme by listing it first: `helse: [prospect, helse_commerce, helse, storefront, standard]`. See the root README.
+A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_themes: [acme]` and templates in `templates/themes/acme/`; the extension then puts `acme` in front of the lists above. Redefining `design_list.helse` in project config would not work: Ibexa appends it to the prepended list, which leaves the project theme behind `helse`. See the root README.
 
 ## What is in `helse/`
 

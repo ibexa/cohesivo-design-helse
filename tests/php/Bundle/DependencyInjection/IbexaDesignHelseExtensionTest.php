@@ -51,6 +51,33 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertTrue($container->getParameter('ibexa.design_helse.has_wishlist'));
     }
 
+    public function testProspectThemesComeFirstWithoutStorefront(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->setParameter('ibexa.design_helse.prospect_themes', ['acme', 'acme_extra']);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame(['acme', 'acme_extra', 'helse', 'standard'], $this->designList($container, 'helse'));
+    }
+
+    public function testProspectThemesComeFirstWithStorefront(): void
+    {
+        $container = $this->containerWithBundles(self::STOREFRONT);
+        $container->setParameter('ibexa.design_helse.prospect_themes', ['acme']);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame(['acme', 'helse_commerce', 'helse', 'storefront', 'standard'], $this->designList($container, 'helse'));
+    }
+
+    public function testProspectThemesDefaultToNone(): void
+    {
+        $container = $this->containerWithBundles(self::STOREFRONT);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame([], $container->getParameter('ibexa.design_helse.prospect_themes'));
+        self::assertSame(['helse_commerce', 'helse', 'storefront', 'standard'], $this->designList($container, 'helse'));
+    }
+
     public function testNoPrototypeLegacyThemeInAnyList(): void
     {
         foreach ([['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class], self::STOREFRONT] as $bundles) {

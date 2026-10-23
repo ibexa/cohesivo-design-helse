@@ -1,6 +1,6 @@
 # Dev environment
 
-Development instance: `/Users/kamil/Work/PoC/v6d` (Ibexa Commerce 6.0.x-dev, Symfony 7.4). Never use `mcp_test` or `v600`.
+Development instance: `<v6d-dir>` (a local Ibexa Commerce checkout; `<headless-dir>` is the headless-demo repository) (Ibexa Commerce 6.0.x-dev, Symfony 7.4). Never use `mcp_test` or `v600`.
 
 ## Installing the package on v6d
 
@@ -14,7 +14,7 @@ Development instance: `/Users/kamil/Work/PoC/v6d` (Ibexa Commerce 6.0.x-dev, Sym
 ## Local server
 
 ```bash
-cd /Users/kamil/Work/PoC/v6d
+cd <v6d-dir>
 symfony server:start -d --no-tls
 ```
 
@@ -37,8 +37,8 @@ The front page returns 500 until the `helse` templates exist (`@helse/full/landi
 `ibexa.json` copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml` when the package is installed through Flex. Flex does not run on v6d, so copy it by hand after changing the route:
 
 ```bash
-cp /Users/kamil/Work/Repositories/design-helse/src/bundle/Resources/config/dist/routes.yaml \
-   /Users/kamil/Work/PoC/v6d/config/routes/prototype_design_helse.yaml
+cp <design-helse-dir>/src/bundle/Resources/config/dist/routes.yaml \
+   <v6d-dir>/config/routes/prototype_design_helse.yaml
 php bin/console cache:clear --env=prod
 configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
 ```
@@ -62,18 +62,18 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
 
 - `HELSE_TWIG_URL`: the Twig site, default `http://127.0.0.1:8000`.
 - `HELSE_HEADLESS_URL`: the headless app, default `http://localhost:5173`.
-- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`/Users/kamil/Work/PoC/v6d`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
+- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<v6d-dir>`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against v6d
 
 The headless repo's committed `.env.local` points at another instance; override on the command line, do not edit it:
 
 ```bash
-cd /Users/kamil/Work/Repositories/headless-demo/frontend
+cd <headless-dir>/frontend
 CMS_BASE_URL=http://127.0.0.1:8000 NEXT_PUBLIC_PB_ORIGIN=http://127.0.0.1:8000 npm run dev   # -> http://localhost:5173
 ```
 
-It needs v6d's headless companion bundle (`/api/ibexa/v2/prototype/url-lookup`), already enabled in `config/bundles.php`. `CMS_SITEACCESS=site`, `CMS_SITE_ROOT_LOCATION_ID=136` and `CMS_LOCALES=en:eng-GB,fr:fre-FR,de:ger-DE` from its `.env.local` match v6d. Next warns that it picked `/Users/kamil/package-lock.json` as the workspace root; that is harmless for `next dev`. Do not run `npm run build` while `next dev` is running (it breaks `.next`).
+It needs v6d's headless companion bundle (`/api/ibexa/v2/prototype/url-lookup`), already enabled in `config/bundles.php`. `CMS_SITEACCESS=site`, `CMS_SITE_ROOT_LOCATION_ID=136` and `CMS_LOCALES=en:eng-GB,fr:fre-FR,de:ger-DE` from its `.env.local` match v6d. Next warns that it picked `a package-lock.json in the home directory` as the workspace root; that is harmless for `next dev`. Do not run `npm run build` while `next dev` is running (it breaks `.next`).
 
 ### URL pairs compared
 
@@ -91,7 +91,7 @@ Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer
 ### Running
 
 ```bash
-HELSE_V6D_DIR=/Users/kamil/Work/PoC/v6d npm run test:e2e   # all projects; the teal a11y run goes last
+HELSE_V6D_DIR=<v6d-dir> npm run test:e2e   # all projects; the teal a11y run goes last
 npm run test:parity                                        # parity only
 npx playwright test --project=a11y-teal --no-deps          # teal run alone
 ```

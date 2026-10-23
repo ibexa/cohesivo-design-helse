@@ -26,8 +26,20 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
 
         // The design list depends on installed bundles, so it is prepended here instead of shipped as a static dist file.
         $file = __DIR__ . '/../Resources/config/prepend/' . ($hasStorefront ? 'design_storefront.yaml' : 'design.yaml');
+        /** @var list<string> $prospectThemes */
+        $prospectThemes = $container->hasParameter('ibexa.design_helse.prospect_themes')
+            ? array_values((array)$container->getParameter('ibexa.design_helse.prospect_themes'))
+            : [];
         foreach (Yaml::parseFile($file) as $extension => $config) {
+            // Ibexa appends a project's `design_list.helse` to this prepended list instead of replacing it, so a project
+            // theme could never get in front of `helse` by redefining the list. Prospect themes are put first here.
+            if ($extension === 'ibexa_design_engine') {
+                $config['design_list']['helse'] = array_merge($prospectThemes, $config['design_list']['helse']);
+            }
             $container->prependExtensionConfig($extension, $config);
+        }
+        if (!$container->hasParameter('ibexa.design_helse.prospect_themes')) {
+            $container->setParameter('ibexa.design_helse.prospect_themes', []);
         }
 
         $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
