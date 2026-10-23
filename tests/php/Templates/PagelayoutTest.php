@@ -179,6 +179,29 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertGreaterThan(strpos($html, 'name="description"'), strpos($html, 'name="robots"'));
     }
 
+    public function testSeoDescriptionReplacesOursAndLeavesOneTag(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'X']], [
+            'helse_seo_meta' => static fn (): string => '<meta name="description" content="From SEO" />',
+            'helse_meta_description' => static fn (): string => 'Own text',
+        ] + $this->companyStubs());
+
+        self::assertSame(1, substr_count($html, 'name="description"'));
+        self::assertStringContainsString('content="From SEO"', $html);
+    }
+
+    public function testOurDescriptionStaysWhenSeoOutputHasNone(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', ['content' => (object)['name' => 'X']], [
+            'helse_seo_meta' => static fn (): string => '<meta property="og:title" content="X" />',
+            'helse_meta_description' => static fn (): string => 'Own text',
+        ] + $this->companyStubs());
+
+        self::assertSame(1, substr_count($html, 'name="description"'));
+        self::assertStringContainsString('content="Own text"', $html);
+        self::assertStringContainsString('og:title', $html);
+    }
+
     /**
      * @return array<string, callable>
      */
