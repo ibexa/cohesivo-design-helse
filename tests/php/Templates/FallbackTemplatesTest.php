@@ -165,13 +165,26 @@ final class FallbackTemplatesTest extends TemplateTestCase
 
     public function testLayoutFallbackRendersWithoutOptionalContext(): void
     {
+        $calls = [];
         $html = $this->render(
             '@ibexadesign/_fallback/layout.html.twig',
-            ['zones' => [(object)['id' => 'z1', 'blocks' => []]]],
-            self::functions() + ['render_esi' => static fn (): string => '']
+            ['zones' => [(object)['id' => 'z1', 'blocks' => [(object)['id' => 'b1']]]]],
+            self::functions() + [
+                'render_esi' => static function (array $controller) use (&$calls): string {
+                    $calls[] = $controller;
+
+                    return '';
+                },
+            ]
         );
 
-        self::assertStringContainsString('data-ibexa-zone-id="z1"', $html);
+        self::assertStringContainsString('data-ibexa-block-id="b1"', $html);
+        // The block loop runs, so every optional `|default` expression is evaluated under strict_variables.
+        self::assertCount(1, $calls);
+        self::assertSame(
+            ['locationId' => null, 'contentId' => null, 'blockId' => 'b1', 'versionNo' => null, 'languageCode' => null],
+            $calls[0]['params']
+        );
     }
 
     public function testLayoutRendersEveryZoneWithItsBlocks(): void
