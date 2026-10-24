@@ -1,0 +1,2 @@
+{# line view: maps the content to the card shell, see components/content_card. #}
+{% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location|default(null), kind: 'job_post', variant: 'rail'} only %}

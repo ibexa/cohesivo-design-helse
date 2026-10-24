@@ -51,7 +51,7 @@
             {# One footer line on a rail card: the meta and the call-to-action share it instead of stacking. #}
             {% if lines is not empty or cta %}
                 <div class="card__footer-line">
-                    <span class="card__meta">{{ lines|join(' · ') }}</span>
+                    {% if lines is not empty %}<span class="card__meta">{{ lines|join(' · ') }}</span>{% endif %}
                     {% if cta %}<span class="card-cta card-cta--sm">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>{% endif %}
                 </div>
             {% endif %}

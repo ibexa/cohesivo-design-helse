@@ -434,6 +434,34 @@
         <source>card.viewProfile</source>
         <target>View profile</target>
       </trans-unit>
+      <trans-unit id="eyebrow.blog" resname="eyebrow.blog">
+        <source>eyebrow.blog</source>
+        <target>Blog</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.careers" resname="eyebrow.careers">
+        <source>eyebrow.careers</source>
+        <target>Careers</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.pdf" resname="eyebrow.pdf">
+        <source>eyebrow.pdf</source>
+        <target>PDF Document</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.store" resname="eyebrow.store">
+        <source>eyebrow.store</source>
+        <target>Store</target>
+      </trans-unit>
+      <trans-unit id="card.byPrefix" resname="card.byPrefix">
+        <source>card.byPrefix</source>
+        <target>By %name%</target>
+      </trans-unit>
+      <trans-unit id="card.postedPrefix" resname="card.postedPrefix">
+        <source>card.postedPrefix</source>
+        <target>Posted %date%</target>
+      </trans-unit>
+      <trans-unit id="card.pdfNoFile" resname="card.pdfNoFile">
+        <source>card.pdfNoFile</source>
+        <target>Download unavailable — no file attached.</target>
+      </trans-unit>
       <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
         <source>styleguide.cards.title</source>
         <target>Cards</target>

@@ -434,6 +434,34 @@
         <source>card.viewProfile</source>
         <target>Se profil</target>
       </trans-unit>
+      <trans-unit id="eyebrow.blog" resname="eyebrow.blog">
+        <source>eyebrow.blog</source>
+        <target>Blogg</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.careers" resname="eyebrow.careers">
+        <source>eyebrow.careers</source>
+        <target>Karriere</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.pdf" resname="eyebrow.pdf">
+        <source>eyebrow.pdf</source>
+        <target>PDF-dokument</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.store" resname="eyebrow.store">
+        <source>eyebrow.store</source>
+        <target>Butikk</target>
+      </trans-unit>
+      <trans-unit id="card.byPrefix" resname="card.byPrefix">
+        <source>card.byPrefix</source>
+        <target>Av %name%</target>
+      </trans-unit>
+      <trans-unit id="card.postedPrefix" resname="card.postedPrefix">
+        <source>card.postedPrefix</source>
+        <target>Publisert %date%</target>
+      </trans-unit>
+      <trans-unit id="card.pdfNoFile" resname="card.pdfNoFile">
+        <source>card.pdfNoFile</source>
+        <target>Nedlasting ikke tilgjengelig — ingen fil vedlagt.</target>
+      </trans-unit>
       <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
         <source>styleguide.cards.title</source>
         <target>Kort</target>

@@ -1,0 +1,2 @@
+{# card view: maps the content to the card shell, see components/content_card. #}
+{% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location|default(null), kind: 'person', variant: 'default'} only %}

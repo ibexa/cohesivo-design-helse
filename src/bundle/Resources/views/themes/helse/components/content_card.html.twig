@@ -1,0 +1,212 @@
+{# Maps one content item to the card shell (components/card) the way headless components/cards/ContentCard.tsx does:
+   one mapping per content type, shared by the card/, line/ and widget/ view templates, which only choose `kind` and
+   `variant` (default for card/, rail for line/ and widget/).
+   Params: content; location (optional, an embed may have none); kind: article | blog_post | news | person |
+   job_post | store | pdf | author | default (eyebrow = the content type name, first image, first text as snippet);
+   variant: default | wide | rail.
+   Every field a content type may lack is probed with ibexa_has_field() before it is read, and an empty value leaves
+   its part out, so a bare item (name only) renders a title-only card and never an empty wrapper or an exception. #}
+{% trans_default_domain 'helse' %}
+{% import _self as read %}
+
+{# The trimmed text of a string/text field, or '' when the field is missing or empty. Output is raw on purpose: the
+   caller casts it to a plain string (`~ ''`) and the card escapes it once. #}
+{% macro text(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {{- (ibexa_field_value(content, identifier) ~ '')|trim|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# The plain-text start of a rich text or text field, at most `limit` characters, as safe markup: tags are stripped
+   and the remaining angle brackets escaped, so entities (&amp;) from the rich text survive and nothing else can
+   inject markup. A cut never lands inside an entity. '' when there is no text.
+   A rich text is read from its stored XML, not rendered through ibexa_richtext_to_html5: that would render every
+   embed in the body (nested content views, one query each) just to throw the markup away, and a failing embed
+   would take the whole card down. Closing tags get a space first so paragraphs do not run together. #}
+{% macro snippet(content, identifier, limit) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set value = ibexa_field_value(content, identifier) -%}
+        {%- set xml = value.xml is defined ? (value.xml.saveXML is defined ? value.xml.saveXML : (value.xml ~ '')) : null -%}
+        {%- set plain = xml is not null ? (xml|replace({'</': ' </'})|striptags) : ((value ~ '')|e) -%}
+        {%- set plain = plain|replace({'<': '&lt;', '>': '&gt;'})|replace({"\n": ' ', "\r": ' ', "\t": ' '})|trim -%}
+        {%- set plain = plain|split(' ')|filter(word => word != '')|join(' ') -%}
+        {%- if plain|length > limit -%}
+            {%- set cut = plain|slice(0, limit) -%}
+            {%- set pieces = cut|split('&') -%}
+            {%- if pieces|length > 1 and ';' not in pieces|last -%}
+                {%- set cut = pieces|slice(0, pieces|length - 1)|join('&') -%}
+            {%- endif -%}
+            {{- cut|trim|raw }}…
+        {%- else -%}
+            {{- plain|raw -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{# The first author's name of an ibexa_author field, or ''. #}
+{% macro author(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set names = ibexa_field_value(content, identifier).authors|default([])|map(entry => (entry.name|default('') ~ '')|trim)|filter(label => label != '') -%}
+        {%- if names is not empty -%}{{- names|first|raw -}}{%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{# A date or datetime field as a medium date in the request locale, or ''. A date has no time of day and is stored as
+   midnight UTC, so it is formatted in UTC or it could show the day before (as in fields/content_fields). #}
+{% macro date(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set value = ibexa_field_value(content, identifier) -%}
+        {%- if value.date|default(null) is not null -%}
+            {{- value.date|format_date('medium', timezone='UTC')|raw -}}
+        {%- elseif value.value|default(null) is not null -%}
+            {{- value.value|format_date('medium')|raw -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{# Country codes of an ibexa_country field, e.g. "FR, DE", or ''. #}
+{% macro countries(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {{- ibexa_field_value(content, identifier).countries|default([])|keys|join(', ')|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# The field that holds the card image: the named one when it is filled, else the first filled image or image asset
+   field, as headless does when a type's own image field is missing. null when there is none. #}
+{% macro image_field(content, identifier) -%}
+    {%- if identifier and ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {{- identifier -}}
+    {%- else -%}
+        {{- prototype_content_field_identifier_first_filled_image_or_asset(content)|default('') -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{% set item = content %}
+{% set item_location = location|default(null) %}
+{% set shape = variant|default('default') %}
+{% set name = ibexa_content_name(item) %}
+{% set href = item_location
+    ? ibexa_path(item_location)
+    : (item.contentInfo.mainLocationId|default(null) ? ibexa_path(item) : null) %}
+
+{% set title = name %}
+{% set eyebrow = item.contentType.name|default(item.contentType.identifier|default('')) %}
+{% set accent = 'brand' %}
+{% set icon = 'default' %}
+{% set named_image = 'image' %}
+{% set avatar_mode = false %}
+{% set snippet = '' %}
+{% set meta = [] %}
+{% set cta = null %}
+
+{% if kind == 'article' %}
+    {% set by = read.author(item, 'author') ~ '' %}
+    {% set title = (read.text(item, 'title') ~ '') ?: name %}
+    {% set eyebrow = 'eyebrow.article'|trans %}
+    {% set icon = 'article' %}
+    {% set snippet = (read.snippet(item, 'intro', 200) ~ '') ?: (read.snippet(item, 'body', 200) ~ '') %}
+    {% set meta = by != '' ? ['card.byPrefix'|trans({'%name%': by})] : [] %}
+{% elseif kind == 'blog_post' %}
+    {% set title = (read.text(item, 'title') ~ '') ?: name %}
+    {% set eyebrow = 'eyebrow.blog'|trans %}
+    {% set accent = 'accent' %}
+    {% set icon = 'blog' %}
+    {% set snippet = (read.snippet(item, 'intro', 200) ~ '') ?: (read.snippet(item, 'description', 200) ~ '') %}
+    {% set meta = [read.date(item, 'publish_date') ~ '', read.author(item, 'author') ~ ''] %}
+{% elseif kind == 'news' %}
+    {% set title = (read.text(item, 'short_title') ~ '') ?: ((read.text(item, 'title') ~ '') ?: name) %}
+    {% set eyebrow = 'eyebrow.news'|trans %}
+    {% set accent = 'ink' %}
+    {% set icon = 'news' %}
+    {% set snippet = (read.snippet(item, 'intro', 200) ~ '') ?: (read.snippet(item, 'body', 200) ~ '') %}
+    {% set meta = [read.date(item, 'date') ~ ''] %}
+{% elseif kind == 'person' %}
+    {% set full_name = ((read.text(item, 'first_name') ~ '') ~ ' ' ~ (read.text(item, 'last_name') ~ ''))|trim %}
+    {% set title = full_name ?: name %}
+    {% set eyebrow = 'eyebrow.team'|trans %}
+    {% set icon = 'person' %}
+    {% set avatar_mode = true %}
+    {% set snippet = read.snippet(item, 'bio', 200) ~ '' %}
+    {% set meta = [read.text(item, 'position') ~ '', (read.text(item, 'email') ~ '')|lower] %}
+    {% set cta = 'card.viewProfile'|trans %}
+{% elseif kind == 'job_post' %}
+    {% set title = (read.text(item, 'short_title') ~ '') ?: ((read.text(item, 'title') ~ '') ?: name) %}
+    {% set eyebrow = 'eyebrow.careers'|trans %}
+    {% set accent = 'accent' %}
+    {% set icon = 'job' %}
+    {% set named_image = null %}
+    {% set snippet = read.snippet(item, 'description', 200) ~ '' %}
+    {% set posted = read.date(item, 'posted_on') ~ '' %}
+    {% set meta = [read.countries(item, 'location') ~ '', posted != '' ? 'card.postedPrefix'|trans({'%date%': posted}) : ''] %}
+{% elseif kind == 'store' %}
+    {% set title = (read.text(item, 'name') ~ '') ?: name %}
+    {% set eyebrow = 'eyebrow.store'|trans %}
+    {% set icon = 'store' %}
+    {% set snippet = read.snippet(item, 'description', 200) ~ '' %}
+    {% set place = [read.text(item, 'city') ~ '', (read.countries(item, 'country') ~ '')|split(',')|first|trim]|filter(part => part != '') %}
+    {% set meta = [place|join(', ')] %}
+{% elseif kind == 'pdf' %}
+    {% set title = (read.text(item, 'title') ~ '') ?: name %}
+    {% set eyebrow = 'eyebrow.pdf'|trans %}
+    {% set accent = 'ink' %}
+    {% set icon = 'pdf' %}
+    {% set named_image = 'thumbnail' %}
+    {% set has_file = ibexa_has_field(item, 'file') and not ibexa_field_is_empty(item, 'file') %}
+    {% if has_file %}
+        {% set file = ibexa_field_value(item, 'file') %}
+        {% set href = prototype_get_binary_download_url_by_content(item, 'file') ?: href %}
+        {% set bytes = file.fileSize|default(null) %}
+        {% if bytes is not null and bytes >= 0 %}
+            {% set unit = bytes < 1024 ? 'B' : (bytes < 1048576 ? 'KB' : (bytes < 1073741824 ? 'MB' : 'GB')) %}
+            {% set scaled = bytes < 1024 ? bytes : (bytes < 1048576 ? bytes / 1024 : (bytes < 1073741824 ? bytes / 1048576 : bytes / 1073741824)) %}
+            {% set size_label = scaled|format_number({max_fraction_digit: scaled < 10 and unit != 'B' ? 1 : 0}) ~ ' ' ~ unit %}
+        {% else %}
+            {% set size_label = '' %}
+        {% endif %}
+        {% set meta = [file.fileName|default('')|trim, size_label] %}
+    {% else %}
+        {% set snippet = 'card.pdfNoFile'|trans|e %}
+    {% endif %}
+{% elseif kind == 'author' %}
+    {# A user content item: avatar and full name, nothing else (the user type has no text to show). #}
+    {% set title = (prototype_get_user_full_name_by_user_id(item.id) ~ '')|trim ?: name %}
+    {% set eyebrow = '' %}
+    {% set avatar_mode = true %}
+{% else %}
+    {% set accent = 'brand' %}
+    {% set named_image = null %}
+    {% set first_text = '' %}
+    {# Plain text fields first (body-shaped), then rich text, as headless firstSnippet() does; the first with text wins. #}
+    {% set text_ids = item.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_text')|map(f => f.fieldDefIdentifier) %}
+    {% set richtext_ids = item.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_richtext')|map(f => f.fieldDefIdentifier) %}
+    {% for identifier in text_ids|merge(richtext_ids) %}
+        {% if first_text == '' %}{% set first_text = read.snippet(item, identifier, 160) ~ '' %}{% endif %}
+    {% endfor %}
+    {% set snippet = first_text %}
+{% endif %}
+
+{% set image_identifier = kind == 'author' ? read.image_field(item, 'image') ~ '' : read.image_field(item, named_image) ~ '' %}
+{% set picture = image_identifier != '' ? {content: item, field: image_identifier} : null %}
+{# The taxonomy assignment keeps its entries in a private property, so the getter is called when there is one. #}
+{% set assignment = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field_value(item, 'tags') : null %}
+{% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
+{% set tag_labels = tag_entries|map(entry => (entry.name|default('') ~ '')|trim)|filter(label => label != '') %}
+
+{# A captured block is real safe markup (the raw filter only affects the output it sits in), which is what lets the
+   snippet's entities reach the card unescaped a second time. #}
+{% set snippet_markup %}{{ snippet|raw }}{% endset %}
+
+{% include '@ibexadesign/components/card.html.twig' with {
+    href: href,
+    title: title,
+    eyebrow: eyebrow,
+    accent: accent,
+    variant: shape,
+    image: avatar_mode ? null : picture,
+    avatar: avatar_mode ? (picture ?: {content: item, field: null}) : null,
+    icon: eyebrow != '' ? icon : null,
+    snippet: snippet != '' ? snippet_markup : null,
+    meta: meta|filter(line => line != ''),
+    footer_cta: cta,
+    tags: tag_labels,
+} only %}
