@@ -247,6 +247,27 @@ final class FieldsTest extends TemplateTestCase
         self::assertStringContainsString('Sleep', $html);
     }
 
+    public function testTaxonomyAssignmentReadsEntriesThroughTheGetter(): void
+    {
+        // Ibexa's real value keeps the entries in a private property behind getTaxonomyEntries().
+        $value = new class() {
+            private array $taxonomyEntries;
+
+            public function __construct()
+            {
+                $this->taxonomyEntries = [(object)['name' => 'Cardiology', 'names' => []]];
+            }
+
+            public function getTaxonomyEntries(): array
+            {
+                return $this->taxonomyEntries;
+            }
+        };
+        $html = $this->block('ibexa_taxonomy_entry_assignment', $value, empty: false);
+
+        self::assertStringContainsString('Cardiology', $html);
+    }
+
     public function testKeywordsAreChips(): void
     {
         $html = $this->block('ibexa_keyword', (object)['values' => ['heart', 'diet & health']]);

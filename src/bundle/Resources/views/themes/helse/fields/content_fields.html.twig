@@ -115,7 +115,9 @@
 
 {% block ibexa_taxonomy_entry_assignment_field %}
     {%- set language = field.languageCode|default('') -%}
-    {%- set labels = field.value.taxonomyEntries|default([])|map(entry => entry.names[language]|default(entry.name)) -%}
+    {#- Ibexa's value keeps the entries in a private property: Twig cannot read `.taxonomyEntries` on it, the getter can. -#}
+    {%- set entries = field.value.getTaxonomyEntries is defined ? field.value.getTaxonomyEntries() : field.value.taxonomyEntries|default([]) -%}
+    {%- set labels = entries|map(entry => entry.names[language]|default(entry.name)) -%}
     {%- if labels is not empty -%}
         {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: labels} only -%}
     {%- else -%}
