@@ -22,6 +22,8 @@ services:
             $hasSeo: '%ibexa.design_helse.has_seo%'
             $seoRenderer: '@?Ibexa\Bundle\Seo\Templating\Twig\Functions\SeoRenderer'
             $imageExtension: '@Ibexa\Prototype\Bundle\Base\Templating\Twig\ImageExtension'
+            $contentService: '@ibexa.api.service.content'
+            $locationService: '@ibexa.api.service.location'
         tags:
             - twig.extension
 

@@ -50,11 +50,13 @@
     {%- endif -%}
 {% endblock %}
 
-{# Shared by ibexa_image and ibexa_image_asset. helse_image_value() is null for an asset whose content is gone or
-   not readable, and the partial would only print its placeholder glyph, so that case is an empty state instead. #}
+{# Shared by ibexa_image and ibexa_image_asset. Core's ImageAsset parameter provider sets `parameters.available` to
+   false (note: |default would turn that false into true) for an asset whose content is trashed or not readable; helse_image_value() is null for the same cases
+   (and the partial would only print its placeholder glyph), so that is an empty state instead. #}
 {% block helse_field_image %}
     {%- set alias = parameters.alias|default('helse_card') -%}
-    {%- set image = not ibexa_field_is_empty(content, field) ? helse_image_value(content, field.fieldDefIdentifier, alias) : null -%}
+    {%- set available = parameters.available is defined ? parameters.available : true -%}
+    {%- set image = available and not ibexa_field_is_empty(content, field) ? helse_image_value(content, field.fieldDefIdentifier, alias) : null -%}
     {%- if image and image.uri|default(null) -%}
         <figure class="field-image">
             {%- include '@ibexadesign/components/image.html.twig' with {content: content, field: field.fieldDefIdentifier, alias: alias, class: 'field-image__img'} only -%}
@@ -69,13 +71,14 @@
 
 {% block ibexa_image_asset_field %}{{ block('helse_field_image') }}{% endblock %}
 
-{# Cards for the related content. `relation_ids` are the targets, `relation_available` maps id => bool: Ibexa fills
-   `parameters.available` with whether the current user may see each target, so deleted, hidden and forbidden
-   content is never handed to the controller. Unavailable targets are left out; when none is left the field says
-   so, because the editor did fill it. #}
+{# Cards for the related content. `relation_ids` are the targets, `relation_available` maps id => bool: core fills
+   `parameters.available` with false for trashed targets (and for ones the user may not read), but not for hidden
+   ones, and the view controller would render a hidden target as a card linking to a 404. So the ids also go
+   through helse_visible_content_ids(), which drops hidden content and content with a hidden main location.
+   Unavailable targets are left out; when none is left the field says so, because the editor did fill it. #}
 {% block helse_field_relations %}
     {%- set shown = [] -%}
-    {%- for id in relation_ids -%}
+    {%- for id in helse_visible_content_ids(relation_ids) -%}
         {%- if relation_available[id]|default(false) -%}
             {%- set shown = shown|merge([id]) -%}
         {%- endif -%}

@@ -8,8 +8,10 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -31,11 +33,15 @@ final class ContentExtension extends AbstractExtension
      * @param ?object $imageExtension prototype-base's `Ibexa\Prototype\Bundle\Base\Templating\Twig\ImageExtension`, the
      *     implementation of `prototype_image_field_value()`. Typed loosely because the class is final, so a test can only
      *     stand in for it with another object that has `getImageFieldValue()`.
+     * @param ?ContentService $contentService with $locationService, used by `helse_visible_content_ids()`; without them
+     *     every id is kept
      */
     public function __construct(
         private readonly bool $hasSeo,
         private readonly ?object $seoRenderer = null,
         private readonly ?object $imageExtension = null,
+        private readonly ?ContentService $contentService = null,
+        private readonly ?LocationService $locationService = null,
     ) {
     }
 
@@ -45,6 +51,7 @@ final class ContentExtension extends AbstractExtension
             new TwigFunction('helse_seo_meta', $this->seoMeta(...), ['is_safe' => ['html']]),
             new TwigFunction('helse_meta_description', $this->metaDescription(...)),
             new TwigFunction('helse_image_value', $this->imageValue(...)),
+            new TwigFunction('helse_visible_content_ids', $this->visibleContentIds(...)),
         ];
     }
 
@@ -65,6 +72,41 @@ final class ContentExtension extends AbstractExtension
         } catch (NotFoundException|UnauthorizedException) {
             return null;
         }
+    }
+
+    /**
+     * The ids of the given content that can be shown as a linked card: not hidden, with a main location that is not
+     * hidden or invisible (hidden by an ancestor), and readable by the current user. Core's relation providers only
+     * rule out trashed and forbidden targets, and the view controller renders a hidden one as a card that links
+     * to a 404. The order is kept.
+     *
+     * @param iterable<int> $contentIds
+     *
+     * @return list<int>
+     */
+    public function visibleContentIds(iterable $contentIds): array
+    {
+        $ids = [];
+        foreach ($contentIds as $id) {
+            $ids[] = (int) $id;
+        }
+        if ($this->contentService === null || $this->locationService === null) {
+            return $ids;
+        }
+
+        return array_values(array_filter($ids, function (int $id): bool {
+            try {
+                $info = $this->contentService->loadContentInfo($id);
+                if ($info->isHidden || $info->mainLocationId === null) {
+                    return false;
+                }
+                $location = $this->locationService->loadLocation($info->mainLocationId);
+
+                return !$location->hidden && !$location->invisible;
+            } catch (NotFoundException|UnauthorizedException) {
+                return false;
+            }
+        }));
     }
 
     /**

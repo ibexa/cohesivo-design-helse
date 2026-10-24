@@ -174,6 +174,45 @@ final class FieldsTest extends TemplateTestCase
         self::assertStringNotContainsString('field-relations', $html);
     }
 
+    public function testHiddenRelationTargetsGetNoCardAndNoWrapperWhenNoneRemain(): void
+    {
+        $asked = [];
+        $functions = [
+            'helse_visible_content_ids' => static function (array $ids) use (&$asked): array {
+                $asked[] = $ids;
+
+                return array_values(array_diff($ids, [12, 13]));
+            },
+            'render' => static fn (array $reference): string => '<card-' . $reference['params']['contentId'] . '>',
+        ];
+
+        $some = $this->block('ibexa_object_relation_list', (object)['destinationContentIds' => [11, 12]], parameters: ['available' => [11 => true, 12 => true]], functions: $functions);
+        self::assertStringContainsString('<card-11>', $some);
+        self::assertStringNotContainsString('<card-12>', $some);
+        self::assertStringContainsString('field-relations--cols-1', $some);
+
+        $none = $this->block('ibexa_object_relation_list', (object)['destinationContentIds' => [12, 13]], parameters: ['available' => [12 => true, 13 => true]], functions: $functions);
+        self::assertStringContainsString('field.relationUnavailable', $none);
+        self::assertStringNotContainsString('field-relations', $none);
+        self::assertSame([[11, 12], [12, 13]], $asked);
+
+        $single = $this->block('ibexa_object_relation', (object)['destinationContentId' => 12], parameters: ['available' => true], functions: $functions);
+        self::assertStringContainsString('field.relationUnavailable', $single);
+        self::assertStringNotContainsString('<card', $single);
+    }
+
+    public function testImageAssetHonoursCoresAvailabilityFlag(): void
+    {
+        $html = $this->block('ibexa_image_asset', (object)['destinationContentId' => 205], parameters: ['available' => false]);
+        self::assertSame('', trim($html));
+
+        $html = $this->block('ibexa_image_asset', (object)['destinationContentId' => 205], parameters: ['available' => false, 'show_empty' => true]);
+        self::assertStringContainsString('field.imageUnavailable', $html);
+        self::assertStringNotContainsString('<img', $html);
+
+        self::assertStringContainsString('<figure class="field-image">', $this->block('ibexa_image_asset', (object)['destinationContentId' => 205], parameters: ['available' => true]));
+    }
+
     public function testSingleRelationRendersOneCard(): void
     {
         $views = [];

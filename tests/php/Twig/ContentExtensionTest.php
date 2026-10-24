@@ -8,8 +8,12 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\DesignHelse\Twig\ContentExtension;
 use PHPUnit\Framework\TestCase;
 use Twig\TwigFunction;
@@ -185,5 +189,57 @@ final class ContentExtensionTest extends TestCase
     {
         self::assertNull($this->functions(new ContentExtension(false, null, null))['helse_image_value']($this->content(), 'image'));
         self::assertNull($this->functions(new ContentExtension(false, null, $this->imageExtension(null, (object)[])))['helse_image_value'](null, 'image'));
+    }
+
+    /**
+     * @param array<int, ContentInfo|\Throwable> $infos
+     * @param array<int, Location|\Throwable> $locations
+     */
+    private function visibility(array $infos, array $locations): callable
+    {
+        $contentService = $this->createStub(ContentService::class);
+        $contentService->method('loadContentInfo')->willReturnCallback(
+            static function (int $id) use ($infos): ContentInfo {
+                $info = $infos[$id] ?? new \Ibexa\Core\Base\Exceptions\NotFoundException('Content', $id);
+
+                return $info instanceof \Throwable ? throw $info : $info;
+            }
+        );
+        $locationService = $this->createStub(LocationService::class);
+        $locationService->method('loadLocation')->willReturnCallback(
+            static fn (int $id): Location => $locations[$id] instanceof \Throwable ? throw $locations[$id] : $locations[$id]
+        );
+
+        return $this->functions(new ContentExtension(false, null, null, $contentService, $locationService))['helse_visible_content_ids'];
+    }
+
+    public function testVisibleContentIdsDropsHiddenGoneAndForbiddenTargets(): void
+    {
+        $info = static fn (int $id, bool $hidden = false, ?int $location = null): ContentInfo => new ContentInfo(['id' => $id, 'isHidden' => $hidden, 'mainLocationId' => $location ?? $id * 10]);
+        $location = static fn (int $id, bool $hidden = false, bool $invisible = false): Location => new \Ibexa\Core\Repository\Values\Content\Location(['id' => $id, 'hidden' => $hidden, 'invisible' => $invisible]);
+
+        $visible = $this->visibility(
+            [
+                1 => $info(1),
+                2 => $info(2, hidden: true),
+                3 => $info(3),
+                4 => $info(4),
+                5 => $info(5),
+                6 => new \Ibexa\Core\Base\Exceptions\UnauthorizedException('content', 'read'),
+                7 => new ContentInfo(['id' => 7, 'isHidden' => false, 'mainLocationId' => null]),
+                9 => $info(9),
+            ],
+            [10 => $location(10), 30 => $location(30, hidden: true), 40 => $location(40, invisible: true), 50 => $location(50), 90 => $location(90)],
+        );
+
+        // 2: content hidden; 3: main location hidden; 4: hidden by an ancestor; 6: forbidden; 7: no location; 8: gone
+        self::assertSame([1, 5, 9], $visible([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+    }
+
+    public function testVisibleContentIdsKeepsEverythingWithoutRepositoryServices(): void
+    {
+        $functions = $this->functions(new ContentExtension(false, null));
+
+        self::assertSame([3, 4], $functions['helse_visible_content_ids']([3, 4]));
     }
 }

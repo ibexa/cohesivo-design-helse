@@ -48,6 +48,7 @@ use Twig\TwigFunction;
  *    As in Ibexa, all but ibexa_has_field throw for a field the FakeContent does not declare, so a template that
  *    reads a field without probing it fails here instead of on a real site. Other objects (stdClass doubles of
  *    older tests) have no fields and get lenient answers: empty, null, `<field:<identifier>>`
+ *  - helse_visible_content_ids: all ids (tests override it to hide some)
  *  - ibexa_route: the route name, `?` and the sorted params without the content object, like path()
  *  - filters format_date/format_datetime: the date as ISO `Y-m-d` (the intl-extra arguments, named ones included, are accepted and ignored);
  *    format_number/country_name: the real intl-extra ones; ibexa_richtext_to_html5: returns its argument as HTML
@@ -117,6 +118,7 @@ abstract class TemplateTestCase extends TestCase
             'ibexa_url' => $route,
             'ibexa_path' => $route,
             'ibexa_route' => static fn (string $name, array $params = []): string => $name . '?' . http_build_query(array_diff_key($params, ['content' => 1])),
+            'helse_visible_content_ids' => static fn (iterable $ids): array => is_array($ids) ? $ids : iterator_to_array($ids),
             'ibexa_content_name' => static fn (object $content): string => (string)($content->name ?? ''),
             'asset' => static fn (string $p = ''): string => $p,
             'render' => static fn (): string => '',
