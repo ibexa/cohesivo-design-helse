@@ -48,3 +48,43 @@
         {%- endif -%}
     {%- endif -%}
 {%- endmacro %}
+
+{# The trimmed text of a string/text field, or '' when the field is missing or empty. Raw like the other readers. #}
+{% macro field_text(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {{- (ibexa_field_value(content, identifier) ~ '')|trim|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# All author names of an ibexa_author field joined with ", " (an editorial byline shows every author, unlike a card),
+   or ''. E-mail addresses are never shown. #}
+{% macro author_names(content, identifier = 'author') -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set names = ibexa_field_value(content, identifier).authors|default([])|map(entry => (entry.name|default('') ~ '')|trim)|filter(label => label != '') -%}
+        {{- names|join(', ')|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# A date or datetime field as a long date in the request locale, or ''. A date is stored as midnight UTC and is
+   formatted in UTC, or it could show the day before. #}
+{% macro long_date(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set value = ibexa_field_value(content, identifier) -%}
+        {%- if value.date|default(null) is not null -%}
+            {{- value.date|format_date('long', timezone='UTC')|raw -}}
+        {%- elseif value.value|default(null) is not null -%}
+            {{- value.value|format_date('long')|raw -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{# A rich text field as `<div class="prose {modifiers}">`, or nothing when it is missing or empty, so a view never
+   prints an empty wrapper. `modifiers`: prose-lead (standfirst) or prose-dropcap (article body), plus any helper class. #}
+{% macro prose(content, identifier, modifiers = '') -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set html = ibexa_field_value(content, identifier).xml|ibexa_richtext_to_html5 -%}
+        {%- if (html ~ '')|replace({'<p></p>': ''})|trim != '' -%}
+            <div class="prose{{ modifiers ? ' ' ~ modifiers }}">{{ html|raw }}</div>
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}

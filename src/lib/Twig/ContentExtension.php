@@ -52,12 +52,13 @@ final class ContentExtension extends AbstractExtension
             new TwigFunction('helse_meta_description', $this->metaDescription(...)),
             new TwigFunction('helse_image_value', $this->imageValue(...)),
             new TwigFunction('helse_visible_content_ids', $this->visibleContentIds(...)),
+            new TwigFunction('helse_reading_minutes', $this->readingMinutes(...)),
         ];
     }
 
     /**
      * `prototype_image_field_value()`, or null when an image asset field points to content that is gone (trashed,
-     * deleted) or that the current user may not read. prototype-base loads the asset's content, which throws in those
+     * deleted), that the current user may not read, or that has no image file. prototype-base loads the asset's content, which throws in those
      * cases, and a card or hero image must never take the whole page down: the template shows its placeholder instead.
      * Every other error (unknown field, unsupported field type) still throws, because it is a template bug.
      */
@@ -70,6 +71,11 @@ final class ContentExtension extends AbstractExtension
         try {
             return $this->imageExtension->getImageFieldValue($content, $fieldIdentifier, $alias);
         } catch (NotFoundException|UnauthorizedException) {
+            return null;
+        } catch (\TypeError) {
+            // An image asset whose image field holds no file (an import that lost the upload, as on content 157 of
+            // the dev instance): core's variation path generator is handed a null path. That is data, not a bug in
+            // the template, and it used to answer HTTP 500 for every page showing the asset.
             return null;
         }
     }
@@ -110,6 +116,22 @@ final class ContentExtension extends AbstractExtension
     }
 
     /**
+     * Reading time of the listed rich text or text fields at 220 words a minute, rounded up, at least 1 (headless
+     * `readingTimeMinutes` rounds to nearest; the plan asks for rounded up). A field the content does not have counts as no words.
+     *
+     * @param list<string> $fieldIdentifiers
+     */
+    public function readingMinutes(Content $content, array $fieldIdentifiers): int
+    {
+        $words = 0;
+        foreach ($fieldIdentifiers as $identifier) {
+            $words += count(preg_split('/\s+/u', $this->plainText($content->getField($identifier)?->value, true), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        }
+
+        return max(1, (int) ceil($words / 220));
+    }
+
+    /**
      * Meta tags from the `ibexa_seo` field, or '' when SEO is not installed or there is nothing to render.
      */
     public function seoMeta(?Content $content): string
@@ -141,17 +163,20 @@ final class ContentExtension extends AbstractExtension
         return '';
     }
 
-    private function plainText(mixed $value): string
+    /**
+     * @param bool $spaceTags put a space where a tag was, so the words of two paragraphs are not glued together
+     */
+    private function plainText(mixed $value, bool $spaceTags = false): string
     {
         // Rich text keeps its DOM in `xml`; other text field types print their text when cast.
         if (is_object($value) && property_exists($value, 'xml') && $value->xml instanceof \DOMDocument) {
-            $raw = (string) $value->xml->textContent;
+            $raw = $spaceTags ? (string) $value->xml->saveXML() : (string) $value->xml->textContent;
         } elseif ($value instanceof \Stringable || is_string($value)) {
             $raw = (string) $value;
         } else {
             return '';
         }
 
-        return trim((string) preg_replace('/\s+/u', ' ', strip_tags($raw)));
+        return trim((string) preg_replace('/\s+/u', ' ', strip_tags($spaceTags ? str_replace('<', ' <', $raw) : $raw)));
     }
 }

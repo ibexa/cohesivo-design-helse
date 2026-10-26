@@ -68,33 +68,33 @@ final class CheckTemplatesCommandTest extends TestCase
         return new CommandTester($application->find('helse:check:templates'));
     }
 
-    private static function article(): array
+    private static function event(): array
     {
-        return ['content_view' => ['full' => ['article' => ['template' => '@ibexadesign/full/article.html.twig']]]];
+        return ['content_view' => ['full' => ['event' => ['template' => '@ibexadesign/full/event.html.twig']]]];
     }
 
     public function testExitsWithFailureAndListsMissingTemplate(): void
     {
-        $tester = $this->tester(self::article());
+        $tester = $this->tester(self::event());
 
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
         $display = $tester->getDisplay();
-        self::assertStringContainsString('content_view.full.article', $display);
-        self::assertStringContainsString('@ibexadesign/full/article.html.twig', $display);
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+missing/', $display);
+        self::assertStringContainsString('content_view.full.event', $display);
+        self::assertStringContainsString('@ibexadesign/full/event.html.twig', $display);
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+missing/', $display);
     }
 
     public function testOnlyAndExceptScopeTheRowsAndTheExitCode(): void
     {
         $parameters = ['content_view' => ['full' => [
-            'article' => ['template' => '@ibexadesign/full/article.html.twig'],
+            'event' => ['template' => '@ibexadesign/full/event.html.twig'],
             'product' => ['template' => '@ibexadesign/full/product.html.twig'],
         ]]];
         $options = ['--siteaccess' => 'en', '--only' => 'content_view.full', '--except' => '*product*'];
 
         $tester = $this->tester($parameters);
         self::assertSame(1, $tester->execute($options));
-        self::assertStringContainsString('full/article.html.twig', $tester->getDisplay());
+        self::assertStringContainsString('full/event.html.twig', $tester->getDisplay());
         self::assertStringNotContainsString('full/product.html.twig', $tester->getDisplay());
 
         $tester = $this->tester($parameters, $this->appLevelTheme('helse'));
@@ -104,15 +104,15 @@ final class CheckTemplatesCommandTest extends TestCase
 
     public function testOnlyDropsRowsOutsideThePrefixesAndReportStaysFullWithoutFilters(): void
     {
-        $parameters = self::article() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig'];
+        $parameters = self::event() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig'];
         $report = $this->tmp . '/matrix.md';
 
         $tester = $this->tester($parameters);
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--only' => 'pagelayout,page_layout', '--report' => $report]));
-        self::assertStringNotContainsString('full/article', (string)file_get_contents($report));
+        self::assertStringNotContainsString('full/event', (string)file_get_contents($report));
 
         $tester->execute(['--siteaccess' => 'en', '--report' => $report]);
-        self::assertStringContainsString('full/article', (string)file_get_contents($report));
+        self::assertStringContainsString('full/event', (string)file_get_contents($report));
     }
 
     public function testExitsSuccessfullyWhenEveryTemplateIsAHelseTemplate(): void
@@ -127,12 +127,12 @@ final class CheckTemplatesCommandTest extends TestCase
     {
         $designLoader = $this->designLoader();
         $fallbackLoader = new FallbackLoader($designLoader);
-        self::assertTrue($fallbackLoader->exists('@ibexadesign/full/article.html.twig'));
+        self::assertTrue($fallbackLoader->exists('@ibexadesign/full/event.html.twig'));
 
-        $tester = $this->tester(self::article(), $designLoader, $fallbackLoader);
+        $tester = $this->tester(self::event(), $designLoader, $fallbackLoader);
 
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
-        self::assertFalse($fallbackLoader->exists('@ibexadesign/full/article.html.twig'));
+        self::assertFalse($fallbackLoader->exists('@ibexadesign/full/event.html.twig'));
     }
 
     public function testStockTemplatesPassUnlessStrict(): void
@@ -140,15 +140,15 @@ final class CheckTemplatesCommandTest extends TestCase
         // Another theme of the design list, laid out like a bundle's `views/themes/standard`.
         $standard = $this->tmp . '/Resources/views/themes/standard';
         mkdir($standard . '/full', 0777, true);
-        touch($standard . '/full/article.html.twig');
+        touch($standard . '/full/event.html.twig');
         $designLoader = $this->designLoader();
         $designLoader->addPath($standard, 'ibexadesign');
 
-        $tester = $this->tester(self::article(), $designLoader);
+        $tester = $this->tester(self::event(), $designLoader);
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+stock/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+stock/', $tester->getDisplay());
 
-        $tester = $this->tester(self::article(), $designLoader);
+        $tester = $this->tester(self::event(), $designLoader);
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
     }
 
@@ -169,14 +169,14 @@ final class CheckTemplatesCommandTest extends TestCase
     public function testDesignTemplateResolvedOutsideAThemeDirectoryIsBundle(): void
     {
         mkdir($this->tmp . '/templates/full', 0777, true);
-        touch($this->tmp . '/templates/full/article.html.twig');
+        touch($this->tmp . '/templates/full/event.html.twig');
         $designLoader = $this->designLoader();
         $designLoader->addPath($this->tmp . '/templates', 'ibexadesign');
 
-        $tester = $this->tester(self::article(), $designLoader);
+        $tester = $this->tester(self::event(), $designLoader);
 
         self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+bundle/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+bundle/', $tester->getDisplay());
     }
 
     private function appLevelTheme(string $theme): FilesystemLoader
@@ -184,7 +184,7 @@ final class CheckTemplatesCommandTest extends TestCase
         // Ibexa's design engine registers `%twig.default_path%/themes/<theme>/` ahead of the bundle themes.
         $dir = $this->tmp . '/templates/themes/' . $theme;
         mkdir($dir . '/full', 0777, true);
-        touch($dir . '/full/article.html.twig');
+        touch($dir . '/full/event.html.twig');
         $designLoader = new FilesystemLoader();
         $designLoader->addPath($dir, 'ibexadesign');
         $designLoader->addPath(self::THEMES . '/helse', 'ibexadesign');
@@ -194,43 +194,43 @@ final class CheckTemplatesCommandTest extends TestCase
 
     public function testAppLevelProspectThemeTemplateIsHelse(): void
     {
-        $tester = $this->tester(self::article(), $this->appLevelTheme('acme'), null, ['acme']);
+        $tester = $this->tester(self::event(), $this->appLevelTheme('acme'), null, ['acme']);
 
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+helse/', $tester->getDisplay());
     }
 
     public function testAppLevelHelseThemeOverrideIsHelse(): void
     {
         foreach (['helse', 'helse_commerce'] as $theme) {
-            $tester = $this->tester(self::article(), $this->appLevelTheme($theme));
+            $tester = $this->tester(self::event(), $this->appLevelTheme($theme));
 
             self::assertSame(0, $tester->execute(['--siteaccess' => 'en']), $theme);
-            self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay(), $theme);
+            self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+helse/', $tester->getDisplay(), $theme);
         }
     }
 
     public function testAppLevelTemplateOfAnotherThemeIsStock(): void
     {
         // Not a prospect theme and not a Helse override: an app-level theme like any other in the design list.
-        $tester = $this->tester(self::article(), $this->appLevelTheme('standard'));
+        $tester = $this->tester(self::event(), $this->appLevelTheme('standard'));
 
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+stock/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+stock/', $tester->getDisplay());
     }
 
     public function testBundleLevelProspectThemeTemplateIsHelse(): void
     {
         $dir = $this->tmp . '/AcmeBundle/Resources/views/themes/acme';
         mkdir($dir . '/full', 0777, true);
-        touch($dir . '/full/article.html.twig');
+        touch($dir . '/full/event.html.twig');
         $designLoader = $this->designLoader();
         $designLoader->prependPath($dir, 'ibexadesign');
 
-        $tester = $this->tester(self::article(), $designLoader, null, ['acme']);
+        $tester = $this->tester(self::event(), $designLoader, null, ['acme']);
 
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
-        self::assertMatchesRegularExpression('/full\/article\.html\.twig[\s|]+helse/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+helse/', $tester->getDisplay());
     }
 
     public function testWarnsWhenNoViewTemplatesWereFound(): void
@@ -239,29 +239,29 @@ final class CheckTemplatesCommandTest extends TestCase
         $tester->execute(['--siteaccess' => 'en']);
         self::assertStringContainsString('No content_view or location_view templates found', $tester->getDisplay());
 
-        $tester = $this->tester(self::article());
+        $tester = $this->tester(self::event());
         $tester->execute(['--siteaccess' => 'en']);
         self::assertStringNotContainsString('No content_view or location_view templates found', $tester->getDisplay());
     }
 
     public function testUsesTheGivenSiteAccess(): void
     {
-        $tester = $this->tester(self::article());
+        $tester = $this->tester(self::event());
 
         // ArrayConfigResolver only answers for scope "en": another siteaccess has no references at all.
         self::assertSame(0, $tester->execute(['--siteaccess' => 'de']));
-        self::assertStringNotContainsString('content_view.full.article', $tester->getDisplay());
+        self::assertStringNotContainsString('content_view.full.event', $tester->getDisplay());
     }
 
     public function testReportIsWrittenGroupedBySourceWithTheCreamyInventory(): void
     {
         $creamy = $this->tmp . '/vendor/ibexa/prototype-design-creamy/src/bundle/Resources/views/themes/creamy';
         mkdir($creamy . '/full', 0777, true);
-        touch($creamy . '/full/article.html.twig');
+        touch($creamy . '/full/event.html.twig');
         touch($creamy . '/pagelayout.html.twig');
         $report = $this->tmp . '/docs/coverage-matrix.md';
 
-        $tester = $this->tester(self::article() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig']);
+        $tester = $this->tester(self::event() + ['pagelayout' => '@ibexadesign/pagelayout.html.twig']);
         $tester->execute(['--siteaccess' => 'en', '--report' => $report]);
 
         self::assertFileExists($report);
@@ -271,9 +271,9 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('resolved in another theme of the design list', $markdown);
         self::assertStringContainsString('## content_view', $markdown);
         self::assertStringContainsString('## pagelayout', $markdown);
-        self::assertStringContainsString('| content_view.full.article | `@ibexadesign/full/article.html.twig` | missing |', $markdown);
+        self::assertStringContainsString('| content_view.full.event | `@ibexadesign/full/event.html.twig` | missing |', $markdown);
         self::assertStringContainsString('| pagelayout | `@ibexadesign/pagelayout.html.twig` | helse |', $markdown);
-        self::assertStringContainsString('| `full/article.html.twig` | absent |', $markdown);
+        self::assertStringContainsString('| `full/event.html.twig` | absent |', $markdown);
         self::assertStringContainsString('| `pagelayout.html.twig` | present |', $markdown);
     }
 }

@@ -1,0 +1,55 @@
+{# Full view of a blog post, after headless BlogPostView. Ibexa names the body field `description` on this type.
+   `siblings` is the SearchResult that the configured controller (ibexa_query::locationQueryAction, query type Siblings,
+   see prototype_design_views.yaml) assigns; this template runs no query of its own. Without it, or when it holds
+   nothing but the post itself, there is no "More stories" band. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set author = helpers.author_names(content) ~ '' %}
+    {% set author_title = helpers.field_text(content, 'author_title') ~ '' %}
+    {% set byline = [
+        author != '' ? 'card.byPrefix'|trans({'%name%': author ~ (author_title != '' ? ', ' ~ author_title : '')}) : '',
+        helpers.long_date(content, 'publish_date') ~ '',
+        'editorial.minRead'|trans({'%minutes%': helse_reading_minutes(content, ['intro', 'description'])}),
+    ] %}
+    {% set more_stories = [] %}
+    {% for hit in siblings|default(null) ? siblings.searchHits : [] %}
+        {% if hit.valueObject.contentInfo.id != content.id and more_stories|length < 3 %}
+            {% set more_stories = more_stories|merge([render(controller('ibexa_content::viewAction', {locationId: hit.valueObject.id, viewType: 'card', layout: false}))]) %}
+        {% endif %}
+    {% endfor %}
+    <article class="editorial">
+        {% include '@ibexadesign/full/_editorial_hero.html.twig' with {
+            content: content,
+            eyebrow: 'eyebrow.stories'|trans,
+            kicker_field: null,
+            title_field: 'title',
+            intro_field: 'intro',
+            image_field: 'image',
+            meta: byline,
+            tone: 'light',
+        } only %}
+        {% set body = helpers.prose(content, 'description', 'prose-dropcap') ~ '' %}
+        {% if body != '' %}
+            <div class="editorial__body reveal">
+                <div class="container"><div class="editorial__column">{{ body|raw }}</div></div>
+            </div>
+        {% endif %}
+        {% if ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') %}
+            <div class="container editorial__tags">
+                <div class="editorial__column">{{ ibexa_render_field(content, 'tags') }}</div>
+            </div>
+        {% endif %}
+        {% if more_stories is not empty %}
+            <section class="editorial-band reveal">
+                <div class="container">
+                    {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'eyebrow.keepReading'|trans, heading: 'heading.moreStories'|trans} only %}
+                    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: more_stories, reveal: false} only %}
+                </div>
+            </section>
+        {% endif %}
+    </article>
+{% endblock %}

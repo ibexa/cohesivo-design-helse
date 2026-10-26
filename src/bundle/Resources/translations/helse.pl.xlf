@@ -586,6 +586,38 @@
         <source>file.unit.gb</source>
         <target>GB</target>
       </trans-unit>
+      <trans-unit id="eyebrow.stories" resname="eyebrow.stories">
+        <source>eyebrow.stories</source>
+        <target>Historie</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.keepReading" resname="eyebrow.keepReading">
+        <source>eyebrow.keepReading</source>
+        <target>Czytaj dalej</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.newsroom" resname="eyebrow.newsroom">
+        <source>eyebrow.newsroom</source>
+        <target>Centrum prasowe</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.mediaEnquiries" resname="eyebrow.mediaEnquiries">
+        <source>eyebrow.mediaEnquiries</source>
+        <target>Zapytania mediów</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.downloads" resname="eyebrow.downloads">
+        <source>eyebrow.downloads</source>
+        <target>Pliki do pobrania</target>
+      </trans-unit>
+      <trans-unit id="heading.moreStories" resname="heading.moreStories">
+        <source>heading.moreStories</source>
+        <target>Więcej historii</target>
+      </trans-unit>
+      <trans-unit id="heading.pressContact" resname="heading.pressContact">
+        <source>heading.pressContact</source>
+        <target>Kontakt dla mediów</target>
+      </trans-unit>
+      <trans-unit id="heading.attachments" resname="heading.attachments">
+        <source>heading.attachments</source>
+        <target>Załączniki</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

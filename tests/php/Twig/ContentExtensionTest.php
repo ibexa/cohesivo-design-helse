@@ -165,6 +165,8 @@ final class ContentExtensionTest extends TestCase
     {
         yield 'asset content trashed or deleted' => [new \Ibexa\Core\Base\Exceptions\NotFoundException('Content', 404)];
         yield 'asset content not readable' => [new \Ibexa\Core\Base\Exceptions\UnauthorizedException('content', 'read')];
+        // The image asset exists, but its image field has no file: core's variation path generator gets a null path.
+        yield 'asset image has no file' => [new \TypeError('getVariationPath(): Argument #1 ($path) must be of type string, null given')];
     }
 
     /**
@@ -241,5 +243,44 @@ final class ContentExtensionTest extends TestCase
         $functions = $this->functions(new ContentExtension(false, null));
 
         self::assertSame([3, 4], $functions['helse_visible_content_ids']([3, 4]));
+    }
+
+    private static function richtext(string $text): object
+    {
+        $xml = new \DOMDocument();
+        $xml->loadXML('<section xmlns="http://docbook.org/ns/docbook">' . $text . '</section>');
+
+        return (object)['xml' => $xml];
+    }
+
+    private static function words(int $count): string
+    {
+        return implode(' ', array_fill(0, $count, 'word'));
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, array<string, mixed>, int}>
+     */
+    public static function readingTimes(): iterable
+    {
+        yield 'no words' => [['intro', 'body'], ['intro' => null], 1];
+        yield '220 words' => [['body'], ['body' => self::richtext('<para>' . self::words(220) . '</para>')], 1];
+        yield '221 words' => [['body'], ['body' => self::richtext('<para>' . self::words(221) . '</para>')], 2];
+        yield 'adds the fields up' => [['intro', 'body'], ['intro' => self::richtext('<para>' . self::words(150) . '</para>'), 'body' => self::richtext('<para>' . self::words(150) . '</para>')], 2];
+        yield 'paragraphs do not run words together' => [['body'], ['body' => self::richtext('<para>' . self::words(110) . '</para><para>' . self::words(111) . '</para>')], 2];
+        yield 'plain text field and unknown field' => [['body', 'missing'], ['body' => self::words(221)], 2];
+    }
+
+    /**
+     * @param list<string> $identifiers
+     * @param array<string, mixed> $fields
+     *
+     * @dataProvider readingTimes
+     */
+    public function testReadingMinutesRoundsUpAndIsAtLeastOne(array $identifiers, array $fields, int $minutes): void
+    {
+        $functions = $this->functions(new ContentExtension(false));
+
+        self::assertSame($minutes, $functions['helse_reading_minutes']($this->content($fields), $identifiers));
     }
 }

@@ -1,0 +1,60 @@
+{# Full view of a news item, after headless NewsView: newsroom hero on the dark surface, standfirst, body, tags, then
+   the press contact and attachment bands. A band is only shown when its relation holds a target the visitor can
+   see, so there is never an empty band. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set dateline = [
+        helpers.long_date(content, 'date') ~ '',
+        'editorial.minRead'|trans({'%minutes%': helse_reading_minutes(content, ['intro', 'body'])}),
+    ] %}
+    {% set bands = [
+        {field: 'press_contact', eyebrow: 'eyebrow.mediaEnquiries'|trans, heading: 'heading.pressContact'|trans},
+        {field: 'attachments', eyebrow: 'eyebrow.downloads'|trans, heading: 'heading.attachments'|trans},
+    ] %}
+    <article class="editorial">
+        {% include '@ibexadesign/full/_editorial_hero.html.twig' with {
+            content: content,
+            eyebrow: 'eyebrow.newsroom'|trans,
+            kicker_field: 'short_title',
+            title_field: 'title',
+            intro_field: null,
+            image_field: 'image',
+            meta: dateline,
+            tone: 'dark',
+        } only %}
+        {% set intro = helpers.prose(content, 'intro', 'prose-lead editorial__intro') ~ '' %}
+        {% if intro != '' %}
+            <div class="editorial__body editorial__body--intro reveal">
+                <div class="container">
+                    <div class="editorial__column">{{ intro|raw }}<div class="editorial-hero__rule" aria-hidden="true"></div></div>
+                </div>
+            </div>
+        {% endif %}
+        {% set body = helpers.prose(content, 'body', 'prose-dropcap') ~ '' %}
+        {% if body != '' %}
+            <div class="editorial__body editorial__body--news reveal">
+                <div class="container"><div class="editorial__column">{{ body|raw }}</div></div>
+            </div>
+        {% endif %}
+        {% if ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') %}
+            <div class="container editorial__tags">
+                <div class="editorial__column">{{ ibexa_render_field(content, 'tags') }}</div>
+            </div>
+        {% endif %}
+        {% for band in bands %}
+            {% if ibexa_has_field(content, band.field) and not ibexa_field_is_empty(content, band.field)
+                and helse_visible_content_ids(ibexa_field_value(content, band.field).destinationContentIds|default([])) is not empty %}
+                <section class="editorial-band reveal">
+                    <div class="container">
+                        {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: band.eyebrow, heading: band.heading} only %}
+                        {{ ibexa_render_field(content, band.field) }}
+                    </div>
+                </section>
+            {% endif %}
+        {% endfor %}
+    </article>
+{% endblock %}

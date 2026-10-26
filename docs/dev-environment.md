@@ -135,3 +135,14 @@ HELSE_V6D_DIR=<ibexa-dir> npm run test:e2e   # all projects; the teal a11y run g
 npm run test:parity                                        # parity only
 npx playwright test --project=a11y-teal --no-deps          # teal run alone
 ```
+
+## Known instance data issues (v6d)
+
+- Image content 157 (`luke-chesser-rCOWMC8qf8A-unsplash.jpg`) has an image field without a file: `id`, `uri` and
+  `width` are all null. Blog post 369 (location 370) uses it as its image asset, and before the editorial views
+  rendered it, `prototype_image_field_value()` made core's variation path generator throw a `TypeError` (null path), so
+  the page answered HTTP 500, and the Encore error on the error page hid the exception. `helse_image_value()` now
+  treats such an asset as no image (the hero leaves the image out, a card shows its placeholder). The cause is the
+  instance data (re-upload the file to fix the image itself). To see a hidden exception on a `prod` instance, run the
+  request through a dev-env kernel in a script (`new Kernel('dev', true)`, `handle($request, 1, false)`), since the
+  server logs to stderr and not to `var/log/prod.log`.

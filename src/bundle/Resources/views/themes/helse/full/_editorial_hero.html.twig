@@ -1,0 +1,59 @@
+{# Hero of the editorial full views (article, blog_post, news), after headless ArticleView/BlogPostView/NewsView.
+   Params:
+   - content
+   - eyebrow: translated label shown when the content has no kicker
+   - kicker_field: string field holding the kicker (short_title), or null
+   - title_field: string field holding the title; the content name when it is empty
+   - intro_field: rich text standfirst shown in the hero (light tone only; news sets its own below the hero), or null
+   - image_field: image field for the hero image, or null
+   - meta: translated byline items, empty ones are skipped
+   - tone: light (default) or dark. Dark is the newsroom hero: the image sits under a brand gradient on --surface-dark
+     and the kicker is a pill.
+   The image is left out when the field is empty or its asset is gone; a missing image never leaves an empty figure. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set dark = tone|default('light') == 'dark' %}
+{% set title = (helpers.field_text(content, title_field) ~ '') ?: ibexa_content_name(content) %}
+{% set kicker = kicker_field ? helpers.field_text(content, kicker_field) ~ '' : '' %}
+{% set image = image_field and ibexa_has_field(content, image_field) and not ibexa_field_is_empty(content, image_field)
+    ? helse_image_value(content, image_field, 'helse_hero')
+    : null %}
+{% set has_image = image is not null and image.uri|default(null) %}
+
+{% if dark %}
+    <header class="editorial-hero editorial-hero--dark">
+        {% if has_image %}
+            <img class="editorial-hero__backdrop" src="{{ image.uri }}" alt="{{ image.alternativeText|default('') }}" loading="eager" decoding="async" fetchpriority="high">
+            <div class="editorial-hero__scrim" aria-hidden="true"></div>
+        {% endif %}
+        <div class="container editorial-hero__body">
+            <div class="editorial-hero__inner">
+                {% if kicker != '' %}
+                    <span class="editorial-hero__pill"><span class="editorial-hero__pill-dot" aria-hidden="true"></span>{{ kicker }}</span>
+                {% else %}
+                    <p class="editorial-hero__eyebrow editorial-hero__eyebrow--dark">{{ eyebrow }}</p>
+                {% endif %}
+                <h1 class="editorial-hero__title editorial-hero__title--dark">{{ title }}</h1>
+                {% include '@ibexadesign/components/meta_row.html.twig' with {items: meta|default([]), tone: 'dark'} only %}
+            </div>
+        </div>
+    </header>
+{% else %}
+    <header class="editorial-hero">
+        <div class="container">
+            <div class="editorial-hero__inner">
+                <p class="editorial-hero__eyebrow">{{ kicker != '' ? kicker : eyebrow }}</p>
+                <h1 class="editorial-hero__title">{{ title }}</h1>
+                {% if intro_field|default(null) %}{{ helpers.prose(content, intro_field, 'prose-lead editorial-hero__intro') }}{% endif %}
+                {% include '@ibexadesign/components/meta_row.html.twig' with {items: meta|default([])} only %}
+                <div class="editorial-hero__rule" aria-hidden="true"></div>
+            </div>
+        </div>
+    </header>
+    {% if has_image %}
+        <figure class="editorial-hero__image reveal">
+            <img src="{{ image.uri }}"
+                {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') }}" loading="eager" decoding="async" fetchpriority="high">
+        </figure>
+    {% endif %}
+{% endif %}

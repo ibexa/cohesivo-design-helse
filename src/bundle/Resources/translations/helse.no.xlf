@@ -586,6 +586,38 @@
         <source>file.unit.gb</source>
         <target>GB</target>
       </trans-unit>
+      <trans-unit id="eyebrow.stories" resname="eyebrow.stories">
+        <source>eyebrow.stories</source>
+        <target>Historier</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.keepReading" resname="eyebrow.keepReading">
+        <source>eyebrow.keepReading</source>
+        <target>Fortsett å lese</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.newsroom" resname="eyebrow.newsroom">
+        <source>eyebrow.newsroom</source>
+        <target>Nyhetsrom</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.mediaEnquiries" resname="eyebrow.mediaEnquiries">
+        <source>eyebrow.mediaEnquiries</source>
+        <target>Mediehenvendelser</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.downloads" resname="eyebrow.downloads">
+        <source>eyebrow.downloads</source>
+        <target>Nedlastinger</target>
+      </trans-unit>
+      <trans-unit id="heading.moreStories" resname="heading.moreStories">
+        <source>heading.moreStories</source>
+        <target>Flere historier</target>
+      </trans-unit>
+      <trans-unit id="heading.pressContact" resname="heading.pressContact">
+        <source>heading.pressContact</source>
+        <target>Pressekontakt</target>
+      </trans-unit>
+      <trans-unit id="heading.attachments" resname="heading.attachments">
+        <source>heading.attachments</source>
+        <target>Vedlegg</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,0 +1,38 @@
+{# Full view of an article, after headless ArticleView: kicker, title, standfirst, byline, full-bleed image, body with a
+   drop cap, tags. `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment;
+   the pagelayout is named directly, as in _fallback/full, because `page_layout` can point at a storefront layout. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set author = helpers.author_names(content) ~ '' %}
+    {% set byline = [
+        author != '' ? 'card.byPrefix'|trans({'%name%': author}) : '',
+        'editorial.minRead'|trans({'%minutes%': helse_reading_minutes(content, ['intro', 'body'])}),
+    ] %}
+    <article class="editorial">
+        {% include '@ibexadesign/full/_editorial_hero.html.twig' with {
+            content: content,
+            eyebrow: 'eyebrow.article'|trans,
+            kicker_field: 'short_title',
+            title_field: 'title',
+            intro_field: 'intro',
+            image_field: 'image',
+            meta: byline,
+            tone: 'light',
+        } only %}
+        {% set body = helpers.prose(content, 'body', 'prose-dropcap') ~ '' %}
+        {% if body != '' %}
+            <div class="editorial__body reveal">
+                <div class="container"><div class="editorial__column">{{ body|raw }}</div></div>
+            </div>
+        {% endif %}
+        {% if ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') %}
+            <div class="container editorial__tags">
+                <div class="editorial__column">{{ ibexa_render_field(content, 'tags') }}</div>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

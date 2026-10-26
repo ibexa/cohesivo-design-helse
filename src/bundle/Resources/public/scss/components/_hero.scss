@@ -1,0 +1,225 @@
+// Editorial full views (article, blog post, news), ported from headless ArticleView, BlogPostView and NewsView:
+// the hero (light with a rule and a full-bleed image, or the dark newsroom hero), the measured prose column and
+// the "more stories" / press / downloads bands. Breakpoints are Tailwind's (sm 40rem, lg 64rem).
+
+$_sm: 40rem;
+$_lg: 64rem;
+
+// The 3xl column (48rem) headless centres its text in.
+$_column: 48rem;
+
+.editorial-hero {
+    padding-top: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-top: var(--space-20);
+    }
+}
+
+.editorial-hero__inner {
+    max-width: $_column;
+    margin-inline: auto;
+
+    // The dark hero keeps its text at the left of the container, as headless does (max-w-3xl, no mx-auto).
+    .editorial-hero--dark & {
+        margin-inline: 0;
+    }
+}
+
+.editorial-hero__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+
+    &--dark {
+        color: var(--accent-300);
+    }
+}
+
+.editorial-hero__title {
+    margin-top: var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+
+    &--dark {
+        margin-top: var(--space-5);
+        color: var(--on-dark);
+    }
+}
+
+.editorial-hero__intro {
+    max-width: none;
+    margin-top: var(--space-6);
+    font-family: var(--font-serif);
+}
+
+.editorial-hero__inner > .meta-row {
+    margin-top: var(--space-8);
+}
+
+.editorial-hero--dark .editorial-hero__inner > .meta-row {
+    margin-top: var(--space-6);
+}
+
+.editorial-hero__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin-top: var(--space-8);
+    background-color: var(--accent-500);
+}
+
+// Full-bleed image under the light hero.
+.editorial-hero__image {
+    position: relative;
+    width: 100%;
+    max-height: 34rem;
+    margin-top: var(--space-10);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+
+    @media (width >= $_sm) {
+        margin-top: var(--space-14);
+        aspect-ratio: 21 / 9;
+    }
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+// Newsroom hero: the image runs under a brand gradient, a solid dark band when there is none.
+.editorial-hero--dark {
+    position: relative;
+    isolation: isolate;
+    padding-top: 0;
+    overflow: hidden;
+    background-color: var(--surface-dark);
+}
+
+.editorial-hero__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.editorial-hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--brand-900) 95%, transparent),
+        color-mix(in srgb, var(--brand-900) 70%, transparent),
+        color-mix(in srgb, var(--brand-900) 40%, transparent)
+    );
+}
+
+.editorial-hero__body {
+    position: relative;
+    padding-block: var(--space-20);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-28);
+    }
+
+    @media (width >= $_lg) {
+        padding-block: 9rem;
+    }
+}
+
+.editorial-hero__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid color-mix(in srgb, var(--on-dark) 25%, transparent);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--brand-900) 40%, transparent);
+    backdrop-filter: blur(4px);
+    color: var(--on-dark);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.editorial-hero__pill-dot {
+    width: var(--space-1-5);
+    height: var(--space-1-5);
+    border-radius: var(--radius-full);
+    background-color: var(--accent-500);
+}
+
+// Body, standfirst and tags share the centred 3xl column.
+.editorial__column {
+    max-width: $_column;
+    margin-inline: auto;
+
+    > .prose {
+        max-width: none;
+    }
+}
+
+.editorial__body {
+    padding-block: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20);
+    }
+
+    // News sets its standfirst and body closer together than the other views.
+    &--intro {
+        padding-block: var(--space-12) 0;
+
+        @media (width >= $_sm) {
+            padding-block: var(--space-16) 0;
+        }
+    }
+
+    &--news {
+        padding-block: var(--space-12);
+
+        @media (width >= $_sm) {
+            padding-block: var(--space-16);
+        }
+    }
+}
+
+.editorial__intro {
+    font-family: var(--font-serif);
+}
+
+.editorial__tags {
+    padding-bottom: var(--space-14);
+
+    @media (width >= $_sm) {
+        padding-bottom: var(--space-20);
+    }
+}
+
+// Bands below the article: more stories, press contact, downloads.
+.editorial-band {
+    padding-block: var(--space-14);
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-muted);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
