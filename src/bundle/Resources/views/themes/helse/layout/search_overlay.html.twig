@@ -1,0 +1,61 @@
+{# ⌘K search overlay, ported from the headless SearchOverlay.tsx. Included once by pagelayout.html.twig; driven by
+   modules/search-overlay.js and opened by the header's `[data-helse="search-open"]` link, which stays a plain link to
+   the search page (route `base.search`) when JavaScript is off. A closed <dialog> renders nothing, so without JS
+   this markup is inert.
+   - A native modal <dialog>: showModal() makes the page behind it inert, and Esc closes it through `cancel`.
+     The dialog itself is a full-viewport transparent layer (a click on it, outside the panel, is a backdrop click);
+     ::backdrop paints the dimmed blur.
+   - The input is a combobox over the <ul role="listbox">; the script moves aria-activedescendant, focus stays in
+     the input. Results are inserted with textContent only.
+   - Every string the script shows is printed here into data- attributes (`%query%` and `%count%` are replaced by
+     the script), so modules/search-overlay.js holds no copy. #}
+{% trans_default_domain 'helse' %}
+<dialog class="search-overlay" data-helse="search-overlay" aria-labelledby="search-overlay-title"
+        data-suggest-url="{{ path('helse.search_suggest') }}"
+        data-search-url="{{ path('base.search') }}"
+        data-hint="{{ 'search.hint'|trans }}"
+        data-empty="{{ 'search.empty'|trans }}"
+        data-error="{{ 'search.error'|trans }}"
+        data-view-all="{{ 'search.viewAll'|trans }}">
+    <div class="search-overlay__panel">
+        <h2 id="search-overlay-title" class="sr-only">{{ 'search.dialogTitle'|trans }}</h2>
+
+        <div class="search-overlay__bar">
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'search', class: 'search-overlay__icon'} only %}
+            <input type="text" id="search-overlay-input" class="search-overlay__input" data-helse="search-overlay-input"
+                   role="combobox" aria-expanded="false" aria-controls="search-overlay-listbox" aria-autocomplete="list"
+                   aria-label="{{ 'search.queryLabel'|trans }}" placeholder="{{ 'search.placeholder'|trans }}"
+                   autocomplete="off" spellcheck="false">
+            <button type="button" class="icon-button icon-button--sm search-overlay__close" data-helse="search-overlay-close" aria-label="{{ 'search.close'|trans }}">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
+            </button>
+        </div>
+
+        <div class="search-overlay__body">
+            {# Hint, empty and error texts. Polite, so typing is not interrupted by announcements. #}
+            <p class="search-overlay__status" data-helse="search-overlay-status" role="status" aria-live="polite">{{ 'search.hint'|trans }}</p>
+
+            <div class="search-overlay__skeleton" data-helse="search-overlay-skeleton" aria-hidden="true" hidden>
+                {% for i in 1..4 %}
+                    <div class="search-overlay__skeleton-row">
+                        <div class="skeleton-shimmer search-overlay__skeleton-eyebrow"></div>
+                        <div class="skeleton-shimmer search-overlay__skeleton-title"></div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <ul id="search-overlay-listbox" class="search-overlay__list" data-helse="search-overlay-listbox" role="listbox" aria-label="{{ 'search.resultsLabel'|trans }}"></ul>
+
+            {# Cloned by the script when there are more results than suggestions; it gets `href` and its text then. #}
+            <template data-helse="search-overlay-view-all">
+                <a class="search-overlay__view-all" href="{{ path('base.search') }}"></a>
+            </template>
+        </div>
+
+        <div class="search-overlay__footer">
+            <span class="search-overlay__hint"><kbd class="search-overlay__kbd">↑</kbd><kbd class="search-overlay__kbd">↓</kbd> {{ 'search.navigate'|trans }}</span>
+            <span class="search-overlay__hint"><kbd class="search-overlay__kbd">↵</kbd> {{ 'search.open'|trans }}</span>
+            <span class="search-overlay__hint"><kbd class="search-overlay__kbd">{{ 'search.kbdEsc'|trans }}</kbd> {{ 'search.kbdClose'|trans }}</span>
+        </div>
+    </div>
+</dialog>

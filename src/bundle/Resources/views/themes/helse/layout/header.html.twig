@@ -39,9 +39,11 @@
             {# One toggle for every viewport, as in headless: two copies could disagree after a click. #}
             {% include '@ibexadesign/components/theme_toggle.html.twig' %}
 
-            {# Plain link to prototype-base's search page (route `base.search`, siteaccess-aware);
-               Phase 2 upgrades it to the ⌘K overlay. `ibexa.search` is the back-office search, not this. #}
-            <a href="{{ path('base.search') }}" aria-label="{{ 'search.link'|trans }}" class="icon-button">
+            {# A real link to prototype-base's search page (route `base.search`, siteaccess-aware), so it works with
+               JavaScript off; modules/search-overlay.js turns a plain click into the ⌘K overlay (layout/search_overlay).
+               It sits here, not in header_actions, so a theme overriding that partial keeps search.
+               `ibexa.search` is the back-office search, not this. #}
+            <a href="{{ path('base.search') }}" aria-label="{{ 'search.link'|trans }}" class="icon-button" data-helse="search-open" aria-keyshortcuts="Meta+K Control+K">
                 {% include '@ibexadesign/components/icon.html.twig' with {name: 'search'} only %}
             </a>
 

@@ -7,10 +7,11 @@ import { init as initFormValidation } from './modules/form-validation.js';
 import { init as initMobileNav } from './modules/mobile-nav.js';
 import { init as initNavProgress } from './modules/nav-progress.js';
 import { init as initReveal } from './modules/reveal.js';
+import { init as initSearchOverlay } from './modules/search-overlay.js';
 import { init as initStyleguide } from './modules/styleguide.js';
 import { init as initThemeToggle } from './modules/theme-toggle.js';
 
-const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect];
+const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect, initSearchOverlay];
 
 // Later fragments (search overlay results, Page Builder preview refresh) call this with their new root.
 export const initAll = (root = document) => modules.forEach((init) => init(root));

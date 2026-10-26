@@ -4,3 +4,9 @@ helse.styleguide:
     path: /_helse/styleguide
     methods: [GET]
     controller: Ibexa\DesignHelse\Controller\StyleguideController
+
+# JSON suggestions for the ⌘K search overlay, e.g. /en/_helse/search/suggest?q=helse.
+helse.search_suggest:
+    path: /_helse/search/suggest
+    methods: [GET]
+    controller: Ibexa\DesignHelse\Controller\SearchSuggestController

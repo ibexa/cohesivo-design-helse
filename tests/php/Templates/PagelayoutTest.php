@@ -85,6 +85,16 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('data-helse="nav-progress" data-stage="hidden"', $html);
     }
 
+    public function testSearchOverlayIsIncludedOnceBeforeTheScripts(): void
+    {
+        $html = $this->renderChild('{% block navigation %}{% endblock %}{% block footer %}{% endblock %}', [
+            'encore_entry_script_tags' => static fn (string $entry): string => '<script src="/build/' . $entry . '.js"></script>',
+        ]);
+
+        self::assertSame(1, substr_count($html, 'data-helse="search-overlay"'), 'kept when navigation and footer are overridden');
+        self::assertLessThan(strpos($html, '/build/helse-js.js'), strpos($html, 'data-helse="search-overlay"'));
+    }
+
     public function testSkipLinkTargetsMain(): void
     {
         $html = $this->renderChild('');

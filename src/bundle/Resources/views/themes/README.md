@@ -31,6 +31,10 @@ A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_
 
 Every template that renders text starts with `{% trans_default_domain 'helse' %}`; no raw UI text (`helse:lint:raw-text` enforces it).
 
+## Search
+
+The header's search icon (`layout/header.html.twig`) is a link to prototype-base's search page (`base.search`) with `data-helse="search-open"`; `modules/search-overlay.js` turns a plain click on it, or ⌘K / Ctrl+K anywhere, into the overlay in `layout/search_overlay.html.twig`, which `pagelayout.html.twig` includes outside every block. The overlay asks `helse.search_suggest` (`/<siteaccess>/_helse/search/suggest?q=…`, `SearchSuggestController`) for up to 8 suggestions. Neither the trigger nor the overlay is part of `layout/header_actions.html.twig`, so `helse_commerce` (or a project theme) overriding `header_actions` adds its own controls without affecting search.
+
 ## Fallback
 
 When no theme answers an `@ibexadesign/...` name, the `FallbackLoader` (the last loader in Twig's chain) serves one of the templates in `helse/_fallback/`, chosen from the first path segment:

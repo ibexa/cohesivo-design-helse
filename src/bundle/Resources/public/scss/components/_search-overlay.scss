@@ -1,0 +1,302 @@
+// ⌘K search overlay (layout/search_overlay.html.twig), ported from headless SearchOverlay.tsx (Tailwind → tokens).
+// The <dialog> is a transparent full-viewport layer that positions the panel (headless's fixed wrapper); a click on
+// it outside the panel closes it (modules/search-overlay.js). ::backdrop is headless's dimmed, blurred backdrop.
+// The keyframes live in base/_motion.scss.
+
+$_sm: 40rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// `fixed inset-0 z-[70] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]`. Only while open: a closed
+// dialog keeps the UA's display:none.
+.search-overlay[open] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 10vh var(--space-4) 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+
+    @media (width >= $_sm) {
+        padding-top: 14vh;
+    }
+}
+
+// `bg-ink-900/55 backdrop-blur-sm animate-[search-backdrop-in_180ms_ease-out]`
+.search-overlay::backdrop {
+    background-color: color-mix(in oklab, var(--ink-900) 55%, transparent);
+    backdrop-filter: blur(8px);
+    animation: search-backdrop-in 180ms ease-out;
+}
+
+// `relative flex max-h-[76vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface/95
+// shadow-lg backdrop-blur-xl animate-[search-panel-in_200ms_ease-out]`
+.search-overlay__panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 36rem;
+    max-height: 76vh;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: color-mix(in oklab, var(--surface) 95%, transparent);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(24px);
+    animation: search-panel-in 200ms ease-out;
+}
+
+// `flex items-center gap-3 border-b border-border px-5 py-4`
+.search-overlay__bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border);
+}
+
+.search-overlay__icon {
+    flex-shrink: 0;
+    color: var(--ink-400);
+}
+
+// `min-w-0 flex-1 bg-transparent text-body text-foreground placeholder:text-ink-400 focus:outline-none`. The input
+// has no outline of its own: it always holds the focus while the dialog is open, so the panel is the indicator.
+.search-overlay__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+
+    &::placeholder {
+        color: var(--ink-400);
+        opacity: 1;
+    }
+
+    &:focus {
+        outline: none;
+    }
+}
+
+// `size-8 text-ink-400 hover:bg-surface-muted hover:text-foreground`
+.search-overlay__close {
+    width: 2rem;
+    height: 2rem;
+    color: var(--ink-400);
+
+    &:hover {
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// `flex-1 overflow-y-auto p-2`
+.search-overlay__body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+}
+
+// Hint, empty and error text: `px-3 py-10 text-center text-small text-muted-foreground`. Empty while results show.
+.search-overlay__status {
+    padding: var(--space-10) var(--space-3);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// `flex flex-col gap-1 p-1`, four rows of `flex flex-col gap-2 rounded-xl px-3 py-3`
+.search-overlay__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-1);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.search-overlay__skeleton-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+}
+
+// `h-3 w-16 rounded-full`
+.search-overlay__skeleton-eyebrow {
+    width: var(--space-16);
+    height: 0.75rem;
+    border-radius: var(--radius-full);
+}
+
+// `h-4 w-2/3 rounded-md`
+.search-overlay__skeleton-title {
+    width: 66.667%;
+    height: 1rem;
+    border-radius: var(--radius-md);
+}
+
+.search-overlay__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// `flex flex-col gap-0.5 rounded-xl px-3 py-2.5 transition-colors duration-100`; the active row (arrow keys or
+// hover, which the script turns into the active row) is `bg-surface-highlight ring-1 ring-inset ring-brand-300`.
+.search-overlay__option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    padding: var(--space-2-5) var(--space-3);
+    border-radius: var(--radius-xl);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 100ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+
+    &.is-active {
+        background-color: var(--surface-highlight);
+        box-shadow: inset 0 0 0 1px var(--brand-300);
+    }
+}
+
+// `text-eyebrow font-semibold uppercase text-accent-700`
+.search-overlay__type {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+// `line-clamp-1`: one line, and a 500-character word must not widen the panel.
+%search-overlay-one-line {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+}
+
+// `font-serif text-body font-semibold text-foreground`
+.search-overlay__name {
+    @extend %search-overlay-one-line;
+
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--leading-body);
+}
+
+// `text-small text-muted-foreground`
+.search-overlay__snippet {
+    @extend %search-overlay-one-line;
+
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+// `mt-1 flex items-center justify-center rounded-xl px-3 py-3 text-small font-semibold text-primary hover:bg-brand-50`.
+// The hover tint is mixed from the brand colour so it also reads in dark mode (brand-50 is a light-only step).
+.search-overlay__view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--space-1);
+    padding: var(--space-3);
+    border-radius: var(--radius-xl);
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    text-decoration: none;
+    transition: background-color 100ms $_ease;
+
+    &:hover {
+        background-color: color-mix(in oklab, var(--brand-500) 8%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+}
+
+// `flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border bg-surface-muted/60 px-5 py-3 text-eyebrow
+// font-medium text-ink-500`
+.search-overlay__footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1-5) var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--surface-muted) 60%, transparent);
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 500;
+    line-height: var(--leading-eyebrow);
+}
+
+.search-overlay__hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+// `min-w-[1.5rem] rounded-md border border-border-strong bg-surface px-1.5 py-0.5 font-sans text-[0.68rem]
+// font-semibold leading-none text-ink-700 shadow-sm`. ink-700 is the light value of --ink-on-tint, which flips in dark.
+.search-overlay__kbd {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    padding: var(--space-0-5) var(--space-1-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink-on-tint);
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-overlay::backdrop,
+    .search-overlay__panel {
+        animation: none;
+    }
+}

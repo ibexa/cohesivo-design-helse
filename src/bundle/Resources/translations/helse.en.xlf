@@ -1018,6 +1018,54 @@
         <source>search.metaTitle</source>
         <target>Search</target>
       </trans-unit>
+      <trans-unit id="search.dialogTitle" resname="search.dialogTitle">
+        <source>search.dialogTitle</source>
+        <target>Search Helse</target>
+      </trans-unit>
+      <trans-unit id="search.queryLabel" resname="search.queryLabel">
+        <source>search.queryLabel</source>
+        <target>Search query</target>
+      </trans-unit>
+      <trans-unit id="search.close" resname="search.close">
+        <source>search.close</source>
+        <target>Close search</target>
+      </trans-unit>
+      <trans-unit id="search.hint" resname="search.hint">
+        <source>search.hint</source>
+        <target>Type at least 2 characters to search articles, people, products and more.</target>
+      </trans-unit>
+      <trans-unit id="search.error" resname="search.error">
+        <source>search.error</source>
+        <target>Search is unavailable right now. Please try again in a moment.</target>
+      </trans-unit>
+      <trans-unit id="search.empty" resname="search.empty">
+        <source>search.empty</source>
+        <target>No results for “%query%”.</target>
+      </trans-unit>
+      <trans-unit id="search.viewAll" resname="search.viewAll">
+        <source>search.viewAll</source>
+        <target>View all %count% results</target>
+      </trans-unit>
+      <trans-unit id="search.resultsLabel" resname="search.resultsLabel">
+        <source>search.resultsLabel</source>
+        <target>Search results</target>
+      </trans-unit>
+      <trans-unit id="search.navigate" resname="search.navigate">
+        <source>search.navigate</source>
+        <target>Navigate</target>
+      </trans-unit>
+      <trans-unit id="search.open" resname="search.open">
+        <source>search.open</source>
+        <target>Open</target>
+      </trans-unit>
+      <trans-unit id="search.kbdClose" resname="search.kbdClose">
+        <source>search.kbdClose</source>
+        <target>Close</target>
+      </trans-unit>
+      <trans-unit id="search.kbdEsc" resname="search.kbdEsc">
+        <source>search.kbdEsc</source>
+        <target>Esc</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

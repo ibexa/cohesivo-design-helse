@@ -77,6 +77,19 @@ final class DefaultViewsTest extends TemplateTestCase
         self::assertStringNotContainsString('generic-view__field', $html);
     }
 
+    /**
+     * The page content only: the pagelayout around it has headings of its own (the search overlay's dialog title).
+     */
+    private static function main(string $html): string
+    {
+        $start = strpos($html, '<main');
+        $end = strpos($html, '</main>');
+        self::assertNotFalse($start);
+        self::assertNotFalse($end);
+
+        return substr($html, $start, $end - $start);
+    }
+
     public function testAFieldThatRendersNothingLeavesNoWrapper(): void
     {
         $html = $this->view('default', FakeContent::create('pdf', [
@@ -85,7 +98,7 @@ final class DefaultViewsTest extends TemplateTestCase
         ], ['name' => 'Report']));
 
         self::assertStringNotContainsString('generic-view__field', $html);
-        self::assertStringNotContainsString('<h2', $html);
+        self::assertStringNotContainsString('<h2', self::main($html));
     }
 
     public function testOnlyANameRendersTheHeadingAndNoFieldList(): void
@@ -96,7 +109,7 @@ final class DefaultViewsTest extends TemplateTestCase
 
         self::assertStringContainsString('Cardiology</h1>', $html);
         self::assertStringNotContainsString('generic-view__field', $html);
-        self::assertStringNotContainsString('<h2', $html);
+        self::assertStringNotContainsString('<h2', self::main($html));
         self::assertStringNotContainsString('<figure', $html);
         self::assertStringContainsString('<main', $html, 'rendered inside the pagelayout');
     }

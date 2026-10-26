@@ -16,7 +16,7 @@ repository and `<headless-dir>` the headless-demo repository.
   ```
 
 - Without Symfony Flex, add `Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` to `config/bundles.php` and copy
-  the styleguide route (see below).
+  the routes (see below).
 - Assign the design to the site siteaccesses, e.g. `site_group.design: helse` in
   `config/packages/prototype_design_configuration.yaml`.
 - To work with the Helse brand colours, copy `docs/dev/helse-variables.scss` to `public/variables.scss` (keep the
@@ -49,9 +49,9 @@ php bin/console debug:config ibexa_design_engine design_list
 Expected with the storefront installed: `helse: [helse_commerce, helse, storefront, standard]`. If `debug:config`
 fails in the `prod` environment, run it with `--env=dev`.
 
-## Styleguide route
+## Styleguide and search suggestion routes
 
-`ibexa.json` copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml` when the package is installed through Flex. Without Flex, copy it by hand (also after changing the route):
+`src/bundle/Resources/config/dist/routes.yaml` holds `helse.styleguide` (`/<siteaccess>/_helse/styleguide`) and `helse.search_suggest` (`/<siteaccess>/_helse/search/suggest?q=…`, the JSON behind the ⌘K search overlay). `ibexa.json` copies it to `config/routes/prototype_design_helse.yaml` when the package is installed through Flex. Without Flex, copy it by hand (also after changing a route; on the v6d instance it was copied again when the suggest route was added):
 
 ```bash
 cp <design-helse-dir>/src/bundle/Resources/config/dist/routes.yaml \

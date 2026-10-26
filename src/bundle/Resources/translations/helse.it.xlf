@@ -1018,6 +1018,54 @@
         <source>search.metaTitle</source>
         <target>Ricerca</target>
       </trans-unit>
+      <trans-unit id="search.dialogTitle" resname="search.dialogTitle">
+        <source>search.dialogTitle</source>
+        <target>Cerca su Helse</target>
+      </trans-unit>
+      <trans-unit id="search.queryLabel" resname="search.queryLabel">
+        <source>search.queryLabel</source>
+        <target>Termine di ricerca</target>
+      </trans-unit>
+      <trans-unit id="search.close" resname="search.close">
+        <source>search.close</source>
+        <target>Chiudi la ricerca</target>
+      </trans-unit>
+      <trans-unit id="search.hint" resname="search.hint">
+        <source>search.hint</source>
+        <target>Digita almeno 2 caratteri per cercare articoli, persone, prodotti e altro.</target>
+      </trans-unit>
+      <trans-unit id="search.error" resname="search.error">
+        <source>search.error</source>
+        <target>La ricerca non è disponibile al momento. Riprova tra poco.</target>
+      </trans-unit>
+      <trans-unit id="search.empty" resname="search.empty">
+        <source>search.empty</source>
+        <target>Nessun risultato per “%query%”.</target>
+      </trans-unit>
+      <trans-unit id="search.viewAll" resname="search.viewAll">
+        <source>search.viewAll</source>
+        <target>Vedi tutti i %count% risultati</target>
+      </trans-unit>
+      <trans-unit id="search.resultsLabel" resname="search.resultsLabel">
+        <source>search.resultsLabel</source>
+        <target>Risultati di ricerca</target>
+      </trans-unit>
+      <trans-unit id="search.navigate" resname="search.navigate">
+        <source>search.navigate</source>
+        <target>Naviga</target>
+      </trans-unit>
+      <trans-unit id="search.open" resname="search.open">
+        <source>search.open</source>
+        <target>Apri</target>
+      </trans-unit>
+      <trans-unit id="search.kbdClose" resname="search.kbdClose">
+        <source>search.kbdClose</source>
+        <target>Chiudi</target>
+      </trans-unit>
+      <trans-unit id="search.kbdEsc" resname="search.kbdEsc">
+        <source>search.kbdEsc</source>
+        <target>Esc</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -153,6 +153,56 @@ final class HeaderTest extends TemplateTestCase
         self::assertStringContainsString('theme-toggle', $html);
     }
 
+    /**
+     * Without JavaScript the trigger is a plain link to the search page; the overlay script only hooks onto it.
+     */
+    public function testSearchTriggerIsALinkToTheSearchPageWithTheOverlayHook(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig');
+
+        self::assertSame(1, preg_match_all('#<a [^>]*data-helse="search-open"[^>]*>#', $html, $m));
+        self::assertStringContainsString('href="base.search?"', $m[0][0]);
+        self::assertStringContainsString('aria-keyshortcuts="Meta+K Control+K"', $m[0][0]);
+        self::assertStringContainsString('aria-label="search.link"', $m[0][0]);
+    }
+
+    public function testOverridingHeaderActionsKeepsTheSearchTrigger(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig', [], [], [
+            '@ibexadesign/layout/header_actions.html.twig' => '',
+        ]);
+
+        self::assertStringContainsString('data-helse="search-open"', $html);
+    }
+
+    public function testSearchOverlayIsAModalComboboxWithItsTextsInDataAttributes(): void
+    {
+        $html = $this->render('@ibexadesign/layout/search_overlay.html.twig');
+
+        self::assertMatchesRegularExpression('#<dialog class="search-overlay" data-helse="search-overlay" aria-labelledby="search-overlay-title"#', $html);
+        self::assertMatchesRegularExpression('#<h2 id="search-overlay-title" class="sr-only">search.dialogTitle</h2>#', $html);
+        foreach ([
+            'data-suggest-url="helse.search_suggest?"',
+            'data-search-url="base.search?"',
+            'data-hint="search.hint"',
+            'data-empty="search.empty"',
+            'data-error="search.error"',
+            'data-view-all="search.viewAll"',
+        ] as $attribute) {
+            self::assertStringContainsString($attribute, $html);
+        }
+
+        self::assertMatchesRegularExpression('#<input [^>]*role="combobox" aria-expanded="false" aria-controls="search-overlay-listbox" aria-autocomplete="list"[^>]*aria-label="search.queryLabel" placeholder="search.placeholder"#s', $html);
+        self::assertMatchesRegularExpression('#<ul id="search-overlay-listbox"[^>]*role="listbox"#', $html);
+        self::assertMatchesRegularExpression('#role="status" aria-live="polite">search.hint</p>#', $html);
+        self::assertMatchesRegularExpression('#<template data-helse="search-overlay-view-all">\s*<a class="search-overlay__view-all"#', $html);
+        self::assertMatchesRegularExpression('#<button type="button"[^>]*data-helse="search-overlay-close" aria-label="search.close"#', $html);
+        self::assertSame(4, substr_count($html, 'search-overlay__skeleton-row'));
+        foreach (['search.navigate', 'search.open', 'search.kbdClose', 'search.kbdEsc'] as $key) {
+            self::assertStringContainsString($key, $html);
+        }
+    }
+
     public function testHeaderActionsPartialIsOverridableByPath(): void
     {
         self::assertSame('', trim($this->render('@ibexadesign/layout/header_actions.html.twig')));

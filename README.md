@@ -36,7 +36,7 @@ composer config repositories.design-helse vcs <repository-url>   # placeholder; 
 composer require ibexa/design-helse:@dev
 ```
 
-`ibexa.json` marks the package as a (singular) Ibexa *design*. With Flex it copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml`, which adds the styleguide route. Without Flex, copy that file yourself and register `Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php`.
+`ibexa.json` marks the package as a (singular) Ibexa *design*. With Flex it copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml`, which adds the styleguide route and the search suggestion endpoint of the ⌘K overlay. Without Flex, copy that file yourself and register `Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php`.
 
 ## Assign the design
 

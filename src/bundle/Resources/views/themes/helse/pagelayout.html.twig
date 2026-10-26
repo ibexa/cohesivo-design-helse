@@ -58,6 +58,9 @@
 
 {% block footer_styles_custom %}{% endblock %}
 
+{# Outside any block, like the progress bar: a page overriding `navigation` or `footer` keeps ⌘K search. #}
+{% include '@ibexadesign/layout/search_overlay.html.twig' %}
+
 {% block footer_scripts %}
     {{ encore_entry_script_tags('helse-js', null, 'ibexa') }}
 {% endblock %}

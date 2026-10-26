@@ -76,3 +76,16 @@ services:
             $twig: '@twig'
         tags:
             - controller.service_arguments
+
+    # Invokable and not an AdminUi controller, so anonymous visitors get suggestions (see the class comment).
+    Ibexa\DesignHelse\Controller\SearchSuggestController:
+        arguments:
+            $searchService: '@ibexa.api.service.search'
+            $contentTypeService: '@ibexa.api.service.content_type'
+            $locationService: '@ibexa.api.service.location'
+            $configResolver: '@ibexa.config.resolver'
+            $urlGenerator: '@router'
+            $logger: '@?logger'
+        tags:
+            - controller.service_arguments
+            - { name: monolog.logger, channel: helse }
