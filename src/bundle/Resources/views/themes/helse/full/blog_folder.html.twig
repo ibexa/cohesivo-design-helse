@@ -1,0 +1,27 @@
+{# Full view of a blog index, after headless BlogFolderView. Matched by content type blog (`blog` in
+   prototype_design_views.yaml), controller ibexa_query::locationQueryAction, which assigns the blog posts (Subtree,
+   depth 1, date_published desc) to `children`, newest first.
+   The newest post is a wide card from `sm` up and a default card on mobile (_listing renders both and CSS toggles
+   them), as headless does; it is only featured when other posts follow, a single post just gets the grid.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set posts = [] %}
+    {% for hit in children|default(null) ? children.searchHits : [] %}
+        {% set posts = posts|merge([hit.valueObject]) %}
+    {% endfor %}
+    {% set featured = posts|length > 1 ? posts|first : null %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {
+        content: content,
+        items: featured ? posts|slice(1) : posts,
+        eyebrow: 'eyebrow.blog'|trans,
+        heading: null,
+        count_key: 'count.postsNewest',
+        empty_key: 'empty.blogPosts',
+        featured: featured,
+    } only %}
+{% endblock %}

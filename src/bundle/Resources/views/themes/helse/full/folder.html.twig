@@ -1,0 +1,31 @@
+{# Full view of a folder, after headless FolderView. Matched by content type folder (`folder` in prototype_design_views.yaml),
+   controller ibexa_query::locationQueryAction, which assigns the children (Subtree, depth 1; article, product, faq,
+   person, news, job_post) to `children` as a SearchResult. The remote-id folders (careers, our team, stores) have
+   their own views that win over this one.
+   A folder whose children are all people reads as a team page (eyebrow.people + heading.meetTeam), as in headless.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set items = [] %}
+    {% set people = 0 %}
+    {% for hit in children|default(null) ? children.searchHits : [] %}
+        {% set items = items|merge([hit.valueObject]) %}
+        {% if (hit.valueObject.contentInfo.contentType.identifier|default('')) == 'person' %}
+            {% set people = people + 1 %}
+        {% endif %}
+    {% endfor %}
+    {% set team = items is not empty and people == items|length %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {
+        content: content,
+        items: items,
+        eyebrow: (team ? 'eyebrow.people' : 'eyebrow.explore')|trans,
+        heading: (team ? 'heading.meetTeam' : 'heading.inThisSection')|trans,
+        count_key: 'count.items',
+        empty_key: 'empty.section',
+        featured: null,
+    } only %}
+{% endblock %}

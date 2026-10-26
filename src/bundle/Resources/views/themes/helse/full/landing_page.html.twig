@@ -1,0 +1,24 @@
+{# Full view of a landing page, after headless LandingPageView. Matched by content type landing_page (`landing_page` in
+   prototype_design_views.yaml), no controller.
+   The `page` field holds the Page Builder layout; its zones and blocks are Phase 3, so the field is rendered through
+   ibexa_render_field and the blocks keep the styled fallback until then. The name stays for assistive technology
+   only: a page usually brings its own hero. A page with nothing in it shows the lead and a link to the site root.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    <article class="landing">
+        <h1 class="sr-only">{{ ibexa_content_name(content) }}</h1>
+        {% if ibexa_has_field(content, 'page') and not ibexa_field_is_empty(content, 'page') %}
+            {{ ibexa_render_field(content, 'page') }}
+        {% else %}
+            <div class="container landing__empty">
+                <p class="landing__lead">{{ 'landing.emptyLead'|trans }}</p>
+                <a class="btn btn--md btn--secondary" href="{{ ibexa_path(ibexa.rootLocation) }}">{{ 'landing.explore'|trans }}</a>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

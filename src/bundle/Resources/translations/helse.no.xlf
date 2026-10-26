@@ -618,6 +618,46 @@
         <source>heading.attachments</source>
         <target>Vedlegg</target>
       </trans-unit>
+      <trans-unit id="eyebrow.people" resname="eyebrow.people">
+        <source>eyebrow.people</source>
+        <target>Vårt team</target>
+      </trans-unit>
+      <trans-unit id="heading.meetTeam" resname="heading.meetTeam">
+        <source>heading.meetTeam</source>
+        <target>Møt teamet vårt</target>
+      </trans-unit>
+      <trans-unit id="empty.blogPosts" resname="empty.blogPosts">
+        <source>empty.blogPosts</source>
+        <target>Det er ikke publisert noen innlegg ennå. Den første historien er på vei.</target>
+      </trans-unit>
+      <trans-unit id="empty.leadership" resname="empty.leadership">
+        <source>empty.leadership</source>
+        <target>Det er ikke publisert noen teammedlemmer her ennå.</target>
+      </trans-unit>
+      <trans-unit id="empty.careers" resname="empty.careers">
+        <source>empty.careers</source>
+        <target>Det er ingen ledige stillinger akkurat nå. Kom tilbake snart.</target>
+      </trans-unit>
+      <trans-unit id="empty.stores" resname="empty.stores">
+        <source>empty.stores</source>
+        <target>Det er ikke publisert noen butikker ennå.</target>
+      </trans-unit>
+      <trans-unit id="landing.explore" resname="landing.explore">
+        <source>landing.explore</source>
+        <target>Utforsk</target>
+      </trans-unit>
+      <trans-unit id="landing.emptyLead" resname="landing.emptyLead">
+        <source>landing.emptyLead</source>
+        <target>Ingenting er publisert under denne seksjonen ennå.</target>
+      </trans-unit>
+      <trans-unit id="count.items" resname="count.items">
+        <source>count.items</source>
+        <target>%count% element|%count% elementer</target>
+      </trans-unit>
+      <trans-unit id="count.postsNewest" resname="count.postsNewest">
+        <source>count.postsNewest</source>
+        <target>%count% innlegg, nyeste først|%count% innlegg, nyeste først</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

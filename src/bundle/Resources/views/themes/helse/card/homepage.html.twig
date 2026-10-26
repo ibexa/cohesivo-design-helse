@@ -1,2 +1,2 @@
-{# card view: maps the content to the card shell, see components/content_card. #}
-{% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location|default(null), kind: 'default', variant: 'default'} only %}
+{# card view: maps the content to the card shell, see components/content_card. A caller may pass `variant` (the blog index asks for wide) through the view's `params`. #}
+{% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location|default(null), kind: 'default', variant: variant|default('default')} only %}

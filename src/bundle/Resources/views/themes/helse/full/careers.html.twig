@@ -1,0 +1,17 @@
+{# Full view of the Careers folder. Matched by remote id `content__careers` + content type folder in prototype_design_views.yaml
+   (careers_folder), controller ibexa_query::locationQueryAction, which assigns the job posts (Subtree, depth 2) to
+   `jobPosts` as a SearchResult. Headless has no Careers view of its own: the folder is a FolderView, the
+   job_post children render as cards; the eyebrow names the section, as in the planned headless CareersView.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set items = [] %}
+    {% for hit in jobPosts|default(null) ? jobPosts.searchHits : [] %}
+        {% set items = items|merge([hit.valueObject]) %}
+    {% endfor %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.careers'|trans, heading: null, count_key: 'count.items', empty_key: 'empty.careers', featured: null} only %}
+{% endblock %}

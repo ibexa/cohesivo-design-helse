@@ -1,0 +1,92 @@
+{# Shared body of the listing full views (folder, careers, leadership, stores, blog_folder), after headless FolderView
+   and BlogFolderView: header (kicker, name, short_description lead), description beside the folder image (7/5 columns,
+   full width without an image), then a band with the cards of `items`.
+   Params:
+   - content: the folder
+   - items: Locations to show as cards, in the order given. The listings show every hit the query returns. The core
+     query types cap at 25 while the headless app paginates 12 a page; the demo folders hold 9 items at most, so a
+     pager is not built (see README, Known limits).
+   - eyebrow, heading: translated section heading. Without a heading the section heading is left out, the eyebrow
+     becomes the header kicker and the count moves under the lead (the headless blog masthead).
+   - count_key: plural key of the count, `%count%` is the number of cards
+   - empty_key: key of the text shown when there is nothing to list
+   - featured: Location shown first as a wide card (a default card below `sm`, the two are toggled by CSS), or null.
+   Cards are the `card` view of each Location, rendered through the view controller; `layout: false` keeps the page
+   layout out of the sub-request. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set list = items|default([]) %}
+{% set featured_item = featured|default(null) %}
+{% set total = list|length + (featured_item ? 1 : 0) %}
+{% set name = ibexa_content_name(content) %}
+{% set short_name = helpers.field_text(content, 'short_name') ~ '' %}
+{% set has_heading = (heading|default('')) != '' %}
+{% set kicker = short_name != '' and short_name != name ? short_name : (has_heading ? '' : eyebrow|default('')) %}
+{% set lead = helpers.prose(content, 'short_description', 'prose-lead listing-header__lead') ~ '' %}
+{% set body = helpers.prose(content, 'description', 'listing-description__text') ~ '' %}
+{% set image = ibexa_has_field(content, 'image') and not ibexa_field_is_empty(content, 'image')
+    ? helse_image_value(content, 'image', 'helse_hero')
+    : null %}
+{% set has_image = image is not null and image.uri|default(null) %}
+{% set count_text = total > 0 and count_key|default(null) ? count_key|trans({'%count%': total}) : '' %}
+
+<div class="listing-view">
+    <header class="listing-header reveal">
+        <div class="container">
+            <div class="listing-header__inner">
+                {% if kicker != '' %}<p class="listing-header__eyebrow">{{ kicker }}</p>{% endif %}
+                <h1 class="listing-header__title">{{ name }}</h1>
+                {{ lead|raw }}
+                {% if not has_heading and count_text != '' %}<p class="listing-header__count">{{ count_text }}</p>{% endif %}
+                <div class="listing-header__rule" aria-hidden="true"></div>
+            </div>
+        </div>
+    </header>
+
+    {% if body != '' or has_image %}
+        <section class="listing-description reveal">
+            <div class="container">
+                {% if body != '' and has_image %}
+                    <div class="listing-description__split">
+                        <div class="listing-description__main">{{ body|raw }}</div>
+                        <figure class="listing-description__figure">
+                            <img src="{{ image.uri }}"
+                                {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') }}" loading="lazy" decoding="async">
+                        </figure>
+                    </div>
+                {% elseif body != '' %}
+                    <div class="listing-description__column">{{ body|raw }}</div>
+                {% else %}
+                    {# An image with no description still shows, as in headless. #}
+                    <figure class="listing-description__figure listing-description__figure--banner">
+                        <img src="{{ image.uri }}"
+                            {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') }}" loading="lazy" decoding="async">
+                    </figure>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="editorial-band">
+        <div class="container">
+            {% if has_heading %}
+                {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: eyebrow|default(null), heading: heading, count: count_text} only %}
+            {% endif %}
+            {% if total > 0 %}
+                {% if featured_item %}
+                    <div class="listing-featured">
+                        <div class="listing-featured__wide">{{ render(controller('ibexa_content::viewAction', {locationId: featured_item.id, viewType: 'card', layout: false, params: {variant: 'wide'}})) }}</div>
+                        <div class="listing-featured__compact">{{ render(controller('ibexa_content::viewAction', {locationId: featured_item.id, viewType: 'card', layout: false})) }}</div>
+                    </div>
+                {% endif %}
+                {% set cards = [] %}
+                {% for item in list %}
+                    {% set cards = cards|merge([render(controller('ibexa_content::viewAction', {locationId: item.id, viewType: 'card', layout: false}))]) %}
+                {% endfor %}
+                {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards} only %}
+            {% else %}
+                {% include '@ibexadesign/components/empty_state.html.twig' with {body: empty_key|default(null) ? empty_key|trans : null} only %}
+            {% endif %}
+        </div>
+    </section>
+</div>

@@ -1,0 +1,16 @@
+{# Full view of the Our team folder. Matched by remote id `content__our_team` + content type folder (leadership_folder),
+   controller ibexa_query::locationQueryAction, which assigns the person children (Subtree, depth 1) to `children`.
+   It is the people variant of the folder listing, with the headless folder's team heading.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set items = [] %}
+    {% for hit in children|default(null) ? children.searchHits : [] %}
+        {% set items = items|merge([hit.valueObject]) %}
+    {% endfor %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.people'|trans, heading: 'heading.meetTeam'|trans, count_key: 'count.items', empty_key: 'empty.leadership', featured: null} only %}
+{% endblock %}

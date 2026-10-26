@@ -24,3 +24,6 @@ different meaning, so their translations were written for this package and need 
 Not listed: `logo.title`, `logo.alt` and `footer.social.*` hold brand names (Helse, LinkedIn, Instagram, Facebook, X)
 and are identical in every locale. `search.link` reuses headless `search.metaTitle` (the noun "Search"), since it labels
 an icon link to the search page.
+
+Plural keys (`count.items`, `count.postsNewest`) use Symfony's `one|other` pipe form (Polish `one|few|many`) instead of
+headless's ICU objects; the wording is headless's, only the syntax changed (the Polish fractional `other` form is dropped).

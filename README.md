@@ -159,6 +159,12 @@ php bin/console helse:lint:raw-text        # no literal UI text in templates
 
 Brand words that should stay literal (the HELSE wordmark) are exempted per line with `{# helse:raw-ok #}`. `--path` limits the lint to given files.
 
+## Known limits
+
+- Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Ibexa's core
+  query types cap a result at 25 items, while the headless app pages 12 at a time. The demo folders hold nine items
+  or fewer, so there is no pager; a larger folder would show its first 25 items only.
+
 ## Quality checks (dev tooling)
 
 Run from the repository root after `composer install` and `npm install`:

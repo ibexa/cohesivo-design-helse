@@ -95,3 +95,144 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         }
     }
 }
+
+// Listing full views (folder, careers, leadership, stores, blog index, landing page), ported from headless
+// FolderView and BlogFolderView. Unlike the editorial hero, the header text sits at the left of the container
+// (max-w-3xl, no mx-auto). The child band reuses .editorial-band.
+$_column: 48rem;
+
+.listing-header {
+    padding-top: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-top: var(--space-20);
+    }
+}
+
+.listing-header__inner {
+    max-width: $_column;
+}
+
+.listing-header__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.listing-header__title {
+    margin-top: var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+}
+
+.listing-header__lead {
+    max-width: none;
+    margin-top: var(--space-6);
+    font-family: var(--font-serif);
+}
+
+.listing-header__count {
+    margin-top: var(--space-6);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.listing-header__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin-top: var(--space-8);
+    background-color: var(--accent-500);
+}
+
+// Description prose, beside the folder image from lg up (7/5 columns) or stacked on small screens.
+.listing-description {
+    padding-block: var(--space-12);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+.listing-description__split {
+    display: grid;
+    gap: var(--space-10);
+    align-items: start;
+
+    @media (width >= $_lg) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+
+        .listing-description__main {
+            grid-column: span 7;
+        }
+
+        .listing-description__figure {
+            grid-column: span 5;
+        }
+    }
+}
+
+.listing-description__column {
+    max-width: $_column;
+}
+
+.listing-description__figure {
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+
+    &--banner img {
+        max-height: 26rem;
+    }
+}
+
+// Blog index: the newest post is wide from sm up and a default card below it; both are in the markup.
+.listing-featured {
+    margin-bottom: var(--space-6);
+}
+
+.listing-featured__wide {
+    display: none;
+
+    @media (width >= $_sm) {
+        display: block;
+    }
+}
+
+.listing-featured__compact {
+    @media (width >= $_sm) {
+        display: none;
+    }
+}
+
+// Landing page without a page layout: the lead and a link to the site root.
+.landing__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding-block: var(--space-20);
+}
+
+.landing__lead {
+    color: var(--muted-foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+}

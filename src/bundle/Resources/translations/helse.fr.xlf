@@ -618,6 +618,46 @@
         <source>heading.attachments</source>
         <target>Pièces jointes</target>
       </trans-unit>
+      <trans-unit id="eyebrow.people" resname="eyebrow.people">
+        <source>eyebrow.people</source>
+        <target>Notre équipe</target>
+      </trans-unit>
+      <trans-unit id="heading.meetTeam" resname="heading.meetTeam">
+        <source>heading.meetTeam</source>
+        <target>Rencontrez notre équipe</target>
+      </trans-unit>
+      <trans-unit id="empty.blogPosts" resname="empty.blogPosts">
+        <source>empty.blogPosts</source>
+        <target>Aucun article n’a encore été publié. Le premier arrive bientôt.</target>
+      </trans-unit>
+      <trans-unit id="empty.leadership" resname="empty.leadership">
+        <source>empty.leadership</source>
+        <target>Aucun membre de l’équipe n’est publié ici pour le moment.</target>
+      </trans-unit>
+      <trans-unit id="empty.careers" resname="empty.careers">
+        <source>empty.careers</source>
+        <target>Il n’y a aucun poste ouvert pour le moment. Revenez bientôt.</target>
+      </trans-unit>
+      <trans-unit id="empty.stores" resname="empty.stores">
+        <source>empty.stores</source>
+        <target>Aucune boutique n’a encore été publiée.</target>
+      </trans-unit>
+      <trans-unit id="landing.explore" resname="landing.explore">
+        <source>landing.explore</source>
+        <target>Découvrir</target>
+      </trans-unit>
+      <trans-unit id="landing.emptyLead" resname="landing.emptyLead">
+        <source>landing.emptyLead</source>
+        <target>Rien n’a encore été publié dans cette section.</target>
+      </trans-unit>
+      <trans-unit id="count.items" resname="count.items">
+        <source>count.items</source>
+        <target>%count% élément|%count% éléments</target>
+      </trans-unit>
+      <trans-unit id="count.postsNewest" resname="count.postsNewest">
+        <source>count.postsNewest</source>
+        <target>%count% article, du plus récent|%count% articles, du plus récent</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,0 +1,17 @@
+{# Full view of the Stores folder. Matched by remote id `content__stores` + content type folder (stores_folder), controller
+   ibexa_query::locationQueryAction, which assigns the store children (Subtree, depth 1) to `stores`. The headless
+   app renders this folder with the generic FolderView (its StoresView is not registered), so this is the standard
+   listing.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set items = [] %}
+    {% for hit in stores|default(null) ? stores.searchHits : [] %}
+        {% set items = items|merge([hit.valueObject]) %}
+    {% endfor %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.explore'|trans, heading: 'heading.inThisSection'|trans, count_key: 'count.items', empty_key: 'empty.stores', featured: null} only %}
+{% endblock %}
