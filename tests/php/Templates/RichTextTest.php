@@ -194,13 +194,38 @@ final class RichTextTest extends TemplateTestCase
 
     public function testCardLeavesOutWhatIsMissingAndNeverLinksAScript(): void
     {
-        $html = $this->tag(self::TAGS . 'card.html.twig', ['button_text' => 'Go', 'button_link' => 'javascript:alert(1)', 'background' => 'unknown']);
+        $html = $this->tag(self::TAGS . 'card.html.twig', ['name' => 'Heart', 'button_text' => 'Go', 'button_link' => 'javascript:alert(1)', 'background' => 'unknown']);
 
         self::assertStringContainsString('rt-card--muted', $html);
-        self::assertStringNotContainsString('rt-card__title', $html);
         self::assertStringNotContainsString('rt-card__body', $html);
         self::assertStringNotContainsString('<a', $html);
         self::assertStringNotContainsStringIgnoringCase('javascript', $html);
+    }
+
+    /**
+     * Review Focus 1: a tag with nothing to show prints no empty wrapper.
+     *
+     * @return iterable<string, array{string, array<string, string>, ?string}>
+     */
+    public static function emptyTags(): iterable
+    {
+        yield 'card without title, text or usable button' => [self::TAGS . 'card.html.twig', ['button_text' => 'Go', 'button_link' => 'javascript:alert(1)', 'background' => 'blue'], null];
+        yield 'card with a link but no label' => [self::TAGS . 'card.html.twig', ['button_link' => '/heart'], null];
+        yield 'factbox without title or text' => [self::PROTOTYPE_TAGS . 'factbox.html.twig', ['title' => ' '], null];
+        yield 'call to action without text' => [self::PROTOTYPE_TAGS . 'call_to_action.html.twig', ['style' => 'primary'], '<p> </p>'];
+        yield 'call to action without content' => [self::PROTOTYPE_TAGS . 'call_to_action.html.twig', [], null];
+        yield 'row without content' => [self::TAGS . 'row.html.twig', ['id' => 'team'], null];
+        yield 'row with blank content' => [self::TAGS . 'row.html.twig', [], "  \n "];
+    }
+
+    /**
+     * @param array<string, string> $params
+     *
+     * @dataProvider emptyTags
+     */
+    public function testATagWithNothingToShowRendersNothing(string $template, array $params, ?string $content): void
+    {
+        self::assertSame('', trim($this->tag($template, $params, $content)));
     }
 
     public function testFactboxIsAnAsideWithItsTitle(): void

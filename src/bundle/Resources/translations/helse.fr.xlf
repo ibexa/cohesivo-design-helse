@@ -570,6 +570,22 @@
         <source>richtext.embedUnavailable</source>
         <target>Ce contenu n'est pas disponible.</target>
       </trans-unit>
+      <trans-unit id="file.unit.b" resname="file.unit.b">
+        <source>file.unit.b</source>
+        <target>o</target>
+      </trans-unit>
+      <trans-unit id="file.unit.kb" resname="file.unit.kb">
+        <source>file.unit.kb</source>
+        <target>Ko</target>
+      </trans-unit>
+      <trans-unit id="file.unit.mb" resname="file.unit.mb">
+        <source>file.unit.mb</source>
+        <target>Mo</target>
+      </trans-unit>
+      <trans-unit id="file.unit.gb" resname="file.unit.gb">
+        <source>file.unit.gb</source>
+        <target>Go</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

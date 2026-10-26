@@ -9,6 +9,7 @@
    its part out, so a bare item (name only) renders a title-only card and never an empty wrapper or an exception. #}
 {% trans_default_domain 'helse' %}
 {% import _self as read %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {# The trimmed text of a string/text field, or '' when the field is missing or empty. Output is raw on purpose: the
    caller casts it to a plain string (`~ ''`) and the card escapes it once. #}
@@ -156,15 +157,7 @@
     {% if has_file %}
         {% set file = ibexa_field_value(item, 'file') %}
         {% set href = prototype_get_binary_download_url_by_content(item, 'file') ?: href %}
-        {% set bytes = file.fileSize|default(null) %}
-        {% if bytes is not null and bytes >= 0 %}
-            {% set unit = bytes < 1024 ? 'B' : (bytes < 1048576 ? 'KB' : (bytes < 1073741824 ? 'MB' : 'GB')) %}
-            {% set scaled = bytes < 1024 ? bytes : (bytes < 1048576 ? bytes / 1024 : (bytes < 1073741824 ? bytes / 1048576 : bytes / 1073741824)) %}
-            {% set size_label = scaled|format_number({max_fraction_digit: scaled < 10 and unit != 'B' ? 1 : 0}) ~ ' ' ~ unit %}
-        {% else %}
-            {% set size_label = '' %}
-        {% endif %}
-        {% set meta = [file.fileName|default('')|trim, size_label] %}
+        {% set meta = [file.fileName|default('')|trim, helpers.file_size(file.fileSize|default(null)) ~ ''] %}
     {% else %}
         {% set snippet = 'card.pdfNoFile'|trans|e %}
     {% endif %}

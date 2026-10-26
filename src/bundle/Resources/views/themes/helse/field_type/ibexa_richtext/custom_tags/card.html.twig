@@ -3,8 +3,9 @@
    The nine prototype background choices collapse onto four surface tokens, so a recoloured site keeps them in its
    palette; an unknown choice is the muted surface. `icon` names a Font Awesome glyph from the prototype design, which
    Helse does not load, so it is not shown.
-   `button_link` is typed by the editor: only web, mail, phone and scheme-less (relative) links become a link, so a
-   `javascript:` or `data:` URL never reaches an href. #}
+   `button_link` is typed by the editor and goes through components/_macros safe_href(). A card with no title, no
+   text and no usable button prints nothing. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set tones = {
     gray: 'muted', sand: 'muted',
     rose_light: 'highlight', rose: 'highlight', purple_light: 'highlight', purple: 'highlight',
@@ -14,12 +15,14 @@
 {% set tone = tones[params.background|default('gray')] ?? 'muted' %}
 {% set title = params.name|default('')|trim %}
 {% set label = params.button_text|default('')|trim %}
-{% set link = params.button_link|default('')|trim %}
-{% set link = link matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link : null %}
-<div class="rt-card rt-card--{{ tone }}">
-    {% if title %}<h3 class="rt-card__title">{{ title }}</h3>{% endif %}
-    {% if content %}<div class="rt-card__body">{{ content|raw }}</div>{% endif %}
-    {% if link and label %}
-        <a class="rt-card__cta" href="{{ link }}">{{ label }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'rt-card__arrow'} only %}</a>
-    {% endif %}
-</div>
+{% set link = helpers.safe_href(params.button_link|default('')) ~ '' %}
+{% set has_cta = link != '' and label != '' %}
+{% if title or content or has_cta %}
+    <div class="rt-card rt-card--{{ tone }}">
+        {% if title %}<h3 class="rt-card__title">{{ title }}</h3>{% endif %}
+        {% if content %}<div class="rt-card__body">{{ content|raw }}</div>{% endif %}
+        {% if has_cta %}
+            <a class="rt-card__cta" href="{{ link }}">{{ label }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'rt-card__arrow'} only %}</a>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,50 @@
+{# Small helpers shared by the content views. Import with
+   `{% import '@ibexadesign/components/_macros.html.twig' as helpers %}`.
+   safe_href() and file_size() print raw text on purpose, like the readers in components/content_card: the caller
+   casts the result to a plain string (`~ ''`), and Twig then escapes it once where it is printed. link_attrs()
+   prints finished, escaped attribute markup and is printed as is. #}
+{% trans_default_domain 'helse' %}
+
+{# The trimmed URL when it is safe in an href, else ''. Editor-typed URLs (embed links, custom tag attributes) are
+   allow-listed rather than deny-listed: http(s), mail, phone, site-relative (`/`, `#`, `?`) or a value without any
+   colon (a relative path). So `javascript:`, `data:` and a `java<tab>script:` that a browser would still run never
+   reach an href. web_only: only an absolute http(s) URL with a host (third-party embeds). #}
+{% macro safe_href(url, web_only = false) -%}
+    {%- set candidate = (url ~ '')|trim -%}
+    {%- set pattern = web_only ? '{^https?://[^/\\s]+}i' : '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' -%}
+    {%- if candidate != '' and candidate matches pattern -%}{{ candidate|raw }}{%- endif -%}
+{%- endmacro %}
+
+{# ` target="…" rel="…" title="…"` from Ibexa's embed `linkParameters` (the editor link around an embed), each only
+   when set; a new tab gets rel="noopener noreferrer". '' for null. #}
+{% macro link_attrs(link) -%}
+    {#- Built in expressions, escaped here, because markup fragments outside a tag read as text to helse:lint:raw-text. -#}
+    {%- set attrs = '' -%}
+    {%- if link.target|default(null) -%}
+        {%- set attrs = attrs ~ ' target="' ~ link.target|e ~ '"' ~ (link.target == '_blank' ? ' rel="noopener noreferrer"' : '') -%}
+    {%- endif -%}
+    {%- if link.title|default(null) -%}
+        {%- set attrs = attrs ~ ' title="' ~ link.title|e ~ '"' -%}
+    {%- endif -%}
+    {{- attrs|raw -}}
+{%- endmacro %}
+
+{# A file size as headless formatBytes() shows it: "512 B", "1.5 KB", "2.3 MB", "12 GB" (one decimal below 10),
+   with the number in the request locale and a translated unit ("Mo" in French). '' for null or a negative size. #}
+{% macro file_size(bytes) -%}
+    {%- if bytes is not null and bytes >= 0 -%}
+        {%- if bytes < 1024 -%}
+            {{- bytes|format_number|raw }} {{ 'file.unit.b'|trans({}, 'helse')|raw -}}
+        {%- else -%}
+            {%- set scaled = bytes < 1048576 ? bytes / 1024 : (bytes < 1073741824 ? bytes / 1048576 : bytes / 1073741824) -%}
+            {%- set number = scaled|format_number({fraction_digit: scaled < 10 ? 1 : 0}) -%}
+            {%- if bytes < 1048576 -%}
+                {{- number|raw }} {{ 'file.unit.kb'|trans({}, 'helse')|raw -}}
+            {%- elseif bytes < 1073741824 -%}
+                {{- number|raw }} {{ 'file.unit.mb'|trans({}, 'helse')|raw -}}
+            {%- else -%}
+                {{- number|raw }} {{ 'file.unit.gb'|trans({}, 'helse')|raw -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}

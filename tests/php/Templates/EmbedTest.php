@@ -145,7 +145,7 @@ final class EmbedTest extends TemplateTestCase
         self::assertStringContainsString('src="/img/thumbnail/helse_thumb"', $html);
         self::assertMatchesRegularExpression('#embed-file__eyebrow">.*eyebrow\.pdf\s*</span>#s', $html);
         self::assertStringContainsString('<span class="embed-file__title">Toner sheet</span>', $html);
-        self::assertStringContainsString('<span class="embed-file__meta">toner.pdf · 2.3 MB</span>', $html);
+        self::assertStringContainsString('<span class="embed-file__meta">toner.pdf · 2.3 file.unit.mb</span>', $html);
         self::assertStringContainsString('embed-file__pill', $html);
     }
 

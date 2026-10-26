@@ -3,6 +3,7 @@
    readers. Columns are the series that have a label (label_series_1..5), rows the matrix rows with their
    x-axis label as the row header. Nothing when there is no labelled series or no row. An editor link
    (linkParameters) links the caption. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set series = [] %}
 {% for number in 1..5 %}
     {% set identifier = 'label_series_' ~ number %}
@@ -14,8 +15,7 @@
 {% if series is not empty and rows|length > 0 %}
     {% set title = ibexa_has_field(content, 'title') and not ibexa_field_is_empty(content, 'title') ? (ibexa_field_value(content, 'title') ~ '')|trim : '' %}
     {% set title = title ?: ibexa_content_name(content) %}
-    {% set link_href = linkParameters.href|default('')|trim %}
-    {% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+    {% set link_href = helpers.safe_href(linkParameters.href|default('')) ~ '' %}
     <figure class="embed-chart not-prose">
         <div class="embed-chart__scroll">
             <table class="embed-chart__table">

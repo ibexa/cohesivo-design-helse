@@ -2,14 +2,12 @@
    components/richtext/embeds/ContentEmbedInline.tsx. An editor link (linkParameters) wins over the item's own
    address; with neither (an item without a location) it is plain text. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set label = ibexa_content_name(content)|trim ?: 'richtext.viewItem'|trans %}
-{% set link_href = linkParameters.href|default('')|trim %}
-{% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+{% set link_href = helpers.safe_href(linkParameters.href|default('')) ~ '' %}
 {% set href = link_href ?: (location|default(null) ? ibexa_path(location) : (content.contentInfo.mainLocationId|default(null) ? ibexa_path(content) : null)) %}
 {% if href -%}
-    <a class="embed-inline" href="{{ href }}"
-        {%- if link_href and linkParameters.target|default(null) %} target="{{ linkParameters.target }}"{% if linkParameters.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% endif %}
-        {%- if link_href and linkParameters.title|default(null) %} title="{{ linkParameters.title }}"{% endif %}>{{ label }}</a>
+    <a class="embed-inline" href="{{ href }}"{{ link_href ? helpers.link_attrs(linkParameters) }}>{{ label }}</a>
 {%- else -%}
     <span class="embed-inline">{{ label }}</span>
 {%- endif %}

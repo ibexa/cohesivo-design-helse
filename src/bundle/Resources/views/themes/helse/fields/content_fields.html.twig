@@ -302,18 +302,10 @@
    route, so it honours the version and language of the field. #}
 {% block helse_field_file %}
     {%- if not ibexa_field_is_empty(content, field) and field.value.fileName|default('') is not empty -%}
+        {%- import '@ibexadesign/components/_macros.html.twig' as helpers -%}
         {%- set bytes = field.value.fileSize|default(0) -%}
-        {%- if bytes >= 1048576 -%}
-            {%- set amount = bytes / 1048576 -%}
-            {%- set size = (amount|format_number({fraction_digit: amount < 10 ? 1 : 0})) ~ ' MB' -%}
-        {%- elseif bytes >= 1024 -%}
-            {%- set amount = bytes / 1024 -%}
-            {%- set size = (amount|format_number({fraction_digit: amount < 10 ? 1 : 0})) ~ ' KB' -%}
-        {%- elseif bytes > 0 -%}
-            {%- set size = (bytes|format_number) ~ ' B' -%}
-        {%- else -%}
-            {%- set size = '' -%}
-        {%- endif -%}
+        {#- 0 is what an unknown size is stored as, so it is left out rather than shown as "0 B". -#}
+        {%- set size = bytes > 0 ? helpers.file_size(bytes) ~ '' : '' -%}
         {%- set meta = [field.value.mimeType|default(''), size]|filter(part => part is not empty)|join(' · ') -%}
         {%- set route = ibexa_route('ibexa.content.download', {
             content: content,

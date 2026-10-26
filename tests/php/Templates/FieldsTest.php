@@ -415,7 +415,7 @@ final class FieldsTest extends TemplateTestCase
         self::assertStringContainsString('href="ibexa.content.download?fieldIdentifier=f&version=3"', $html);
         self::assertStringContainsString('class="field-file"', $html);
         self::assertStringContainsString('leaflet.pdf', $html);
-        self::assertStringContainsString('application/pdf · 2.5 MB', $html);
+        self::assertStringContainsString('application/pdf · 2.5 file.unit.mb', $html);
         self::assertStringContainsString('field.download', $html);
         self::assertStringContainsString('<svg', $html);
     }
@@ -433,9 +433,9 @@ final class FieldsTest extends TemplateTestCase
      */
     public static function fileSizes(): iterable
     {
-        yield 'bytes' => [512, 'video/mp4 · 512 B'];
-        yield 'kilobytes' => [1536, 'video/mp4 · 1.5 KB'];
-        yield 'megabytes' => [5242880, 'video/mp4 · 5.0 MB'];
+        yield 'bytes' => [512, 'video/mp4 · 512 file.unit.b'];
+        yield 'kilobytes' => [1536, 'video/mp4 · 1.5 file.unit.kb'];
+        yield 'megabytes' => [5242880, 'video/mp4 · 5.0 file.unit.mb'];
     }
 
     public function testBooleanIsAYesNoTag(): void

@@ -3,34 +3,23 @@
    The whole row is one download link and the pill is decoration. Without a file the row links to the item and
    says the file is missing; an editor link (linkParameters) replaces the download. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set name = ibexa_content_name(content) %}
 {% set title = ibexa_has_field(content, 'title') and not ibexa_field_is_empty(content, 'title') ? (ibexa_field_value(content, 'title') ~ '')|trim : '' %}
 {% set title = title ?: name %}
 {% set file = ibexa_has_field(content, 'file') and not ibexa_field_is_empty(content, 'file') ? ibexa_field_value(content, 'file') : null %}
 {% set download = file and file.fileName|default('') != '' ? prototype_get_binary_download_url_by_content(content, 'file') : '' %}
-{% set link_href = linkParameters.href|default('')|trim %}
-{% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+{% set link_href = helpers.safe_href(linkParameters.href|default('')) ~ '' %}
 {% set item_href = location|default(null) ? ibexa_path(location) : (content.contentInfo.mainLocationId|default(null) ? ibexa_path(content) : null) %}
 {% set is_download = not link_href and download != '' %}
 {% set href = link_href ?: (is_download ? download : item_href) %}
-{% if file %}
-    {% set bytes = file.fileSize|default(null) %}
-    {% if bytes is not null and bytes >= 0 %}
-        {% set unit = bytes < 1024 ? 'B' : (bytes < 1048576 ? 'KB' : (bytes < 1073741824 ? 'MB' : 'GB')) %}
-        {% set scaled = bytes < 1024 ? bytes : (bytes < 1048576 ? bytes / 1024 : (bytes < 1073741824 ? bytes / 1048576 : bytes / 1073741824)) %}
-        {% set size_label = scaled|format_number({max_fraction_digit: scaled < 10 and unit != 'B' ? 1 : 0}) ~ ' ' ~ unit %}
-    {% else %}
-        {% set size_label = '' %}
-    {% endif %}
-    {% set meta = [file.fileName|default('')|trim, size_label]|filter(part => part != '')|join(' · ') %}
-{% else %}
-    {% set meta = '' %}
-{% endif %}
+{# Joined with " · " like every meta line (card shell, file field): a language-neutral middle dot, not text. #}
+{% set meta = file ? [file.fileName|default('')|trim, helpers.file_size(file.fileSize|default(null)) ~ '']|filter(part => part != '')|join(' · ') : '' %}
 {% set element = href ? 'a' : 'div' %}
 <{{ element }} class="embed-file not-prose"
     {%- if href %} href="{{ href }}"{% endif %}
     {%- if is_download %} download{% endif %}
-    {%- if link_href and linkParameters.target|default(null) %} target="{{ linkParameters.target }}"{% if linkParameters.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% endif %}
+    {{- link_href ? helpers.link_attrs(linkParameters) }}
     {%- if href %} aria-label="{{ is_download ? 'field.download'|trans ~ ': ' ~ title : title }}"{% endif %}>
     <span class="embed-file__thumb">
         {%- include '@ibexadesign/components/image.html.twig' with {content: content, field: ibexa_has_field(content, 'thumbnail') ? 'thumbnail' : null, alias: 'helse_thumb', class: 'embed-file__image', fallback_icon: 'pdf'} only -%}

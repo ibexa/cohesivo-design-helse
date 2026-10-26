@@ -1,15 +1,17 @@
 {# Custom tag `call_to_action` {style: primary | secondary} (prototype): the editor writes a link inside the tag and
    it is shown as a Helse button. The paragraph around it is dropped so the button is not set in body text, and the
    link keeps its href, target and title. Without a link the text is styled the same, as a non-interactive span.
-   An unknown style is primary. #}
+   An unknown style is primary; an empty tag prints nothing. #}
 {% set style = params.style|default('primary') %}
 {% set variant = style in ['primary', 'secondary'] ? style : 'primary' %}
 {% set classes = 'btn btn--' ~ variant ~ ' btn--md' %}
 {% set inner = content|default('')|striptags('<a><strong><em><b><i><span>')|trim %}
-<div class="rt-cta">
-    {%- if '<a ' in inner -%}
-        {{ inner|replace({'<a ': '<a class="' ~ classes ~ '" '})|raw }}
-    {%- elseif inner != '' -%}
-        <span class="{{ classes }}">{{ inner|raw }}</span>
-    {%- endif -%}
-</div>
+{% if inner != '' %}
+    <div class="rt-cta">
+        {%- if '<a ' in inner -%}
+            {{ inner|replace({'<a ': '<a class="' ~ classes ~ '" '})|raw }}
+        {%- else -%}
+            <span class="{{ classes }}">{{ inner|raw }}</span>
+        {%- endif -%}
+    </div>
+{% endif %}

@@ -5,18 +5,16 @@
    linkParameters (an editor link) makes the image a link. The image is always the helse_hero variation: the
    size only caps the width, so one variation serves every choice. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set named = ibexa_has_field(content, 'image') and not ibexa_field_is_empty(content, 'image') ? 'image' : null %}
 {% set identifier = named ?: prototype_content_field_identifier_first_filled_image_or_asset(content) %}
 {% set image = identifier ? helse_image_value(content, identifier, 'helse_hero') : null %}
 {% if image and image.uri|default(null) %}
     {% set size = objectParameters.size|default(null) %}
-    {% set link_href = linkParameters.href|default('')|trim %}
-    {% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+    {% set link_href = helpers.safe_href(linkParameters.href|default('')) ~ '' %}
     {% set name = ibexa_content_name(content) %}
     <figure class="embed-image{{ size in ['small', 'medium', 'large'] ? ' embed-image--' ~ size }}">
-        {%- if link_href %}<a class="embed__link" href="{{ link_href }}"
-            {%- if linkParameters.target|default(null) %} target="{{ linkParameters.target }}"{% if linkParameters.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% endif %}
-            {%- if linkParameters.title|default(null) %} title="{{ linkParameters.title }}"{% endif %}>{% endif %}
+        {%- if link_href %}<a class="embed__link" href="{{ link_href }}"{{ helpers.link_attrs(linkParameters) }}>{% endif %}
         <img class="embed-image__img" src="{{ image.uri }}"
             {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') ?: (name ?: 'richtext.imageAlt'|trans) }}" loading="lazy" decoding="async">
         {%- if link_href %}</a>{% endif -%}

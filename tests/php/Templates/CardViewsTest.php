@@ -65,7 +65,7 @@ final class CardViewsTest extends TemplateTestCase
             'pdf' => [FakeContent::create('pdf', [
                 'title' => ['value' => 'Toner sheet'], 'thumbnail' => self::image(),
                 'file' => ['type' => 'ibexa_binaryfile', 'value' => (object)['fileName' => 'toner.pdf', 'fileSize' => 2411724]],
-            ], $locationId), 'pdf', 'eyebrow.pdf', 'ink', ['toner.pdf', '2.3 MB']],
+            ], $locationId), 'pdf', 'eyebrow.pdf', 'ink', ['toner.pdf', '2.3 file.unit.mb']],
         ];
     }
 

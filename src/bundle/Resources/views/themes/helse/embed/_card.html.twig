@@ -2,15 +2,13 @@
    (`not-prose`), as headless components/richtext/embeds/ContentEmbed.tsx.
    Params: content, location (null for a content embed), kind (components/content_card), linkParameters (Ibexa's
    embed `link`, or null). An editor link wraps the whole card, and the card then has no link of its own (links
-   cannot nest). Only web, mail, phone and scheme-less links are used; anything else leaves the card's own link. #}
-{% set link_href = linkParameters.href|default('')|trim %}
-{% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+   cannot nest). An unsafe link (components/_macros safe_href) is dropped and the card keeps its own link. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set link_href = helpers.safe_href(linkParameters.href|default('')) ~ '' %}
 <div class="embed not-prose">
     {%- if link_href -%}
-        <a class="embed__link" href="{{ link_href }}"
-            {%- if linkParameters.target|default(null) %} target="{{ linkParameters.target }}"{% if linkParameters.target == '_blank' %} rel="noopener noreferrer"{% endif %}{% endif %}
-            {%- if linkParameters.title|default(null) %} title="{{ linkParameters.title }}"{% endif %}>
+        <a class="embed__link" href="{{ link_href }}"{{ helpers.link_attrs(linkParameters) }}>
     {%- endif -%}
-    {% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location, kind: kind, variant: 'wide', unlinked: link_href is not null} only %}
+    {% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location, kind: kind, variant: 'wide', unlinked: link_href != ''} only %}
     {%- if link_href %}</a>{% endif -%}
 </div>

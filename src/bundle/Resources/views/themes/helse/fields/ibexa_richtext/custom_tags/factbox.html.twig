@@ -1,7 +1,9 @@
 {# Custom tag `factbox` {title} (prototype): a boxed aside with an accent rule beside the body text. Headless has no
-   factbox; it follows the `rt-card` surface with the blockquote's left rule. #}
+   factbox; it follows the `rt-card` surface with the blockquote's left rule. Nothing without a title or text. #}
 {% set title = params.title|default('')|trim %}
-<aside class="rt-factbox">
-    {%- if title %}<p class="rt-factbox__title">{{ title }}</p>{% endif -%}
-    {%- if content %}<div class="rt-factbox__body">{{ content|raw }}</div>{% endif -%}
-</aside>
+{% if title or content %}
+    <aside class="rt-factbox">
+        {%- if title %}<p class="rt-factbox__title">{{ title }}</p>{% endif -%}
+        {%- if content %}<div class="rt-factbox__body">{{ content|raw }}</div>{% endif -%}
+    </aside>
+{% endif %}

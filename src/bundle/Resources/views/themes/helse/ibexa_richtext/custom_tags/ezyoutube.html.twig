@@ -4,8 +4,9 @@
    plain link; anything that is not an http(s) URL renders nothing, so an editor-typed `javascript:` never reaches
    an href or a src. #}
 {% trans_default_domain 'helse' %}
-{% set video_url = params.video_url|default('')|trim %}
-{% if video_url matches '{^https?://}i' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set video_url = helpers.safe_href(params.video_url|default(''), true) ~ '' %}
+{% if video_url != '' %}
     {% set without_fragment = video_url|split('#')|first %}
     {% set path = without_fragment|split('?')|first %}
     {% set query = '?' in without_fragment ? without_fragment|split('?', 2)|last : '' %}
