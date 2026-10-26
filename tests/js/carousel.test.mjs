@@ -204,3 +204,40 @@ test('two carousels on one page keep separate state', (t) => {
     assert.equal(index(first), 1);
     assert.equal(index(second), 0);
 });
+
+// jsdom does no layout: slides 300 wide with a 100 gap start at 0, 400, 800 (the track's own offset is 20).
+const lay = (win) => {
+    const track = win.document.querySelector('[data-carousel-track]');
+
+    Object.defineProperty(track, 'offsetLeft', { value: 20, configurable: true });
+    track.scrollLeft = 0;
+    win.document.querySelectorAll('[data-carousel-slide]').forEach((slide, i) => {
+        Object.defineProperty(slide, 'offsetLeft', { value: 20 + i * 400, configurable: true });
+        Object.defineProperty(slide, 'offsetWidth', { value: 300, configurable: true });
+    });
+
+    return track;
+};
+
+test('scrolling picks the slide whose real offset (gap included) is nearest', () => {
+    const { win, active } = setup();
+    const track = lay(win);
+
+    track.scrollLeft = 800;
+    track.dispatchEvent(new win.Event('scroll'));
+    assert.equal(active(), 2);
+
+    track.scrollLeft = 430;
+    track.dispatchEvent(new win.Event('scroll'));
+    assert.equal(active(), 1);
+});
+
+test('next and the dots scroll to the slide offset relative to the track', () => {
+    const { win, q, dots } = setup();
+    const track = lay(win);
+
+    q('[data-carousel-next]').click();
+    assert.equal(track.scrollLeft, 400);
+    dots[2].click();
+    assert.equal(track.scrollLeft, 800);
+});

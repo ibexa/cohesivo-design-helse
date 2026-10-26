@@ -182,4 +182,17 @@ final class MatrixBlocksTest extends TemplateTestCase
         self::assertStringContainsString('block--matrix_image_bottom', $html);
         self::assertStringNotContainsString('matrix__', $html);
     }
+
+    public function testRelativeCtaStaysInTheTabAndAbsoluteOpensANewOneInBothMatrixViews(): void
+    {
+        foreach ([[self::MATRIX, ['document_row1' => '<p>One</p>']], [self::SIDE_BY_SIDE, ['document_left' => '<p>Hi</p>']]] as [$template, $context]) {
+            $relative = $this->render($template, ['block_id' => 1, 'link' => '/en/more'] + $context, self::functions());
+            $absolute = $this->render($template, ['block_id' => 1, 'link' => 'HTTPS://example.com/x'] + $context, self::functions());
+            $host = $this->render($template, ['block_id' => 1, 'link' => 'httpd/page'] + $context, self::functions());
+
+            self::assertStringNotContainsString('target="_blank"', $relative, $template);
+            self::assertStringContainsString('target="_blank"', $absolute, $template);
+            self::assertStringNotContainsString('target="_blank"', $host, $template);
+        }
+    }
 }

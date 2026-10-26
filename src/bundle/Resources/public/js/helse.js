@@ -18,6 +18,11 @@ const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide
 // Later fragments (search overlay results, Page Builder preview refresh) call this with their new root.
 export const initAll = (root = document) => modules.forEach((init) => init(root));
 
+// Page Builder replaces a block's HTML in its preview iframe, then fires this event on the iframe's <body> (page.builder.js,
+// `dispatchIframeBodyEvent`). The page script runs inside that iframe, so the new markup (reveal cards, carousel
+// controls, copy buttons) is bound by re-running the idempotent `initAll`.
+export const watchPreviewRefresh = (doc) => doc.body.addEventListener('ibexa-post-update-blocks-preview', () => initAll(doc));
+
 // Guarded so the module can be imported where there is no document (the unit tests build their own).
 if (typeof document !== 'undefined') {
     // The script loads at the end of <body>, so the DOM may already be parsed by the time it runs.
@@ -26,4 +31,5 @@ if (typeof document !== 'undefined') {
     } else {
         initAll(document);
     }
+    watchPreviewRefresh(document);
 }

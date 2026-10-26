@@ -1,8 +1,8 @@
 {# Page Builder "RSS" (`rss`). Headless has no renderer, so this is a new design from Phase 2 parts: a section heading
    and a list of items (linked title, snippet). `feeds` are the arrays core's RssBlockListener builds from the
    ezcFeed items: `title`, `links` and `description` (feed-supplied HTML, shown as plain text); it passes no date.
-   A feed link is editor/third-party input, so it goes through safe_href and an unsafe one leaves the title
-   unlinked. #}
+   The block's `link` (the feed address) links the heading; it and every item link are editor/third-party
+   input, so they go through safe_href and an unsafe one leaves the title unlinked. #}
 {% extends '@ibexadesign/blocks/_block.html.twig' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% trans_default_domain 'helse' %}
@@ -12,7 +12,7 @@
     {%- set feed_href = helpers.safe_href(link ?? '') ~ '' -%}
     <div class="rss">
         {% if heading_text != '' %}
-            {% include '@ibexadesign/components/section_heading.html.twig' with {heading: heading_text, level: 2} only %}
+            {% include '@ibexadesign/components/section_heading.html.twig' with {heading: heading_text, level: 2, href: feed_href, external: (helpers.is_external(feed_href) ~ '') != ''} only %}
         {% endif %}
         {% if feeds|default([]) is empty %}
             {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'rss.empty'|trans} only %}

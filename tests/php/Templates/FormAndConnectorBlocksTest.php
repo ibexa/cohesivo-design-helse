@@ -265,4 +265,15 @@ final class FormAndConnectorBlocksTest extends TemplateTestCase
         self::assertStringNotContainsString('<script', $html);
         self::assertStringNotContainsString('<style', $html);
     }
+
+    public function testFormRendersAndTagsTheMainLocationThatWasChecked(): void
+    {
+        $rendered = [];
+        $tags = [];
+        $html = $this->render(self::FORM, ['block_id' => 3, 'contentId' => 411, 'locationId' => 999], self::formFunctions($rendered, $tags));
+
+        self::assertStringContainsString('form-block', $html);
+        self::assertSame(412, $rendered[0]['params']['locationId']);
+        self::assertSame([[412]], $tags);
+    }
 }

@@ -145,4 +145,18 @@ final class TextBlocksTest extends TemplateTestCase
         self::assertStringContainsString('block--rss', $html);
         self::assertStringNotContainsString('section-heading', $html);
     }
+
+    public function testRssHeadingLinksToTheFeedOnlyWhenItsAddressIsSafe(): void
+    {
+        $safe = $this->render('@ibexadesign/blocks/rss.html.twig', ['block_id' => 9, 'title' => 'News feed', 'link' => 'https://example.com/feed', 'feeds' => []]);
+        self::assertMatchesRegularExpression('#<h2[^>]*>\s*<a [^>]*href="https://example.com/feed"[^>]*>News feed</a>#', $safe);
+
+        foreach (['javascript:x', "java\tscript:x", '', null] as $link) {
+            $html = $this->render('@ibexadesign/blocks/rss.html.twig', ['block_id' => 9, 'title' => 'News feed', 'link' => $link, 'feeds' => []]);
+
+            self::assertStringContainsString('News feed', $html);
+            self::assertStringNotContainsString('script:', $html);
+            self::assertDoesNotMatchRegularExpression('#<h2[^>]*>\s*<a #', $html, var_export($link, true));
+        }
+    }
 }

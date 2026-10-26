@@ -226,4 +226,19 @@ final class CollectionBlocksTest extends TemplateTestCase
     {
         self::assertSame('', trim($this->render(self::PANEL, ['content' => null, 'location' => null])));
     }
+
+    public function testTargetingLeavesOutAHiddenOrInvisibleLocation(): void
+    {
+        foreach (['hidden', 'invisible'] as $flag) {
+            $location = self::location(21);
+            $location->$flag = true;
+            $calls = [];
+            $html = $this->render(self::TARGETING, ['block_id' => 9, 'location' => $location], self::functions([], $calls));
+
+            self::assertStringContainsString('class="block block--targeting"', $html, $flag);
+            self::assertStringNotContainsString('featured-panel', $html, $flag);
+            self::assertStringNotContainsString('Title 21', $html, $flag);
+            self::assertSame([], $calls, $flag);
+        }
+    }
 }

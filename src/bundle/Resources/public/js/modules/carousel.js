@@ -66,11 +66,13 @@ const bind = (root, win) => {
         }
     });
 
+    // The nearest slide start wins. Dividing by one slide's width would drift by the CSS gap per slide and
+    // pick the wrong dot from about the eleventh slide on a phone.
     track.addEventListener('scroll', () => {
-        const width = slides[0].offsetWidth;
-        const index = width > 0 ? Math.round(track.scrollLeft / width) : current;
+        const offsets = slides.map((slide) => slide.offsetLeft - track.offsetLeft);
+        const index = offsets.reduce((best, offset, i) => (Math.abs(offset - track.scrollLeft) < Math.abs(offsets[best] - track.scrollLeft) ? i : best), 0);
 
-        if (index !== current && index >= 0 && index < slides.length) {
+        if (index !== current) {
             show(index);
         }
     }, { passive: true });

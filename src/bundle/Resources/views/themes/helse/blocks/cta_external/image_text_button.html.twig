@@ -1,11 +1,12 @@
 {# Page Builder "Call to action (external)", view `image_text_button`: the split card with a button to an address the editor typed
    (headless CallToActionExternalBlock). `url` goes through safe_href, so `javascript:` or `java<tab>script:` is not a link:
-   the button stays as inert text. A real address opens in a new tab, since it leaves the site. #}
+   the button stays as inert text. An absolute address opens in a new tab, since it leaves the site; a relative one stays in the tab. #}
 {% extends '@ibexadesign/blocks/_block.html.twig' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% trans_default_domain 'helse' %}
 {% set block_type = 'cta_external' %}
 {% block block_content %}
     {%- set label = (button_text ?? '')|trim != '' ? (button_text ~ '')|trim : 'landing.explore'|trans -%}
-    {% include '@ibexadesign/blocks/cta_external/_split.html.twig' with {image: image ?? null, title: title ?? '', text: text ?? '', show_title: false, href: helpers.safe_href(url ?? '') ~ '', external: true, label: label} only %}
+    {%- set cta_href = helpers.safe_href(url ?? '') ~ '' -%}
+    {% include '@ibexadesign/blocks/cta_external/_split.html.twig' with {image: image ?? null, title: title ?? '', text: text ?? '', show_title: false, href: cta_href, external: (helpers.is_external(cta_href) ~ '') != '', label: label} only %}
 {% endblock %}

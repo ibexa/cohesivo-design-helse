@@ -18,6 +18,13 @@
     {%- if candidate != '' and candidate matches pattern and not (candidate matches '{[\\x00-\\x1F\\x7F]}') -%}{{ candidate|raw }}{%- endif -%}
 {%- endmacro %}
 
+{# 'true' when the URL is an absolute http(s) address, '' otherwise: the one rule for "leaves the site", so every block that
+   opens a new tab or shows the external arrow agrees. A site-relative or relative URL stays in the same tab. Callers
+   read it as `(helpers.is_external(href) ~ '') != ''`, like the other readers here. #}
+{% macro is_external(url) -%}
+    {%- if (url ~ '') matches '{^\\s*https?://}i' -%}{{- 'true' -}}{%- endif -%}
+{%- endmacro %}
+
 {# ` target="…" rel="…" title="…"` from Ibexa's embed `linkParameters` (the editor link around an embed), each only
    when set; a new tab gets rel="noopener noreferrer". '' for null. #}
 {% macro link_attrs(link) -%}

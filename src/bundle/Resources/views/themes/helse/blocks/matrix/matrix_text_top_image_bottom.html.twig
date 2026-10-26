@@ -46,7 +46,7 @@
                 <div class="matrix__free{{ rows ? ' matrix__free--ruled' }}">{{ free|raw }}</div>
             {% endif %}
             {% if href != '' %}
-                <div class="matrix__cta">{{ split.button(href, 'landing.cta'|trans, href starts with 'http') }}</div>
+                <div class="matrix__cta">{{ split.button(href, 'landing.cta'|trans, (helpers.is_external(href) ~ '') != '') }}</div>
             {% endif %}
         </div>
     {% endif %}

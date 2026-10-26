@@ -246,4 +246,25 @@ final class CtaBlocksTest extends TemplateTestCase
         self::assertStringContainsString('download--left', $html);
         self::assertStringContainsString('btn btn--primary btn--md download__button download__button--primary', $html);
     }
+
+    public function testARelativeUrlStaysInTheTabAndHasNoExternalArrow(): void
+    {
+        foreach ([self::EXTERNAL, self::EXTERNAL_NO_TITLE, self::OVERLAY] as $template) {
+            $html = $this->render($template, self::external(['url' => '/en/contact']), self::functions());
+
+            self::assertStringContainsString('href="/en/contact"', $html, $template);
+            self::assertStringNotContainsString('target="_blank"', $html, $template);
+            self::assertStringNotContainsString('cta__button-icon', $html, $template);
+        }
+    }
+
+    public function testAnAbsoluteUrlOpensANewTabWithTheExternalArrow(): void
+    {
+        foreach ([self::EXTERNAL, self::EXTERNAL_NO_TITLE, self::OVERLAY] as $template) {
+            $html = $this->render($template, self::external(['url' => 'HTTPS://example.test/join']), self::functions());
+
+            self::assertStringContainsString('target="_blank" rel="noopener noreferrer"', $html, $template);
+            self::assertStringContainsString('cta__button-icon', $html, $template);
+        }
+    }
 }

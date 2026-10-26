@@ -274,4 +274,14 @@ final class GridBlocksTest extends TemplateTestCase
         self::assertStringContainsString('class="block block--banner"', $html);
         self::assertStringNotContainsString('banner__', $html);
     }
+
+    public function testBannerOpensANewTabOnlyForAnAbsoluteUrl(): void
+    {
+        $relative = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => '/en/offer'], self::bannerFunctions());
+        $upper = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => 'HTTPS://example.test/offer'], self::bannerFunctions());
+
+        self::assertStringContainsString('href="/en/offer"', $relative);
+        self::assertStringNotContainsString('target="_blank"', $relative);
+        self::assertStringContainsString('target="_blank"', $upper);
+    }
 }

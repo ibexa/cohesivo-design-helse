@@ -7,7 +7,7 @@ Date: 2026-10-26 · Branch: `feat/phase-3-page-builder` (from `main` 78ba75b; 11
 - Phase 3 plan: `docs/superpowers/plans/2026-10-26-design-helse-phase-3-page-builder.md`; inventory: `docs/dev/phase-3-inventory.md`; Phase 2 handoff: `docs/superpowers/handoff/2026-10-26-phase-2-handoff.md`
 - Coverage checklist for Phases 4–5: `docs/coverage-matrix.md` (regenerated in Task 11 with `helse:check:templates --siteaccess=en --report=docs/coverage-matrix.md`)
 - Partner docs: `README.md` (status, gates, known limits), `src/bundle/Resources/views/themes/README.md` (new "Page Builder: layouts, blocks and aliases" section), `docs/dev-environment.md` (block showcase, e2e)
-- SDD ledger with rulings R1–R7: `.superpowers/sdd/2026-10-26-design-helse-phase-3-page-builder/progress.md`
+- SDD ledger with rulings R1–R9: `.superpowers/sdd/2026-10-26-design-helse-phase-3-page-builder/progress.md`
 - Strings awaiting native review: `docs/translations-needing-review.md`
 
 ## What Phase 3 delivered
@@ -241,35 +241,38 @@ How the home threshold was reached: with the Product collection block only maske
 - `CollectionBlocksTest` stubs the drop logic; no template-level test wiring the real extension with a throwing LocationService. (T4)
 - `<img>` absence checks in the CTA tests are string-based. (T6)
 - No tests for a hidden `image_row_2` or an unsafe `text_free_row3` in the matrix block. (T9)
-- No tests for carousel scroll sync, `aria-live` switching or focusout outside. (T8)
+- No tests for carousel `aria-live` switching or focusout outside (scroll sync is covered since the final wave). (T8)
 
 ### Layouts and spacing
 - `_landing.scss` repeats the 4/5/7rem padding ladder for `.landing__zone` and `.landing__band`. (T2)
 - `_zone` `container_class` hash lookup (null for hero/column) needs a comment. (T2)
 - The Light page (417) is outside the Helse siteaccess tree and was never HTTP-checked. (T2)
 
-### Cache tags (one pattern, several blocks)
-- Tags are emitted only for references that resolved, so un-hiding a hidden item does not purge the block until its TTL: collection, CTA, quick image / prototype video, carousel. (T4, T6, T7, T8)
-- Content list tags its items' content ids, not the parent location, so a new child does not purge it. (T5)
+### Cache tags
+Verified against v6d vendor (`fieldtype-page` `TagBlockResponseSubscriber::addTags`, `CollectRelationsSubscriber` and the `relation.yaml` extractors; `http-cache` `AbstractSubscriber::getContentTags` and the Hide/Reveal subscribers): core already tags every block response with `r<contentId>` for each `embed`, `embedvideo` and `locationlist` attribute (and rich text links), whether or not the item resolved when rendering, and http-cache purges `r<id>` when that content is hidden, revealed or changed. So un-hiding a referenced item does purge the block; the earlier "tags only for resolved references" worry does not apply. The template-level tag calls (`ibexa_http_cache_tag_relation_*`) are a harmless duplicate of that.
+
+What core does not cover, and Helse shares with the stock blocks, are the query-driven cases, where the block shows items it did not reference by id:
+- a new child published under a location a content list reads (the list tags its items, not the parent location);
+- new items matching a tag in a tagged list or gallery;
+- hiding or un-hiding an ancestor of a referenced location.
+
+Those wait for the TTL (or a manual purge), exactly as they do with the core block templates.
 - Prototype video resolves and tags the poster thumbnail even for YouTube sources. (T7)
 
 ### Blocks
-- RSS: `feed_href` is computed and unused (the block's `link` is never rendered; the `javascript:` link test passes trivially). (T3)
 - Code block: the copy label swap is not announced (`aria-live`); the focusable scroll container has no accessible name; `id="code-<block_id>"` could collide if a block rendered twice; literal monospace stack (no `--font-mono` token). (T3)
-- Targeting: renders `location` without a hidden/invisible guard (Review Focus 1). (T4)
 - `content_card` `kind` content-type list duplicates the `card/*` mapping (drift risk); see also "Block cards vs ResolvedContentCard" above. (T4)
 - `hero_collection` always loads its lead image eagerly. (T4)
-- Banner opens absolute URLs in a new tab (unrequested). (T5)
 - Teaser full width: the eyebrow is the raw content type name, not `content_card`'s translated `eyebrow.*` keys. (T5)
 - Visibility check duplicated in `contentFromId`/`locationsFromIds` (extract `isVisible`). (T5)
 - `.teaser-row:hover` uses raw `--brand-300` (no dark remap). (T5)
 - CTA label fallback expression repeated across five views (small macro). (T6)
 - Gallery: the `is_int` guard silently falls back to masonry for non-int dimensions. (T7)
 - Video block hard-codes the `['Video', 'video']` field names — verified correct on v6d in Task 11, still not configurable. (T7)
-- Carousel: scroll sync divides by slide width ignoring the gap, so the active dot is wrong from ~11 slides on phones (a real bug, fix candidate); the focus flag sticks after a mouse click and a touch `mouseenter` may pause forever; reduced motion is read once and the timer runs off-screen; the focusable track has no role/name. (T8)
-- Matrix passes an unused `matrix__prose` modifier; the new-tab check `href starts with 'http'` (also in the CTA blocks) should match `http://`/`https://`; `_matrix.scss` header names the block, not the template file. (T9)
+- Carousel: the focus flag sticks after a mouse click and a touch `mouseenter` may pause forever; reduced motion is read once and the timer runs off-screen; the focusable track has no role/name. (T8)
+- Matrix passes an unused `matrix__prose` modifier; `_matrix.scss` header names the block, not the template file. (T9)
 - SeenThis emits the player `<script>` once per block (duplicate loads; stock does the same). (T10)
 - `user/profile` reads `ibexa_current_user()` without a null guard. (T10)
 
 ## How Phase 3 was run (reuse for Phase 4)
-Same as Phase 2: superpowers:writing-plans → superpowers:subagent-driven-development with the SDD ledger (`.superpowers/sdd/<plan>/progress.md`), a pre-flight scan of task pairs, one implementer per task (sonnet for template tasks, opus for the integration task), a task review after each, fix rounds, controller rulings with a "cost if wrong" (R1–R7 this phase), deferred minors collected per task (above). Briefs carried the global constraints of Phases 1–3, Ruling R1 (no raw UI text, keys in all 10 catalogues), the v6d rules, `git -C <repo>`, Playwright `channel: 'chrome'`, headless as the visual truth.
+Same as Phase 2: superpowers:writing-plans → superpowers:subagent-driven-development with the SDD ledger (`.superpowers/sdd/<plan>/progress.md`), a pre-flight scan of task pairs, one implementer per task (sonnet for template tasks, opus for the integration task), a task review after each, fix rounds, controller rulings with a "cost if wrong" (R1–R9 this phase), deferred minors collected per task (above). Briefs carried the global constraints of Phases 1–3, Ruling R1 (no raw UI text, keys in all 10 catalogues), the v6d rules, `git -C <repo>`, Playwright `channel: 'chrome'`, headless as the visual truth.

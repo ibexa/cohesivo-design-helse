@@ -14,7 +14,7 @@
         {{ ibexa_http_cache_tag_relation_ids(item.id) }}
         {%- set authored = helpers.safe_href(url ?? '') ~ '' -%}
         {%- set href = authored != '' ? authored : (item.contentInfo.mainLocationId|default(null) ? ibexa_path(item) : '') -%}
-        {%- set external = authored matches '{^https?://}i' -%}
+        {%- set external = (helpers.is_external(authored) ~ '') != '' -%}
         {%- set image_identifier = read.image_field(item, 'image') ~ '' -%}
         {%- set snippet = read.first_snippet(item, 200) ~ '' -%}
         <div class="banner">

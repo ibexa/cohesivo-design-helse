@@ -1,11 +1,18 @@
 {# Heading of a page section, after headless Heading (eyebrow over a serif title) and the listing header row that
    puts an item count to its right. Params: heading, eyebrow, count (already translated strings), level (1-3,
-   default 2; the size follows the level). #}
+   default 2; the size follows the level), href (an already safe URL that makes the title a link; '' or unset for plain
+   text) and external (open it in a new tab). #}
 {% set rank = level|default(2) %}
 <div class="section-heading">
     <div class="section-heading__titles">
         {% if eyebrow|default(null) %}<span class="section-heading__eyebrow">{{ eyebrow }}</span>{% endif %}
-        <h{{ rank }} class="section-heading__title section-heading__title--{{ rank }}">{{ heading }}</h{{ rank }}>
+        <h{{ rank }} class="section-heading__title section-heading__title--{{ rank }}">
+            {%- if (href|default('')) != '' -%}
+                <a class="section-heading__link" href="{{ href }}"{% if external|default(false) %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ heading }}</a>
+            {%- else -%}
+                {{ heading }}
+            {%- endif -%}
+        </h{{ rank }}>
     </div>
     {% if count|default(null) %}<p class="section-heading__count">{{ count }}</p>{% endif %}
 </div>

@@ -38,7 +38,7 @@
                 </div>
             {% endif %}
             {% if href != '' %}
-                <div class="matrix__cta">{{ split.button(href, button_label, href starts with 'http') }}</div>
+                <div class="matrix__cta">{{ split.button(href, button_label, (helpers.is_external(href) ~ '') != '') }}</div>
             {% endif %}
         </div>
     {% endif %}

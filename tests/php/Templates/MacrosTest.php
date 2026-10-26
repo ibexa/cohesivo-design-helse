@@ -110,4 +110,31 @@ final class MacrosTest extends TemplateTestCase
     {
         self::assertSame('[' . $expected . ']', $this->call('helpers.file_size(bytes)', ['bytes' => $bytes]));
     }
+
+    /**
+     * @return iterable<string, array{mixed, bool}>
+     */
+    public static function externals(): iterable
+    {
+        yield 'https' => ['https://example.org/a', true];
+        yield 'http, upper case' => ['HTTP://example.org', true];
+        yield 'leading space' => [' https://example.org', true];
+        yield 'site-relative' => ['/en/promo', false];
+        yield 'relative path' => ['promo/page', false];
+        yield 'anchor' => ['#top', false];
+        yield 'protocol-relative' => ['//example.org', false];
+        yield 'mail' => ['mailto:a@b.test', false];
+        yield 'a path that merely starts with http' => ['/httpd/x', false];
+        yield 'a relative path that starts with http' => ['http-guide/x', false];
+        yield 'empty' => ['', false];
+        yield 'null' => [null, false];
+    }
+
+    /**
+     * @dataProvider externals
+     */
+    public function testIsExternalIsAbsoluteHttpOnly(mixed $url, bool $expected): void
+    {
+        self::assertSame('[' . ($expected ? 'true' : '') . ']', $this->call('helpers.is_external(url)', ['url' => $url]));
+    }
 }
