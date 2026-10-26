@@ -1,6 +1,6 @@
 {# An image field rendered at one image variation, or a muted placeholder glyph when there is nothing to show.
    Params: content, field (identifier or null), alias (default helse_card), class, sizes, loading (default lazy),
-   fallback_icon (default image-placeholder).
+   fallback_icon (default image-placeholder), placeholder_class (extra class on the placeholder glyph).
    An image that cannot be shown never breaks the page:
     - a field the content type does not have is probed with ibexa_has_field() first (reading it would throw);
     - an image asset whose content is trashed, deleted or not readable makes helse_image_value() return null
@@ -18,5 +18,5 @@
     <img{% if class|default(null) %} class="{{ class }}"{% endif %} src="{{ image.uri }}"
         {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') }}" loading="{{ loading|default('lazy') }}" decoding="async">
 {% else %}
-    {% include '@ibexadesign/components/icon.html.twig' with {name: fallback_icon|default('image-placeholder'), class: 'image-placeholder'} only %}
+    {% include '@ibexadesign/components/icon.html.twig' with {name: fallback_icon|default('image-placeholder'), class: 'image-placeholder' ~ (placeholder_class|default(null) ? ' ' ~ placeholder_class : '')} only %}
 {% endif %}

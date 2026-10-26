@@ -133,26 +133,14 @@ final class FallbackLoaderTest extends TestCase
      * prototype-design-base's `recommendation.product` view names `recommendation/product_from_catalog.html.twig`, which no
      * design has; the product card is what it means.
      */
-    public function testRecommendationProductFromCatalogIsTheProductCardOnceItExists(): void
+    public function testRecommendationProductFromCatalogIsTheProductCard(): void
     {
         $name = '@ibexadesign/recommendation/product_from_catalog.html.twig';
-        self::assertSame('@ibexadesign/card/default.html.twig', $this->fallbackLoader()->aliasTarget($name));
+        self::assertSame('@ibexadesign/card/product.html.twig', $this->fallbackLoader()->aliasTarget($name));
 
-        $theme = sys_get_temp_dir() . '/helse-fallback-' . bin2hex(random_bytes(4));
-        mkdir($theme . '/card', 0777, true);
-        file_put_contents($theme . '/card/product.html.twig', 'product card');
-        try {
-            $designLoader = $this->designLoader();
-            $designLoader->prependPath($theme, 'ibexadesign');
-            $loader = $this->fallbackLoader($designLoader);
-
-            self::assertSame('@ibexadesign/card/product.html.twig', $loader->aliasTarget($name));
-            self::assertSame('product card', $loader->getSourceContext($name)->getCode());
-        } finally {
-            unlink($theme . '/card/product.html.twig');
-            rmdir($theme . '/card');
-            rmdir($theme);
-        }
+        $source = $this->fallbackLoader()->getSourceContext($name);
+        self::assertSame(realpath(self::THEME . '/card/product.html.twig'), realpath($source->getPath()));
+        self::assertSame([], $this->logs);
     }
 
     public function testAliasTargetIgnoresTheEnabledFlagAndOtherNames(): void

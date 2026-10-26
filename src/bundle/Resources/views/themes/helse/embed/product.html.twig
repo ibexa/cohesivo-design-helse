@@ -1,0 +1,10 @@
+{# embed view of a product (headless ProductEmbedBlock): a card that is wide from 64rem and default below, kept out of
+   the rich text typography. Not a product: the generic embed. #}
+{% set product = helse_product(content) %}
+{% if product %}
+    <div class="embed not-prose">
+        {% include '@ibexadesign/components/product_card.html.twig' with {summary: helse_product_summary(product), variant: 'embed'} only %}
+    </div>
+{% else %}
+    {% include '@ibexadesign/embed/default.html.twig' with {content: content, location: location|default(null), linkParameters: linkParameters|default(null)} only %}
+{% endif %}

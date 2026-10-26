@@ -1,0 +1,6 @@
+{# A product embedded in rich text (stock: just the name). `product` is the ProductInterface. Helse shows the product
+   card, wide from 64rem (headless ProductEmbedBlock). #}
+{% set summary = helse_product_summary(product) %}
+<div class="embed not-prose">
+    {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'embed'} only %}
+</div>

@@ -1,0 +1,8 @@
+{# card view of a product: the product card. Content that is not a product (or that the visitor may not read) gets the
+   generic card. Also reached by the block-only product views (carousel/product, ...) through the view aliases. #}
+{% set product = helse_product(content) %}
+{% if product %}
+    {% include '@ibexadesign/components/product_card.html.twig' with {summary: helse_product_summary(product), variant: variant|default('default')} only %}
+{% else %}
+    {% include '@ibexadesign/card/default.html.twig' with {content: content, location: location|default(null), variant: variant|default('default')} only %}
+{% endif %}

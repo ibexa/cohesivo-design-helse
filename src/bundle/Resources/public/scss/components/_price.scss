@@ -1,0 +1,24 @@
+// Product price (headless ProductCard meta and ProductView price band): the amount in semibold body text, the
+// undiscounted price struck through and muted beside it. `--page` is the larger product page price.
+
+.price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    color: var(--foreground);
+    font-size: var(--text-body);
+    font-weight: 600;
+
+    &--page {
+        font-family: var(--font-serif);
+        font-size: var(--text-h2);
+        line-height: 1.2;
+    }
+}
+
+.price__original {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 400;
+}

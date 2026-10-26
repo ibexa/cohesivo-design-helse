@@ -1,0 +1,23 @@
+{# line view of a product: a list row with the thumbnail, name, price and stock. Not a product: the generic line. #}
+{% trans_default_domain 'helse' %}
+{% set product = helse_product(content) %}
+{% if product %}
+    {% set summary = helse_product_summary(product) %}
+    {% set link = summary.content ? ibexa_path(summary.content) : null %}
+    <article class="product-row">
+        <div class="product-row__thumb">
+            {% include '@ibexadesign/components/image.html.twig' with {content: summary.image, field: 'image', alias: 'helse_thumb', class: 'product-row__image', placeholder_class: 'product-row__placeholder'} only %}
+        </div>
+        <div class="product-row__body">
+            <h3 class="product-row__name">{% if link %}<a class="product-row__link" href="{{ link }}">{{ summary.name }}</a>{% else %}{{ summary.name }}{% endif %}</h3>
+            {% if summary.price or summary.availability %}
+                <div class="product-row__meta">
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: summary.price, original_price: summary.originalPrice, is_from: summary.isFromPrice, size: 'card'} only %}
+                    {% include '@ibexadesign/components/availability_badge.html.twig' with {state: summary.availability, stock: summary.stock} only %}
+                </div>
+            {% endif %}
+        </div>
+    </article>
+{% else %}
+    {% include '@ibexadesign/line/default.html.twig' with {content: content, location: location|default(null)} only %}
+{% endif %}

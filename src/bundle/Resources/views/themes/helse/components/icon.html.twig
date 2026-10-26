@@ -4,10 +4,10 @@
    other widths (chevron-right 2, arrow-right 2, news 1.6, pdf 1.4, placeholder 1.5, folder 1.5). `label` is a
    translation key. #}
 {% trans_default_domain 'helse' %}
-{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'phone': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22, 'copy': 14} %}
+{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'phone': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22, 'copy': 14, 'cart': 20, 'user': 20, 'plus': 16, 'minus': 16, 'trash': 16, 'check': 16, 'bookmark-filled': 20} %}
 {% set icon = sizes[name] is defined ? name : 'default' %}
 {% set size = sizes[icon] %}
-<svg class="icon{{ class|default('') ? ' ' ~ class : '' }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="{{ icon in ['linkedin', 'instagram', 'facebook', 'x'] ? 'currentColor' : 'none' }}"{% if label|default(null) %} role="img"{% else %} aria-hidden="true"{% endif %} focusable="false">
+<svg class="icon{{ class|default('') ? ' ' ~ class : '' }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="{{ icon in ['linkedin', 'instagram', 'facebook', 'x', 'bookmark-filled'] ? 'currentColor' : 'none' }}"{% if label|default(null) %} role="img"{% else %} aria-hidden="true"{% endif %} focusable="false">
     {%- if label|default(null) %}<title>{{ label|trans }}</title>{% endif %}
     {% if icon == 'search' %}
         <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -65,5 +65,19 @@
         <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.5"/>
     {% elseif icon == 'copy' %}
         <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    {% elseif icon == 'cart' %}
+        <path d="M3 4h2.2l1.9 10.2a1.5 1.5 0 0 0 1.5 1.2h8a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.3" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="19.5" r="1.3" stroke="currentColor" stroke-width="1.8"/>
+    {% elseif icon == 'user' %}
+        <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    {% elseif icon == 'plus' %}
+        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    {% elseif icon == 'minus' %}
+        <path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    {% elseif icon == 'trash' %}
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    {% elseif icon == 'check' %}
+        <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    {% elseif icon == 'bookmark-filled' %}
+        <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     {% endif %}
 </svg>

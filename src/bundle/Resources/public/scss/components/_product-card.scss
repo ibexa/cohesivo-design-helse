@@ -1,0 +1,209 @@
+// Product card, the save toggle, the product list row and the inline rich text embed. The card is the Phase 2 card
+// shell (`.card`, components/_card.scss) with a product meta block; this file adds what the shell does not have.
+// Headless: components/cards/ProductCard.tsx.
+
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// The wrapper is the grid item and the positioning context of the save toggle, which cannot sit inside the card's
+// link.
+.product-card {
+    position: relative;
+    height: 100%;
+
+    &--rail {
+        height: auto;
+    }
+}
+
+.product-card__save {
+    position: absolute;
+    z-index: 2;
+    top: var(--space-3);
+    right: var(--space-3);
+}
+
+// Meta sits at the bottom of an equal-height card.
+.product-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    margin-top: auto;
+    padding-top: var(--space-2);
+}
+
+.product-card__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+}
+
+.product-card__options {
+    padding: var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-highlight);
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+    text-transform: uppercase;
+}
+
+// A rich text embed: a default card that becomes the wide card from 64rem (headless ProductEmbedBlock). The wide
+// rules of components/_card.scss hang on `.card--wide`, so they are repeated here under the embed modifier.
+.product-card--embed {
+    @media (width >= $_lg) {
+        .card.card {
+            flex-direction: row;
+            align-items: stretch;
+        }
+
+        .card.card .card__media {
+            aspect-ratio: auto;
+            width: 38%;
+            min-height: 10rem;
+            border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+        }
+
+        .card.card .card__body {
+            justify-content: center;
+            padding: var(--space-6);
+        }
+    }
+}
+
+// ---- Save toggle (the wish-list-less fallback; the wish list bundle brings its own control) ----
+
+.save-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 0;
+    background-color: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-sm);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 200ms $_ease;
+
+    &:hover {
+        box-shadow: inset 0 0 0 1px var(--brand-300), var(--shadow-sm);
+        color: var(--primary);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &--card {
+        width: var(--space-9);
+        height: var(--space-9);
+        padding: 0;
+        border-radius: var(--radius-full);
+    }
+
+    &--page {
+        padding: var(--space-2-5) var(--space-5);
+        border-radius: var(--radius-full);
+    }
+
+    // The JS sets aria-pressed; the filled glyph and the primary colour mark a saved product.
+    &[aria-pressed='true'] {
+        background-color: var(--surface-highlight);
+        color: var(--primary);
+    }
+}
+
+// ---- List row (line view) ----
+
+.product-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    position: relative;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+.product-row__thumb {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+}
+
+.product-row__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.product-row__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.375;
+}
+
+.product-row__link {
+    color: var(--foreground);
+    text-decoration: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+        }
+    }
+}
+
+.product-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+}
+
+// ---- Inline rich text embed ----
+
+.richtext-product-inline {
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .save-toggle {
+        transition: none;
+    }
+}

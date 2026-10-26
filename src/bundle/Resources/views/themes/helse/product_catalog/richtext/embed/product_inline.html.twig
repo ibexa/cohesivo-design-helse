@@ -1,0 +1,3 @@
+{# A product embedded inline in rich text: its name, linked to the product page when it has one. #}
+{% set target = product.content|default(null) %}
+{% if target %}<a class="richtext-product-inline" href="{{ ibexa_path(target) }}">{{ product.name }}</a>{% else %}<span class="richtext-product-inline">{{ product.name }}</span>{% endif %}

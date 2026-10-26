@@ -1,0 +1,10 @@
+{# A product price, already formatted in PHP (helse_product_summary): this template never does arithmetic.
+   Params: price (string or null: nothing is rendered), original_price (string or null: the undiscounted price, struck
+   through), is_from (true when price is the lowest of several variant prices), size: card (default) | page. #}
+{% trans_default_domain 'helse' %}
+{% if price|default(null) %}
+    <span class="price price--{{ size|default('card') }}">
+        <span class="price__amount">{{ is_from|default(false) ? 'product.fromPrice'|trans({'%price%': price}) : price }}</span>
+        {%- if original_price|default(null) %} <s class="price__original"><span class="sr-only">{{ 'product.originalPrice'|trans }} </span>{{ original_price }}</s>{% endif -%}
+    </span>
+{% endif %}

@@ -1366,6 +1366,70 @@
         <source>styleguide.pageBuilder.carousel</source>
         <target>Karussell</target>
       </trans-unit>
+      <trans-unit id="product.fromPrice" resname="product.fromPrice">
+        <source>product.fromPrice</source>
+        <target>Ab %price%</target>
+      </trans-unit>
+      <trans-unit id="product.variantOptions" resname="product.variantOptions">
+        <source>product.variantOptions</source>
+        <target>%count% Option|%count% Optionen</target>
+      </trans-unit>
+      <trans-unit id="product.inStock" resname="product.inStock">
+        <source>product.inStock</source>
+        <target>Auf Lager</target>
+      </trans-unit>
+      <trans-unit id="product.outOfStock" resname="product.outOfStock">
+        <source>product.outOfStock</source>
+        <target>Nicht auf Lager</target>
+      </trans-unit>
+      <trans-unit id="product.stockLeft" resname="product.stockLeft">
+        <source>product.stockLeft</source>
+        <target>Nur noch %count%|Nur noch %count%</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.productDefault" resname="eyebrow.productDefault">
+        <source>eyebrow.productDefault</source>
+        <target>Produkt</target>
+      </trans-unit>
+      <trans-unit id="producttype.blood_gas_system" resname="producttype.blood_gas_system">
+        <source>producttype.blood_gas_system</source>
+        <target>Blutgassystem</target>
+      </trans-unit>
+      <trans-unit id="producttype.self_care_medicine" resname="producttype.self_care_medicine">
+        <source>producttype.self_care_medicine</source>
+        <target>Selbstpflegemedizin</target>
+      </trans-unit>
+      <trans-unit id="producttype.skin_care_product" resname="producttype.skin_care_product">
+        <source>producttype.skin_care_product</source>
+        <target>Hautpflegeprodukt</target>
+      </trans-unit>
+      <trans-unit id="producttype.vitamins" resname="producttype.vitamins">
+        <source>producttype.vitamins</source>
+        <target>Vitamine</target>
+      </trans-unit>
+      <trans-unit id="producttype.coaching" resname="producttype.coaching">
+        <source>producttype.coaching</source>
+        <target>Coaching</target>
+      </trans-unit>
+      <trans-unit id="savedList.add" resname="savedList.add">
+        <source>savedList.add</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="savedList.added" resname="savedList.added">
+        <source>savedList.added</source>
+        <target>Gespeichert</target>
+      </trans-unit>
+      <trans-unit id="savedList.addAria" resname="savedList.addAria">
+        <source>savedList.addAria</source>
+        <target>%name% zu Ihrer Liste hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="savedList.removeAria" resname="savedList.removeAria">
+        <source>savedList.removeAria</source>
+        <target>%name% aus Ihrer Liste entfernen</target>
+      </trans-unit>
+      <trans-unit id="product.originalPrice" resname="product.originalPrice">
+        <source>product.originalPrice</source>
+        <target>Ursprünglicher Preis</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -136,7 +136,7 @@ export const defaultMaxRatio = { header: 0.02, footer: 0.02, main: 0.03 };
 // `data-fallback-template` markers inside <main> that the smoke crawl accepts: only commerce, which is Phase 4 (product
 // views, and the product cards that commerce blocks render through block-only view types). Any other marker is a
 // content view, layout or block that fell through to the styled fallback.
-export const fallbackExemptions = [/\/product(_storefront)?\.html\.twig$/];
+export const fallbackExemptions = [/\/full\/product(_storefront)?\.html\.twig$/];
 
 // Pages Helse renders that headless has no counterpart for: checked by smoke (fetched directly, as the crawl may not
 // reach them) and a11y, never by parity.

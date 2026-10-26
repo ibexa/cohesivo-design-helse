@@ -1,0 +1,7 @@
+{# widget view of a product: the rail card, beside a lead. Not a product: the generic widget. #}
+{% set product = helse_product(content) %}
+{% if product %}
+    {% include '@ibexadesign/components/product_card.html.twig' with {summary: helse_product_summary(product), variant: 'rail'} only %}
+{% else %}
+    {% include '@ibexadesign/widget/default.html.twig' with {content: content, location: location|default(null)} only %}
+{% endif %}

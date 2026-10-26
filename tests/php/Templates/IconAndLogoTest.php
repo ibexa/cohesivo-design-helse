@@ -19,6 +19,7 @@ final class IconAndLogoTest extends TemplateTestCase
         'search', 'chevron-down', 'chevron-right', 'menu', 'close', 'sun', 'moon', 'bookmark',
         'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail',
         'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder',
+        'copy', 'cart', 'user', 'plus', 'minus', 'trash', 'check', 'bookmark-filled',
     ];
 
     public function testEveryIconRendersA24Svg(): void

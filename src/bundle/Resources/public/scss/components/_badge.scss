@@ -1,0 +1,35 @@
+// Stock badge, ported from headless `components/products/AvailabilityBadge.tsx`: a dot and a label. The `low` dot is
+// the one use of `--warning`; `out` is a hollow dot with muted text.
+
+.availability-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+
+    &--out {
+        color: var(--muted-foreground);
+    }
+}
+
+.availability-badge__dot {
+    flex-shrink: 0;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+
+    .availability-badge--in & {
+        background-color: var(--success-500);
+    }
+
+    .availability-badge--low & {
+        background-color: var(--warning);
+    }
+
+    .availability-badge--out & {
+        border: 1px solid color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+    }
+}

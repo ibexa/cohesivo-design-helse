@@ -1,0 +1,10 @@
+{# Stock state as a dot and a label (headless AvailabilityBadge). Params: state (in | low | out | null: nothing is
+   rendered), stock (the finite stock, printed by the low state). #}
+{% trans_default_domain 'helse' %}
+{% set known = {in: 'product.inStock', low: 'product.stockLeft', out: 'product.outOfStock'} %}
+{% if state|default(null) in known|keys %}
+    <span class="availability-badge availability-badge--{{ state }}">
+        <span class="availability-badge__dot" aria-hidden="true"></span>
+        {{ known[state]|trans({'%count%': stock|default(0)}) }}
+    </span>
+{% endif %}
