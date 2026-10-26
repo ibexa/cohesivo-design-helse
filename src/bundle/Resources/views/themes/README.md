@@ -14,7 +14,7 @@ with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
 | Theme | Directory | Role |
 |---|---|---|
 | `helse_commerce` | `helse_commerce/` | Overrides for storefront templates. Empty in Phase 1; storefront views arrive in Phase 4 |
-| `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, `styleguide/`, `_fallback/` |
+| `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, the content views (`full/`, `line/`, `card/`, `widget/`, `embed/`, `embed_inline/`), `fields/`, `field_type/` and `ibexa_richtext/` (field renderers, rich text), `form/` and `form_builder/` (Form Builder), `exceptions/` (error pages), `styleguide/`, `_fallback/` |
 | `storefront` | (ibexa/storefront) | Stock storefront templates, inherited |
 | `standard` | (ibexa/core) | Ibexa's default templates, last resort |
 
@@ -25,11 +25,42 @@ A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_
 ## What is in `helse/`
 
 - `pagelayout.html.twig` keeps the block names Creamy used (`header_meta`, `header_styles`, `navigation`, `content`, `footer`, `footer_scripts_custom`, ...). Prototype-package and storefront templates extend `@ibexadesign/pagelayout.html.twig` and fill these blocks, so the names must not change.
-- `components/` are small reusable pieces (`logo`, `icon`, `theme_toggle`) taking explicit variables, included with `only`.
+- `components/` are small reusable pieces taking explicit variables, included with `only`: `logo`, `icon`, `theme_toggle`, the card shell (`card`) and its content mapping (`content_card`), `image`, `listing_grid`, `section_heading`, `meta_row`, `tag_list`, `empty_state`, `pagination`, `qualifio_frame`, and the shared readers in `_macros`.
 - `parts/` are templates that prototype-base calls by name (`parts/logo.html.twig` is what `prototype_logo()` renders, `parts/breadcrumbs.html.twig`, `parts/language_switcher.html.twig`).
 - `_fallback/` is explained next.
 
 Every template that renders text starts with `{% trans_default_domain 'helse' %}`; no raw UI text (`helse:lint:raw-text` enforces it).
+
+## View types and card variants
+
+Every content-type template of the `line`, `card`, `widget` and `embed` view types is one line: it hands the item to
+`components/content_card.html.twig` with a `kind` (article, blog_post, news, person, job_post, store, pdf, author,
+default) and a variant of the card shell (`components/card.html.twig`, after headless `CardShell`):
+
+| View type | Card variant | Used by |
+|---|---|---|
+| `card` | `default` (vertical, image on top), or `wide` when the caller passes `params: {variant: 'wide'}` | listing grids, the blog index lead (wide), related bands |
+| `line` | `rail` (dense, one footer line) | prototype lists and rails |
+| `widget` | `rail` | sidebars and rails (`widget/store`, `widget/pdf` are Helse entries in `config/dist/design_helse.yaml`) |
+| `embed` | `wide` inside `embed/_card.html.twig` (`not-prose`, an editor link wraps the whole card) | rich text embeds; `embed/pdf` is a file row, `embed/image` a figure, `embed/form` the form, `embed/audio` and `embed/chart` their players |
+| `embed_inline` | none: a link with the item's name | inline rich text embeds |
+
+A person's card shows the role and the e-mail on two lines (`contact`); on a rail card they share one line.
+
+## Remote-ID folder views
+
+Three folders of the demo content get their own full view, matched by the folder's remote id in the prototype view
+configuration (`prototype_design_views.yaml`), not by content type:
+
+| Remote id | View (prototype key) | Template | Items |
+|---|---|---|---|
+| `content__careers` | `careers_folder` | `full/careers.html.twig` | job posts (`jobPosts`, subtree depth 2), CAREERS kicker, no section heading |
+| `content__our_team` | `leadership_folder` | `full/leadership.html.twig` | people (`children`), "Meet our team" |
+| `content__stores` | `stores_folder` | `full/stores.html.twig` | stores (`stores`) |
+
+All three, the generic `full/folder.html.twig` and `full/blog_folder.html.twig` share `full/_listing.html.twig`
+(header, description beside the folder image, card grid). A folder without its own `short_name` kicker shows
+"Section", as headless FolderView does.
 
 ## Search
 

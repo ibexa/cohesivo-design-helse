@@ -8,8 +8,12 @@
      pager is not built (see README, Known limits).
    - eyebrow, heading: translated section heading. Without a heading the section heading is left out, the eyebrow
      becomes the header kicker and the count moves under the lead (the headless blog masthead).
+   - kicker_default: translated header kicker for a folder without its own short_name, when there is a heading
+     (headless FolderView `eyebrow.section`); optional.
    - count_key: plural key of the count, `%count%` is the number of cards
    - empty_key: key of the text shown when there is nothing to list
+   - plain_band: true sets the cards on the page background with no top border (headless BlogFolderView), instead of
+     the muted band of FolderView; default false
    - featured: Location shown first as a wide card (a default card below `sm`, the two are toggled by CSS), or null.
    Cards are the `card` view of each Location, rendered through the view controller; `layout: false` keeps the page
    layout out of the sub-request. #}
@@ -21,7 +25,7 @@
 {% set name = ibexa_content_name(content) %}
 {% set short_name = helpers.field_text(content, 'short_name') ~ '' %}
 {% set has_heading = (heading|default('')) != '' %}
-{% set kicker = short_name != '' and short_name != name ? short_name : (has_heading ? '' : eyebrow|default('')) %}
+{% set kicker = short_name != '' and short_name != name ? short_name : (has_heading ? kicker_default|default('') : eyebrow|default('')) %}
 {% set lead = helpers.prose(content, 'short_description', 'prose-lead listing-header__lead') ~ '' %}
 {% set body = helpers.prose(content, 'description', 'listing-description__text') ~ '' %}
 {% set image = ibexa_has_field(content, 'image') and not ibexa_field_is_empty(content, 'image')
@@ -67,7 +71,7 @@
         </section>
     {% endif %}
 
-    <section class="editorial-band">
+    <section class="editorial-band editorial-band--listing{{ plain_band|default(false) ? ' editorial-band--plain' }}">
         <div class="container">
             {% if has_heading %}
                 {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: eyebrow|default(null), heading: heading, count: count_text} only %}

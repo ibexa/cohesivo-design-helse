@@ -30,6 +30,8 @@ use Twig\Loader\LoaderInterface;
  *
  * `bundle` fails like `missing`: a bundle template (`@IbexaFieldTypePage/blocks/banner.html.twig`) is not part of
  * any design, so it renders the bundle's own unstyled markup inside a Helse page and Helse has to take it over.
+ * Except for `library` rows: a bundle template in a source listed in LIBRARY_SOURCES is not a page or a view
+ * Helse must restyle, so it is reported but does not fail (see the constant).
  *
  * The styled fallbacks would otherwise make every missing template look fine at runtime, so the fallback loader
  * is switched off and names are resolved through the design-engine loader directly, which maps `@ibexadesign/`
@@ -45,11 +47,29 @@ final class CheckTemplatesCommand extends Command
     public const string STOCK = 'stock';
     public const string BUNDLE = 'bundle';
     public const string MISSING = 'missing';
+    public const string LIBRARY = 'library';
 
     private const string THEMES_DIR = __DIR__ . '/../../bundle/Resources/views/themes';
     private const array HELSE_THEMES = ['helse', 'helse_commerce'];
     private const string DESIGN_NAMESPACE = '@ibexadesign/';
-    private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::MISSING];
+    private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::LIBRARY, self::MISSING];
+
+    /**
+     * Sources (fnmatch globs) whose `bundle` templates are reported as `library`, which does not fail the check:
+     * - `field_templates.*`: other bundles' field template libraries (taxonomy, ezdam, query, page, richtext, core).
+     *   Ibexa takes each field block from the first template, by priority, that has it; Helse's
+     *   `fields/content_fields.html.twig` (priority 100) wins every block it defines, and the rest are blocks for
+     *   those bundles' own field types, not unstyled pages.
+     * - the three `content_view_defaults` view types that keep core's value on purpose (config/dist/design_helse.yaml,
+     *   DistConfigTest): `text_linked` (a bare link to an item), `asset_image` (an image asset rendered as its
+     *   image) and `content_query_field` (ibexa/fieldtype-query's results list, rendered through its own views).
+     */
+    private const array LIBRARY_SOURCES = [
+        'field_templates.*',
+        'content_view_defaults.text_linked.*',
+        'content_view_defaults.asset_image.*',
+        'content_view_defaults.content_query_field.*',
+    ];
 
     /**
      * Design-engine themes live in `views/themes/<theme>/` of their bundle (captured: the theme name); anything
@@ -95,9 +115,9 @@ final class CheckTemplatesCommand extends Command
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'
                 Statuses: <info>helse</info> (a Helse theme, a prospect theme or an app-level templates/themes/helse* override ships it), <info>stock</info> (resolved in another theme of the design list),
-                <info>bundle</info> (a bundle template outside any theme), <info>missing</info>.
+                <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library or a default kept on purpose; does not fail), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
-                <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
+                <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
                 Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
                 HELP);
     }
@@ -119,10 +139,11 @@ final class CheckTemplatesCommand extends Command
         $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
         $io->table(['source', 'template', 'status'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status']], $rows));
         $io->writeln(sprintf(
-            'helse: %d, stock: %d, bundle: %d, missing: %d',
+            'helse: %d, stock: %d, bundle: %d, library: %d, missing: %d',
             $counts[self::HELSE],
             $counts[self::STOCK],
             $counts[self::BUNDLE],
+            $counts[self::LIBRARY],
             $counts[self::MISSING],
         ));
         // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
@@ -152,10 +173,14 @@ final class CheckTemplatesCommand extends Command
     {
         $rows = [];
         foreach ($references as $reference) {
+            $status = $this->status($reference->template);
+            if ($status === self::BUNDLE && self::isLibrarySource($reference->source)) {
+                $status = self::LIBRARY;
+            }
             $rows[$reference->source . "\0" . $reference->template] = [
                 'source' => $reference->source,
                 'template' => $reference->template,
-                'status' => $this->status($reference->template),
+                'status' => $status,
             ];
         }
         ksort($rows);
@@ -173,7 +198,8 @@ final class CheckTemplatesCommand extends Command
     private function filter(array $rows, array $only, array $except): array
     {
         return array_values(array_filter($rows, static function (array $row) use ($only, $except): bool {
-            if ($only !== [] && array_filter($only, static fn (string $prefix): bool => str_starts_with($row['source'], $prefix)) === []) {
+            // A prefix matches whole dotted segments: `content_view.card` is the card view type, not `card_dark`.
+            if ($only !== [] && array_filter($only, static fn (string $prefix): bool => $row['source'] === $prefix || str_starts_with($row['source'], rtrim($prefix, '.') . '.')) === []) {
                 return false;
             }
 
@@ -187,6 +213,11 @@ final class CheckTemplatesCommand extends Command
     private static function list(mixed $option): array
     {
         return is_string($option) ? array_values(array_filter(array_map('trim', explode(',', $option)), static fn (string $item): bool => $item !== '')) : [];
+    }
+
+    private static function isLibrarySource(string $source): bool
+    {
+        return array_filter(self::LIBRARY_SOURCES, static fn (string $glob): bool => fnmatch($glob, $source)) !== [];
     }
 
     private function status(string $template): string
@@ -279,7 +310,7 @@ final class CheckTemplatesCommand extends Command
             sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
             '',
             ...self::caseInsensitivityNote(),
-            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
+            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, and the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value); reported, does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
             '',
             '| status | count |',
             '| --- | ---: |',

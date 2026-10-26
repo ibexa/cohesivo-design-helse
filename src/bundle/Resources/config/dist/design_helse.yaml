@@ -35,8 +35,19 @@ ibexa:
 
             # Views the prototype packages leave unmatched although Helse has a template for them: `store` and `pdf`
             # in a widget slot and the `faq_topic` full view. The `helse_` key prefix means they never replace a
-            # prototype entry. (Cards for `person` and `news` need no entry: the prototype config has them.)
+            # prototype entry. Ibexa takes the first rule that matches, in merge order, and this file merges before
+            # the prototype views: the `person` and `news` cards are listed here because prototype-design-base's
+            # match-all `card.default` comes before prototype-page's `card.news`/`card.person`, which never match.
             content_view:
+                card:
+                    helse_news:
+                        template: '@ibexadesign/card/news.html.twig'
+                        match:
+                            Identifier\ContentType: [news]
+                    helse_person:
+                        template: '@ibexadesign/card/person.html.twig'
+                        match:
+                            Identifier\ContentType: [person]
                 full:
                     helse_faq_topic:
                         template: '@ibexadesign/full/faq_topic.html.twig'

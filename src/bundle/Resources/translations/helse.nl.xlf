@@ -1126,6 +1126,110 @@
         <source>forbidden.login</source>
         <target>Inloggen</target>
       </trans-unit>
+      <trans-unit id="eyebrow.section" resname="eyebrow.section">
+        <source>eyebrow.section</source>
+        <target>Sectie</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.title" resname="styleguide.fields.title">
+        <source>styleguide.fields.title</source>
+        <target>Veldweergave</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.intro" resname="styleguide.fields.intro">
+        <source>styleguide.fields.intro</source>
+        <target>Hoe elk veldtype in een inhoudsweergave wordt getoond, en de lege toestand.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_file" resname="styleguide.fields.sample_file">
+        <source>styleguide.fields.sample_file</source>
+        <target>jaarverslag.pdf</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_email" resname="styleguide.fields.sample_email">
+        <source>styleguide.fields.sample_email</source>
+        <target>hello@helse.example</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.title" resname="styleguide.richtext.title">
+        <source>styleguide.richtext.title</source>
+        <target>Opgemaakte tekst</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.intro" resname="styleguide.richtext.intro">
+        <source>styleguide.richtext.intro</source>
+        <target>Alle aangepaste tags en stijlen die een redacteur in een opgemaakt tekstveld kan gebruiken.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.factbox_title" resname="styleguide.richtext.factbox_title">
+        <source>styleguide.richtext.factbox_title</source>
+        <target>Goed om te weten</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.card_title" resname="styleguide.richtext.card_title">
+        <source>styleguide.richtext.card_title</source>
+        <target>Boek een controle</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.title" resname="styleguide.embeds.title">
+        <source>styleguide.embeds.title</source>
+        <target>Ingesloten inhoud</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.intro" resname="styleguide.embeds.intro">
+        <source>styleguide.embeds.intro</source>
+        <target>Inhoud ingesloten in opgemaakte tekst: een kaart, een bestand en een item dat de bezoeker niet mag zien.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.title" resname="styleguide.forms.title">
+        <source>styleguide.forms.title</source>
+        <target>Formulierelementen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.intro" resname="styleguide.forms.intro">
+        <source>styleguide.forms.intro</source>
+        <target>Form Builder-velden in het Helse-formulierthema, met de foutmeldingen na een mislukte verzending.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.name" resname="styleguide.forms.name">
+        <source>styleguide.forms.name</source>
+        <target>Volledige naam</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.email" resname="styleguide.forms.email">
+        <source>styleguide.forms.email</source>
+        <target>E-mail</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic" resname="styleguide.forms.topic">
+        <source>styleguide.forms.topic</source>
+        <target>Onderwerp</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic_option" resname="styleguide.forms.topic_option">
+        <source>styleguide.forms.topic_option</source>
+        <target>Afspraken</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.message" resname="styleguide.forms.message">
+        <source>styleguide.forms.message</source>
+        <target>Bericht</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.help" resname="styleguide.forms.help">
+        <source>styleguide.forms.help</source>
+        <target>We antwoorden binnen twee werkdagen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.consent" resname="styleguide.forms.consent">
+        <source>styleguide.forms.consent</source>
+        <target>Ik ga ermee akkoord dat er contact met me wordt opgenomen over mijn verzoek.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.submit" resname="styleguide.forms.submit">
+        <source>styleguide.forms.submit</source>
+        <target>Versturen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.title" resname="styleguide.overlay.title">
+        <source>styleguide.overlay.title</source>
+        <target>Zoekoverlay</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.intro" resname="styleguide.overlay.intro">
+        <source>styleguide.overlay.intro</source>
+        <target>De ⌘K-overlay met resultaten. Op de site opent hij als modaal venster boven de pagina.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.query" resname="styleguide.overlay.query">
+        <source>styleguide.overlay.query</source>
+        <target>hart</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.title" resname="styleguide.error.title">
+        <source>styleguide.error.title</source>
+        <target>Foutpagina</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.intro" resname="styleguide.error.intro">
+        <source>styleguide.error.intro</source>
+        <target>De inhoud van de foutpagina’s 404, 403 en serverfout.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

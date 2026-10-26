@@ -7,7 +7,8 @@ $_measure: 42rem; // `max-w-2xl`
 
 // The headless muted italic "Not set" line, shown only when a template asks for empty states.
 .field-empty {
-    color: var(--ink-400);
+    // Headless uses ink-400 (about 2.6:1 on white); the muted text colour keeps it readable (WCAG 1.4.3).
+    color: var(--muted-foreground);
     font-style: italic;
 }
 

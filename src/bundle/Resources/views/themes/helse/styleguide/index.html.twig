@@ -29,6 +29,7 @@
 
 {% block content %}
 {% import _self as sg %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 <div class="styleguide container">
     <header class="styleguide__hero">
         <p class="styleguide__eyebrow">{{ 'styleguide.eyebrow'|trans }}</p>
@@ -224,7 +225,7 @@
         {% for card in [
             article_card,
             {href: '#sg-cards', eyebrow: 'eyebrow.news'|trans, icon: 'news', accent: 'accent', title: 'styleguide.cards.sample_news'|trans, snippet: 'styleguide.cards.sample_snippet'|trans, meta: sample_meta|slice(0, 1)},
-            {href: '#sg-cards', eyebrow: 'eyebrow.team'|trans, icon: 'person', avatar: {content: null, field: null}, title: 'styleguide.cards.sample_person'|trans, meta: ['styleguide.cards.sample_role'|trans], footer_cta: 'card.viewProfile'|trans},
+            {href: '#sg-cards', eyebrow: 'eyebrow.team'|trans, icon: 'person', avatar: {content: null, field: null}, title: 'styleguide.cards.sample_person'|trans, meta: ['styleguide.cards.sample_role'|trans], contact: {role: 'styleguide.cards.sample_role'|trans, email: 'styleguide.fields.sample_email'|trans}, footer_cta: 'card.viewProfile'|trans},
         ] %}
             {% set grid_cards = grid_cards|merge([include('@ibexadesign/components/card.html.twig', card, false)]) %}
         {% endfor %}
@@ -263,6 +264,200 @@
                     </details>
                 {% endfor %}
             </div>
+        </div>
+    </section>
+    {# ---- Field renderers: the markup of fields/content_fields.html.twig, as static samples (the blocks need real
+         Field values). StyleguideTest checks each sample against the block's classes. ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-fields">
+        {{ sg.heading('sg-fields', 'styleguide.fields.title'|trans, 'styleguide.fields.intro'|trans) }}
+        {% set sample_date = '2026-01-15' %}
+        <dl class="styleguide-fields">
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_string' }}</code></dt>
+                <dd><span class="field-string">{{ 'styleguide.cards.sample_title'|trans }}</span></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_text' }}</code></dt>
+                <dd><div class="field-text"><p>{{ 'styleguide.prose.p1'|trans }}</p></div></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_richtext' }}</code></dt>
+                <dd><div class="prose"><p>{{ 'styleguide.prose.li1'|trans }}</p></div></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_date' }}</code></dt>
+                <dd><time datetime="{{ sample_date|date('Y-m-d', 'UTC') }}">{{ sample_date|format_date('long', timezone='UTC') }}</time></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_integer' }}</code></dt>
+                <dd><span class="field-number">{{ 12500|format_number }}</span></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_boolean' }}</code></dt>
+                <dd class="styleguide__row">
+                    <span class="tag field-boolean field-boolean--yes"><span class="tag__dot" aria-hidden="true"></span>{{ 'field.yes'|trans }}</span>
+                    <span class="tag field-boolean field-boolean--no"><span class="tag__dot" aria-hidden="true"></span>{{ 'field.no'|trans }}</span>
+                </dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_selection' }}</code></dt>
+                <dd>{% include '@ibexadesign/components/tag_list.html.twig' with {tags: ['styleguide.cards.tag_cardiology'|trans, 'styleguide.cards.tag_prevention'|trans]} only %}</dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_email' }}</code></dt>
+                <dd><a class="field-link" href="#sg-fields">{{ 'styleguide.fields.sample_email'|trans }}</a></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_author' }}</code></dt>
+                <dd><ul class="field-authors"><li>{{ 'styleguide.cards.sample_person'|trans }} — <a class="field-link" href="#sg-fields">{{ 'styleguide.fields.sample_email'|trans }}</a></li></ul></dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'ibexa_binaryfile' }}</code></dt>
+                <dd>
+                    <a class="field-file" href="#sg-fields" title="{{ 'field.download'|trans }}">
+                        <span class="field-file__icon" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}</span>
+                        <span class="field-file__text">
+                            <span class="field-file__name">{{ 'styleguide.fields.sample_file'|trans }}</span>
+                            <span class="field-file__meta">{{ ['application/pdf', helpers.file_size(5242880) ~ '']|join(' · ') }}</span>
+                        </span>
+                    </a>
+                </dd>
+            </div>
+            <div class="styleguide-fields__row">
+                <dt><code>{{ 'empty' }}</code></dt>
+                <dd><span class="field-empty">{{ 'field.notSet'|trans }}</span></dd>
+            </div>
+        </dl>
+    </section>
+
+    {# ---- Rich text: the real custom tag and custom style templates, given sample params and content ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-richtext">
+        {{ sg.heading('sg-richtext', 'styleguide.richtext.title'|trans, 'styleguide.richtext.intro'|trans) }}
+        {% set sample_paragraph = '<p>' ~ ('styleguide.prose.li2'|trans|e) ~ '</p>' %}
+        <h3 class="styleguide__subtitle">{{ 'styleguide.richtext.title'|trans }} · <code>{{ 'custom_tags' }}</code></h3>
+        <div class="prose styleguide__prose-wide">
+            {% include '@ibexadesign/fields/ibexa_richtext/custom_tags/factbox.html.twig' with {params: {title: 'styleguide.richtext.factbox_title'|trans}, content: sample_paragraph} only %}
+            {% include '@ibexadesign/fields/ibexa_richtext/custom_tags/call_to_action.html.twig' with {params: {style: 'primary'}, content: '<p><a href="#sg-richtext">' ~ ('fallback.read_more'|trans|e) ~ '</a></p>'} only %}
+            {% include '@ibexadesign/fields/ibexa_richtext/custom_tags/call_to_action.html.twig' with {params: {style: 'secondary'}, content: '<p><a href="#sg-richtext">' ~ ('fallback.read_more'|trans|e) ~ '</a></p>'} only %}
+            {% set row_cards %}
+                {%- for background in ['blue', 'green', 'rose', 'gray'] -%}
+                    {% include '@ibexadesign/field_type/ibexa_richtext/custom_tags/card.html.twig' with {params: {name: 'styleguide.richtext.card_title'|trans, button_text: 'fallback.read_more'|trans, button_link: '#sg-richtext', background: background}, content: sample_paragraph} only %}
+                {%- endfor -%}
+            {% endset %}
+            {% include '@ibexadesign/field_type/ibexa_richtext/custom_tags/row.html.twig' with {params: {}, content: row_cards} only %}
+            {% include '@ibexadesign/ibexa_richtext/custom_tags/ezyoutube.html.twig' with {params: {video_url: 'https://www.youtube.com/@ibexa'}} only %}
+            {% include '@ibexadesign/ibexa_richtext/custom_tags/eztwitter.html.twig' with {params: {tweet_url: 'https://x.com/Ibexa_co'}} only %}
+            {% include '@ibexadesign/ibexa_richtext/custom_tags/ezfacebook.html.twig' with {params: {post_url: 'https://www.facebook.com/ibexa.co'}} only %}
+            {% include '@ibexadesign/field_type/ibexa_richtext/custom_tags/qualifio.html.twig' with {params: {}} only %}
+        </div>
+        <h3 class="styleguide__subtitle">{{ 'styleguide.richtext.title'|trans }} · <code>{{ 'custom_styles' }}</code></h3>
+        <div class="prose styleguide__prose-wide">
+            {% for style in ['text_heading_inline_1', 'text_heading_inline_2', 'text_heading_inline_3', 'text_heading_inline_4', 'text_heading_inline_5', 'text_heading_inline_6', 'text_body_lead_large', 'text_body_lead_medium', 'button_dark', 'button_gray'] %}
+                <p class="styleguide-style">
+                    <code class="styleguide-style__name">{{ style }}</code>
+                    {% include '@ibexadesign/field_type/ibexa_richtext/custom_styles/' ~ style ~ '.html.twig' with {content: 'styleguide.richtext.factbox_title'|trans|e} only %}
+                </p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ---- Embeds: static samples of embed/_card (a wide card), embed/pdf (the file row) and the unavailable note ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-embeds">
+        {{ sg.heading('sg-embeds', 'styleguide.embeds.title'|trans, 'styleguide.embeds.intro'|trans) }}
+        <div class="prose styleguide__prose-wide">
+            <p>{{ 'styleguide.prose.p1'|trans }}</p>
+            <div class="embed not-prose">
+                {% include '@ibexadesign/components/card.html.twig' with article_card|merge({variant: 'wide'}) only %}
+            </div>
+            <a class="embed-file not-prose" href="#sg-embeds">
+                <span class="embed-file__thumb">{% include '@ibexadesign/components/image.html.twig' with {content: null, field: null, alias: 'helse_thumb', class: 'embed-file__image', fallback_icon: 'pdf'} only %}</span>
+                <span class="embed-file__text">
+                    <span class="embed-file__eyebrow">{% include '@ibexadesign/components/icon.html.twig' with {name: 'pdf'} only %}{{ 'eyebrow.pdf'|trans }}</span>
+                    <span class="embed-file__title">{{ 'styleguide.fields.sample_file'|trans }}</span>
+                    <span class="embed-file__meta">{{ 'styleguide.fields.sample_file'|trans }} · {{ helpers.file_size(5242880) }}</span>
+                </span>
+                <span class="embed-file__pill">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}<span class="embed-file__pill-label">{{ 'field.download'|trans }}</span></span>
+            </a>
+            <p class="embed-unavailable">{{ 'richtext.embedUnavailable'|trans }}</p>
+        </div>
+    </section>
+
+    {# ---- Form controls and errors: the markup form/form_theme.html.twig renders for Form Builder fields, after a
+         failed submission (aria-invalid, aria-describedby, role=alert errors), as static samples ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-forms">
+        {{ sg.heading('sg-forms', 'styleguide.forms.title'|trans, 'styleguide.forms.intro'|trans) }}
+        <form class="helse-form styleguide__form" action="#sg-forms" method="post" novalidate>
+            <div class="helse-form__field helse-form__field--invalid">
+                <label for="sg-form-name" class="helse-form__label">{{ 'styleguide.forms.name'|trans }}<span class="helse-form__required" aria-hidden="true">*</span><span class="sr-only"> {{ 'form.required'|trans }}</span></label>
+                <input type="text" id="sg-form-name" name="sg_name" required class="helse-form__input" aria-invalid="true" aria-describedby="sg-form-name_error1">
+                <p id="sg-form-name_error1" class="helse-form__error" role="alert">{{ 'form.required'|trans }}</p>
+            </div>
+            <div class="helse-form__field helse-form__field--invalid">
+                <label for="sg-form-email" class="helse-form__label">{{ 'styleguide.forms.email'|trans }}<span class="helse-form__required" aria-hidden="true">*</span><span class="sr-only"> {{ 'form.required'|trans }}</span></label>
+                <input type="email" id="sg-form-email" name="sg_email" required class="helse-form__input" value="jane@" aria-invalid="true" aria-describedby="sg-form-email_error1">
+                <p id="sg-form-email_error1" class="helse-form__error" role="alert">{{ 'form.invalidEmail'|trans }}</p>
+            </div>
+            <div class="helse-form__field">
+                <label for="sg-form-topic" class="helse-form__label">{{ 'styleguide.forms.topic'|trans }}</label>
+                <select id="sg-form-topic" name="sg_topic" class="helse-form__input helse-form__input--select">
+                    <option value="">{{ 'field.select'|trans }}</option>
+                    <option value="1">{{ 'styleguide.forms.topic_option'|trans }}</option>
+                </select>
+            </div>
+            <div class="helse-form__field">
+                <label for="sg-form-message" class="helse-form__label">{{ 'styleguide.forms.message'|trans }}</label>
+                <textarea id="sg-form-message" name="sg_message" class="helse-form__input helse-form__input--textarea" rows="5" aria-describedby="sg-form-message_help"></textarea>
+                <p id="sg-form-message_help" class="helse-form__help">{{ 'styleguide.forms.help'|trans }}</p>
+            </div>
+            <div class="helse-form__field helse-form__field--check">
+                <input type="checkbox" id="sg-form-consent" name="sg_consent" class="helse-form__checkbox">
+                <label for="sg-form-consent" class="helse-form__label">{{ 'styleguide.forms.consent'|trans }}</label>
+            </div>
+            <div class="helse-form__actions"><button type="button" class="btn btn--primary helse-form__submit">{{ 'styleguide.forms.submit'|trans }}</button></div>
+        </form>
+    </section>
+
+    {# ---- Search overlay: the panel of layout/search_overlay.html.twig, static and open, with two results. The live
+         one is a modal <dialog> filled by modules/search-overlay.js. ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-overlay">
+        {{ sg.heading('sg-overlay', 'styleguide.overlay.title'|trans, 'styleguide.overlay.intro'|trans) }}
+        <div class="styleguide__overlay-stage">
+            <div class="search-overlay__panel">
+                <div class="search-overlay__bar">
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'search', class: 'search-overlay__icon'} only %}
+                    <input type="text" class="search-overlay__input" aria-label="{{ 'search.queryLabel'|trans }}" placeholder="{{ 'search.placeholder'|trans }}" value="{{ 'styleguide.overlay.query'|trans }}" readonly>
+                    <span class="icon-button icon-button--sm search-overlay__close" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}</span>
+                </div>
+                <div class="search-overlay__body">
+                    {# The live markup's listbox semantics; the input is read-only here, so nothing controls the list. #}
+                    <ul class="search-overlay__list" role="listbox" aria-label="{{ 'search.resultsLabel'|trans }}">
+                        <li role="none"><a class="search-overlay__option" role="option" href="#sg-overlay" aria-selected="true"><span class="search-overlay__type">{{ 'eyebrow.article'|trans }}</span><span class="search-overlay__name">{{ 'styleguide.cards.sample_title'|trans }}</span><span class="search-overlay__snippet">{{ 'styleguide.cards.sample_snippet'|trans }}</span></a></li>
+                        <li role="none"><a class="search-overlay__option" role="option" href="#sg-overlay" aria-selected="false"><span class="search-overlay__type">{{ 'eyebrow.news'|trans }}</span><span class="search-overlay__name">{{ 'styleguide.cards.sample_news'|trans }}</span><span class="search-overlay__snippet">{{ 'styleguide.cards.sample_snippet'|trans }}</span></a></li>
+                    </ul>
+                </div>
+                <div class="search-overlay__footer">
+                    <span class="search-overlay__hint"><kbd class="search-overlay__kbd">↑</kbd><kbd class="search-overlay__kbd">↓</kbd> {{ 'search.navigate'|trans }}</span>
+                    <span class="search-overlay__hint"><kbd class="search-overlay__kbd">↵</kbd> {{ 'search.open'|trans }}</span>
+                    <span class="search-overlay__hint"><kbd class="search-overlay__kbd">{{ 'search.kbdEsc'|trans }}</kbd> {{ 'search.kbdClose'|trans }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ---- Error page: the shared body of exceptions/404, 403 and general ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-error">
+        {{ sg.heading('sg-error', 'styleguide.error.title'|trans, 'styleguide.error.intro'|trans) }}
+        <div class="styleguide__bleed styleguide__error">
+            {% include '@ibexadesign/exceptions/_error_page.html.twig' with {
+                code_label: '404',
+                eyebrow: 'notFound.eyebrow'|trans,
+                heading: 'notFound.heading'|trans,
+                message: 'notFound.message'|trans,
+                primary: {href: '#sg-error', label: 'notFound.home'|trans},
+                secondary: {href: '#sg-error', label: 'notFound.search'|trans},
+                tone: 'brand',
+                heading_tag: 'h2',
+            } only %}
         </div>
     </section>
 </div>

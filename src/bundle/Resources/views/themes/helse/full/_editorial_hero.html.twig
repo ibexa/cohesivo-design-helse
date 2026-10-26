@@ -7,6 +7,7 @@
    - intro_field: rich text standfirst shown in the hero (light tone only; news sets its own below the hero), or null
    - image_field: image field for the hero image, or null
    - meta: translated byline items, empty ones are skipped
+   - compact: true sets the byline closer to the title (headless JobPostView `mt-6`); light tone only, default false
    - tone: light (default) or dark. Dark is the newsroom hero: the image sits under a brand gradient on --surface-dark
      and the kicker is a pill.
    The image is left out when the field is empty or its asset is gone; a missing image never leaves an empty figure. #}
@@ -39,7 +40,7 @@
         </div>
     </header>
 {% else %}
-    <header class="editorial-hero">
+    <header class="editorial-hero{{ compact|default(false) ? ' editorial-hero--compact' }}">
         <div class="container">
             <div class="editorial-hero__inner">
                 <p class="editorial-hero__eyebrow">{{ kicker != '' ? kicker : eyebrow }}</p>

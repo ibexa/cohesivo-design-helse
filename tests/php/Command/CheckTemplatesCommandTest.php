@@ -166,6 +166,46 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('bundle: 1', $tester->getDisplay());
     }
 
+    public function testBundleFieldTemplatesAndKeptDefaultsAreLibraryAndDoNotFail(): void
+    {
+        mkdir($this->tmp . '/SomeBundle/fields', 0777, true);
+        touch($this->tmp . '/SomeBundle/fields/taxonomy.html.twig');
+        touch($this->tmp . '/SomeBundle/fields/text_linked.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($this->tmp . '/SomeBundle', 'SomeBundle');
+        $parameters = [
+            'field_templates' => [
+                ['template' => '@ibexadesign/fields/content_fields.html.twig', 'priority' => 100],
+                ['template' => '@SomeBundle/fields/taxonomy.html.twig', 'priority' => 50],
+            ],
+            'content_view_defaults' => ['text_linked' => ['default' => ['template' => '@SomeBundle/fields/text_linked.html.twig', 'match' => []]]],
+        ];
+
+        $tester = $this->tester($parameters, $designLoader);
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/fields\/taxonomy\.html\.twig[\s|]+library/', $tester->getDisplay());
+        self::assertMatchesRegularExpression('/fields\/text_linked\.html\.twig[\s|]+library/', $tester->getDisplay());
+        self::assertStringContainsString('bundle: 0, library: 2', $tester->getDisplay());
+
+        // Any other default is a view Helse must style: a bundle template there still fails.
+        $parameters['content_view_defaults'] = ['full' => ['default' => ['template' => '@SomeBundle/fields/text_linked.html.twig', 'match' => []]]];
+        self::assertSame(1, $this->tester($parameters, $designLoader)->execute(['--siteaccess' => 'en']));
+    }
+
+    public function testOnlyMatchesWholeSourceSegments(): void
+    {
+        $parameters = ['content_view' => [
+            'card' => ['article' => ['template' => '@ibexadesign/card/article.html.twig']],
+            'card_dark' => ['article' => ['template' => '@ibexadesign/card_dark/article.html.twig']],
+        ]];
+
+        $tester = $this->tester($parameters);
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--only' => 'content_view.card']));
+        self::assertStringNotContainsString('card_dark', $tester->getDisplay());
+
+        self::assertSame(1, $this->tester($parameters)->execute(['--siteaccess' => 'en', '--only' => 'content_view']));
+    }
+
     public function testDesignTemplateResolvedOutsideAThemeDirectoryIsBundle(): void
     {
         mkdir($this->tmp . '/templates/full', 0777, true);

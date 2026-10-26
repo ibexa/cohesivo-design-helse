@@ -1,11 +1,12 @@
 {# Rendered by prototype_render_breadcrumbs() with `contentObjects` (Content, root first). The last item is the
    current page: plain text with aria-current, not a link. A trail of fewer than two items adds nothing over the
-   page heading, so nothing is rendered (headless behaves the same). #}
+   page heading, so nothing is rendered (headless behaves the same). The site root is labelled "Home", as in headless
+   `loadBreadcrumbs`, not with the root content's name. #}
 {% trans_default_domain 'helse' %}
 {% if contentObjects|length >= 2 %}
     {% set items = [] %}
     {% for content in contentObjects %}
-        {% set items = items|merge([{label: ibexa_content_name(content), href: loop.last ? '' : ibexa_path(content.contentInfo.mainLocation)}]) %}
+        {% set items = items|merge([{label: loop.first ? 'nav.home'|trans : ibexa_content_name(content), href: loop.last ? '' : ibexa_path(content.contentInfo.mainLocation)}]) %}
     {% endfor %}
     {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: items} only %}
 {% endif %}

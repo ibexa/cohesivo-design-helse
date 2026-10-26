@@ -126,7 +126,74 @@ $_sm: 40rem;
         gap: var(--space-4);
         max-width: 28rem;
     }
+
+    // Rich text samples at the article measure, as in a body.
+    &__prose-wide {
+        max-width: 48rem;
+    }
+
+    &__form {
+        max-width: 32rem;
+    }
+
+    // The live overlay floats over a dimmed page; the static panel sits on the same dimmed backdrop.
+    &__overlay-stage {
+        display: flex;
+        justify-content: center;
+        padding: var(--space-10) var(--space-4);
+        border-radius: var(--radius-md);
+        background-color: color-mix(in oklab, var(--ink-900) 55%, transparent);
+    }
+
+    // The error page fills most of the viewport on the site; the sample only needs its content.
+    &__error .error-page {
+        min-height: 0;
+    }
 }
+
+// Field renderer samples: the field type beside what it renders.
+.styleguide-fields {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+
+    &__row {
+        display: grid;
+        gap: var(--space-2);
+        align-items: start;
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--border);
+
+        @media (width >= 40rem) {
+            grid-template-columns: 12rem 1fr;
+        }
+    }
+
+    dt code {
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+// One custom style per line, its identifier first.
+.styleguide-style {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+
+    // Full ink: inside .prose the code chip has its own tinted background, on which muted text is under 4.5:1.
+    &__name {
+        min-width: 12rem;
+        color: var(--foreground);
+        font-size: var(--text-small);
+    }
+}
+
 
 .styleguide-token {
     display: flex;

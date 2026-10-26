@@ -74,6 +74,11 @@ final class DistConfigTest extends TestCase
         self::assertSame(['store'], $views['widget']['helse_store']['match']['Identifier\ContentType']);
         self::assertSame('@ibexadesign/widget/pdf.html.twig', $views['widget']['helse_pdf']['template']);
         self::assertSame(['pdf'], $views['widget']['helse_pdf']['match']['Identifier\ContentType']);
+        // Ahead of prototype-design-base's match-all card.default, which shadows the prototype news/person cards.
+        self::assertSame('@ibexadesign/card/news.html.twig', $views['card']['helse_news']['template']);
+        self::assertSame(['news'], $views['card']['helse_news']['match']['Identifier\ContentType']);
+        self::assertSame('@ibexadesign/card/person.html.twig', $views['card']['helse_person']['template']);
+        self::assertSame(['person'], $views['card']['helse_person']['match']['Identifier\ContentType']);
     }
 
     public function testEveryContentViewTemplateIsShippedByHelse(): void

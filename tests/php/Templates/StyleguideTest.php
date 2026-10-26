@@ -115,6 +115,59 @@ final class StyleguideTest extends TemplateTestCase
         self::assertStringNotContainsString('<img', $section[1]);
     }
 
+    /**
+     * Phase 2 sections: field renderers, rich text (every custom tag and style, through the real templates), embeds,
+     * form controls with errors, an open search overlay and the error page.
+     */
+    public function testPhaseTwoSectionsAreOnThePage(): void
+    {
+        $html = $this->render_page();
+        $section = static function (string $id) use ($html): string {
+            self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="' . $id . '">(.*?)</section>\s*(?=<section|</div>)#s', $html, $m), $id);
+
+            return $m[1];
+        };
+
+        $fields = $section('sg-fields');
+        foreach (['field-string', 'field-text', 'field-number', 'field-boolean--yes', 'field-boolean--no', 'tag-list', 'field-link', 'field-authors', 'field-file', 'field-empty'] as $class) {
+            self::assertStringContainsString($class, $fields, $class);
+        }
+        self::assertMatchesRegularExpression('#<time datetime="2026-01-15">#', $fields);
+
+        $richtext = $section('sg-richtext');
+        foreach (['rt-factbox', 'rt-cta', 'btn--secondary', 'rt-row', 'rt-card rt-card--brand', 'rt-card rt-card--success', 'rt-card rt-card--highlight', 'rt-card rt-card--muted', 'rt-video-link', 'rt-link-card', 'rt-placeholder'] as $class) {
+            self::assertStringContainsString($class, $richtext, $class);
+        }
+        foreach (['rt-heading--1', 'rt-heading--6', 'prose-lead--large', 'prose-lead--medium', 'rt-button--dark', 'rt-button--gray'] as $class) {
+            self::assertStringContainsString($class, $richtext, $class);
+        }
+        self::assertStringNotContainsString('<iframe', $richtext, 'no third-party frame on the styleguide');
+
+        $embeds = $section('sg-embeds');
+        self::assertStringContainsString('class="embed not-prose"', $embeds);
+        self::assertStringContainsString('card--wide', $embeds);
+        self::assertStringContainsString('class="embed-file not-prose"', $embeds);
+        self::assertStringContainsString('class="embed-unavailable"', $embeds);
+
+        $forms = $section('sg-forms');
+        self::assertSame(2, substr_count($forms, 'aria-invalid="true"'));
+        self::assertSame(2, substr_count($forms, 'class="helse-form__error" role="alert"'));
+        self::assertStringContainsString('aria-describedby="sg-form-name_error1"', $forms);
+        self::assertStringContainsString('helse-form__input--select', $forms);
+        self::assertStringContainsString('helse-form__input--textarea', $forms);
+        self::assertStringContainsString('helse-form__field--check', $forms);
+
+        $overlay = $section('sg-overlay');
+        self::assertStringContainsString('class="search-overlay__panel"', $overlay);
+        self::assertSame(2, substr_count($overlay, 'class="search-overlay__option"'));
+        self::assertStringNotContainsString('<dialog', $overlay, 'a static instance, not a second dialog');
+
+        $error = $section('sg-error');
+        self::assertStringContainsString('class="error-page error-page--brand"', $error);
+        self::assertMatchesRegularExpression('#<h2 class="error-page__title">#', $error, 'the page keeps a single h1');
+        self::assertSame(1, substr_count($html, '<h1'));
+    }
+
     public function testNoHexColourIsWrittenInTheTemplate(): void
     {
         $source = (string)file_get_contents(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/styleguide/index.html.twig');

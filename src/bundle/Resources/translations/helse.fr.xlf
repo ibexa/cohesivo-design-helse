@@ -1126,6 +1126,110 @@
         <source>forbidden.login</source>
         <target>Se connecter</target>
       </trans-unit>
+      <trans-unit id="eyebrow.section" resname="eyebrow.section">
+        <source>eyebrow.section</source>
+        <target>Section</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.title" resname="styleguide.fields.title">
+        <source>styleguide.fields.title</source>
+        <target>Rendu des champs</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.intro" resname="styleguide.fields.intro">
+        <source>styleguide.fields.intro</source>
+        <target>Comment chaque type de champ s’affiche dans une vue de contenu, ainsi que son état vide.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_file" resname="styleguide.fields.sample_file">
+        <source>styleguide.fields.sample_file</source>
+        <target>rapport-annuel.pdf</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_email" resname="styleguide.fields.sample_email">
+        <source>styleguide.fields.sample_email</source>
+        <target>hello@helse.example</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.title" resname="styleguide.richtext.title">
+        <source>styleguide.richtext.title</source>
+        <target>Texte enrichi</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.intro" resname="styleguide.richtext.intro">
+        <source>styleguide.richtext.intro</source>
+        <target>Toutes les balises et tous les styles personnalisés qu’un rédacteur peut utiliser dans un champ de texte enrichi.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.factbox_title" resname="styleguide.richtext.factbox_title">
+        <source>styleguide.richtext.factbox_title</source>
+        <target>Bon à savoir</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.card_title" resname="styleguide.richtext.card_title">
+        <source>styleguide.richtext.card_title</source>
+        <target>Réserver un bilan</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.title" resname="styleguide.embeds.title">
+        <source>styleguide.embeds.title</source>
+        <target>Contenus intégrés</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.intro" resname="styleguide.embeds.intro">
+        <source>styleguide.embeds.intro</source>
+        <target>Contenus intégrés au texte enrichi : une carte, un fichier et un élément que le visiteur ne peut pas voir.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.title" resname="styleguide.forms.title">
+        <source>styleguide.forms.title</source>
+        <target>Contrôles de formulaire</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.intro" resname="styleguide.forms.intro">
+        <source>styleguide.forms.intro</source>
+        <target>Champs Form Builder dans le thème de formulaire Helse, avec les erreurs affichées après un envoi refusé.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.name" resname="styleguide.forms.name">
+        <source>styleguide.forms.name</source>
+        <target>Nom complet</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.email" resname="styleguide.forms.email">
+        <source>styleguide.forms.email</source>
+        <target>E-mail</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic" resname="styleguide.forms.topic">
+        <source>styleguide.forms.topic</source>
+        <target>Sujet</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic_option" resname="styleguide.forms.topic_option">
+        <source>styleguide.forms.topic_option</source>
+        <target>Rendez-vous</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.message" resname="styleguide.forms.message">
+        <source>styleguide.forms.message</source>
+        <target>Message</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.help" resname="styleguide.forms.help">
+        <source>styleguide.forms.help</source>
+        <target>Nous répondons sous deux jours ouvrés.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.consent" resname="styleguide.forms.consent">
+        <source>styleguide.forms.consent</source>
+        <target>J’accepte d’être contacté au sujet de ma demande.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.submit" resname="styleguide.forms.submit">
+        <source>styleguide.forms.submit</source>
+        <target>Envoyer</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.title" resname="styleguide.overlay.title">
+        <source>styleguide.overlay.title</source>
+        <target>Recherche en superposition</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.intro" resname="styleguide.overlay.intro">
+        <source>styleguide.overlay.intro</source>
+        <target>La recherche ⌘K avec des résultats. Sur le site, elle s’ouvre en boîte de dialogue modale au-dessus de la page.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.query" resname="styleguide.overlay.query">
+        <source>styleguide.overlay.query</source>
+        <target>cœur</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.title" resname="styleguide.error.title">
+        <source>styleguide.error.title</source>
+        <target>Page d’erreur</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.intro" resname="styleguide.error.intro">
+        <source>styleguide.error.intro</source>
+        <target>Le corps des pages d’erreur 404, 403 et serveur.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

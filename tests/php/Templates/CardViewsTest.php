@@ -125,6 +125,20 @@ final class CardViewsTest extends TemplateTestCase
         self::assertStringContainsString('src="/img/image/helse_thumb"', $html);
     }
 
+    public function testPersonCardShowsTheRoleAndTheEmailOnTwoLines(): void
+    {
+        $html = $this->render('@ibexadesign/card/person.html.twig', ['content' => self::fullContent()['person'][0]]);
+
+        self::assertMatchesRegularExpression('#<span class="card__role">Head of Research</span>#', $html);
+        self::assertMatchesRegularExpression('#<span class="card__email"><svg[^>]*card__email-icon.*?<span class="card__email-text">t\.olson@helse\.test</span>#s', $html);
+        self::assertStringNotContainsString('Head of Research · ', $html);
+
+        // A rail card stays one line.
+        $rail = $this->render('@ibexadesign/card/person.html.twig', ['content' => self::fullContent()['person'][0], 'variant' => 'rail']);
+        self::assertStringContainsString('Head of Research · t.olson@helse.test', $rail);
+        self::assertStringNotContainsString('card__contact', $rail);
+    }
+
     public function testJobPostHasTheJobIconAndNoImage(): void
     {
         $html = $this->render('@ibexadesign/card/job_post.html.twig', ['content' => self::fullContent()['job_post'][0]]);

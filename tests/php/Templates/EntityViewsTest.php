@@ -89,7 +89,7 @@ final class EntityViewsTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<h1 class="person-hero__name">\s*Theodore Olson\s*</h1>#', $html);
         self::assertStringContainsString('Head of Research', $html);
         self::assertMatchesRegularExpression('#<p class="prose-lead person-hero__lead">Theodore leads research\.</p>#', $html);
-        self::assertStringContainsString('<div class="prose person-bio__prose"><p>Theodore leads research.</p></div>', $html);
+        self::assertStringContainsString('<div class="prose person-bio__prose prose--centred"><p>Theodore leads research.</p></div>', $html);
         self::assertStringContainsString('eyebrow.team', $html);
     }
 
@@ -204,6 +204,14 @@ final class EntityViewsTest extends TemplateTestCase
         self::assertStringContainsString('job.refPrefix', $html);
         self::assertMatchesRegularExpression('#editorial-hero__title">\s*Data Scientist\s*</h1>#', $html);
         self::assertStringContainsString('Model things.', $html);
+    }
+
+    public function testJobPostUsesTheCompactHeroAndBodySpacing(): void
+    {
+        $html = $this->view('job_post', self::jobPost());
+
+        self::assertStringContainsString('class="editorial-hero editorial-hero--compact"', $html);
+        self::assertStringContainsString('class="editorial__body editorial__body--compact reveal"', $html);
     }
 
     public function testJobPostPrefersTheShortTitle(): void

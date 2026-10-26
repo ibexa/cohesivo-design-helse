@@ -16,7 +16,7 @@
     {% set email = helpers.field_text(content, 'email') ~ '' %}
     {% set phone = helpers.field_text(content, 'telephone') ~ '' %}
     {% set lead = read.snippet(content, 'bio', 200) ~ '' %}
-    {% set bio = helpers.prose(content, 'bio', 'person-bio__prose') ~ '' %}
+    {% set bio = helpers.prose(content, 'bio', 'person-bio__prose prose--centred') ~ '' %}
     {# A hidden or forbidden sibling never reaches the search results, so every hit has a card. #}
     {% set others = [] %}
     {% for sibling in location|default(null) ? helse_sibling_locations(location, 'person', 3) : [] %}
@@ -62,9 +62,11 @@
                 </div>
             </section>
         {% endif %}
-        {% if ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') %}
+        {# An assignment field with no entries is not "empty" to Ibexa but renders nothing; no wrapper then. #}
+        {% set tags = ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') ? ibexa_render_field(content, 'tags')|trim : '' %}
+        {% if tags != '' %}
             <div class="container editorial__tags">
-                <div class="editorial__column">{{ ibexa_render_field(content, 'tags') }}</div>
+                <div class="editorial__column">{{ tags|raw }}</div>
             </div>
         {% endif %}
     </article>

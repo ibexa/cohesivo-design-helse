@@ -8,6 +8,9 @@
       neither, the media slot shows the placeholder glyph;
     - icon: eyebrow glyph name (components/icon) or null;
     - snippet (not on rail, which must stay short); meta: list of strings, joined by " · ";
+    - contact: {role, email} or null, a person's meta on a non-rail card: the role as the prominent line and the
+      e-mail (not a link: the card is) with a mail glyph below it, as in headless PersonCard. It replaces `meta`
+      there; a rail card keeps the one-line `meta`;
     - footer_cta: label of a non-interactive pill (the card is already the link);
     - tags: labels, capped at 3 (2 on rail); hover_lift (default true): the card owns its hover shadow.
    The whole card is one link: the title's <a>, stretched over the card in CSS, so the accessible name is the title
@@ -20,6 +23,9 @@
 {% set link = href|default(null) %}
 {% set lines = meta|default([])|filter(line => line is not null and line|trim != '') %}
 {% set cta = footer_cta|default(null) %}
+{% set person = contact|default(null) %}
+{% set role = (person.role|default('') ~ '')|trim %}
+{% set email = (person.email|default('') ~ '')|trim %}
 {% set modifiers = [
     kind != 'default' ? 'card--' ~ kind : null,
     'card--accent-' ~ tone,
@@ -54,6 +60,14 @@
                     {% if lines is not empty %}<span class="card__meta">{{ lines|join(' · ') }}</span>{% endif %}
                     {% if cta %}<span class="card-cta card-cta--sm">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>{% endif %}
                 </div>
+            {% endif %}
+        {% elseif role != '' or email != '' %}
+            <div class="card__meta card__contact">
+                {% if role != '' %}<span class="card__role">{{ role }}</span>{% endif %}
+                {% if email != '' %}<span class="card__email">{% include '@ibexadesign/components/icon.html.twig' with {name: 'mail', class: 'card__email-icon'} only %}<span class="card__email-text">{{ email }}</span></span>{% endif %}
+            </div>
+            {% if cta %}
+                <div class="card__footer"><span class="card-cta">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span></div>
             {% endif %}
         {% else %}
             {% if lines is not empty %}

@@ -4,14 +4,16 @@
    - eyebrow, heading, message: translated text
    - primary: {href, label}
    - secondary: {href, label} or null
-   - tone: brand (default) or danger (a server error) #}
+   - tone: brand (default) or danger (a server error)
+   - heading_tag: h1 (default); the styleguide sample passes h2, since its page already has an h1 #}
 <section class="error-page error-page--{{ tone|default('brand') }}">
     <div class="error-page__blob error-page__blob--top" aria-hidden="true"></div>
     <div class="error-page__blob error-page__blob--bottom" aria-hidden="true"></div>
     <div class="container error-page__inner">
         <span class="error-page__eyebrow">{{ eyebrow }}</span>
         <p class="error-page__code" aria-hidden="true">{{ code_label }}</p>
-        <h1 class="error-page__title">{{ heading }}</h1>
+        {% set tag = heading_tag|default('h1') in ['h1', 'h2'] ? heading_tag|default('h1') : 'h1' %}
+        <{{ tag }} class="error-page__title">{{ heading }}</{{ tag }}>
         <p class="error-page__message">{{ message }}</p>
         <div class="error-page__rule" aria-hidden="true"></div>
         <div class="error-page__actions">

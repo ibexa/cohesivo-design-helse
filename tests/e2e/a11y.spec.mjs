@@ -6,13 +6,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { twigUrl } from './pages.mjs';
+import { pages, twigUrl } from './pages.mjs';
 import { freeze, openThemedPage } from './support/browser.mjs';
 import { restoreVariables, swapVariables } from './support/v6d-variables.mjs';
 
+const byId = (id) => pages.find((page) => page.id === id);
 const TARGETS = [
     { id: 'home', path: '/en/' },
     { id: 'styleguide', path: '/en/_helse/styleguide' },
+    { id: 'article', path: byId('article').twigPath },
+    // Same upstream block as its parity entry: anonymous visitors are redirected to the login page.
+    { id: 'search-results', path: byId('search').twigPath, skip: byId('search').skip },
+    { id: 'contact-form', path: byId('form').twigPath },
+    { id: 'not-found', path: byId('not-found').twigPath, status: 404 },
+    // The ⌘K overlay is Helse's own endpoint and works anonymously; opened over the styleguide with a query, so the
+    // dialog, its input and the result list are all audited.
+    { id: 'styleguide-overlay', path: '/en/_helse/styleguide', overlay: 'helse' },
 ];
 const VIEWPORT = { width: 1440, height: 900 };
 const TEAL_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'teal-variables.scss');
@@ -23,11 +32,23 @@ async function audit(browser, target, theme) {
         viewport: VIEWPORT,
         theme,
     });
-    expect(response?.status()).toBeLessThan(400);
+    if (target.status) {
+        expect(response?.status()).toBe(target.status);
+    } else {
+        expect(response?.status()).toBeLessThan(400);
+    }
     // Scroll-reveal content starts transparent until IntersectionObserver fires; axe would measure contrast
     // against a half-faded element, so animations are frozen in their end state first.
     await freeze(page);
     await page.evaluate(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('reveal-visible')));
+    if (target.overlay) {
+        await page.locator('a[data-helse="search-open"]').click();
+        const dialog = page.locator('dialog[data-helse="search-overlay"]');
+        await expect(dialog).toHaveAttribute('open', '');
+        await dialog.locator('input').fill(target.overlay);
+        // Results (or the empty state) replace the hint once the debounced request has answered.
+        await expect(dialog.locator('[role="option"]').first()).toBeVisible();
+    }
     // The Seenthis video block is prototype-page's own template and its player is a third-party script that injects
     // unlabeled buttons; neither is Helse markup.
     const results = await new AxeBuilder({ page }).exclude('.seenthis__block-video').analyze();
@@ -43,6 +64,7 @@ async function audit(browser, target, theme) {
 for (const target of TARGETS) {
     for (const theme of ['light', 'dark']) {
         test(`${target.id} ${theme} has no serious or critical violations`, async ({ browser }) => {
+            test.skip(Boolean(target.skip), target.skip);
             await audit(browser, target, theme);
         });
     }
@@ -65,6 +87,7 @@ test.describe('teal palette @teal', () => {
     for (const target of TARGETS) {
         for (const theme of ['light', 'dark']) {
             test(`${target.id} ${theme} (teal) has no serious or critical violations @teal`, async ({ browser }) => {
+                test.skip(Boolean(target.skip), target.skip);
                 await audit(browser, target, theme);
             });
         }

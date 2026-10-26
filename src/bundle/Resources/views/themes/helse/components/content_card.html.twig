@@ -100,6 +100,7 @@
 {% set snippet = '' %}
 {% set meta = [] %}
 {% set cta = null %}
+{% set contact = null %}
 
 {% if kind == 'article' %}
     {% set by = read.author(item, 'author') ~ '' %}
@@ -130,6 +131,7 @@
     {% set avatar_mode = true %}
     {% set snippet = read.snippet(item, 'bio', 200) ~ '' %}
     {% set meta = [read.text(item, 'position') ~ '', (read.text(item, 'email') ~ '')|lower] %}
+    {% set contact = {role: meta[0], email: meta[1]} %}
     {% set cta = 'card.viewProfile'|trans %}
 {% elseif kind == 'job_post' %}
     {% set title = (read.text(item, 'short_title') ~ '') ?: ((read.text(item, 'title') ~ '') ?: name) %}
@@ -204,5 +206,6 @@
     snippet: snippet != '' ? snippet_markup : null,
     meta: meta|filter(line => line != ''),
     footer_cta: cta,
+    contact: contact,
     tags: tag_labels,
 } only %}

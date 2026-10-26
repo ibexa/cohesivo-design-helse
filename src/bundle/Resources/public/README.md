@@ -9,7 +9,8 @@ scss/helse.scss        entry; order matters (tokens, base, components)
 scss/_generator.scss   reads Ibexa's public/variables.scss through the `helse-generator-variables` alias
 scss/tokens/           the only place with colour, spacing, radius, shadow and type values
 scss/base/             fonts, reset, grid, prose, motion, page
-scss/components/       one partial per component, using tokens only
+scss/components/       one partial per component (chrome, cards, listing, hero, person, store, job, FAQ, form, search,
+                       search overlay, rich text, embeds, fields, error page, styleguide), using tokens only
 ```
 
 - **Tokens** (`tokens/`) are CSS custom properties: raw scales (`_raw`), a semantic light layer (`_semantic`), type scale and radii (`_type`), and dark overrides (`_dark`) under `html[data-theme="dark"]`. Values are copied verbatim from the headless app's `globals.css`, so both frontends match. `_derived.scss` builds the brand, accent and ink scales from the generator colours (see the root README for the mapping).
@@ -18,7 +19,21 @@ scss/components/       one partial per component, using tokens only
 
 ## JS
 
-`js/helse.js` loads small modules, none with a dependency (no jQuery, no CDN): `theme-toggle` (light/dark, stored in `localStorage` as `helse-theme`, set as `data-theme` on `<html>`, applied before paint by an inline script in `layout/_no_fouc_script.html.twig`), `mobile-nav`, `nav-progress` and `styleguide`. The menu and the theme (through `prefers-color-scheme`) also work with JavaScript off. Tests: `npm test`.
+`js/helse.js` loads small modules, none with a dependency (no jQuery, no CDN). Each exports `init(root)`, finds its elements by `data-helse="…"` and is safe to run twice on the same root:
+
+| Module | What it does | Without JavaScript |
+|---|---|---|
+| `theme-toggle` | light/dark, stored in `localStorage` as `helse-theme`, set as `data-theme` on `<html>`, applied before paint by `layout/_no_fouc_script.html.twig` | follows `prefers-color-scheme` |
+| `mobile-nav` | Escape closes the menu | a checkbox and `<label for>` controls |
+| `nav-progress` | thin progress bar on slow navigations (180 ms delay) | nothing |
+| `reveal` | fades `.reveal` content in once it scrolls into view (IntersectionObserver, threshold 0.12); listing grids stagger | everything is visible (also with reduced motion) |
+| `accordion` | slides FAQ answers open and closed | native `<details>`/`<summary>` |
+| `form-validation` | inline "required" and e-mail errors before a Form Builder form posts, in the server's markup | the server's errors after a native POST |
+| `form-redirect` | follows a Form Builder redirect of an embedded form (the form page itself redirects with a meta refresh) | a link to follow |
+| `search-overlay` | the ⌘K overlay: 2-character minimum, 250 ms debounce, 8 suggestions from `helse.search_suggest`, one `AbortController` per keystroke | the search icon is a link to the search page |
+| `styleguide` | shows each token's computed value on the styleguide | values are left out |
+
+Tests: `npm test`.
 
 ## Fonts
 

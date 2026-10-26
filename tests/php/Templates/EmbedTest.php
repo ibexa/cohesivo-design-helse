@@ -141,7 +141,9 @@ final class EmbedTest extends TemplateTestCase
         ], ['name' => 'Toner', 'id' => 7, 'locationId' => 42]);
         $html = $this->render('@ibexadesign/embed/pdf.html.twig', ['content' => $content, 'location' => (object)['id' => 42]], self::DOWNLOAD);
 
-        self::assertStringContainsString('<a class="embed-file not-prose" href="/content/download/7/file" download aria-label="field.download: Toner sheet">', $html);
+        // The visible text names the link (WCAG 2.5.3): no aria-label, and the Download pill is not hidden.
+        self::assertStringContainsString('<a class="embed-file not-prose" href="/content/download/7/file" download>', $html);
+        self::assertMatchesRegularExpression('#<span class="embed-file__pill">.*<span class="embed-file__pill-label">field\.download</span>#s', $html);
         self::assertStringContainsString('src="/img/thumbnail/helse_thumb"', $html);
         self::assertMatchesRegularExpression('#embed-file__eyebrow">.*eyebrow\.pdf\s*</span>#s', $html);
         self::assertStringContainsString('<span class="embed-file__title">Toner sheet</span>', $html);

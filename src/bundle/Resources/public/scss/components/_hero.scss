@@ -66,7 +66,8 @@ $_column: 48rem;
     margin-top: var(--space-8);
 }
 
-.editorial-hero--dark .editorial-hero__inner > .meta-row {
+.editorial-hero--dark .editorial-hero__inner > .meta-row,
+.editorial-hero--compact .editorial-hero__inner > .meta-row {
     margin-top: var(--space-6);
 }
 
@@ -165,14 +166,11 @@ $_column: 48rem;
     background-color: var(--accent-500);
 }
 
-// Body, standfirst and tags share the centred 3xl column.
+// Body, standfirst and tags share the centred 3xl column. The prose inside keeps its 68ch measure: headless puts
+// `max-w-none` on it, but its unlayered `.prose { max-width: 68ch }` outranks the Tailwind utility layer.
 .editorial__column {
     max-width: $_column;
     margin-inline: auto;
-
-    > .prose {
-        max-width: none;
-    }
 }
 
 .editorial__body {
@@ -198,6 +196,15 @@ $_column: 48rem;
         @media (width >= $_sm) {
             padding-block: var(--space-16);
         }
+    }
+}
+
+// A job description (headless JobPostView `py-12 sm:py-16`) sits closer to its hero than an article body.
+.editorial__body--compact {
+    padding-block: var(--space-12);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
     }
 }
 

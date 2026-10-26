@@ -163,6 +163,10 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         self::assertStringContainsString('href="/location/11"', $html);
         self::assertSame(1, substr_count($html, 'aria-current="page"'));
         self::assertMatchesRegularExpression('#<span[^>]*aria-current="page"[^>]*>\s*Crumb 3\s*</span>#', $html);
+        // The site root is "Home" (headless loadBreadcrumbs), not the root content's name.
+        self::assertMatchesRegularExpression('#<a class="breadcrumbs__link"[^>]*>nav\.home</a>#', $html);
+        self::assertStringNotContainsString('Crumb 1', $html);
+        self::assertStringContainsString('Crumb 2', $html);
     }
 
     public function testBreadcrumbsWithASingleItemRenderNothing(): void

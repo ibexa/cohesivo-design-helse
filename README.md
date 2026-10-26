@@ -14,7 +14,7 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Foundation: design list, tokens, fonts, page layout, header, footer, navigation, breadcrumbs, logo, theme toggle, language switcher, fallback templates, styleguide, translations, quality gates | done |
-| 2 | Content views (landing page, articles, news, search) | coming |
+| 2 | Content views: full, line, card, widget and embed views for every demo content type, field renderers, rich text (embeds, custom tags and styles), FAQ, Form Builder forms, search page and ⌘K overlay, error pages, reveal motion | done |
 | 3 | Page Builder blocks | coming |
 | 4 | Storefront (`helse_commerce`) | coming |
 | 5 | Settings views and polish | coming |
@@ -36,7 +36,25 @@ composer config repositories.design-helse vcs <repository-url>   # placeholder; 
 composer require ibexa/design-helse:@dev
 ```
 
-`ibexa.json` marks the package as a (singular) Ibexa *design*. With Flex it copies `src/bundle/Resources/config/dist/routes.yaml` to `config/routes/prototype_design_helse.yaml`, which adds the styleguide route and the search suggestion endpoint of the ⌘K overlay. Without Flex, copy that file yourself and register `Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php`.
+`ibexa.json` marks the package as a (singular) Ibexa *design*. With Flex it copies two files:
+
+| Source (`src/bundle/Resources/config/dist/`) | Copied to | What |
+|---|---|---|
+| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route and the search suggestion endpoint of the ⌘K overlay |
+| `design_helse.yaml` | `config/packages/prototype_design_helse.yaml` | image variations, field templates, `content_view_defaults` and a few view rules, all for `site_group` (see [Shipped configuration](#shipped-configuration)) |
+
+Without Flex, copy both files yourself (again after updating the package) and register
+`Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php`:
+
+```bash
+cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/routes.yaml config/routes/prototype_design_helse.yaml
+cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml config/packages/prototype_design_helse.yaml
+php bin/console cache:clear
+```
+
+The theme directory `templates/themes/helse_commerce/` must exist in the project when the storefront is installed
+(empty is fine): the `helse` design lists that theme, and Twig refuses a missing directory when the container is
+built, which turns every page into a 500.
 
 ## Assign the design
 
@@ -61,6 +79,32 @@ ibexa:
 ```
 
 Check the result with `php bin/console debug:config ibexa_design_engine design_list`.
+
+## Shipped configuration
+
+`config/packages/prototype_design_helse.yaml` (from `config/dist/design_helse.yaml`) holds the Helse configuration that
+does not depend on the installed bundles. It is scoped to `site_group`, like the prototype packages' own
+`prototype_design_views.yaml`, which it never edits:
+
+- **Image variations** `helse_card`, `helse_hero`, `helse_portrait`, `helse_thumb`.
+- **Field templates.** `field_templates` adds `@ibexadesign/fields/content_fields.html.twig` at priority 100. Ibexa
+  takes each field block from the first template, by priority, that defines it, counting the blocks a template
+  inherits; the taxonomy and DAM field templates extend core's at 50 and 40 and would otherwise win every core block.
+  A partner's own field template below 100 is therefore shadowed for the blocks Helse defines; give it a higher
+  priority to win.
+- **`content_view_defaults`** (a container parameter for `site_group`, because Ibexa keeps the defaults as one hash per
+  siteaccess and a partial hash would drop core's other entries): the whole core hash, with `full` and `line` pointing
+  at `full/default.html.twig` and `line/default.html.twig`, `embed` and `embed-inline` at Helse's, so a content type or
+  view type without a rule never reaches an unstyled `@IbexaCore` template. `text_linked`, `asset_image` and
+  `content_query_field` keep core's (or ibexa/fieldtype-query's) value on purpose. The four
+  `fieldtypes.ibexa_richtext.embed.*_denied` templates are Helse's too (no "You do not have permission" text in a body).
+- **View rules** with `helse_`-prefixed keys, for what the prototype config leaves unmatched or shadowed: the
+  `faq_topic` full view, the `store` and `pdf` widgets, and the `news` and `person` cards. Ibexa takes the first rule
+  that matches, and prototype-design-base's match-all `card.default` comes before prototype-page's news and person
+  card rules, so without these the demo's news and team listings show the generic card.
+
+Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
+templates they name are Helse's.
 
 ## Build the assets
 
@@ -138,13 +182,42 @@ It resolves every template that the siteaccess' view configuration, block defini
 | `helse` | a Helse theme ships it |
 | `stock` | another theme of the list answers (storefront, standard) |
 | `bundle` | a bundle template outside any theme: unstyled markup inside a Helse page; fails like `missing` |
+| `library` | a `bundle` template that is not a page Helse restyles: another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; reported, does not fail |
 | `missing` | nothing answers it; at runtime the fallback renders |
 
-Run it on a siteaccess with a Helse design. `--strict` is for when you want to own every template.
+Run it on a siteaccess with a Helse design. `--strict` is for when you want to own every template. `--only` takes
+source prefixes, matched by whole dotted segments (`content_view.card` is the card view type, not `card_dark`), and
+`--except` drops sources by glob. The Phase 2 gate (content views, defaults, field templates and rich text, products
+excluded; exits 0):
+
+```bash
+php bin/console helse:check:templates --siteaccess=en \
+    --only=content_view.full,content_view.line,content_view.embed,content_view.card,content_view.widget,content_view_defaults,field_templates,richtext \
+    --except='*product*,*catalog*'
+```
+
+## Content views, search, forms and error pages
+
+- **Search.** The header's search icon is a link to prototype-base's search page (`base.search`, `full/search.html.twig`
+  renders it in Helse). With JavaScript it opens the ⌘K overlay instead (also ⌘K / Ctrl+K anywhere), which asks
+  `helse.search_suggest`, `GET /<siteaccess>/_helse/search/suggest?q=…` (`SearchSuggestController`), for up to 8
+  suggestions as JSON (`hits`: type label, name, snippet, href; `totalCount`). The endpoint is anonymous, answers 200
+  with escaped plain text for any input (2 characters minimum, longer queries capped), and is not cached (`no-store`).
+- **Form Builder.** Forms render through the Helse form theme (`form/form_theme.html.twig`) by template name, with no
+  configuration: Form Builder asks for `@ibexadesign/fields/ibexa_form_field.html.twig` and
+  `@ibexadesign/fields/captcha.html.twig`, and its submit actions for `form_builder/form_submit_message.html.twig` and
+  `form_submit_redirect.html.twig`, all of which the design answers from the Helse theme. Forms post natively and are
+  validated by Form Builder on the server; `modules/form-validation.js` adds the same inline errors before submitting.
+- **Error pages.** `exceptions/404.html.twig`, `403.html.twig` and `general.html.twig` keep the Helse chrome. They are
+  rendered by prototype-base's exception subscriber, which only acts in the `prod` environment; in `dev` Symfony's
+  debug page shows instead. An anonymous visitor to a forbidden page is sent to the login page by the firewall, so the
+  403 page shows for a logged-in user without access.
+- **Reveal motion.** Listing grids and bands fade in as they scroll into view; with reduced motion, without JavaScript
+  or without IntersectionObserver everything is visible at once.
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, logo and prose in the active theme. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, and the Phase 2 components: cards in every variant, field renderers, rich text (every custom tag and custom style), embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -164,6 +237,14 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 - Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Ibexa's core
   query types cap a result at 25 items, while the headless app pages 12 at a time. The demo folders hold nine items
   or fewer, so there is no pager; a larger folder would show its first 25 items only.
+- The search page groups results per page. prototype-base's search controller pages at 10 results, so a content
+  type whose hits fall on another page is grouped there; the headless app fetches 200 results and groups them all.
+- prototype-base's search page (`base.search`) redirects anonymous visitors to the login page: its controller extends
+  the back-office base controller, whose access check requires a logged-in user. The overlay's suggestions work
+  anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
+  `docs/dev-environment.md`).
+- Page Builder layouts and blocks, and the block-only view types (`card_tall`, `carousel`, `teaser`, …), keep the
+  styled fallback until Phase 3; product views until Phase 4.
 
 ## Quality checks (dev tooling)
 
@@ -176,7 +257,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header and footer with the headless app by screenshot, crawls each siteaccess for errors, tests the no-JS menu and theme, and runs axe accessibility checks (also on the generator's default teal palette). It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess for errors and for Phase 2 content views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link and reveal content, and runs axe accessibility checks on content pages, the contact form, the 404 page and the styleguide with the search overlay open (also on the generator's default teal palette). It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

@@ -108,6 +108,10 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     margin-top: var(--space-8);
     color: var(--muted-foreground);
     font-family: var(--font-serif);
+
+    // Headless `text-lead`: the lead size with its paired line height (`.prose-lead` sizes only inside `.prose`).
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
 }
 
 // Phone and e-mail pills, shared with the store buttons' row.
@@ -162,10 +166,6 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     @media (width >= $_sm) {
         padding-block: var(--space-16);
     }
-}
-
-.person-bio__prose {
-    max-width: none;
 }
 
 .person-others {

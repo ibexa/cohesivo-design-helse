@@ -80,6 +80,9 @@ $_md: 48rem;
     align-self: flex-start;
     gap: var(--space-1-5);
     margin-top: var(--space-4);
+
+    // Headless uses text-primary, which falls under 4.5:1 on the tinted card surfaces; the on-tint brand keeps it.
+    color: var(--brand-on-tint);
     font-weight: 500;
 }
 

@@ -25,7 +25,7 @@
         posted != '' ? 'card.postedPrefix'|trans({'%date%': posted}) : '',
         offer_id != '' ? 'job.refPrefix'|trans({'%id%': offer_id}) : '',
     ] %}
-    {% set description = helpers.prose(content, 'description') ~ '' %}
+    {% set description = helpers.prose(content, 'description', 'prose--centred') ~ '' %}
     {% set email = (helse_project_information().email|default(null) ~ '')|trim %}
     {% set apply_href = email != '' ? 'mailto:' ~ email ~ '?subject=' ~ 'job.emailSubject'|trans({'%title%': title})|url_encode : '' %}
     {% set careers_href = prototype_get_path_by_location_remote_id('location__careers') ~ '' %}
@@ -45,9 +45,10 @@
             image_field: null,
             meta: meta,
             tone: 'light',
+            compact: true,
         } only %}
         {% if description != '' %}
-            <div class="editorial__body reveal">
+            <div class="editorial__body editorial__body--compact reveal">
                 <div class="container"><div class="editorial__column">{{ description|raw }}</div></div>
             </div>
         {% endif %}

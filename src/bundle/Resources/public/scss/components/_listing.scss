@@ -98,8 +98,20 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 // Listing full views (folder, careers, leadership, stores, blog index, landing page), ported from headless
 // FolderView and BlogFolderView. Unlike the editorial hero, the header text sits at the left of the container
-// (max-w-3xl, no mx-auto). The child band reuses .editorial-band.
+// (max-w-3xl, no mx-auto). The child band reuses .editorial-band, with FolderView's deeper `sm:py-20`.
 $_column: 48rem;
+
+.editorial-band--listing {
+    @media (width >= $_sm) {
+        padding-block: var(--space-20);
+    }
+}
+
+// The blog index sets its cards straight on the page (headless BlogFolderView `bg-background`, no border).
+.editorial-band--plain {
+    border-top: 0;
+    background-color: var(--background);
+}
 
 .listing-header {
     padding-top: var(--space-14);
@@ -124,7 +136,6 @@ $_column: 48rem;
 }
 
 .listing-header__title {
-    margin-top: var(--space-4);
     color: var(--foreground);
     font-family: var(--font-serif);
     font-size: var(--text-h1);
@@ -132,6 +143,11 @@ $_column: 48rem;
     line-height: var(--leading-h1);
     letter-spacing: var(--tracking-h1);
     text-wrap: balance;
+}
+
+// Headless `Heading`: the eyebrow and the title are a flex column with `gap-3`.
+.listing-header__eyebrow + .listing-header__title {
+    margin-top: var(--space-3);
 }
 
 .listing-header__lead {

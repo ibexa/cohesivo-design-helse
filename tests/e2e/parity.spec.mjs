@@ -6,19 +6,18 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { headlessUrl, pages, themes, twigUrl, viewports } from './pages.mjs';
+import { defaultMaxRatio, headlessUrl, pages, themes, twigUrl, viewports } from './pages.mjs';
 import { freeze, openThemedPage } from './support/browser.mjs';
 import { diffPngs } from './support/image-diff.mjs';
 
 const OUTPUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'output');
-// Phase 1 starting threshold; tuned per region once `main` is compared.
-const MAX_RATIO = 0.02;
-
 // Region elements by ARIA landmark: the page-level <header> is `banner` and <footer> is `contentinfo` in both
-// apps (an article's own <header> is not a landmark), so the same locator finds the same element in each.
+// apps (an article's own <header> is not a landmark), so the same locator finds the same element in each; <main>
+// is `main` in both.
 const REGIONS = {
     header: (page) => page.getByRole('banner'),
     footer: (page) => page.getByRole('contentinfo'),
+    main: (page) => page.getByRole('main'),
 };
 
 /**
@@ -46,8 +45,13 @@ const KNOWN_DIFFERENCES = {
             { selector: 'footer .max-w-sm > p', text: TAGLINE },
             { selector: 'footer .mt-8 > span:last-child', text: BUILT_ON },
         ],
-        // Saved-products link: a headless-only feature; Twig gets its header actions in the commerce phase.
-        hide: ['header a[href$="/list"]'],
+        hide: [
+            // Saved-products link: a headless-only feature; Twig gets its header actions in the commerce phase.
+            'header a[href$="/list"]',
+            // A folder description band whose rich text renders nothing: headless keeps the padded, empty band
+            // (News); Twig leaves an empty description out (Review Focus 1), so there is nothing to compare.
+            'main div.reveal:has(> div > div.prose:empty)',
+        ],
     },
 };
 
@@ -62,7 +66,9 @@ async function settle(page) {
             window.scrollTo(0, y);
             await new Promise((resolve) => requestAnimationFrame(() => resolve()));
         }
-        const pending = [...document.images].filter((img) => !img.complete);
+        // A lazy image that is not rendered (display: none, e.g. the blog index's compact lead card on a wide
+        // screen) never loads, so only rendered images are waited for.
+        const pending = [...document.images].filter((img) => !img.complete && img.checkVisibility());
         await Promise.all(
             pending.map(
                 (img) =>
@@ -77,9 +83,13 @@ async function settle(page) {
     await page.waitForLoadState('networkidle');
 }
 
-async function capture(browser, { app, url, viewport, theme, regions }) {
+async function capture(browser, { app, url, viewport, theme, regions, status }) {
     const { context, page, response } = await openThemedPage(browser, { url, viewport, theme });
-    expect(response?.status(), `${app} ${url}`).toBeLessThan(400);
+    if (status) {
+        expect(response?.status(), `${app} ${url}`).toBe(status);
+    } else {
+        expect(response?.status(), `${app} ${url}`).toBeLessThan(400);
+    }
     await freeze(page);
 
     // After settle(): the headless app hydrates and mounts client components (the saved-list link among them)
@@ -104,8 +114,8 @@ async function capture(browser, { app, url, viewport, theme, regions }) {
 
     const shots = {};
     for (const region of regions) {
-        if (region === 'footer') {
-            // A footer taller than the viewport is captured in several scroll positions; the sticky header
+        if (region !== 'header') {
+            // A region taller than the viewport is captured in several scroll positions; the sticky header
             // would be painted over it in each, so it is taken out of the flow for this capture only.
             await REGIONS.header(page).evaluate((el) => el.style.setProperty('position', 'relative', 'important'));
         }
@@ -122,6 +132,7 @@ for (const entry of pages) {
     for (const viewport of viewports) {
         for (const theme of themes) {
             test(`${entry.id} ${viewport.name} ${theme}`, async ({ browser }, testInfo) => {
+                test.skip(Boolean(entry.skip), entry.skip);
                 const regions = entry.regions.filter((region) => region in REGIONS);
                 const twig = await capture(browser, {
                     app: 'twig',
@@ -129,6 +140,7 @@ for (const entry of pages) {
                     viewport,
                     theme,
                     regions,
+                    status: entry.status,
                 });
                 const headless = await capture(browser, {
                     app: 'headless',
@@ -136,6 +148,7 @@ for (const entry of pages) {
                     viewport,
                     theme,
                     regions,
+                    status: entry.status,
                 });
 
                 mkdirSync(OUTPUT, { recursive: true });
@@ -155,7 +168,8 @@ for (const entry of pages) {
                 );
 
                 for (const region of regions) {
-                    expect.soft(results[region].ratio, `${region} diff ratio (${JSON.stringify(results[region])})`).toBeLessThanOrEqual(MAX_RATIO);
+                    const maxRatio = entry.maxRatio?.[region] ?? defaultMaxRatio[region];
+                    expect.soft(results[region].ratio, `${region} diff ratio (${JSON.stringify(results[region])})`).toBeLessThanOrEqual(maxRatio);
                 }
             });
         }

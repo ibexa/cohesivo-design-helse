@@ -3,6 +3,7 @@
 // blobs to the danger tint for a server error.
 
 $_sm: 40rem;
+$_lg: 64rem;
 $_text-width: 42rem; // `max-w-2xl`
 $_lead-width: 36rem; // `max-w-xl`
 
@@ -15,9 +16,19 @@ $_lead-width: 36rem; // `max-w-xl`
     align-items: center;
     min-height: 70vh;
     overflow: hidden;
-    padding-block: var(--space-14);
+
+    // Headless `Section`: py-16 sm:py-20 lg:py-28.
+    padding-block: var(--space-16);
     background-color: var(--background);
     isolation: isolate;
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20);
+    }
+
+    @media (width >= $_lg) {
+        padding-block: var(--space-28);
+    }
 }
 
 .error-page--danger {

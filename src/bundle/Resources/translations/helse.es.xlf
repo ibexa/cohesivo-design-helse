@@ -1126,6 +1126,110 @@
         <source>forbidden.login</source>
         <target>Iniciar sesión</target>
       </trans-unit>
+      <trans-unit id="eyebrow.section" resname="eyebrow.section">
+        <source>eyebrow.section</source>
+        <target>Sección</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.title" resname="styleguide.fields.title">
+        <source>styleguide.fields.title</source>
+        <target>Renderizado de campos</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.intro" resname="styleguide.fields.intro">
+        <source>styleguide.fields.intro</source>
+        <target>Cómo se muestra cada tipo de campo en una vista de contenido y su estado vacío.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_file" resname="styleguide.fields.sample_file">
+        <source>styleguide.fields.sample_file</source>
+        <target>informe-anual.pdf</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_email" resname="styleguide.fields.sample_email">
+        <source>styleguide.fields.sample_email</source>
+        <target>hello@helse.example</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.title" resname="styleguide.richtext.title">
+        <source>styleguide.richtext.title</source>
+        <target>Texto enriquecido</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.intro" resname="styleguide.richtext.intro">
+        <source>styleguide.richtext.intro</source>
+        <target>Todas las etiquetas y estilos personalizados que un editor puede usar en un campo de texto enriquecido.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.factbox_title" resname="styleguide.richtext.factbox_title">
+        <source>styleguide.richtext.factbox_title</source>
+        <target>Conviene saber</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.card_title" resname="styleguide.richtext.card_title">
+        <source>styleguide.richtext.card_title</source>
+        <target>Reserva una revisión</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.title" resname="styleguide.embeds.title">
+        <source>styleguide.embeds.title</source>
+        <target>Contenido incrustado</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.intro" resname="styleguide.embeds.intro">
+        <source>styleguide.embeds.intro</source>
+        <target>Contenido incrustado en texto enriquecido: una tarjeta, un archivo y un elemento que el visitante no puede ver.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.title" resname="styleguide.forms.title">
+        <source>styleguide.forms.title</source>
+        <target>Controles de formulario</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.intro" resname="styleguide.forms.intro">
+        <source>styleguide.forms.intro</source>
+        <target>Campos de Form Builder con el tema de formularios de Helse y los errores que aparecen tras un envío fallido.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.name" resname="styleguide.forms.name">
+        <source>styleguide.forms.name</source>
+        <target>Nombre completo</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.email" resname="styleguide.forms.email">
+        <source>styleguide.forms.email</source>
+        <target>Correo electrónico</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic" resname="styleguide.forms.topic">
+        <source>styleguide.forms.topic</source>
+        <target>Tema</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic_option" resname="styleguide.forms.topic_option">
+        <source>styleguide.forms.topic_option</source>
+        <target>Citas</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.message" resname="styleguide.forms.message">
+        <source>styleguide.forms.message</source>
+        <target>Mensaje</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.help" resname="styleguide.forms.help">
+        <source>styleguide.forms.help</source>
+        <target>Respondemos en un plazo de dos días laborables.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.consent" resname="styleguide.forms.consent">
+        <source>styleguide.forms.consent</source>
+        <target>Acepto que me contacten sobre mi solicitud.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.submit" resname="styleguide.forms.submit">
+        <source>styleguide.forms.submit</source>
+        <target>Enviar</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.title" resname="styleguide.overlay.title">
+        <source>styleguide.overlay.title</source>
+        <target>Buscador superpuesto</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.intro" resname="styleguide.overlay.intro">
+        <source>styleguide.overlay.intro</source>
+        <target>El buscador ⌘K con resultados. En el sitio se abre como un diálogo modal sobre la página.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.query" resname="styleguide.overlay.query">
+        <source>styleguide.overlay.query</source>
+        <target>corazón</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.title" resname="styleguide.error.title">
+        <source>styleguide.error.title</source>
+        <target>Página de error</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.intro" resname="styleguide.error.intro">
+        <source>styleguide.error.intro</source>
+        <target>El cuerpo de las páginas de error 404, 403 y de servidor.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

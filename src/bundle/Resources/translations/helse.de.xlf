@@ -1126,6 +1126,110 @@
         <source>forbidden.login</source>
         <target>Anmelden</target>
       </trans-unit>
+      <trans-unit id="eyebrow.section" resname="eyebrow.section">
+        <source>eyebrow.section</source>
+        <target>Bereich</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.title" resname="styleguide.fields.title">
+        <source>styleguide.fields.title</source>
+        <target>Feld-Renderer</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.intro" resname="styleguide.fields.intro">
+        <source>styleguide.fields.intro</source>
+        <target>So wird jeder Feldtyp in einer Inhaltsansicht dargestellt, samt leerem Zustand.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_file" resname="styleguide.fields.sample_file">
+        <source>styleguide.fields.sample_file</source>
+        <target>jahresbericht.pdf</target>
+      </trans-unit>
+      <trans-unit id="styleguide.fields.sample_email" resname="styleguide.fields.sample_email">
+        <source>styleguide.fields.sample_email</source>
+        <target>hello@helse.example</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.title" resname="styleguide.richtext.title">
+        <source>styleguide.richtext.title</source>
+        <target>Rich Text</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.intro" resname="styleguide.richtext.intro">
+        <source>styleguide.richtext.intro</source>
+        <target>Alle benutzerdefinierten Tags und Stile, die Redakteure in einem Rich-Text-Feld nutzen können.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.factbox_title" resname="styleguide.richtext.factbox_title">
+        <source>styleguide.richtext.factbox_title</source>
+        <target>Gut zu wissen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.richtext.card_title" resname="styleguide.richtext.card_title">
+        <source>styleguide.richtext.card_title</source>
+        <target>Vorsorgetermin buchen</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.title" resname="styleguide.embeds.title">
+        <source>styleguide.embeds.title</source>
+        <target>Eingebettete Inhalte</target>
+      </trans-unit>
+      <trans-unit id="styleguide.embeds.intro" resname="styleguide.embeds.intro">
+        <source>styleguide.embeds.intro</source>
+        <target>In Rich Text eingebettete Inhalte: eine Karte, eine Datei und ein Element, das Besucher nicht sehen dürfen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.title" resname="styleguide.forms.title">
+        <source>styleguide.forms.title</source>
+        <target>Formularelemente</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.intro" resname="styleguide.forms.intro">
+        <source>styleguide.forms.intro</source>
+        <target>Form-Builder-Felder im Helse-Formularthema, mit den Fehlermeldungen nach einer fehlgeschlagenen Übermittlung.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.name" resname="styleguide.forms.name">
+        <source>styleguide.forms.name</source>
+        <target>Vollständiger Name</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.email" resname="styleguide.forms.email">
+        <source>styleguide.forms.email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic" resname="styleguide.forms.topic">
+        <source>styleguide.forms.topic</source>
+        <target>Thema</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.topic_option" resname="styleguide.forms.topic_option">
+        <source>styleguide.forms.topic_option</source>
+        <target>Termine</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.message" resname="styleguide.forms.message">
+        <source>styleguide.forms.message</source>
+        <target>Nachricht</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.help" resname="styleguide.forms.help">
+        <source>styleguide.forms.help</source>
+        <target>Wir antworten innerhalb von zwei Werktagen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.consent" resname="styleguide.forms.consent">
+        <source>styleguide.forms.consent</source>
+        <target>Ich bin einverstanden, zu meiner Anfrage kontaktiert zu werden.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.forms.submit" resname="styleguide.forms.submit">
+        <source>styleguide.forms.submit</source>
+        <target>Senden</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.title" resname="styleguide.overlay.title">
+        <source>styleguide.overlay.title</source>
+        <target>Such-Overlay</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.intro" resname="styleguide.overlay.intro">
+        <source>styleguide.overlay.intro</source>
+        <target>Das ⌘K-Overlay mit Ergebnissen. Auf der Website öffnet es sich als modaler Dialog über der Seite.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.overlay.query" resname="styleguide.overlay.query">
+        <source>styleguide.overlay.query</source>
+        <target>Herz</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.title" resname="styleguide.error.title">
+        <source>styleguide.error.title</source>
+        <target>Fehlerseite</target>
+      </trans-unit>
+      <trans-unit id="styleguide.error.intro" resname="styleguide.error.intro">
+        <source>styleguide.error.intro</source>
+        <target>Der Inhalt der Seiten für 404, 403 und Serverfehler.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -80,6 +80,19 @@ final class ListingViewsTest extends TemplateTestCase
         self::assertStringContainsString('--reveal-delay: 120ms', $html, 'grid items are staggered');
     }
 
+    public function testFolderWithoutAShortNameHasTheSectionKicker(): void
+    {
+        $html = $this->view('folder', ['children' => self::results(['article'])], content: self::folder(['short_name' => ['value' => '']]));
+        self::assertMatchesRegularExpression('#listing-header__eyebrow">\s*eyebrow\.section\s*</p>#', $html);
+
+        $html = $this->view('stores', ['stores' => self::results(['store'])], content: self::folder(['short_name' => ['value' => '']]));
+        self::assertMatchesRegularExpression('#listing-header__eyebrow">\s*eyebrow\.section\s*</p>#', $html);
+
+        // The headless app shows Our team with its generic FolderView too.
+        $html = $this->view('leadership', ['children' => self::results(['person'])], content: self::folder(['short_name' => ['value' => '']]));
+        self::assertMatchesRegularExpression('#listing-header__eyebrow">\s*eyebrow\.section\s*</p>#', $html);
+    }
+
     public function testFolderOfPeopleReadsAsATeam(): void
     {
         $html = $this->view('folder', ['children' => self::results(['person', 'person'])]);
@@ -136,11 +149,12 @@ final class ListingViewsTest extends TemplateTestCase
         self::assertStringContainsString('src="/img/image/helse_hero"', $html);
     }
 
-    public function testFolderKickerIsLeftOutWhenItRepeatsTheName(): void
+    public function testFolderKickerFallsBackToTheSectionEyebrowWhenItRepeatsTheName(): void
     {
         $html = $this->view('folder', ['children' => self::results(['article'])], content: self::folder(['short_name' => ['value' => 'About us']]));
 
-        self::assertStringNotContainsString('listing-header__eyebrow', $html);
+        // Headless FolderView: `kicker && kicker !== title ? kicker : t("eyebrow.section")`.
+        self::assertMatchesRegularExpression('#listing-header__eyebrow">\s*eyebrow\.section\s*</p>#', $html);
     }
 
     public function testFolderWithoutTheQueryResultShowsTheEmptyState(): void
@@ -205,6 +219,15 @@ final class ListingViewsTest extends TemplateTestCase
         self::assertStringContainsString('count.postsNewest', $html);
         self::assertStringContainsString('eyebrow.blog', $html);
         self::assertStringNotContainsString('section-heading', $html);
+    }
+
+    public function testBlogFolderCardsSitOnAPlainBandAndFoldersOnTheMutedOne(): void
+    {
+        $html = $this->view('blog_folder', ['children' => self::results(['blog_post'])], content: FakeContent::create('blog', [], ['name' => 'Stories']));
+        self::assertStringContainsString('class="editorial-band editorial-band--listing editorial-band--plain"', $html);
+
+        $html = $this->view('folder', ['children' => self::results(['article'])]);
+        self::assertStringContainsString('class="editorial-band editorial-band--listing"', $html);
     }
 
     public function testBlogFolderWithOnePostHasNoFeaturedCard(): void

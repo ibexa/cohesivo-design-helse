@@ -292,6 +292,40 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     line-height: var(--leading-small);
 }
 
+// A person's meta (headless PersonCard): the role on its own prominent line, the e-mail muted below with a glyph.
+.card__contact {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--space-1-5);
+}
+
+.card__role {
+    color: var(--foreground);
+    font-weight: 600;
+
+    // Tailwind `leading-snug`; the type scale has no token for it.
+    line-height: 1.375;
+}
+
+.card__email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-width: 0;
+    font-weight: 400;
+}
+
+.card__email-icon {
+    flex-shrink: 0;
+    color: var(--primary);
+}
+
+.card__email-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .card__footer {
     display: flex;
     padding-top: var(--space-3);

@@ -1,6 +1,6 @@
 {# embed view for a pdf item: an attachment row (thumbnail, eyebrow, title, file name and size, download pill), as
    headless components/richtext/embeds/FileEmbed.tsx. A document in body copy reads as a file, not an article.
-   The whole row is one download link and the pill is decoration. Without a file the row links to the item and
+   The whole row is one download link; its visible text, the pill's "Download" included, is its name. Without a file the row links to the item and
    says the file is missing; an editor link (linkParameters) replaces the download. #}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
@@ -20,7 +20,8 @@
     {%- if href %} href="{{ href }}"{% endif %}
     {%- if is_download %} download{% endif %}
     {{- link_href ? helpers.link_attrs(linkParameters) }}
-    {%- if href %} aria-label="{{ is_download ? 'field.download'|trans ~ ': ' ~ title : title }}"{% endif %}>
+    {#- No aria-label: the link's name is its visible text (eyebrow, title, file, and the Download pill), so speech
+        input users can say what they see (WCAG 2.5.3). -#}>
     <span class="embed-file__thumb">
         {%- include '@ibexadesign/components/image.html.twig' with {content: content, field: ibexa_has_field(content, 'thumbnail') ? 'thumbnail' : null, alias: 'helse_thumb', class: 'embed-file__image', fallback_icon: 'pdf'} only -%}
     </span>
@@ -34,6 +35,6 @@
         {%- endif %}
     </span>
     {%- if is_download %}
-        <span class="embed-file__pill" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}<span class="embed-file__pill-label">{{ 'field.download'|trans }}</span></span>
+        <span class="embed-file__pill">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}<span class="embed-file__pill-label">{{ 'field.download'|trans }}</span></span>
     {%- endif %}
 </{{ element }}>

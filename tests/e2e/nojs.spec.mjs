@@ -45,3 +45,58 @@ test.describe('dark colour scheme', () => {
         expect(luminance, `body background ${background}`).toBeLessThan(0.1);
     });
 });
+
+test('a FAQ item opens through its <summary>', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/_helse/styleguide`);
+    const item = page.locator('details.faq__item').first();
+    const answer = item.locator('.faq__answer');
+    await expect(answer).toBeHidden();
+
+    await item.locator('summary').click();
+    await expect(item).toHaveAttribute('open', '');
+    await expect(answer).toBeVisible();
+});
+
+// On v6d, Contact Us has no required field, so an empty Contact Us submission is valid and would be stored. "Apply to
+// a job" has required fields: its empty submission fails Form Builder's server-side validation and stores nothing.
+test('a Form Builder form posts natively and shows the server errors inline', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/forms/apply-to-a-job`);
+    const form = page.locator('form[data-helse="form"]');
+    await expect(form).toHaveAttribute('method', /post/i);
+
+    const [response] = await Promise.all([
+        page.waitForNavigation(),
+        form.locator('button[type="submit"]').click(),
+    ]);
+    expect(response.request().method()).toBe('POST');
+    const errors = page.locator('.helse-form__error[role="alert"]');
+    expect(await errors.count()).toBeGreaterThan(0);
+    await expect(errors.first()).toBeVisible();
+    // Still the Helse page, not a bare form.
+    await expect(page.getByRole('banner')).toHaveCount(1);
+    await expect(page.getByRole('contentinfo')).toHaveCount(1);
+});
+
+test('the search trigger is a link to the search page and navigates away', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/news`);
+    const trigger = page.locator('a[data-helse="search-open"]');
+    await expect(trigger).toHaveCount(1);
+    const href = await trigger.getAttribute('href');
+    expect(new URL(href, twigUrl).pathname).toBe('/en/search');
+
+    // Anonymous visitors end up on the login page until prototype-base's SearchController stops requiring a
+    // logged-in user (docs/dev-environment.md); either way the link is followed without JavaScript.
+    await Promise.all([page.waitForNavigation(), trigger.click()]);
+    expect(new URL(page.url()).pathname).not.toBe('/en/news');
+});
+
+test('reveal content is visible without JavaScript', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/news`);
+    const reveals = page.locator('.reveal');
+    expect(await reveals.count()).toBeGreaterThan(0);
+    const hidden = await reveals.evaluateAll((elements) =>
+        elements.filter((el) => Number(getComputedStyle(el).opacity) < 1 || getComputedStyle(el).transform !== 'none').length,
+    );
+    expect(hidden).toBe(0);
+    await expect(page.locator('.listing-grid .card').first()).toBeVisible();
+});

@@ -84,7 +84,7 @@ php bin/console debug:config ibexa --env=dev | grep helse_card   # the variation
 php bin/console ibexa:debug:config-resolver --env=dev --siteaccess=en content_view_defaults | grep embed
 ```
 
-The v6d copy was last refreshed in Phase 2 Task 13 (`full`/`line` defaults, `content_view` entries for `faq_topic` and the `store` and `pdf` widgets); `cp` there may be aliased to `cp -i`, so use
+The v6d copy was last refreshed in Phase 2 Task 18 (the `helse_news` and `helse_person` card rules: prototype-design-base's match-all `card.default` merges before prototype-page's `card.news`/`card.person` and shadowed them); `cp` there may be aliased to `cp -i`, so use
 `/bin/cp -f`.
 
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.
@@ -108,6 +108,11 @@ server (only the Helse script checks the format). The six test submissions Task 
 `*@helse.test`, 09:17-09:19 UTC; id 6, `task14-embed@helse.test`, 09:32 UTC, from the embedded-form check) were deleted
 from `ibexa_form_submission` and `ibexa_form_submission_data`; the tables were empty before.
 
+Contact Us has no required field, so an empty Contact Us submission is valid and stored. Task 18 created two that way
+while writing the no-JS form check (ids 7 and 8, 2026-10-26 ~11:11 UTC, all values null) and deleted them from both
+tables; the check now submits "Apply to a job" empty, which fails validation and stores nothing (the table count was 0
+before and after a run).
+
 No rich text or landing page on v6d embeds a form. The embedded case (a rich text embed is rendered by
 `ibexa_content::embedAction` in a sub-request with `layout: false`, and Form Builder handles the POST there) was
 checked with a script on the dev kernel that pushes a POST main request and handles that sub-request: an invalid
@@ -119,10 +124,10 @@ POST renders the embed with inline errors, a valid one only the success panel (n
 
 | Spec | What it checks |
 |------|----------------|
-| `parity.spec.mjs` | Header (`banner`) and footer (`contentinfo`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above a 0.02 diff ratio. Images go to `tests/e2e/output/` (git-ignored). |
-| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs from each siteaccess home in the language switcher; fails on HTTP ≥ 400 or a Twig/exception error page. Plus one intentional 404. |
-| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background. |
-| `a11y.spec.mjs` | axe on home and the styleguide, light and dark, no serious/critical violations; then the same on the generator's default teal palette. |
+| `parity.spec.mjs` | Header (`banner`), footer (`contentinfo`) and page body (`main`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above 0.02 (chrome) or 0.03 (`main`), or a page's own `maxRatio`, whose cause is written next to it. Images go to `tests/e2e/output/` (git-ignored). |
+| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs from each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or a `data-fallback-template` marker inside `<main>` that is not a Phase 3/4 one (Page Builder layouts and blocks, block-only view types, product views; list in `pages.mjs`). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
+| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible. |
+| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page and the styleguide with the ⌘K overlay open on a query, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below). |
 
 Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
 
@@ -145,16 +150,21 @@ It needs the headless companion bundle on the Ibexa side (`/api/ibexa/v2/prototy
 
 ### URL pairs compared
 
-| id | Twig | Headless |
-|----|------|----------|
-| home | `/en/` | `/en` |
-| about-us | `/en/about-us` | `/en/about-us` |
-| news | `/en/news` | `/en/news` |
-| news-article | `/en/news/what-you-need-to-know-about-helse-third-quarter-earnings` | same |
+`tests/e2e/pages.mjs` is the list (Twig path, headless path, regions, per-page thresholds and their causes). Twig and
+headless paths are the same except home (`/en/` and `/en`) and:
 
-Not compared yet: products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`, storefront layout until Phase 4) and search (prototype-base's search may redirect anonymous visitors to `/en/login`; Phase 2 builds the Helse search).
+| id | Twig | Headless | Note |
+|----|------|----------|------|
+| home | `/en/` | `/en` | header and footer only: the body is a landing page (Phase 3 blocks) |
+| person | `/en/about-us/our-teams/theodore-olson` | same | headless also answers `/our-team/…`; Twig redirects that alias |
+| form | `/en/forms/contact-us` | `/en/-/l/412` | skipped: the forms folder (location 55) is outside the headless site root, so headless answers 404 |
+| search | `/en/search?search[query]=helse` | `/en/search?q=helse` | skipped: prototype-base redirects anonymous visitors to `/en/login` (below) |
+| not-found | `/en/does-not-exist` | same | both answer 404 |
 
-Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless.
+Not compared: the products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`,
+storefront layout until Phase 4).
+
+Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless, and so is a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
 
 ### Running
 

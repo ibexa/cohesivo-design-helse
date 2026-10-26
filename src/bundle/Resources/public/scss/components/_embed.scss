@@ -203,7 +203,9 @@ $_md: 48rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-full);
     background-color: var(--surface-highlight);
-    color: var(--primary-text);
+
+    // On the highlight tint --primary-text is under 4.5:1; the pill's label is part of the link's name, so it counts.
+    color: var(--brand-on-tint);
     font-size: var(--text-small);
     font-weight: 600;
     transition: border-color 200ms ease-out;
@@ -308,12 +310,17 @@ $_md: 48rem;
 // ---- An embed the visitor may not read (headless EmbedFallback) ----
 
 .embed-unavailable {
-    margin-block: 1.5em;
+    margin-block: var(--space-4);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     color: var(--muted-foreground);
     font-style: italic;
+}
+
+// In rich text the prose rhythm sets the top margin, as it does in headless (its `.prose > * + *` outranks `my-4`).
+.prose > * + .embed-unavailable {
+    margin-top: 1.15em;
 }
 
 @media (prefers-reduced-motion: reduce) {

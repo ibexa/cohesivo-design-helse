@@ -12,5 +12,5 @@
     {% for hit in children|default(null) ? children.searchHits : [] %}
         {% set items = items|merge([hit.valueObject]) %}
     {% endfor %}
-    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.people'|trans, heading: 'heading.meetTeam'|trans, count_key: 'count.items', empty_key: 'empty.leadership', featured: null} only %}
+    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.people'|trans, heading: 'heading.meetTeam'|trans, kicker_default: 'eyebrow.section'|trans, count_key: 'count.items', empty_key: 'empty.leadership', featured: null} only %}
 {% endblock %}

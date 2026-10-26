@@ -7,23 +7,130 @@
 // segment}`; on the Twig side the `en` siteaccess is the default and also answers unprefixed paths, but the
 // prefixed form is used so both apps render the same language switcher state.
 //
-// `regions` lists what parity compares. Phase 1 compares the chrome only; later phases add `main`.
+// `regions` lists what parity compares: the chrome (`header`, `footer`) and, from Phase 2, the page body (`main`).
+// `maxRatio` raises a region's diff threshold for one page only; every raise names its cause next to it.
+// `status` is the HTTP status both apps are expected to answer with (default: below 400).
+// `skip` keeps a page in the list but skips its parity (and a11y) check, with the reason as the skip message.
 //
-// Not compared yet:
+// Not compared:
 // - products listing (`/en/products`): on Twig the products folder redirects to the storefront's
 //   `/en/product-catalog`, which uses the storefront layout, not the Helse pagelayout, until Phase 4.
-// - search (`/en/search`): prototype-base's search controller redirects anonymous visitors to `/en/login` on
-//   this install, so there is no Twig search page to compare until Phase 2 builds the Helse search.
 export const pages = [
+    // The home page is a landing page: its <main> is Page Builder layout and blocks, which keep the styled fallback
+    // until Phase 3, so only the chrome is compared.
     { id: 'home', twigPath: '/en/', headlessPath: '/en', regions: ['header', 'footer'] },
-    { id: 'about-us', twigPath: '/en/about-us', headlessPath: '/en/about-us', regions: ['header', 'footer'] },
-    { id: 'news', twigPath: '/en/news', headlessPath: '/en/news', regions: ['header', 'footer'] },
+    {
+        id: 'about-us',
+        twigPath: '/en/about-us',
+        headlessPath: '/en/about-us',
+        regions: ['header', 'footer', 'main'],
+        // The folder's children come from the prototype `folder` query (article, product, faq, person, news,
+        // job_post), which leaves out the Our Teams and Stores sub-folders that headless lists: 7 cards and
+        // "7 items" against 9. Measured 0.16 (1440) and 0.42 (390, one card per row).
+        maxRatio: { main: 0.45 },
+    },
+    { id: 'news', twigPath: '/en/news', headlessPath: '/en/news', regions: ['header', 'footer', 'main'] },
     {
         id: 'news-article',
         twigPath: '/en/news/what-you-need-to-know-about-helse-third-quarter-earnings',
         headlessPath: '/en/news/what-you-need-to-know-about-helse-third-quarter-earnings',
-        regions: ['header', 'footer'],
+        regions: ['header', 'footer', 'main'],
     },
+    {
+        id: 'article',
+        twigPath: '/en/about-us/our-mission',
+        headlessPath: '/en/about-us/our-mission',
+        regions: ['header', 'footer', 'main'],
+    },
+    { id: 'blog', twigPath: '/en/stories', headlessPath: '/en/stories', regions: ['header', 'footer', 'main'] },
+    {
+        id: 'blog-post',
+        twigPath: '/en/stories/how-helse-is-supporting-leaders-in-mental-health',
+        headlessPath: '/en/stories/how-helse-is-supporting-leaders-in-mental-health',
+        regions: ['header', 'footer', 'main'],
+        // The body has a `factbox` custom tag: Twig renders it as the styled aside with its title, headless has
+        // no factbox renderer and prints the bare paragraph, so everything below it shifts. Measured 0.10 (1440)
+        // and 0.19 (390).
+        maxRatio: { main: 0.21 },
+    },
+    {
+        id: 'person',
+        twigPath: '/en/about-us/our-teams/theodore-olson',
+        headlessPath: '/en/about-us/our-teams/theodore-olson',
+        regions: ['header', 'footer', 'main'],
+    },
+    {
+        id: 'job-post',
+        twigPath: '/en/careers/data-scientist',
+        headlessPath: '/en/careers/data-scientist',
+        regions: ['header', 'footer', 'main'],
+    },
+    {
+        id: 'careers',
+        twigPath: '/en/careers',
+        headlessPath: '/en/careers',
+        regions: ['header', 'footer', 'main'],
+        // Twig renders the careers folder (remote id) with the careers view: CAREERS kicker, job cards only, no
+        // section heading. Headless does not register its CareersView for this folder and shows the generic
+        // FolderView (SECTION kicker, "In this section", the "Working at Helse" article as a fourth card). Its
+        // rich text also drops the centred alignment of the description headings. Measured 0.23-0.29.
+        maxRatio: { main: 0.31 },
+    },
+    {
+        id: 'team',
+        twigPath: '/en/about-us/our-teams',
+        headlessPath: '/en/about-us/our-teams',
+        regions: ['header', 'footer', 'main'],
+    },
+    {
+        id: 'stores',
+        twigPath: '/en/about-us/stores',
+        headlessPath: '/en/about-us/stores',
+        regions: ['header', 'footer', 'main'],
+    },
+    {
+        id: 'store',
+        twigPath: '/en/about-us/stores/helse-paris',
+        headlessPath: '/en/about-us/stores/helse-paris',
+        regions: ['header', 'footer', 'main'],
+    },
+    {
+        id: 'form',
+        twigPath: '/en/forms/contact-us',
+        headlessPath: '/en/-/l/412',
+        regions: ['header', 'footer', 'main'],
+        skip:
+            'headless cannot reach the form: Contact Us (location 412) lives under /1/55/, outside the headless site ' +
+            'root, so /en/-/l/412 answers 404 and no other headless path shows a form',
+    },
+    {
+        id: 'search',
+        twigPath: '/en/search?search[query]=helse',
+        headlessPath: '/en/search?q=helse',
+        regions: ['header', 'footer', 'main'],
+        skip:
+            'upstream-blocked: prototype-base SearchController inherits the AdminUi performAccessCheck() ' +
+            '(IS_AUTHENTICATED_REMEMBERED), so anonymous base.search redirects to /en/login (docs/dev-environment.md)',
+    },
+    {
+        id: 'not-found',
+        twigPath: '/en/does-not-exist',
+        headlessPath: '/en/does-not-exist',
+        regions: ['header', 'footer', 'main'],
+        status: 404,
+    },
+];
+
+// Diff ratio above which a region fails, unless a page sets its own `maxRatio`.
+export const defaultMaxRatio = { header: 0.02, footer: 0.02, main: 0.03 };
+
+// `data-fallback-template` markers inside <main> that the smoke crawl accepts: Page Builder layouts and blocks and the
+// block-only view types are Phase 3, product views Phase 4. Any other marker is a Phase 2 content view that fell
+// through to the styled fallback.
+export const fallbackExemptions = [
+    /^@ibexadesign\/(layouts|blocks)\//,
+    /^@ibexadesign\/(card_tall|card_dark|carousel|swiper|postcard|teaser|side_by_side|tabs|accordion|flipbox|reference|portal_widget|collection|gallery|targeting|recommendation|block_teaser_image_wide|ezplatform_form_builder_content_name)\//,
+    /\/product\.html\.twig$/,
 ];
 
 export const viewports = [

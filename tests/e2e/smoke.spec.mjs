@@ -3,7 +3,7 @@
  * @license MIT, see LICENSE
  */
 import { expect, test } from '@playwright/test';
-import { twigUrl } from './pages.mjs';
+import { fallbackExemptions, twigUrl } from './pages.mjs';
 
 const MAX_URLS = 200;
 const CONCURRENCY = 4;
@@ -21,6 +21,20 @@ const SKIP = [
 ];
 
 const origin = new URL(twigUrl).origin;
+
+/**
+ * The `data-fallback-template` markers inside <main> that are not exempt (pages.mjs): a Phase 2 content view that
+ * fell through to the styled fallback. Markers in the chrome (header/footer) are not content views.
+ */
+function unexpectedFallbacks(html) {
+    const main = html.match(/<main\b[\s\S]*<\/main>/i);
+    if (!main) {
+        return [];
+    }
+    const names = [...main[0].matchAll(/data-fallback-template="([^"]+)"/g)].map(([, name]) => name);
+
+    return [...new Set(names)].filter((name) => !fallbackExemptions.some((re) => re.test(name)));
+}
 
 function sameOriginLinks(html, base) {
     const links = new Set();
@@ -78,6 +92,9 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
             if (marker) {
                 failures.push(`"${marker}" in ${url} (linked from ${referrer.get(url)})`);
             }
+            for (const name of unexpectedFallbacks(body)) {
+                failures.push(`fallback ${name} in <main> of ${url} (linked from ${referrer.get(url)})`);
+            }
             for (const link of sameOriginLinks(body, response.url())) {
                 if (!seen.has(link)) {
                     seen.add(link);
@@ -101,4 +118,17 @@ test('an unknown path is an intentional 404 with the Helse layout', async ({ req
     for (const marker of ERROR_MARKERS) {
         expect(body).not.toContain(marker);
     }
+    // The Helse error page (exceptions/404), not the page fallback, and the Encore styles survived the exception.
+    expect(body).toContain('class="error-page');
+    expect(body).not.toContain('data-fallback-template');
+    expect(body).toMatch(/helse-styles[^"]*\.css/);
+});
+
+test('the fallback check flags a Phase 2 view and accepts Phase 3/4 markers', () => {
+    const page = (name) => `<header data-fallback-template="@ibexadesign/x.html.twig"></header><main><div data-fallback-template="${name}"></div></main>`;
+    expect(unexpectedFallbacks(page('@ibexadesign/card/article.html.twig'))).toEqual(['@ibexadesign/card/article.html.twig']);
+    expect(unexpectedFallbacks(page('@ibexadesign/blocks/collection/default.html.twig'))).toEqual([]);
+    expect(unexpectedFallbacks(page('@ibexadesign/layouts/homepage.html.twig'))).toEqual([]);
+    expect(unexpectedFallbacks(page('@ibexadesign/card/product.html.twig'))).toEqual([]);
+    expect(unexpectedFallbacks(page('@ibexadesign/card_tall/article.html.twig'))).toEqual([]);
 });

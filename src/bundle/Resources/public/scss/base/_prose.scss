@@ -126,6 +126,20 @@
         text-decoration: none;
     }
 
+    // The same for lists: a card's tag list is a <ul> and must not get the editorial bullets and indent.
+    .not-prose ul,
+    .not-prose ol {
+        padding-left: 0;
+    }
+
+    .not-prose ul > li::before {
+        content: none;
+    }
+
+    .not-prose li + li {
+        margin-top: 0;
+    }
+
     code {
         font-family: ui-monospace, SFMono-Regular, menlo, monospace;
         font-size: 0.9em;
@@ -156,5 +170,10 @@
         font-weight: 600;
         line-height: 0.82;
         color: var(--brand-500);
+    }
+
+    // A body set straight in the container (headless `mx-auto max-w-3xl` on the prose): the 68ch measure, centred.
+    &.prose--centred {
+        margin-inline: auto;
     }
 }
