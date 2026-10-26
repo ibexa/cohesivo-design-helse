@@ -45,6 +45,7 @@
         summary: summary,
         content: content,
         set: set,
+        variant: product.isVariant() ? product : null,
         images: helse_product_images(base),
         hooks: hooks.hero|default({}),
     } only %}

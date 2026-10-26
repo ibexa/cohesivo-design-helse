@@ -5,19 +5,22 @@
     - product: the base product; summary: its ProductSummary; content: its content (the lead, the variant links);
     - set: the VariantSet or null. With a set, the selected option's price and stock replace the base's, and a
       selected option without a price leaves the price out (it never falls back to the "from" price);
+    - variant: the variant the page was opened for (the stock storefront page resolves `?variant=`), or null;
     - images: list of image content;
     - hooks: extra classes per element, {root, grid, media (a product_media hooks map), identity, code, name, prices,
       discount (on the price when it is discounted), availability, selector (a variant_selector hooks map),
       selector_attr (variant_selector attr), actions, cart, save}. Only the helse_commerce rewrites of the stock
       storefront templates pass them, to keep the stock JS hooks.
    Add to cart is the storefront's own component (restyled by the helse_commerce rewrite). It gets the selected variant
-   when there is one, else the base product; without the storefront it is left out, and the save control (the wish
+   when there is one, else the variant the page was opened for, else the only variant of a base product with exactly
+   one (it has no selector, and the base itself cannot be bought), else the product; without the storefront it is left out, and the save control (the wish
    list, or the saved list without it) stays. The component disables itself when the cart bundle's "can be added to cart" check says
    no. That Twig function is not called here: a template in this theme must compile without the cart bundle, and Twig
    resolves functions when it compiles, not when the guard runs. #}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set hooks = hooks|default({}) %}
+{% set variant = variant|default(null) %}
 {% set selected = set ? set.selected : null %}
 {% set price = selected ? selected.price : summary.price %}
 {% set original_price = selected ? selected.originalPrice : summary.originalPrice %}
@@ -57,7 +60,7 @@
                 {% endif %}
                 {% set cart %}
                     {%- if helse_has_storefront() -%}
-                        {%- set cart_product = selected ? helse_product(selected.code) : product -%}
+                        {%- set cart_product = selected ? helse_product(selected.code) : (variant ?? helse_product_only_variant(product) ?? product) -%}
                         {%- if cart_product -%}
                             {% include '@ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig' with {
                                 product: cart_product,

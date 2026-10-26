@@ -82,6 +82,7 @@ final class ProductExtension extends AbstractExtension
             new TwigFunction('helse_product', $this->product(...)),
             new TwigFunction('helse_product_summary', $this->summary(...)),
             new TwigFunction('helse_product_variants', $this->variants(...)),
+            new TwigFunction('helse_product_only_variant', $this->onlyVariant(...)),
             new TwigFunction('helse_product_images', $this->images(...)),
             new TwigFunction('helse_product_spec_rows', $this->specRows(...)),
             new TwigFunction('helse_related_products', $this->relatedProducts(...)),
@@ -198,6 +199,26 @@ final class ProductExtension extends AbstractExtension
             options: $options,
             selected: $selected ?? $options[0],
         );
+    }
+
+    /**
+     * The only variant of a base product that has exactly one: there is no selector to pick it (see
+     * {@see self::variants()}), but it is what the product page sends to the cart, as a base product with variants
+     * cannot be bought itself. Null for a variant, for a product without variants and for one with two or more.
+     */
+    public function onlyVariant(ProductInterface $product): ?ProductInterface
+    {
+        if ($product->isVariant()) {
+            return null;
+        }
+
+        try {
+            $variants = $this->productService->findProductVariants($product, new ProductVariantQuery(0, 2))->getVariants();
+        } catch (NotFoundException|UnauthorizedException) {
+            return null;
+        }
+
+        return count($variants) === 1 ? array_values($variants)[0] : null;
     }
 
     /**

@@ -32,11 +32,13 @@
                     <a class="btn btn--secondary btn--sm ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-product-card__view-details" href="{{ link }}">{{ 'fallback.read_more'|trans }}</a>
                 {% endif %}
             {% else %}
+                {# A base product with a single variant has no selector: its only variant is what is bought. #}
+                {% set cart_product = helse_product_only_variant(product) ?? product %}
                 {% include '@ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig' with {
-                    product: product,
-                    product_code: product.code,
+                    product: cart_product,
+                    product_code: cart_product.code,
                     is_product_with_variants: false,
-                    is_disabled: not ibexa_can_be_added_to_cart(product),
+                    is_disabled: not ibexa_can_be_added_to_cart(cart_product),
                     attr: {class: 'ibexa-store-product-card__add-to-cart'},
                 } only %}
             {% endif %}

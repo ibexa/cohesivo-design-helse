@@ -249,6 +249,22 @@ final class ProductExtensionTest extends TestCase
         self::assertFalse($this->summary($base)->isFromPrice);
     }
 
+    public function testOnlyVariantIsTheOneABaseWithOneVariantSells(): void
+    {
+        $base = $this->variantBase('VIT13649130', ['31.00']);
+
+        self::assertSame('VIT13649130-1', $this->extension()->onlyVariant($base)?->getCode());
+        self::assertNull($this->extension()->onlyVariant($this->variants['VIT13649130'][0]), 'a variant is sold as itself');
+    }
+
+    public function testOnlyVariantIsNullWithTwoVariantsOrNone(): void
+    {
+        $base = $this->variantBase('VIT13649130', ['31.00', '16.00']);
+
+        self::assertNull($this->extension()->onlyVariant($base));
+        self::assertNull($this->extension()->onlyVariant(ProductFixtures::product('SOAP287859')));
+    }
+
     public function testTypeWithoutDiscriminatorGivesNoVariantSet(): void
     {
         self::assertNull($this->variantSet(ProductFixtures::product('SOAP287859')));

@@ -44,6 +44,9 @@ final class ProductPageTest extends TemplateTestCase
     /** Variant codes the stubbed helse_product_variants() received, in call order. */
     private array $selectedCodes = [];
 
+    /** What the stubbed helse_product_only_variant() returns. */
+    private ?ProductInterface $onlyVariant = null;
+
     protected function configureTwig(Environment $twig): void
     {
         // The stock storefront product page keeps its `search` block, which uses form_theme.
@@ -151,6 +154,7 @@ final class ProductPageTest extends TemplateTestCase
                 new SpecRow('Flavor', SpecRow::KIND_EMPTY),
             ],
             'helse_related_products' => static fn (): array => $related,
+            'helse_product_only_variant' => fn (): ?ProductInterface => $this->onlyVariant,
             'ibexa_get_product_catalog_root' => static fn (): object => (object)['id' => 60],
             'ibexa_path' => static fn (object|string $subject = '', array $params = []): string => match (true) {
                 $subject instanceof FakeContent, $subject instanceof Content => self::PATH . ($params !== [] ? '?' . http_build_query($params) : ''),
@@ -450,13 +454,25 @@ final class ProductPageTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<div class="product-hero__save">LIST\[VIT13649130\]</div>#', $filled);
     }
 
+    public function testABaseWithOneVariantShowsNoSelectorAndSellsThatVariant(): void
+    {
+        $this->onlyVariant = ProductFixtures::product('VIT13649130-1', ['base' => self::base()]);
+        $html = $this->page([], self::storefrontOn($this->data()), [self::ADD_TO_CART => self::ADD_TO_CART_STUB] + self::STOREFRONT_CHROME);
+
+        self::assertStringNotContainsString('<fieldset', $html);
+        self::assertStringContainsString('CART[VIT13649130-1|VIT13649130-1|single|enabled|product-hero__cart]', $html);
+    }
+
     public function testContentThatIsNotAProductGetsTheDefaultFullView(): void
     {
         $html = $this->page([], $this->data(null, [], null, null, [], false));
 
         self::assertStringContainsString('class="generic-view"', $html);
         self::assertStringNotContainsString('product-hero', $html);
-        self::assertSame(1, substr_count($html, 'class="breadcrumbs"') + substr_count($html, '<html'), 'one page, no product trail');
+        self::assertSame(1, substr_count($html, '<html'), 'one page, not the default view nested in a product page');
+        // The default view's trail is prototype_render_breadcrumbs(), a stub that prints nothing here.
+        self::assertSame(0, substr_count($html, 'class="breadcrumbs"'), 'no product trail');
+        self::assertStringNotContainsString('products.breadcrumb', $html);
     }
 
     public function testTheSelectorMarkupStandsAlone(): void
@@ -507,6 +523,16 @@ final class ProductPageTest extends TemplateTestCase
         self::assertStringNotContainsString('ibexa-storefront-product-details-js', $html);
     }
 
+    public function testTheStorefrontProductPageSellsTheVariantItWasOpenedForWithoutASelector(): void
+    {
+        // A base with one variant: no set, and the stock controller resolved `?variant=` to that variant.
+        $variant = ProductFixtures::product('VIT13649130-1', ['base' => self::base()]);
+        $html = $this->storefrontProduct($variant);
+
+        self::assertStringNotContainsString('<fieldset', $html);
+        self::assertStringContainsString('CART[VIT13649130-1|', $html);
+    }
+
     public function testTheStorefrontProductPageWithoutLayoutUsesTheBaseLayout(): void
     {
         $html = $this->storefrontProduct(self::base(), ['no_layout' => true, 'view_base_layout' => '@ibexadesign/test/base.html.twig'], null);
@@ -522,6 +548,14 @@ final class ProductPageTest extends TemplateTestCase
         self::assertStringContainsString('product-card product-card--default', $html);
         self::assertStringContainsString(' ibexa-store-product-card"', $html);
         self::assertStringContainsString('CART[VIT13649130|VIT13649130|single|enabled|ibexa-store-product-card__add-to-cart]', $html);
+    }
+
+    public function testTheStorefrontProductCardOfABaseWithOneVariantSellsThatVariant(): void
+    {
+        $this->onlyVariant = ProductFixtures::product('VIT13649130-1', ['base' => self::base()]);
+        $html = $this->render('@ibexadesign/storefront/product_card.html.twig', ['content' => self::content()], self::storefrontOn($this->data()), [self::ADD_TO_CART => self::ADD_TO_CART_STUB]);
+
+        self::assertStringContainsString('CART[VIT13649130-1|VIT13649130-1|single|enabled|ibexa-store-product-card__add-to-cart]', $html);
     }
 
     public function testTheStorefrontProductCardOfAVariantBaseLinksToTheDetails(): void
