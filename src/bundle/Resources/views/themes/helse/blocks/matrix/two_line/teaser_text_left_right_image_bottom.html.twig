@@ -1,0 +1,45 @@
+{# Page Builder "Side by Side Text & Image" (`teaser_text_left_right_image_bottom`, view `teaser`), after headless
+   TeaserTextLeftRightImageBottomBlock: a centred eyebrow (`subtitle`), the two richtext columns, one 21:9 image and an
+   optional button (`label` + `link`).
+   `document_left` / `document_right` are DOMDocuments or null (the subscriber's). `image` is a raw embed content id that
+   no subscriber loads, so it goes through helse_content_from_id(): deleted, hidden or unreadable content, or content
+   without an image file, leaves the image out. A column with no text is left out, so there is never an empty `.prose`;
+   one column alone is centred instead of leaving an empty grid cell. `link` is typed by the editor, so it goes through
+   safe_href: an unsafe one gives no button at all. A real address opens in a new tab. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% import '@ibexadesign/blocks/cta_external/_split.html.twig' as split %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'teaser_text_left_right_image_bottom' %}
+{% block block_content %}
+    {%- set columns = [] -%}
+    {%- for document in [document_left ?? null, document_right ?? null] -%}
+        {%- set html = document is not null ? helpers.prose_html(document|ibexa_richtext_to_html5) ~ '' : '' -%}
+        {%- if html|trim != '' -%}{%- set columns = columns|merge([html]) -%}{%- endif -%}
+    {%- endfor -%}
+    {%- set item = (image ?? null) ? helse_content_from_id(image) : null -%}
+    {%- set image_identifier = item ? read.image_field(item, 'image') ~ '' : '' -%}
+    {%- set eyebrow = (subtitle ?? '')|trim -%}
+    {%- set href = helpers.safe_href(link ?? '') ~ '' -%}
+    {%- set button_label = (label ?? '')|trim != '' ? (label ~ '')|trim : 'landing.cta'|trans -%}
+    {% if columns or image_identifier != '' or eyebrow != '' or href != '' %}
+        <div class="matrix">
+            {% if eyebrow != '' %}<p class="matrix__eyebrow">{{ eyebrow }}</p>{% endif %}
+            {% if columns %}
+                <div class="matrix__columns matrix__columns--{{ columns|length > 1 ? 2 : 1 }}">
+                    {% for html in columns %}{{ html|raw }}{% endfor %}
+                </div>
+            {% endif %}
+            {% if image_identifier != '' %}
+                {{ ibexa_http_cache_tag_relation_ids(item.id) }}
+                <div class="matrix__image matrix__image--wide">
+                    {% include '@ibexadesign/components/image.html.twig' with {content: item, field: image_identifier, alias: 'helse_hero', class: 'matrix__img', sizes: '(min-width: 64rem) 64rem, 100vw'} only %}
+                </div>
+            {% endif %}
+            {% if href != '' %}
+                <div class="matrix__cta">{{ split.button(href, button_label, href starts with 'http') }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

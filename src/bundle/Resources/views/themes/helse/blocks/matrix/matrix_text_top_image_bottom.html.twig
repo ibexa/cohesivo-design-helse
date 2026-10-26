@@ -1,0 +1,53 @@
+{# Page Builder "Teaser Block" (`matrix_image_bottom`, view `image_bottom`), after headless MatrixImageBottomBlock: two
+   columns, each its text above its 4:3 image, a centred free-text area with a top border, and an optional button.
+   `document_row1` / `document_row2` / `text_free_row3` are DOMDocuments or null. `text_free_row3` is null whenever
+   `text_row_2` is empty, even if `text_free` was filled: prototype-page's MatrixBlockSubscriber guards it with the
+   wrong attribute. That is its bug; the free text is rendered whenever it arrives.
+   `image_row_1` / `image_row_2` are raw embed content ids that no subscriber loads, so they go through
+   helse_content_from_id(): an image that is gone leaves its column text-only, and a column with neither text nor image
+   is dropped. Two columns from 40rem, a single one is centred. `link` goes through safe_href: unsafe gives no button.
+   The wrapper has no label attribute, so the button always reads `landing.cta`. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% import '@ibexadesign/blocks/cta_external/_split.html.twig' as split %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'matrix_image_bottom' %}
+{% block block_content %}
+    {%- set rows = [] -%}
+    {%- for row in [{document: document_row1 ?? null, image: image_row_1 ?? null}, {document: document_row2 ?? null, image: image_row_2 ?? null}] -%}
+        {%- set html = row.document is not null ? helpers.prose_html(row.document|ibexa_richtext_to_html5) ~ '' : '' -%}
+        {%- set item = row.image ? helse_content_from_id(row.image) : null -%}
+        {%- set identifier = item ? read.image_field(item, 'image') ~ '' : '' -%}
+        {%- if html|trim != '' or identifier != '' -%}
+            {%- set rows = rows|merge([{html: html, item: identifier != '' ? item : null, identifier: identifier}]) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- set free = (text_free_row3 ?? null) is not null ? helpers.prose_html((text_free_row3|ibexa_richtext_to_html5), 'matrix__prose') ~ '' : '' -%}
+    {%- set href = helpers.safe_href(link ?? '') ~ '' -%}
+    {% if rows or free|trim != '' or href != '' %}
+        <div class="matrix">
+            {% if rows %}
+                <div class="matrix__columns matrix__columns--{{ rows|length > 1 ? 2 : 1 }}">
+                    {% for row in rows %}
+                        <div class="matrix__row">
+                            {{ row.html|raw }}
+                            {% if row.item %}
+                                {{ ibexa_http_cache_tag_relation_ids(row.item.id) }}
+                                <div class="matrix__image matrix__image--card">
+                                    {% include '@ibexadesign/components/image.html.twig' with {content: row.item, field: row.identifier, alias: 'helse_card', class: 'matrix__img', sizes: '(min-width: 64rem) 32rem, 100vw'} only %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if free|trim != '' %}
+                <div class="matrix__free{{ rows ? ' matrix__free--ruled' }}">{{ free|raw }}</div>
+            {% endif %}
+            {% if href != '' %}
+                <div class="matrix__cta">{{ split.button(href, 'landing.cta'|trans, href starts with 'http') }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+// Page Builder matrix blocks (`teaser_text_left_right_image_bottom`, `matrix_image_bottom`), after headless
+// TeaserTextLeftRightImageBottomBlock and MatrixImageBottomBlock: copy above, the image at the bottom.
+// `matrix__columns--2` is two columns from 40rem; `--1` is one centred column, so a lone column never leaves an empty cell.
+
+.matrix {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    .prose {
+        max-width: none;
+    }
+}
+
+.matrix__eyebrow {
+    margin: 0;
+    color: var(--brand-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.matrix__columns {
+    display: grid;
+    gap: var(--space-10);
+}
+
+.matrix__columns--1 {
+    inline-size: 100%;
+    max-inline-size: 42rem;
+    margin-inline: auto;
+}
+
+.matrix__columns--2 {
+    @media (width >= 40rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-16);
+    }
+}
+
+.matrix__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.matrix__image {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+}
+
+.matrix__image--wide {
+    aspect-ratio: 21 / 9;
+}
+
+.matrix__image--card {
+    aspect-ratio: 4 / 3;
+}
+
+// Cropped to the frame in CSS: the image variations only scale down.
+.matrix__img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.matrix__free {
+    inline-size: 100%;
+    max-inline-size: 42rem;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.matrix__free--ruled {
+    padding-block-start: var(--space-10);
+    border-block-start: 1px solid var(--border);
+}
+
+.matrix__cta {
+    display: flex;
+    justify-content: center;
+}
