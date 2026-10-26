@@ -16,8 +16,12 @@ use PHPUnit\Framework\TestCase;
  * keep all of them: `tests/fixtures/storefront-hooks.json` lists them per template (regenerate it with
  * `php tests/tools/storefront-hooks.php <ibexa-dir>`).
  *
- * A rewrite's text is its own source plus every `@ibexadesign/…` template Helse ships that it extends, includes, embeds
- * or imports (recursively): a hook may sit in a shared Helse partial.
+ * A rewrite's text is its own source plus every `@ibexadesign/…` template Helse ships that it includes, embeds or imports
+ * (recursively): a hook may sit in a shared Helse partial. `extends` is followed only to another fixture template (a
+ * rewrite extending its own stock parent's Helse copy, `product_availability` → `product_status`), and the page chrome
+ * (CHROME) is never followed: the pagelayout, the storefront layout bridge and `layout/*` would otherwise satisfy any
+ * page's hooks with the global header, mini cart and notification container. Twig comments are stripped, and a hook
+ * matches as a whole token only (`ibexa-crt-maincart` is not found in `ibexa-crt-maincart__items-container`).
  */
 final class StorefrontHookContractTest extends TestCase
 {
@@ -134,8 +138,11 @@ final class StorefrontHookContractTest extends TestCase
         'storefront/quick_order.html.twig',
     ];
 
-    /** Twig tags whose `@ibexadesign/…` names are part of the rendered template. */
-    private const string REFERENCE_TAG = '/\{%-?\s*(?:extends|include|embed|import|from)\b(.*?)-?%\}|\binclude\(\s*([\'"]@ibexadesign\/[^\'"]+[\'"])/s';
+    /** Twig tags whose `@ibexadesign/…` names are part of the rendered template: [1] tag, [2] its body, [3] include() name. */
+    private const string REFERENCE_TAG = '/\{%-?\s*(extends|include|embed|import|from)\b(.*?)-?%\}|\binclude\(\s*([\'"]@ibexadesign\/[^\'"]+[\'"])/s';
+
+    /** Page chrome the walk never enters: names, and prefixes ending in `/`. */
+    private const array CHROME = ['pagelayout.html.twig', 'storefront/layout.html.twig', 'layout/'];
 
     /**
      * @return array<string, array{classes: list<string>, data: list<string>, ids: list<string>}>
@@ -173,7 +180,7 @@ final class StorefrontHookContractTest extends TestCase
         $missing = [];
         foreach ($hooks as $kind => $values) {
             foreach ($values as $value) {
-                if (!str_contains($text, $value)) {
+                if (!self::hasHook($text, $value)) {
                     $missing[] = $kind . ': ' . $value;
                 }
             }
@@ -204,15 +211,38 @@ final class StorefrontHookContractTest extends TestCase
         self::assertContains('data-item-template', $maincart['data']);
     }
 
-    public function testTextFollowsShippedReferencesOnly(): void
+    public function testHookMatchesWholeTokensOutsideComments(): void
     {
-        $source = "{% extends '@ibexadesign/pagelayout.html.twig' %}{% include '@ibexadesign/layout/commerce_foot.html.twig' %}"
-            . "{{ include('@ibexadesign/layout/commerce_head.html.twig') }}{% include '@ibexadesign/not/shipped.html.twig' %}";
+        self::assertFalse(self::hasHook('<div class="ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
+        self::assertFalse(self::hasHook('<div data-item-template="x"></div>', 'data-item'));
+        self::assertFalse(self::hasHook('{# keeps ibexa-crt-maincart #}<div></div>', 'ibexa-crt-maincart'));
+        self::assertTrue(self::hasHook('<div class="ibexa-crt-maincart ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
+        self::assertTrue(self::hasHook("{% set attr = {class: 'x ibexa-store-maincart'} %}", 'ibexa-store-maincart'));
+        self::assertTrue(self::hasHook('<div data-item-template="x"></div>', 'data-item-template'));
+    }
+
+    public function testWalkSkipsChromeAndFollowsExtendsOnlyToFixtureTemplates(): void
+    {
+        $source = "{% extends '@ibexadesign/storefront/component/product_status/product_status.html.twig' %}"
+            . "{% include '@ibexadesign/components/icon.html.twig' %}{{ include('@ibexadesign/cart/component/summary/summary.html.twig') }}"
+            . "{% embed '@ibexadesign/layout/commerce_foot.html.twig' %}{% endembed %}{% include '@ibexadesign/pagelayout.html.twig' %}"
+            . "{% from '@ibexadesign/components/_macros.html.twig' import x %}";
 
         self::assertSame(
-            ['layout/commerce_foot.html.twig', 'layout/commerce_head.html.twig', 'pagelayout.html.twig'],
-            self::references($source),
+            ['cart/component/summary/summary.html.twig', 'components/_macros.html.twig', 'components/icon.html.twig', 'storefront/component/product_status/product_status.html.twig'],
+            self::followed($source),
         );
+        self::assertSame([], self::followed("{% extends '@ibexadesign/pagelayout.html.twig' %}"));
+        self::assertSame([], self::followed("{% extends '@ibexadesign/storefront/layout.html.twig' %}"));
+        self::assertSame([], self::followed("{% extends '@ibexadesign/components/card.html.twig' %}"), 'extends to a non-fixture template');
+        self::assertSame([], self::followed("{# {% include '@ibexadesign/components/icon.html.twig' %} #}"));
+    }
+
+    public function testTextFollowsShippedReferencesOnly(): void
+    {
+        $source = "{% include '@ibexadesign/components/icon.html.twig' %}{% include '@ibexadesign/not/shipped.html.twig' %}";
+
+        self::assertSame(['components/icon.html.twig'], self::references($source));
     }
 
     private static function shippedFile(string $name): ?string
@@ -241,7 +271,7 @@ final class StorefrontHookContractTest extends TestCase
                 continue;
             }
             $seen[$current] = true;
-            $source = (string)file_get_contents((string)self::shippedFile($current));
+            $source = self::withoutComments((string)file_get_contents((string)self::shippedFile($current)));
             $text .= $source . "\n";
             array_push($queue, ...self::references($source));
         }
@@ -249,26 +279,61 @@ final class StorefrontHookContractTest extends TestCase
         return $text;
     }
 
+    private static function hasHook(string $text, string $hook): bool
+    {
+        return preg_match('/(?<![\w-])' . preg_quote($hook, '/') . '(?![\w-])/', self::withoutComments($text)) === 1;
+    }
+
+    private static function withoutComments(string $source): string
+    {
+        return (string)preg_replace('/\{#.*?#\}/s', '', $source);
+    }
+
     /**
-     * Logical names of the shipped `@ibexadesign/…` templates the source extends, includes, embeds or imports.
+     * Logical names of the shipped templates the walk follows from the source (see followed()).
      *
      * @return list<string>
      */
     private static function references(string $source): array
     {
-        preg_match_all(self::REFERENCE_TAG, $source, $tags);
+        return array_values(array_filter(self::followed($source), static fn (string $name): bool => self::shippedFile($name) !== null));
+    }
+
+    /**
+     * `@ibexadesign/…` names the source includes, embeds or imports, and extends when the parent is a fixture template;
+     * never the page chrome. Shipped or not.
+     *
+     * @return list<string>
+     */
+    private static function followed(string $source): array
+    {
+        preg_match_all(self::REFERENCE_TAG, self::withoutComments($source), $tags, PREG_SET_ORDER);
+        $fixture = self::fixture();
         $names = [];
-        foreach ([...$tags[1], ...$tags[2]] as $tag) {
-            preg_match_all('/[\'"]@ibexadesign\/([^\'"]+)[\'"]/', $tag, $matches);
+        foreach ($tags as $tag) {
+            $isExtends = ($tag[1] ?? '') === 'extends';
+            preg_match_all('/[\'"]@ibexadesign\/([^\'"]+)[\'"]/', ($tag[2] ?? '') . ($tag[3] ?? ''), $matches);
             foreach ($matches[1] as $name) {
-                if (self::shippedFile($name) !== null) {
-                    $names[$name] = true;
+                if (self::isChrome($name) || ($isExtends && !isset($fixture[$name]))) {
+                    continue;
                 }
+                $names[$name] = true;
             }
         }
         $names = array_keys($names);
         sort($names);
 
         return $names;
+    }
+
+    private static function isChrome(string $name): bool
+    {
+        foreach (self::CHROME as $chrome) {
+            if ($name === $chrome || (str_ends_with($chrome, '/') && str_starts_with($name, $chrome))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
