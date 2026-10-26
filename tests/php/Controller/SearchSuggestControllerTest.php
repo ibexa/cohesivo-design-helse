@@ -272,7 +272,7 @@ final class SearchSuggestControllerTest extends TestCase
         self::assertStringNotContainsString('<img', $raw);
         $hit = self::json($response)['hits'][0];
         self::assertSame('<script>alert("x")</script> \'quoted\'', $hit['name'], 'names stay plain text; the JS inserts them with textContent');
-        self::assertSame('& co', $hit['snippet'], 'markup in a text field is stripped from the snippet');
+        self::assertSame('<img src=x onerror=alert(1)> & co', $hit['snippet'], 'a text field is plain text: kept as typed, the JS inserts it with textContent');
     }
 
     /**
@@ -297,7 +297,49 @@ final class SearchSuggestControllerTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame(['hits' => [], 'totalCount' => 0], self::json($response));
-        self::assertSame(trim($q), $this->searchCalls[0][0]->query->criteria[0]->value);
+        self::assertSame(trim(mb_substr(trim($q), 0, SearchSuggestController::MAX_QUERY_LENGTH)), $this->searchCalls[0][0]->query->criteria[0]->value);
+    }
+
+    public function testLongQueryIsCutBeforeSearching(): void
+    {
+        $q = str_repeat('ø', 500);
+        $response = $this->controller()(self::request($q));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(200, SearchSuggestController::MAX_QUERY_LENGTH);
+        self::assertSame(str_repeat('ø', 200), $this->searchCalls[0][0]->query->criteria[0]->value, 'cut by characters, not bytes');
+    }
+
+    public function testPlainTextWithALessThanSignIsKeptWhole(): void
+    {
+        $response = $this->controller([$this->content(5, 'A', [
+            'intro' => self::field('intro', 'ibexa_text', new TextBlockValue("Dose <5 mg\n daily, then more.")),
+        ])], 1)(self::request('helse'));
+
+        self::assertSame('Dose <5 mg daily, then more.', self::json($response)['hits'][0]['snippet']);
+    }
+
+    public function testRichTextConfigurationDoesNotLeakIntoTheSnippet(): void
+    {
+        $response = $this->controller([$this->content(5, 'A', [
+            'body' => self::field('body', 'ibexa_richtext', self::richText(
+                '<para>Intro.</para>'
+                . '<ezembed xlink:href="ezcontent://57" view="embed" xmlns:xlink="http://www.w3.org/1999/xlink"><ezconfig><ezvalue key="size">medium</ezvalue></ezconfig></ezembed>'
+                . '<eztemplate name="youtube"><ezcontent>Caption</ezcontent><ezconfig><ezvalue key="video_url">dQw4w9WgXcQ</ezvalue></ezconfig></eztemplate>'
+                . '<para ezxhtml:class="lead" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml"><ezattribute><ezvalue key="data-x">secret</ezvalue></ezattribute>Outro.</para>'
+            )),
+        ])], 1)(self::request('helse'));
+
+        self::assertSame('Intro. Caption Outro.', self::json($response)['hits'][0]['snippet']);
+    }
+
+    public function testATypeErrorAlsoAnswers200WithError(): void
+    {
+        $response = $this->controller([], 0, new \TypeError('bad value'))(self::request('helse'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['hits' => [], 'totalCount' => 0, 'error' => true], self::json($response));
+        self::assertInstanceOf(\TypeError::class, $this->logged[0]['context']['exception']);
     }
 
     public function testSearchFailureAnswers200WithErrorAndLogs(): void

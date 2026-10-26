@@ -194,6 +194,7 @@ final class HeaderTest extends TemplateTestCase
 
         self::assertMatchesRegularExpression('#<input [^>]*role="combobox" aria-expanded="false" aria-controls="search-overlay-listbox" aria-autocomplete="list"[^>]*aria-label="search.queryLabel" placeholder="search.placeholder"#s', $html);
         self::assertMatchesRegularExpression('#<ul id="search-overlay-listbox"[^>]*role="listbox"#', $html);
+        self::assertMatchesRegularExpression('#<input [^>]*maxlength="200"#', $html, 'SearchSuggestController::MAX_QUERY_LENGTH');
         self::assertMatchesRegularExpression('#role="status" aria-live="polite">search.hint</p>#', $html);
         self::assertMatchesRegularExpression('#<template data-helse="search-overlay-view-all">\s*<a class="search-overlay__view-all"#', $html);
         self::assertMatchesRegularExpression('#<button type="button"[^>]*data-helse="search-overlay-close" aria-label="search.close"#', $html);

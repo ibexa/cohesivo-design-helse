@@ -25,7 +25,7 @@
             <input type="text" id="search-overlay-input" class="search-overlay__input" data-helse="search-overlay-input"
                    role="combobox" aria-expanded="false" aria-controls="search-overlay-listbox" aria-autocomplete="list"
                    aria-label="{{ 'search.queryLabel'|trans }}" placeholder="{{ 'search.placeholder'|trans }}"
-                   autocomplete="off" spellcheck="false">
+                   autocomplete="off" spellcheck="false" maxlength="200">
             <button type="button" class="icon-button icon-button--sm search-overlay__close" data-helse="search-overlay-close" aria-label="{{ 'search.close'|trans }}">
                 {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
             </button>

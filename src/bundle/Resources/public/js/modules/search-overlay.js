@@ -16,6 +16,8 @@
 // inserted with textContent, so a hostile name, snippet or query stays text.
 
 export const MIN_QUERY_LENGTH = 2;
+// SearchSuggestController::MAX_QUERY_LENGTH; the input's maxlength says the same, this also covers a script-set value.
+export const MAX_QUERY_LENGTH = 200;
 export const DEBOUNCE_MS = 250;
 
 const SELECTOR = '[data-helse="search-overlay"]';
@@ -207,7 +209,7 @@ const bind = (dialog, doc) => {
     };
 
     const onInput = () => {
-        const query = input.value.trim();
+        const query = input.value.trim().slice(0, MAX_QUERY_LENGTH).trim();
 
         cancelPending();
         clearResults();
@@ -290,7 +292,8 @@ const bind = (dialog, doc) => {
             return;
         }
 
-        if (event.key === 'Enter' && active >= 0) {
+        // isComposing: Enter that confirms an IME composition (Japanese, Chinese input) must not open a result.
+        if (event.key === 'Enter' && !event.isComposing && active >= 0) {
             event.preventDefault();
             // A click, not location.assign(): the navigation progress bar starts on link clicks, as it does in headless.
             options[active].click();

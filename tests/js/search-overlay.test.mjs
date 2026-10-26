@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { init, DEBOUNCE_MS } from '../../src/bundle/Resources/public/js/modules/search-overlay.js';
+import { init, DEBOUNCE_MS, MAX_QUERY_LENGTH } from '../../src/bundle/Resources/public/js/modules/search-overlay.js';
 import { makeDom } from './helpers/dom.mjs';
 
 // The hooks of layout/search_overlay.html.twig and the header trigger, with the English texts.
@@ -220,7 +220,7 @@ test('fast typing debounces to the last value', () => {
     assert.equal(fetches[0].url, '/en/_helse/search/suggest?q=hels');
 });
 
-test('the query is URL-encoded, also a 500-character one', () => {
+test('the query is URL-encoded, and a 500-character one is cut to the server\'s maximum', () => {
     const { fetches, open, type, tick } = setup();
     const long = `a&b=<c> "d" ${'x'.repeat(490)}`;
 
@@ -228,7 +228,23 @@ test('the query is URL-encoded, also a 500-character one', () => {
     type(long);
     tick(DEBOUNCE_MS);
 
-    assert.equal(fetches[0].url, `/en/_helse/search/suggest?q=${encodeURIComponent(long)}`);
+    assert.equal(MAX_QUERY_LENGTH, 200);
+    assert.equal(fetches[0].url, `/en/_helse/search/suggest?q=${encodeURIComponent(long.slice(0, 200))}`);
+});
+
+test('Enter while an IME composition is open does not open a result', async () => {
+    const { input, dialog, key, options, search } = setup();
+
+    await search('helse', { hits: [hit(1)], totalCount: 1 });
+    let clicked = 0;
+    options()[0].addEventListener('click', (event) => { event.preventDefault(); clicked += 1; });
+
+    key(input, 'ArrowDown');
+    const enter = key(input, 'Enter', { isComposing: true });
+
+    assert.ok(!enter.defaultPrevented);
+    assert.equal(clicked, 0);
+    assert.ok(dialog.open);
 });
 
 test('typing "hel" before the "he" answer arrives aborts "he", and the late "he" answer does not render', async () => {

@@ -35,6 +35,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 final class SearchSuggestController
 {
     public const int MIN_QUERY_LENGTH = 2;
+    /** The endpoint is public: a URL-length query would hand the search engine thousands of terms. The overlay input has the same maxlength. */
+    public const int MAX_QUERY_LENGTH = 200;
     public const int LIMIT = 8;
     public const int SNIPPET_LENGTH = 160;
 
@@ -49,6 +51,12 @@ final class SearchSuggestController
      */
     private const string BLOCK_TAG = '#</?(?:para|title|section|itemizedlist|orderedlist|listitem|blockquote|table|thead|tbody|tr|td|th|'
         . 'programlisting|literallayout|ezembed|ezembedinline|eztemplate|eztemplateinline|p|div|ul|ol|li|h[1-6]|br)\b[^>]*>#i';
+
+    /**
+     * DocBook elements that hold settings, not text: embed and custom tag parameters (`<ezvalue key="size">medium`, a
+     * video id) and custom attributes. They are removed with their contents before the tags are stripped.
+     */
+    private const string CONFIG_ELEMENT = '#<(ezconfig|ezattribute)\b[^>]*>.*?</\1>|<(?:ezconfig|ezattribute)\b[^>]*/>#s';
 
     private readonly LoggerInterface $logger;
 
@@ -67,7 +75,7 @@ final class SearchSuggestController
     {
         // all() rather than get(): `?q[]=x` must not become a 400 from InputBag.
         $q = $request->query->all()['q'] ?? '';
-        $q = is_string($q) ? trim($q) : '';
+        $q = is_string($q) ? trim(mb_substr(trim($q), 0, self::MAX_QUERY_LENGTH)) : '';
 
         if (mb_strlen($q) < self::MIN_QUERY_LENGTH) {
             return self::respond(['hits' => [], 'totalCount' => 0]);
@@ -75,7 +83,8 @@ final class SearchSuggestController
 
         try {
             return self::respond($this->suggest($q));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            // Throwable, not Exception: a TypeError from unexpected repository data must still answer the overlay with JSON.
             $this->logger->error('Search suggestions failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
 
             return self::respond(['hits' => [], 'totalCount' => 0, 'error' => true]);
@@ -154,11 +163,11 @@ final class SearchSuggestController
             }
 
             $text = (string)$field->value;
+            // A text block is plain text and stays as typed (strip_tags would cut it at a literal "<"); the overlay
+            // inserts it with textContent. Rich text is DocBook XML: settings out, tags out, entities decoded.
             if ($field->fieldTypeIdentifier === 'ibexa_richtext') {
-                // The value is DocBook XML: entities are XML-escaped and only meaningful once decoded.
+                $text = (string)preg_replace(self::CONFIG_ELEMENT, ' ', $text);
                 $text = html_entity_decode(strip_tags((string)preg_replace(self::BLOCK_TAG, ' ', $text)), ENT_QUOTES | ENT_XML1, 'UTF-8');
-            } else {
-                $text = strip_tags($text);
             }
 
             $text = trim((string)preg_replace('/\s+/u', ' ', $text));
