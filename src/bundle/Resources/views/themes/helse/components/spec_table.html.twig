@@ -1,0 +1,36 @@
+{# Product specification table (headless ProductView SpecificationsTable): zebra rows of attribute name and value.
+   A `bool` row is a Yes/No chip, an `empty` row a dash read out as "Not specified", anything else the value already
+   formatted in PHP (helse_product_spec_rows()). Renders nothing without rows.
+   Params: rows (list of SpecRow), hooks: extra classes {root, head, row, name, value} for the helse_commerce rewrites
+   of the stock storefront templates, which keep the stock JS hooks. #}
+{% trans_default_domain 'helse' %}
+{% if rows|default([]) is not empty %}
+    {% set hooks = hooks|default({}) %}
+    <div class="spec-table{{ hooks.root|default('') ? ' ' ~ hooks.root }}">
+        <table class="spec-table__table">
+            <thead class="sr-only">
+                <tr{% if hooks.head|default('') %} class="{{ hooks.head }}"{% endif %}>
+                    <th scope="col">{{ 'product.specHeader'|trans }}</th>
+                    <th scope="col">{{ 'product.valueHeader'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr class="spec-table__row{{ hooks.row|default('') ? ' ' ~ hooks.row }}">
+                        <th scope="row" class="spec-table__name{{ hooks.name|default('') ? ' ' ~ hooks.name }}">{{ row.name }}</th>
+                        <td class="spec-table__value{{ hooks.value|default('') ? ' ' ~ hooks.value }}">
+                            {%- if row.kind == 'bool' -%}
+                                {%- set yes = row.value == '1' -%}
+                                <span class="spec-chip spec-chip--{{ yes ? 'yes' : 'no' }}"><span class="spec-chip__dot" aria-hidden="true"></span>{{ (yes ? 'product.yes' : 'product.no')|trans }}</span>
+                            {%- elseif row.kind == 'empty' or row.value is null -%}
+                                <span class="spec-table__empty" aria-hidden="true">—</span><span class="sr-only">{{ 'product.notSpecified'|trans }}</span>
+                            {%- else -%}
+                                <span class="spec-table__text">{{ row.value }}</span>
+                            {%- endif -%}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

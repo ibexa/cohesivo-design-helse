@@ -1430,6 +1430,78 @@
         <source>product.originalPrice</source>
         <target>Ursprungligt pris</target>
       </trans-unit>
+      <trans-unit id="products.breadcrumb" resname="products.breadcrumb">
+        <source>products.breadcrumb</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="product.selectOption" resname="product.selectOption">
+        <source>product.selectOption</source>
+        <target>Välj %name%</target>
+      </trans-unit>
+      <trans-unit id="product.yes" resname="product.yes">
+        <source>product.yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="product.no" resname="product.no">
+        <source>product.no</source>
+        <target>Nej</target>
+      </trans-unit>
+      <trans-unit id="product.notSpecified" resname="product.notSpecified">
+        <source>product.notSpecified</source>
+        <target>Ej angivet</target>
+      </trans-unit>
+      <trans-unit id="product.specHeader" resname="product.specHeader">
+        <source>product.specHeader</source>
+        <target>Specifikation</target>
+      </trans-unit>
+      <trans-unit id="product.valueHeader" resname="product.valueHeader">
+        <source>product.valueHeader</source>
+        <target>Värde</target>
+      </trans-unit>
+      <trans-unit id="product.aboutHeading" resname="product.aboutHeading">
+        <source>product.aboutHeading</source>
+        <target>Om denna produkt</target>
+      </trans-unit>
+      <trans-unit id="product.howToUse" resname="product.howToUse">
+        <source>product.howToUse</source>
+        <target>Så använder du produkten</target>
+      </trans-unit>
+      <trans-unit id="product.uses" resname="product.uses">
+        <source>product.uses</source>
+        <target>Användningsområden</target>
+      </trans-unit>
+      <trans-unit id="product.directions" resname="product.directions">
+        <source>product.directions</source>
+        <target>Anvisningar</target>
+      </trans-unit>
+      <trans-unit id="product.atAGlanceSub" resname="product.atAGlanceSub">
+        <source>product.atAGlanceSub</source>
+        <target>Viktiga egenskaper från produktkatalogen.</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.specifications" resname="eyebrow.specifications">
+        <source>eyebrow.specifications</source>
+        <target>Specifikationer</target>
+      </trans-unit>
+      <trans-unit id="heading.atAGlance" resname="heading.atAGlance">
+        <source>heading.atAGlance</source>
+        <target>I korthet</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.pleaseRead" resname="eyebrow.pleaseRead">
+        <source>eyebrow.pleaseRead</source>
+        <target>Läs detta</target>
+      </trans-unit>
+      <trans-unit id="heading.warnings" resname="heading.warnings">
+        <source>heading.warnings</source>
+        <target>Varningar</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.youMayAlsoLike" resname="eyebrow.youMayAlsoLike">
+        <source>eyebrow.youMayAlsoLike</source>
+        <target>Du kanske också gillar</target>
+      </trans-unit>
+      <trans-unit id="heading.relatedProducts" resname="heading.relatedProducts">
+        <source>heading.relatedProducts</source>
+        <target>Relaterade produkter</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

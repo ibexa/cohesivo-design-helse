@@ -1430,6 +1430,78 @@
         <source>product.originalPrice</source>
         <target>Precio original</target>
       </trans-unit>
+      <trans-unit id="products.breadcrumb" resname="products.breadcrumb">
+        <source>products.breadcrumb</source>
+        <target>Productos</target>
+      </trans-unit>
+      <trans-unit id="product.selectOption" resname="product.selectOption">
+        <source>product.selectOption</source>
+        <target>Seleccionar %name%</target>
+      </trans-unit>
+      <trans-unit id="product.yes" resname="product.yes">
+        <source>product.yes</source>
+        <target>Sí</target>
+      </trans-unit>
+      <trans-unit id="product.no" resname="product.no">
+        <source>product.no</source>
+        <target>No</target>
+      </trans-unit>
+      <trans-unit id="product.notSpecified" resname="product.notSpecified">
+        <source>product.notSpecified</source>
+        <target>No especificado</target>
+      </trans-unit>
+      <trans-unit id="product.specHeader" resname="product.specHeader">
+        <source>product.specHeader</source>
+        <target>Especificación</target>
+      </trans-unit>
+      <trans-unit id="product.valueHeader" resname="product.valueHeader">
+        <source>product.valueHeader</source>
+        <target>Valor</target>
+      </trans-unit>
+      <trans-unit id="product.aboutHeading" resname="product.aboutHeading">
+        <source>product.aboutHeading</source>
+        <target>Sobre este producto</target>
+      </trans-unit>
+      <trans-unit id="product.howToUse" resname="product.howToUse">
+        <source>product.howToUse</source>
+        <target>Modo de uso</target>
+      </trans-unit>
+      <trans-unit id="product.uses" resname="product.uses">
+        <source>product.uses</source>
+        <target>Usos</target>
+      </trans-unit>
+      <trans-unit id="product.directions" resname="product.directions">
+        <source>product.directions</source>
+        <target>Instrucciones</target>
+      </trans-unit>
+      <trans-unit id="product.atAGlanceSub" resname="product.atAGlanceSub">
+        <source>product.atAGlanceSub</source>
+        <target>Características clave del catálogo de productos.</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.specifications" resname="eyebrow.specifications">
+        <source>eyebrow.specifications</source>
+        <target>Especificaciones</target>
+      </trans-unit>
+      <trans-unit id="heading.atAGlance" resname="heading.atAGlance">
+        <source>heading.atAGlance</source>
+        <target>De un vistazo</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.pleaseRead" resname="eyebrow.pleaseRead">
+        <source>eyebrow.pleaseRead</source>
+        <target>Por favor, lee</target>
+      </trans-unit>
+      <trans-unit id="heading.warnings" resname="heading.warnings">
+        <source>heading.warnings</source>
+        <target>Advertencias</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.youMayAlsoLike" resname="eyebrow.youMayAlsoLike">
+        <source>eyebrow.youMayAlsoLike</source>
+        <target>También te puede interesar</target>
+      </trans-unit>
+      <trans-unit id="heading.relatedProducts" resname="heading.relatedProducts">
+        <source>heading.relatedProducts</source>
+        <target>Productos relacionados</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

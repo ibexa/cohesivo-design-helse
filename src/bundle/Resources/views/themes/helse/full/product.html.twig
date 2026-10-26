@@ -1,0 +1,29 @@
+{# Full view of a product, after headless ProductView (components/product_page.html.twig).
+   It reads only `content` and `location`: the storefront's view controller also passes `product` and `cart_form`, but
+   it may not run on every siteaccess, and the product comes from helse_product() either way. The selected variant is
+   the `?variant=` query value, read through query.all() because query.get() throws on `?variant[]=x`.
+   Content that is not a product (or that the visitor may not read) gets the default full view: this template then
+   extends full/default and only hands its blocks back to it. #}
+{% set page_product = helse_product(content) %}
+{% extends page_product is null
+    ? '@ibexadesign/full/default.html.twig'
+    : (no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig') %}
+
+{% block breadcrumbs %}
+    {% if page_product is null %}
+        {{ parent() }}
+    {% else %}
+        {% include '@ibexadesign/parts/product_breadcrumbs.html.twig' with {name: page_product.name} only %}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% if page_product is not null %}
+        {% include '@ibexadesign/components/product_page.html.twig' with {
+            content: content,
+            product: page_product,
+            selected_code: app.request.query.all()['variant'] ?? null,
+        } only %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{# The product page trail, after headless: Home › Products › the product name. The product catalog root sits outside
+   the site tree, so the location trail would not reach it. Products is left out when there is no catalog root.
+   Params: name (the product name). #}
+{% trans_default_domain 'helse' %}
+{% set catalog_root = ibexa_get_product_catalog_root() %}
+{% set items = [{label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)}] %}
+{% if catalog_root %}
+    {% set items = items|merge([{label: 'products.breadcrumb'|trans, href: ibexa_path(catalog_root)}]) %}
+{% endif %}
+{% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: items|merge([{label: name, href: ''}])} only %}

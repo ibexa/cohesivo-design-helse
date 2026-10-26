@@ -1,0 +1,45 @@
+{#
+    Helse rewrite of the stock storefront product card (`card.product` on the storefront siteaccesses, and the remote
+    PIM product render): the Helse product card (components/product_card.html.twig), with the stock card's actions
+    under it. A product that can be bought as is gets add to cart; a base product with variants links to its page,
+    where the variant is chosen. `content` is the product content or, from the remote PIM render, the product itself.
+    Content that is not a product renders nothing.
+    The stock JS hook classes are kept, each on the Helse element that plays the stock one's part.
+#}
+{% trans_default_domain 'helse' %}
+{% set product = helse_product(content) %}
+{% if product %}
+    {% set summary = helse_product_summary(product) %}
+    {% set link = summary.content ? ibexa_path(summary.content) : null %}
+    <div class="product-card-actions-wrap ibexa-store-product-card">
+        {% include '@ibexadesign/components/product_card.html.twig' with {
+            summary: summary,
+            hooks: {
+                link: 'ibexa-store-product-card__link',
+                media: 'ibexa-store-product-card__image-wrapper',
+                image: 'ibexa-store-product-card__image',
+                body: 'ibexa-store-product-card__details ibexa-store-product-card__description',
+                eyebrow: 'ibexa-store-product-card__code',
+                name: 'ibexa-store-product-card__name',
+                prices: 'ibexa-store-product-card__prices',
+                discount: 'ibexa-store-product-card__discount-badge',
+                save: 'ibexa-store-product-card__add-to-shopping-list',
+            },
+        } only %}
+        <div class="product-card-actions ibexa-store-product-card__footer ibexa-store-product-card__actions">
+            {% if summary.variantCount > 0 %}
+                {% if link %}
+                    <a class="btn btn--secondary btn--sm ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-product-card__view-details" href="{{ link }}">{{ 'fallback.read_more'|trans }}</a>
+                {% endif %}
+            {% else %}
+                {% include '@ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig' with {
+                    product: product,
+                    product_code: product.code,
+                    is_product_with_variants: false,
+                    is_disabled: not ibexa_can_be_added_to_cart(product),
+                    attr: {class: 'ibexa-store-product-card__add-to-cart'},
+                } only %}
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

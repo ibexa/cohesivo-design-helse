@@ -1,0 +1,34 @@
+{#
+    Helse rewrite of the stock storefront product body: the Helse product page (components/product_page.html.twig) for
+    the product the storefront's view controller resolved (`product`, a variant when `?variant=` named one).
+    The stock add-to-cart form (`cart_form`) is not used: the variant selector's links reload the page with the variant,
+    and the add-to-cart component gets the variant's code directly.
+    The stock JS hook classes and the variant link template are kept, each on the Helse element that plays the stock
+    one's part. They are read only by ibexa-storefront-product-details-js, which Helse never loads (the variant
+    selector is server-rendered links).
+#}
+{% set hooks = {
+    root: 'ibexa-store-product',
+    hero: {
+        grid: 'ibexa-store-product__card',
+        identity: 'ibexa-store-product__actions-wrapper',
+        name: 'ibexa-store-product__name',
+        code: 'ibexa-store-product__code',
+        prices: 'ibexa-store-product__prices-info',
+        discount: 'ibexa-store-product__discount-info ibexa-store-product__discount-price-info',
+        availability: 'ibexa-store-product__availability',
+        selector: {options: 'ibexa-store-add-to-cart__variant-selector'},
+        selector_attr: {'data-product-variant-view-link-template': ibexa_path(content, {variant: '__variant_code__'})},
+        actions: 'ibexa-store-product__add-to-cart-form',
+        cart: 'ibexa-store-product__add-to-cart',
+        save: 'ibexa-store-product__add-to-shopping-list',
+    },
+    specs: 'ibexa-store-product__info-wrapper',
+    specs_title: 'ibexa-store-product__info-title',
+} %}
+{% include '@ibexadesign/components/product_page.html.twig' with {
+    content: content,
+    product: product,
+    selected_code: app.request.query.all()['variant'] ?? null,
+    hooks: hooks,
+} only %}

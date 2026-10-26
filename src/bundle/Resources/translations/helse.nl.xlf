@@ -1430,6 +1430,78 @@
         <source>product.originalPrice</source>
         <target>Oorspronkelijke prijs</target>
       </trans-unit>
+      <trans-unit id="products.breadcrumb" resname="products.breadcrumb">
+        <source>products.breadcrumb</source>
+        <target>Producten</target>
+      </trans-unit>
+      <trans-unit id="product.selectOption" resname="product.selectOption">
+        <source>product.selectOption</source>
+        <target>%name% selecteren</target>
+      </trans-unit>
+      <trans-unit id="product.yes" resname="product.yes">
+        <source>product.yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="product.no" resname="product.no">
+        <source>product.no</source>
+        <target>Nee</target>
+      </trans-unit>
+      <trans-unit id="product.notSpecified" resname="product.notSpecified">
+        <source>product.notSpecified</source>
+        <target>Niet opgegeven</target>
+      </trans-unit>
+      <trans-unit id="product.specHeader" resname="product.specHeader">
+        <source>product.specHeader</source>
+        <target>Specificatie</target>
+      </trans-unit>
+      <trans-unit id="product.valueHeader" resname="product.valueHeader">
+        <source>product.valueHeader</source>
+        <target>Waarde</target>
+      </trans-unit>
+      <trans-unit id="product.aboutHeading" resname="product.aboutHeading">
+        <source>product.aboutHeading</source>
+        <target>Over dit product</target>
+      </trans-unit>
+      <trans-unit id="product.howToUse" resname="product.howToUse">
+        <source>product.howToUse</source>
+        <target>Gebruiksaanwijzing</target>
+      </trans-unit>
+      <trans-unit id="product.uses" resname="product.uses">
+        <source>product.uses</source>
+        <target>Toepassingen</target>
+      </trans-unit>
+      <trans-unit id="product.directions" resname="product.directions">
+        <source>product.directions</source>
+        <target>Instructies</target>
+      </trans-unit>
+      <trans-unit id="product.atAGlanceSub" resname="product.atAGlanceSub">
+        <source>product.atAGlanceSub</source>
+        <target>Belangrijkste kenmerken uit de productcatalogus.</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.specifications" resname="eyebrow.specifications">
+        <source>eyebrow.specifications</source>
+        <target>Specificaties</target>
+      </trans-unit>
+      <trans-unit id="heading.atAGlance" resname="heading.atAGlance">
+        <source>heading.atAGlance</source>
+        <target>In het kort</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.pleaseRead" resname="eyebrow.pleaseRead">
+        <source>eyebrow.pleaseRead</source>
+        <target>Lees dit</target>
+      </trans-unit>
+      <trans-unit id="heading.warnings" resname="heading.warnings">
+        <source>heading.warnings</source>
+        <target>Waarschuwingen</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.youMayAlsoLike" resname="eyebrow.youMayAlsoLike">
+        <source>eyebrow.youMayAlsoLike</source>
+        <target>Dit vind je misschien ook leuk</target>
+      </trans-unit>
+      <trans-unit id="heading.relatedProducts" resname="heading.relatedProducts">
+        <source>heading.relatedProducts</source>
+        <target>Gerelateerde producten</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

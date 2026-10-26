@@ -1,0 +1,13 @@
+{#
+    Helse rewrite of the storefront's product asset template (`product_catalog.asset_templates`, what
+    ibexa_render_product_asset() renders): an `ezcontent://<id>` asset is that image content's image, at the Helse hero
+    variation, or the image placeholder when the content is gone or hidden. The stock template renders the content's
+    `embed` view in a sub-request instead.
+#}
+{% block ezcontent_asset %}
+    {% include '@ibexadesign/components/image.html.twig' with {
+        content: helse_content_from_id(asset.uri|split('://')|last),
+        field: 'image',
+        alias: 'helse_hero',
+    } only %}
+{% endblock %}

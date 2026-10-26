@@ -1,0 +1,25 @@
+{#
+    Helse rewrite of the stock storefront product media (the stock gallery slider): the Helse product media
+    (components/product_media.html.twig) with the product's images. The stock `assets` collection is not read:
+    helse_product_images() resolves the same assets, keeping only images the visitor may see, and falls back to the
+    `image` field.
+    The stock slider hooks are read only by ibexa-storefront-product-details-js, which Helse never loads. The ones
+    with a Helse counterpart are kept on it; the thumbnail and control hooks are passed for the Helse gallery
+    (Task 5), which has thumbnails and previous/next controls.
+#}
+{% include '@ibexadesign/components/product_media.html.twig' with {
+    images: helse_product_images(product),
+    hooks: {
+        root: 'ibexa-store-product__slider-wrapper',
+        frame: 'ibexa-store-product-slider ibexa-store-product-slider__preview-wrapper ibexa-store-product-slider__image-wrapper',
+        image: 'ibexa-store-product-slider__image-preview',
+        thumbnails_wrapper: 'ibexa-store-product-slider__thumbnails-wrapper',
+        thumbnails: 'ibexa-store-product-slider__thumbnails',
+        thumbnail: 'ibexa-store-product-slider__thumbnail',
+        thumbnail_active: 'ibexa-store-product-slider__thumbnail--active',
+        controls: 'ibexa-store-product-slider__controls-wrapper',
+        control: 'ibexa-store-product-slider__control',
+        control_prev: 'ibexa-store-product-slider__control--prev',
+        control_next: 'ibexa-store-product-slider__control--next',
+    },
+} only %}

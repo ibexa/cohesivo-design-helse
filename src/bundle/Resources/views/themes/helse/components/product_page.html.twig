@@ -1,0 +1,102 @@
+{# The body of the product page, after headless ProductView: the hero, then the specifications, the detail prose with
+   the warnings, and related products. A band with nothing to show is left out.
+   Shared by full/product (the Helse product view) and the helse_commerce rewrite of the stock storefront product page,
+   so both render the same page.
+   Params:
+    - content: the base product's content (the prose fields, the variant links);
+    - product: the product, or one of its variants (the stock storefront page resolves `?variant=` itself): the page
+      always shows the base product, with that variant selected;
+    - selected_code: the `?variant=` query value, any type (helse_product_variants() ignores what is not one of the
+      product's variant codes and selects the lowest-priced variant);
+    - hooks: extra classes for the helse_commerce rewrites of the stock storefront templates, which keep the stock JS
+      hooks: {root, hero (a product_hero hooks map), specs, specs_title, table (a spec_table hooks map)}. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set hooks = hooks|default({}) %}
+{% set base = product.isVariant() ? product.baseProduct : product %}
+{% set set = helse_product_variants(product, selected_code|default(null)) %}
+{% set summary = helse_product_summary(base) %}
+{% set rows = helse_product_spec_rows(base) %}
+{# The discriminator (Count) is not set on a base product, so it would show as a "Not specified" row right under the
+   selector that picks it. #}
+{% if set %}
+    {% set discriminators = set.name|split(' / ') %}
+    {% set rows = rows|filter(row => not (row.kind == 'empty' and row.name in discriminators)) %}
+{% endif %}
+{% set details = [] %}
+{% for field in [
+    {identifier: 'description', label: 'product.aboutHeading'},
+    {identifier: 'usage', label: 'product.howToUse'},
+    {identifier: 'uses', label: 'product.uses'},
+    {identifier: 'directions', label: 'product.directions'},
+    {identifier: 'warnings', label: 'heading.warnings'},
+] %}
+    {% if ibexa_has_field(content, field.identifier) and content.getField(field.identifier).fieldTypeIdentifier == 'ibexa_richtext' %}
+        {% set body = helpers.prose(content, field.identifier) ~ '' %}
+        {% if body != '' %}
+            {% set details = details|merge([field|merge({body: body})]) %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{% set related = helse_related_products(base) %}
+<article class="product-page{{ hooks.root|default('') ? ' ' ~ hooks.root }}">
+    {% include '@ibexadesign/components/product_hero.html.twig' with {
+        product: base,
+        summary: summary,
+        content: content,
+        set: set,
+        images: helse_product_images(base),
+        hooks: hooks.hero|default({}),
+    } only %}
+
+    {% if rows is not empty %}
+        <section class="product-band product-band--muted product-specs reveal{{ hooks.specs|default('') ? ' ' ~ hooks.specs }}">
+            <div class="container">
+                <div class="product-specs__grid">
+                    <div class="product-specs__intro{{ hooks.specs_title|default('') ? ' ' ~ hooks.specs_title }}">
+                        {% include '@ibexadesign/components/section_heading.html.twig' with {heading: 'heading.atAGlance'|trans, eyebrow: 'eyebrow.specifications'|trans, level: 2} only %}
+                        <p class="product-specs__sub">{{ 'product.atAGlanceSub'|trans }}</p>
+                    </div>
+                    <div class="product-specs__table">
+                        {% include '@ibexadesign/components/spec_table.html.twig' with {rows: rows, hooks: hooks.table|default({})} only %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if details is not empty %}
+        <section class="product-band product-details reveal">
+            <div class="container">
+                <div class="product-details__stack">
+                    {% for detail in details %}
+                        {% if detail.identifier == 'warnings' %}
+                            <div class="product-warnings">
+                                {% include '@ibexadesign/components/section_heading.html.twig' with {heading: detail.label|trans, eyebrow: 'eyebrow.pleaseRead'|trans, level: 3} only %}
+                                {{ detail.body|raw }}
+                            </div>
+                        {% else %}
+                            <div class="product-details__section">
+                                {% include '@ibexadesign/components/section_heading.html.twig' with {heading: detail.label|trans, level: 2} only %}
+                                {{ detail.body|raw }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if related is not empty %}
+        <section class="product-band product-band--muted product-related reveal">
+            <div class="container">
+                {% include '@ibexadesign/components/section_heading.html.twig' with {heading: 'heading.relatedProducts'|trans, eyebrow: 'eyebrow.youMayAlsoLike'|trans, level: 2} only %}
+                {% set cards = [] %}
+                {% for item in related %}
+                    {% set cards = cards|merge([include('@ibexadesign/components/product_card.html.twig', {summary: item}, with_context = false)]) %}
+                {% endfor %}
+                {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: 4} only %}
+            </div>
+        </section>
+    {% endif %}
+</article>

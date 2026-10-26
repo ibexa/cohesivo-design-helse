@@ -1,0 +1,22 @@
+{# Variant selector of a base product (headless VariantSelector): the discriminator name over a row of option pills.
+   Params:
+    - set: a VariantSet (helse_product_variants());
+    - base_href: the base product's page; each option links to it with `?variant=<code>`;
+    - attr: extra attributes on the fieldset (name => value), hooks: extra classes, {root, options}. Both are for the
+      helse_commerce rewrites of the stock storefront templates, which keep the stock JS hooks.
+   The options are links, not buttons: following one reloads the page with that variant selected, so it works without
+   JavaScript and the server renders the selected variant's price, stock and add-to-cart code (headless swaps them in
+   the client). Each link keeps the radio semantics of headless (role=radio, aria-checked), and the selected one is
+   also aria-current. #}
+{% trans_default_domain 'helse' %}
+{% set hooks = hooks|default({}) %}
+{% set separator = base_href matches '/\\?/' ? '&' : '?' %}
+<fieldset class="variant-selector{{ hooks.root|default('') ? ' ' ~ hooks.root }}"{% for name, value in attr|default({}) %} {{ name }}="{{ value }}"{% endfor %}>
+    <legend class="variant-selector__legend">{{ set.name }}</legend>
+    <div class="variant-selector__options{{ hooks.options|default('') ? ' ' ~ hooks.options }}" role="radiogroup" aria-label="{{ set.name }}">
+        {% for option in set.options %}
+            {% set active = option.code == set.selected.code %}
+            <a class="variant-selector__option{{ active ? ' variant-selector__option--active' }}" href="{{ base_href ~ separator ~ 'variant=' ~ option.code|url_encode }}" role="radio" aria-checked="{{ active ? 'true' : 'false' }}"{% if active %} aria-current="true"{% endif %} aria-label="{{ 'product.selectOption'|trans({'%name%': option.label}) }}">{{ option.label }}</a>
+        {% endfor %}
+    </div>
+</fieldset>

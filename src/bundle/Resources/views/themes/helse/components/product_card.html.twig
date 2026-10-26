@@ -3,7 +3,10 @@
     - href: target, default ibexa_path(summary.content), none when the summary has no content (the title is then plain);
     - variant: default | wide | rail, or embed (a default card that turns wide from 64rem, for rich text embeds).
    The title's link is stretched over the card (card__link). The save control is a sibling of the card, not inside the
-   link, at the top right. #}
+   link, at the top right.
+   hooks: extra classes per element, {link, media, image, body, eyebrow, name, prices, discount (on the price row
+   when it is discounted), save}. Only the helse_commerce rewrite of the stock storefront card passes them, to keep the
+   stock JS hooks. #}
 {% trans_default_domain 'helse' %}
 {% set kind = variant|default('default') %}
 {% set shell = kind in ['wide', 'rail'] ? kind : 'default' %}
@@ -11,21 +14,22 @@
 {% set type_key = 'producttype.' ~ summary.typeIdentifier %}
 {% set type_label = type_key|trans %}
 {% set has_meta = summary.price or summary.availability %}
+{% set hooks = hooks|default({}) %}
 <div class="product-card product-card--{{ kind }}">
     <article class="card card--accent-accent card--lift{{ shell != 'default' ? ' card--' ~ shell }}">
-        <div class="card__media">
-            {% include '@ibexadesign/components/image.html.twig' with {content: summary.image, field: 'image', alias: 'helse_card', class: 'card__image', placeholder_class: 'product-card__placeholder'} only %}
+        <div class="card__media{{ hooks.media|default('') ? ' ' ~ hooks.media }}">
+            {% include '@ibexadesign/components/image.html.twig' with {content: summary.image, field: 'image', alias: 'helse_card', class: 'card__image' ~ (hooks.image|default('') ? ' ' ~ hooks.image), placeholder_class: 'product-card__placeholder'} only %}
         </div>
-        <div class="card__body">
-            <span class="card__eyebrow card__eyebrow--accent">
+        <div class="card__body{{ hooks.body|default('') ? ' ' ~ hooks.body }}">
+            <span class="card__eyebrow card__eyebrow--accent{{ hooks.eyebrow|default('') ? ' ' ~ hooks.eyebrow }}">
                 <span class="card__eyebrow-icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'product'} only %}</span>
                 {{ type_label == type_key ? summary.typeIdentifier|replace({'_': ' '})|capitalize : type_label }}
             </span>
-            <h3 class="card__title">{% if link %}<a class="card__link" href="{{ link }}">{{ summary.name }}</a>{% else %}{{ summary.name }}{% endif %}</h3>
+            <h3 class="card__title{{ hooks.name|default('') ? ' ' ~ hooks.name }}">{% if link %}<a class="card__link{{ hooks.link|default('') ? ' ' ~ hooks.link }}" href="{{ link }}">{{ summary.name }}</a>{% else %}{{ summary.name }}{% endif %}</h3>
             {% if has_meta %}
                 <div class="product-card__meta">
                     {% if summary.price %}
-                        <div class="product-card__price-row">
+                        <div class="product-card__price-row{{ hooks.prices|default('') ? ' ' ~ hooks.prices }}{{ summary.originalPrice and hooks.discount|default('') ? ' ' ~ hooks.discount }}">
                             {% include '@ibexadesign/components/product_price.html.twig' with {price: summary.price, original_price: summary.originalPrice, is_from: summary.isFromPrice, size: 'card'} only %}
                             {% if summary.variantCount > 0 %}<span class="product-card__options">{{ 'product.variantOptions'|trans({'%count%': summary.variantCount}) }}</span>{% endif %}
                         </div>
@@ -35,7 +39,7 @@
             {% endif %}
         </div>
     </article>
-    <div class="product-card__save">
+    <div class="product-card__save{{ hooks.save|default('') ? ' ' ~ hooks.save }}">
         {% include '@ibexadesign/components/product_save.html.twig' with {summary: summary, size: 'card'} only %}
     </div>
 </div>

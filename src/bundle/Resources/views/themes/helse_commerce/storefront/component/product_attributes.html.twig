@@ -1,0 +1,18 @@
+{#
+    Helse rewrite of the stock storefront product attributes: the Helse specification table
+    (components/spec_table.html.twig) for `product`. Helse lists the attributes flat, in definition order, as headless
+    does, not under their attribute group names; the group-name and title hooks sit on the table's (visually hidden)
+    header row. A colour attribute shows its formatted value; Helse has no colour swatch, so the swatch hook
+    (`ibexa-store-attributes__item-color-preview`) has no element.
+#}
+{% include '@ibexadesign/components/spec_table.html.twig' with {
+    rows: helse_product_spec_rows(product),
+    hooks: {
+        root: 'ibexa-store-attributes',
+        head: 'ibexa-store-product__info-title ibexa-store-attributes__group-name',
+        row: 'ibexa-store-attributes__item',
+        name: 'ibexa-store-attributes__item-name',
+        value: 'ibexa-store-attributes__item-value',
+        color_preview: 'ibexa-store-attributes__item-color-preview',
+    },
+} only %}

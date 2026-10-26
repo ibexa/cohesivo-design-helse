@@ -1,0 +1,86 @@
+{# The hero of the product page (headless ProductView hero band): media on the left; on the right the type and code
+   eyebrow, the name, the price, the stock badge, the accent rule, the variant selector, the actions (add to cart, save)
+   and the short description as a lead.
+   Params:
+    - product: the base product; summary: its ProductSummary; content: its content (the lead, the variant links);
+    - set: the VariantSet or null. With a set, the selected option's price and stock replace the base's, and a
+      selected option without a price leaves the price out (it never falls back to the "from" price);
+    - images: list of image content;
+    - hooks: extra classes per element, {root, grid, media (a product_media hooks map), identity, code, name, prices,
+      discount (on the price when it is discounted), availability, selector (a variant_selector hooks map),
+      selector_attr (variant_selector attr), actions, cart, save}. Only the helse_commerce rewrites of the stock
+      storefront templates pass them, to keep the stock JS hooks.
+   Add to cart is the storefront's own component (restyled by the helse_commerce rewrite). It gets the selected variant
+   when there is one, else the base product; without the storefront it is left out, and the save control (the wish
+   list, or the saved list without it) stays. The component disables itself when the cart bundle's "can be added to cart" check says
+   no. That Twig function is not called here: a template in this theme must compile without the cart bundle, and Twig
+   resolves functions when it compiles, not when the guard runs. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set hooks = hooks|default({}) %}
+{% set selected = set ? set.selected : null %}
+{% set price = selected ? selected.price : summary.price %}
+{% set original_price = selected ? selected.originalPrice : summary.originalPrice %}
+{% set availability = selected ? selected.availability : summary.availability %}
+{% set stock = selected ? selected.stock : summary.stock %}
+{% set type_key = 'producttype.' ~ summary.typeIdentifier %}
+{% set type_label = type_key|trans %}
+{% set lead = ibexa_has_field(content, 'short_description') and content.getField('short_description').fieldTypeIdentifier == 'ibexa_richtext'
+    ? helpers.prose(content, 'short_description', 'prose-lead product-hero__lead') ~ ''
+    : '' %}
+<section class="product-hero{{ hooks.root|default('') ? ' ' ~ hooks.root }}">
+    <div class="container">
+        <div class="product-hero__grid{{ hooks.grid|default('') ? ' ' ~ hooks.grid }}">
+            <div class="product-hero__media">
+                {% include '@ibexadesign/components/product_media.html.twig' with {images: images, hooks: hooks.media|default({})} only %}
+            </div>
+            <div class="product-hero__identity{{ hooks.identity|default('') ? ' ' ~ hooks.identity }}">
+                <p class="product-hero__eyebrow">
+                    {{ type_label == type_key ? summary.typeIdentifier|replace({'_': ' '})|capitalize : type_label }}
+                    <span class="product-hero__dot" aria-hidden="true"></span>
+                    <span class="product-hero__code{{ hooks.code|default('') ? ' ' ~ hooks.code }}">{{ product.code }}</span>
+                </p>
+                <h1 class="product-hero__name{{ hooks.name|default('') ? ' ' ~ hooks.name }}">{{ summary.name }}</h1>
+                {% if price %}
+                    <div class="product-hero__price{{ hooks.prices|default('') ? ' ' ~ hooks.prices }}{{ original_price and hooks.discount|default('') ? ' ' ~ hooks.discount }}">
+                        {% include '@ibexadesign/components/product_price.html.twig' with {price: price, original_price: original_price, is_from: false, size: 'page'} only %}
+                    </div>
+                {% endif %}
+                {% if availability %}
+                    <div class="product-hero__availability{{ hooks.availability|default('') ? ' ' ~ hooks.availability }}">
+                        {% include '@ibexadesign/components/availability_badge.html.twig' with {state: availability, stock: stock} only %}
+                    </div>
+                {% endif %}
+                <div class="product-hero__rule" aria-hidden="true"></div>
+                {% if set %}
+                    {% include '@ibexadesign/components/variant_selector.html.twig' with {set: set, base_href: ibexa_path(content), hooks: hooks.selector|default({}), attr: hooks.selector_attr|default({})} only %}
+                {% endif %}
+                {% set cart %}
+                    {%- if helse_has_storefront() -%}
+                        {%- set cart_product = selected ? helse_product(selected.code) : product -%}
+                        {%- if cart_product -%}
+                            {% include '@ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig' with {
+                                product: cart_product,
+                                product_code: cart_product.code,
+                                is_product_with_variants: false,
+                                is_disabled: false,
+                                attr: {class: 'product-hero__cart' ~ (hooks.cart|default('') ? ' ' ~ hooks.cart)},
+                            } only %}
+                        {%- endif -%}
+                    {%- endif -%}
+                {% endset %}
+                {% set save %}{% include '@ibexadesign/components/product_save.html.twig' with {summary: summary, size: 'page'} only %}{% endset %}
+                {# The wish list's own control can render nothing (an anonymous visitor): no empty wrapper then. #}
+                {% if cart|trim is not empty or save|trim is not empty %}
+                    <div class="product-hero__actions{{ hooks.actions|default('') ? ' ' ~ hooks.actions }}">
+                        {{ cart|trim|raw }}
+                        {% if save|trim is not empty %}
+                            <div class="product-hero__save{{ hooks.save|default('') ? ' ' ~ hooks.save }}">{{ save|trim|raw }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                {% if lead != '' %}{{ lead|raw }}{% endif %}
+            </div>
+        </div>
+    </div>
+</section>

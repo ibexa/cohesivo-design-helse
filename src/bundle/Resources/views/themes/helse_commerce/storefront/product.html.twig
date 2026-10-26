@@ -1,0 +1,36 @@
+{#
+    Helse rewrite of the stock storefront product page (`full.product` on the storefront siteaccesses): the Helse
+    product page in the Helse layout, with the trail of full/product. The page body is
+    storefront/component/product_view.html.twig, as in the stock page.
+    Not loaded: ibexa-storefront-product-details-js (the stock gallery slider and variant select). Helse renders
+    the variant selector as links and has its own gallery.
+    The `search` block is the stock one, unchanged: the stock storefront layout prints it in its header. The Helse
+    layout (storefront/layout.html.twig, the bridge onto the pagelayout) has its own search and does not print it.
+#}
+{% extends no_layout|default(false) ? view_base_layout : page_layout|default('@ibexadesign/pagelayout.html.twig') %}
+
+{% trans_default_domain 'ibexa_storefront' %}
+
+{% block breadcrumbs %}
+    {% set base = product.isVariant() ? product.baseProduct : product %}
+    {% include '@ibexadesign/parts/product_breadcrumbs.html.twig' with {name: base.name} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% include '@ibexadesign/storefront/component/product_view.html.twig' %}
+{% endblock %}
+
+{% block search %}
+    <div class="ibexa-store-search">
+        {% if search_form is not defined %}
+            {% set search_form = ibexa_storefront_create_inline_product_search_form() %}
+        {% endif %}
+
+        {% form_theme search_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+        {{ form_start(search_form, { action: ibexa_path(ibexa_get_product_catalog_root()) }) }}
+            {% include '@ibexadesign/storefront/component/product_search_query.html.twig' with { form: search_form } %}
+        {{ form_end(search_form) }}
+    </div>
+{% endblock %}

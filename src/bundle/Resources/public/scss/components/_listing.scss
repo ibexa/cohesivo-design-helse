@@ -20,6 +20,13 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
+
+    // Related products on the product page.
+    &--cols-4 {
+        @media (width >= $_lg) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
 }
 
 // Equal-height rows: the card inside fills its track.

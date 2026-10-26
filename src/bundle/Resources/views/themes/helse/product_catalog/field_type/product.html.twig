@@ -1,0 +1,8 @@
+{# The product specification field (`ibexa_product_specification`): the product's attributes as the Helse
+   specification table. Nothing for content that is not a product. #}
+{% block ibexa_product_specification_field %}
+    {% set product = helse_product(content) %}
+    {% if product %}
+        {% include '@ibexadesign/components/spec_table.html.twig' with {rows: helse_product_spec_rows(product)} only %}
+    {% endif %}
+{% endblock %}

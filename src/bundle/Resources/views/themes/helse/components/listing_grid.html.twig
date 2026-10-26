@@ -1,5 +1,5 @@
 {# The 1/2/3-column listing grid (headless ListingGrid). Params: items (rendered HTML, e.g. card views), columns
-   (2 or 3, default 3), reveal (default true). Each item reveals on scroll with a stagger capped at six steps, so
+   (2, 3 or 4, default 3; 4 is the related products row), reveal (default true). Each item reveals on scroll with a stagger capped at six steps, so
    a long listing does not keep its last row waiting for a second. #}
 {% set entries = items|default([]) %}
 {% if entries is not empty %}

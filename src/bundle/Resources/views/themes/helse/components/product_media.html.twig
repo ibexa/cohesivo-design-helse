@@ -1,0 +1,18 @@
+{# The media of the product page (headless ProductView hero figure): the first product image on a muted 4:3 panel, or
+   the image placeholder glyph on the same panel when there is none.
+   Params: images (list of image content, helse_product_images()), hooks: extra classes {root, frame, image} for the
+   helse_commerce rewrites of the stock storefront templates, which keep the stock JS hooks. Their thumbnail and
+   control keys are for a gallery and unused while the media is a single image. #}
+{% set hooks = hooks|default({}) %}
+<figure class="product-media{{ hooks.root|default('') ? ' ' ~ hooks.root }}">
+    <div class="product-media__frame{{ hooks.frame|default('') ? ' ' ~ hooks.frame }}">
+        {% include '@ibexadesign/components/image.html.twig' with {
+            content: images|default([])|first ?: null,
+            field: 'image',
+            alias: 'helse_hero',
+            class: 'product-media__image' ~ (hooks.image|default('') ? ' ' ~ hooks.image),
+            loading: 'eager',
+            placeholder_class: 'product-media__placeholder',
+        } only %}
+    </div>
+</figure>
