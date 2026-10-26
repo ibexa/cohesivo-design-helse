@@ -1,5 +1,6 @@
 {# Page Builder "Banner" (`banner`): a promotional band, image on the left, heading, snippet and a call to action on
-   the right (headless BannerBlock). `content` is the loaded content item, null when it is gone. `url` is typed by the
+   the right (headless BannerBlock). `content` is the item the core listener loaded with no visibility check (and it throws for a deleted or forbidden one,
+   before the template runs), so it is re-resolved through helse_content_from_id(): hidden content leaves the wrapper only. `url` is typed by the
    editor, so it goes through safe_href; without a safe `url` the banner links to the content, and an absolute address
    opens in a new tab. The title's link is stretched over the band in CSS, so the banner has one accessible name. #}
 {% extends '@ibexadesign/blocks/_block.html.twig' %}
@@ -8,7 +9,7 @@
 {% trans_default_domain 'helse' %}
 {% set block_type = 'banner' %}
 {% block block_content %}
-    {%- set item = content ?? null -%}
+    {%- set item = (content ?? null) ? helse_content_from_id(content.id) : null -%}
     {% if item is not null %}
         {{ ibexa_http_cache_tag_relation_ids(item.id) }}
         {%- set authored = helpers.safe_href(url ?? '') ~ '' -%}

@@ -218,9 +218,19 @@ final class GridBlocksTest extends TemplateTestCase
         }
     }
 
+    /**
+     * The banner re-resolves its content by id (content(11) has id 110); `$readable` false hides it.
+     *
+     * @return array<string, callable>
+     */
+    private static function bannerFunctions(bool $readable = true): array
+    {
+        return ['helse_content_from_id' => static fn (mixed $id): ?object => $readable && (int)$id === 110 ? self::content(11) : ($readable && (int)$id === 7 ? FakeContent::create('article', [], ['id' => 7, 'name' => 'Bare', 'locationId' => 4]) : null)] + self::functions();
+    }
+
     public function testBannerHasTheImageTheHeadingTheSnippetAndTheEditorLink(): void
     {
-        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => 'https://example.test/offer'], self::functions());
+        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => 'https://example.test/offer'], self::bannerFunctions());
 
         self::assertStringContainsString('block--banner', $html);
         self::assertStringContainsString('/img/image/helse_hero', $html);
@@ -232,7 +242,7 @@ final class GridBlocksTest extends TemplateTestCase
     public function testBannerFallsBackToTheContentPathForAHostileOrMissingUrl(): void
     {
         foreach (["java\tscript:x", 'javascript:alert(1)', '', null] as $url) {
-            $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => $url], self::functions());
+            $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => $url], self::bannerFunctions());
 
             self::assertStringContainsString('href="/location/110"', $html, var_export($url, true));
             self::assertStringNotContainsString('script:', $html);
@@ -242,7 +252,7 @@ final class GridBlocksTest extends TemplateTestCase
 
     public function testBannerWithoutContentIsTheWrapperOnly(): void
     {
-        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => null, 'url' => 'https://example.test'], self::functions());
+        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => null, 'url' => 'https://example.test'], self::bannerFunctions());
 
         self::assertStringContainsString('class="block block--banner"', $html);
         self::assertStringNotContainsString('banner__', $html);
@@ -251,9 +261,17 @@ final class GridBlocksTest extends TemplateTestCase
     public function testBannerWithoutAnImageShowsThePlaceholder(): void
     {
         $content = FakeContent::create('article', [], ['id' => 7, 'name' => 'Bare', 'locationId' => 4]);
-        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => $content, 'url' => ''], self::functions());
+        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => $content, 'url' => ''], self::bannerFunctions());
 
         self::assertStringContainsString('>Bare</a>', $html);
         self::assertStringContainsString('image-placeholder', $html);
+    }
+
+    public function testBannerOfHiddenOrUnreadableContentIsTheWrapperOnly(): void
+    {
+        $html = $this->render(self::BANNER, ['block_id' => 5, 'content' => self::content(11), 'url' => 'https://example.test'], self::bannerFunctions(false));
+
+        self::assertStringContainsString('class="block block--banner"', $html);
+        self::assertStringNotContainsString('banner__', $html);
     }
 }
