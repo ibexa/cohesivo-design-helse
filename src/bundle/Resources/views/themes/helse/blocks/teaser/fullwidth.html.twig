@@ -1,0 +1,31 @@
+{# Page Builder "Teaser", view `fullwidth`: one row per item, image and text side by side from 40rem, the image on the
+   right in every second row, hairlines between rows (headless TeaserBlock). Same id list and missing-item rule as
+   teaser/grid. The title's link is stretched over the row in CSS, as on the cards, so the row has one accessible name. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'teaser' %}
+{% block block_content %}
+    {%- set locations = helse_locations_from_ids(teaser_location ?? null) -%}
+    {% if locations is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
+        <div class="teaser-rows">
+            {% for l in locations %}
+                {%- set item = l.content -%}
+                {%- set image_identifier = read.image_field(item, 'image') ~ '' -%}
+                {%- set snippet = read.first_snippet(item, 200) ~ '' -%}
+                <article class="teaser-row{{ loop.index0 is odd ? ' teaser-row--mirrored' }}">
+                    <div class="teaser-row__media">
+                        {% include '@ibexadesign/components/image.html.twig' with {content: image_identifier != '' ? item : null, field: image_identifier != '' ? image_identifier : null, alias: 'helse_card', class: 'teaser-row__image', sizes: '(min-width: 64rem) 40rem, 100vw'} only %}
+                    </div>
+                    <div class="teaser-row__body">
+                        <span class="teaser-row__eyebrow">{{ item.contentType.name|default(item.contentType.identifier|default('')) }}</span>
+                        <h2 class="teaser-row__title"><a class="teaser-row__link" href="{{ ibexa_path(l) }}">{{ ibexa_content_name(item) }}</a></h2>
+                        {% if snippet != '' %}<p class="teaser-row__snippet">{{ snippet|raw }}</p>{% endif %}
+                        <span class="card-cta">{{ 'landing.explore'|trans }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

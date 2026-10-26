@@ -95,3 +95,237 @@
     outline: 1px dashed var(--border);
     outline-offset: -1px;
 }
+
+// Teaser "fullwidth" (headless TeaserBlock): one row per item, image and text side by side from 40rem, the image on
+// the right in every second row, hairlines between rows. The title's link covers the row, as on the cards.
+.teaser-rows {
+    display: flex;
+    flex-direction: column;
+
+    > .teaser-row + .teaser-row {
+        border-top: 1px solid var(--border);
+    }
+}
+
+.teaser-row {
+    display: grid;
+    position: relative;
+    gap: var(--space-8);
+    padding-block: var(--space-10);
+
+    @media (width >= 40rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: var(--space-12);
+    }
+
+    &--mirrored {
+        .teaser-row__media {
+            @media (width >= 40rem) {
+                order: 2;
+            }
+        }
+
+        .teaser-row__body {
+            @media (width >= 40rem) {
+                order: 1;
+            }
+        }
+    }
+}
+
+// The floor keeps the image a sensible size when the row's text is short.
+.teaser-row__media {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= 40rem) {
+        aspect-ratio: auto;
+        min-height: 16rem;
+    }
+}
+
+.teaser-row__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms ease;
+}
+
+.teaser-row:hover .teaser-row__image {
+    transform: scale(1.05);
+}
+
+.teaser-row__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.teaser-row__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.teaser-row__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+}
+
+.teaser-row__snippet {
+    max-width: 36rem;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+.teaser-row:hover .card-cta {
+    gap: var(--space-2-5);
+    box-shadow: inset 0 0 0 1px var(--brand-300), var(--shadow-sm);
+}
+
+.teaser-row:hover .card-cta__arrow,
+.banner:hover .card-cta__arrow {
+    transform: translateX(var(--space-0-5));
+}
+
+// Banner (headless BannerBlock): a bordered band, image left and text right from 40rem. `surface-highlight` rather
+// than a raw brand step because the raw scale does not remap in dark mode.
+.banner {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-highlight);
+    transition: border-color 200ms ease;
+
+    &:hover {
+        border-color: var(--border-strong);
+    }
+
+    @media (width >= 40rem) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+}
+
+.banner__media {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= 40rem) {
+        aspect-ratio: auto;
+    }
+}
+
+.banner__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms ease;
+}
+
+.banner:hover .banner__image {
+    transform: scale(1.05);
+}
+
+.banner__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-8);
+
+    @media (width >= 40rem) {
+        padding: var(--space-10);
+    }
+
+    @media (width >= 64rem) {
+        padding: var(--space-12);
+    }
+}
+
+.banner__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+}
+
+.banner__snippet {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+// One link per row or band, stretched over it (the device `.card__link` and `.featured-panel__link` use).
+.teaser-row__link,
+.banner__link {
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banner,
+    .teaser-row__image,
+    .banner__image {
+        transition: none;
+    }
+
+    .teaser-row:hover .teaser-row__image,
+    .banner:hover .banner__image {
+        transform: none;
+    }
+}

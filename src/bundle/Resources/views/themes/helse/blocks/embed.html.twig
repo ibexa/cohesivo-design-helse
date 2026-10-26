@@ -1,0 +1,13 @@
+{# Page Builder "Embed" (`embed`): one content item as a wide card (headless EmbedBlock), replacing the bundle's
+   sub-request to the `embed` view. `contentId` may point at content that is gone, hidden or forbidden:
+   helse_content_from_id() answers null and the block is its wrapper only. The card links to the content's main
+   location, so the block's `locationId` is not needed. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'embed' %}
+{% block block_content %}
+    {%- set embedded = helse_content_from_id(contentId ?? null) -%}
+    {% if embedded is not null %}
+        {{ ibexa_http_cache_tag_relation_ids(embedded.id) }}
+        {% include '@ibexadesign/components/content_card.html.twig' with {content: embedded, variant: 'wide'} only %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{# A grid of content cards for the blocks that list content (teaser, content list, tagged content list).
+   Params: items (list of {content, location}; an entry without content is left out), columns (2 or 3, default 3).
+   Renders nothing when no item is left, so a block never prints an empty grid. #}
+{%- set cards = [] -%}
+{% for entry in items|default([]) %}
+    {% if entry.content|default(null) %}
+        {%- set card -%}
+            {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'default'} only %}
+        {%- endset -%}
+        {%- set cards = cards|merge([card]) -%}
+    {% endif %}
+{% endfor %}
+{% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: columns|default(3)} only %}

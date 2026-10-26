@@ -1,0 +1,38 @@
+{# Page Builder "Banner" (`banner`): a promotional band, image on the left, heading, snippet and a call to action on
+   the right (headless BannerBlock). `content` is the loaded content item, null when it is gone. `url` is typed by the
+   editor, so it goes through safe_href; without a safe `url` the banner links to the content, and an absolute address
+   opens in a new tab. The title's link is stretched over the band in CSS, so the banner has one accessible name. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'banner' %}
+{% block block_content %}
+    {%- set item = content ?? null -%}
+    {% if item is not null %}
+        {{ ibexa_http_cache_tag_relation_ids(item.id) }}
+        {%- set authored = helpers.safe_href(url ?? '') ~ '' -%}
+        {%- set href = authored != '' ? authored : (item.contentInfo.mainLocationId|default(null) ? ibexa_path(item) : '') -%}
+        {%- set external = authored matches '{^https?://}i' -%}
+        {%- set image_identifier = read.image_field(item, 'image') ~ '' -%}
+        {%- set snippet = read.first_snippet(item, 200) ~ '' -%}
+        <div class="banner">
+            <div class="banner__media">
+                {% include '@ibexadesign/components/image.html.twig' with {content: image_identifier != '' ? item : null, field: image_identifier != '' ? image_identifier : null, alias: 'helse_hero', class: 'banner__image', sizes: '(min-width: 40rem) 50vw, 100vw'} only %}
+            </div>
+            <div class="banner__body">
+                <h2 class="banner__title">
+                    {%- if href != '' -%}
+                        <a class="banner__link" href="{{ href }}"{% if external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ ibexa_content_name(item) }}</a>
+                    {%- else -%}
+                        {{ ibexa_content_name(item) }}
+                    {%- endif -%}
+                </h2>
+                {% if snippet != '' %}<p class="banner__snippet">{{ snippet|raw }}</p>{% endif %}
+                {% if href != '' %}
+                    <span class="card-cta">{{ 'landing.explore'|trans }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

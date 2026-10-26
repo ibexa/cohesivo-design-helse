@@ -11,6 +11,7 @@ services:
     Ibexa\DesignHelse\Twig\PageBuilderExtension:
         arguments:
             $locationService: '@ibexa.api.service.location'
+            $contentService: '@ibexa.api.service.content'
         tags:
             - twig.extension
 

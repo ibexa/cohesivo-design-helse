@@ -1,0 +1,19 @@
+{# Page Builder "Content List" (`contentlist`): the children of a content item, filtered and capped by the block's
+   `limit` and `contentType` before they get here. `parentName` titles the list (headless ContentListBlock) and
+   `contentArray` holds `{content, location}` items. The heading never prints alone: with nothing to list, the block is
+   its wrapper only. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'contentlist' %}
+{% block block_content %}
+    {%- set items = (contentArray ?? [])|filter(entry => entry.content|default(null)) -%}
+    {% if items is not empty %}
+        {{ ibexa_http_cache_tag_relation_ids(items|map(entry => entry.content.id)) }}
+        <div class="block-list">
+            {%- set heading_text = ((parentName ?? '') ~ '')|trim -%}
+            {% if heading_text != '' %}
+                {% include '@ibexadesign/components/section_heading.html.twig' with {heading: heading_text, level: 2} only %}
+            {% endif %}
+            {% include '@ibexadesign/components/card_grid.html.twig' with {items: items, columns: 3} only %}
+        </div>
+    {% endif %}
+{% endblock %}

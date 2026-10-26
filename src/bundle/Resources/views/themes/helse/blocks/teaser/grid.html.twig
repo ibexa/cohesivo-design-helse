@@ -1,0 +1,12 @@
+{# Page Builder "Teaser", view `grid`: an editor-ordered set of content as a three-column grid of cards (headless
+   TeaserBlock). `teaser_location` is the stored comma-joined id string; the subscriber's `location` is only the first
+   id, so the grid reads all of them. An item that is gone, hidden or out of the visitor's reach is left out. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'teaser' %}
+{% block block_content %}
+    {%- set locations = helse_locations_from_ids(teaser_location ?? null) -%}
+    {% if locations is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
+        {% include '@ibexadesign/components/card_grid.html.twig' with {items: locations|map(l => {content: l.content, location: l}), columns: 3} only %}
+    {% endif %}
+{% endblock %}

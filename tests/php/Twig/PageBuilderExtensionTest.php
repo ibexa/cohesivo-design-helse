@@ -8,7 +8,10 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
@@ -53,7 +56,7 @@ final class PageBuilderExtensionTest extends TestCase
     {
         $names = array_map(static fn ($function): string => $function->getName(), (new PageBuilderExtension())->getFunctions());
 
-        self::assertSame(['helse_block_style', 'helse_locations_from_ids'], $names);
+        self::assertSame(['helse_block_style', 'helse_locations_from_ids', 'helse_content_from_id'], $names);
     }
 
     /**
@@ -111,5 +114,91 @@ final class PageBuilderExtensionTest extends TestCase
     public function testLocationsFromIdsIsEmptyWithoutALocationService(): void
     {
         self::assertSame([], (new PageBuilderExtension())->locationsFromIds('1,2'));
+    }
+
+    /**
+     * @param array<int, int|\Throwable> $mainLocations content id => main location id (null: none) or the exception loading it throws
+     * @param array<int, Location|\Throwable> $locations
+     */
+    private function contentFrom(array $mainLocations, array $locations, ?Content $content = null): PageBuilderExtension
+    {
+        $contentService = $this->createStub(ContentService::class);
+        $contentService->method('loadContentInfo')->willReturnCallback(
+            static function (int $id) use ($mainLocations): ContentInfo {
+                $main = array_key_exists($id, $mainLocations) ? $mainLocations[$id] : new NotFoundException('Content', $id);
+                if ($main instanceof \Throwable) {
+                    throw $main;
+                }
+
+                return new ContentInfo(['id' => $id, 'mainLocationId' => $main]);
+            }
+        );
+
+        $locationService = $this->createStub(LocationService::class);
+        $locationService->method('loadLocation')->willReturnCallback(
+            static fn (int $id): Location => ($locations[$id] ?? new NotFoundException('Location', $id)) instanceof \Throwable
+                ? throw ($locations[$id] ?? new NotFoundException('Location', $id))
+                : $locations[$id]
+        );
+
+        return new PageBuilderExtension($locationService, $contentService);
+    }
+
+    /** A location that hands out the given content, as a loaded Location does. */
+    private static function locationWithContent(int $id, Content $content, bool $hidden = false, bool $invisible = false): Location
+    {
+        return new class(['id' => $id, 'hidden' => $hidden, 'invisible' => $invisible], $content) extends \Ibexa\Core\Repository\Values\Content\Location {
+            /** @param array<string, mixed> $properties */
+            public function __construct(array $properties, private readonly Content $loaded)
+            {
+                parent::__construct($properties);
+            }
+
+            public function getContent(): Content
+            {
+                return $this->loaded;
+            }
+        };
+    }
+
+    public function testContentFromIdReturnsTheContentOfItsMainLocation(): void
+    {
+        $content = $this->createStub(Content::class);
+        $extension = $this->contentFrom([10 => 12], [12 => self::locationWithContent(12, $content)]);
+
+        self::assertSame($content, $extension->contentFromId(10));
+        self::assertSame($content, $extension->contentFromId('10'));
+    }
+
+    public function testContentFromIdIsNullForNothingUsable(): void
+    {
+        $content = $this->createStub(Content::class);
+        $extension = $this->contentFrom(
+            [
+                10 => 12,
+                11 => new NotFoundException('Content', 11),
+                12 => new UnauthorizedException('content', 'read'),
+                13 => null,
+                14 => 15,
+                16 => 17,
+                18 => 19,
+            ],
+            [
+                12 => self::locationWithContent(12, $content),
+                15 => self::locationWithContent(15, $content, hidden: true),
+                17 => self::locationWithContent(17, $content, invisible: true),
+                19 => new UnauthorizedException('content', 'read'),
+            ],
+        );
+
+        foreach ([null, '', 'x', '1x', 11, 12, 13, 14, 16, 18, 99] as $id) {
+            self::assertNull($extension->contentFromId($id), var_export($id, true));
+        }
+        self::assertNotNull($extension->contentFromId(10));
+    }
+
+    public function testContentFromIdIsNullWithoutServices(): void
+    {
+        self::assertNull((new PageBuilderExtension())->contentFromId(10));
     }
 }

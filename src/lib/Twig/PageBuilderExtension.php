@@ -10,7 +10,9 @@ namespace Ibexa\DesignHelse\Twig;
 
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -34,9 +36,13 @@ final class PageBuilderExtension extends AbstractExtension
 
     /**
      * @param ?LocationService $locationService used by `helse_locations_from_ids()`; without it there are no locations
+     * @param ?ContentService $contentService used by `helse_content_from_id()`; without it (or without the location
+     *     service) there is no content
      */
-    public function __construct(private readonly ?LocationService $locationService = null)
-    {
+    public function __construct(
+        private readonly ?LocationService $locationService = null,
+        private readonly ?ContentService $contentService = null,
+    ) {
     }
 
     public function getFunctions(): array
@@ -44,6 +50,7 @@ final class PageBuilderExtension extends AbstractExtension
         return [
             new TwigFunction('helse_block_style', $this->blockStyle(...)),
             new TwigFunction('helse_locations_from_ids', $this->locationsFromIds(...)),
+            new TwigFunction('helse_content_from_id', $this->contentFromId(...)),
         ];
     }
 
@@ -128,5 +135,40 @@ final class PageBuilderExtension extends AbstractExtension
         }
 
         return $locations;
+    }
+
+    /**
+     * The content an `embed` attribute (a content id) points to, or null when the visitor should not see it.
+     *
+     * Same rule as {@see self::locationsFromIds()}: deleted, forbidden, without a main location, or hidden (itself or
+     * through an ancestor) means null, so the block shows nothing instead of failing. The content comes from its main
+     * location, so it carries the siteaccess's prioritised languages like the content of every listed location does.
+     */
+    public function contentFromId(int|string|null $id): ?Content
+    {
+        if ($this->contentService === null || $this->locationService === null) {
+            return null;
+        }
+
+        $id = is_string($id) ? trim($id) : $id;
+        if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+            return null;
+        }
+
+        try {
+            $mainLocationId = $this->contentService->loadContentInfo((int)$id)->mainLocationId;
+            if ($mainLocationId === null) {
+                return null;
+            }
+
+            $location = $this->locationService->loadLocation($mainLocationId);
+            if ($location->hidden || $location->invisible) {
+                return null;
+            }
+
+            return $location->getContent();
+        } catch (NotFoundException|UnauthorizedException) {
+            return null;
+        }
     }
 }

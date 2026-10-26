@@ -1,0 +1,12 @@
+{# Page Builder "Tagged Content List" (`tagged_content_list`): the locations the block's tag search found (`locations`).
+   Headless has no renderer, so this is the content list's grid without a heading. The search already filters by
+   visibility; a hidden location is still left out here, like in the schedule block. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'tagged_content_list' %}
+{% block block_content %}
+    {%- set found = (locations ?? [])|filter(l => not ((l.hidden ?? false) or (l.invisible ?? false))) -%}
+    {% if found is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(found|map(l => l.id)) }}
+        {% include '@ibexadesign/components/card_grid.html.twig' with {items: found|map(l => {content: l.content, location: l}), columns: 3} only %}
+    {% endif %}
+{% endblock %}
