@@ -1,0 +1,18 @@
+{# Page Builder "Personalized" block: the recommendations of a scenario, drawn by pim_block_preview. The data call is
+   the stock one, with Helse's preview in place of its empty placeholders. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'personalized' %}
+{% block block_content %}
+    <div class="ibexa-personalized-block">
+        {% if block_name|default('') != '' %}
+            {% include '@ibexadesign/components/section_heading.html.twig' with {heading: block_name, level: 2} only %}
+        {% endif %}
+        {{ render(controller('ibexa_personalization::showRecommendationsAction', {
+            'scenario': scenario,
+            'outputType': output,
+            'limit': number,
+            'template': '@ibexadesign/personalization/page_builder/blocks/pim_block_preview.html.twig',
+            'attributes': ['name', 'title', 'intro', 'image', 'uri'],
+        })) }}
+    </div>
+{% endblock %}

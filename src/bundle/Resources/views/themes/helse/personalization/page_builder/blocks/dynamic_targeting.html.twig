@@ -1,0 +1,17 @@
+{# Page Builder "Dynamic targeting" block: the recommendations of the scenario that matches the visitor's segment,
+   drawn by pim_block_preview. The data call is the stock one; nothing to recommend leaves the wrapper only. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'dynamic_targeting' %}
+{% block block_content %}
+    <div class="ibexa-dynamic-targeting-block">
+        {%- set recommendation_items = ibexa_personalization_dynamic_targeting_block_recommendations(
+            block_context.content|default(null),
+            default_scenario,
+            default_output,
+            scenario_map,
+            ['name', 'title', 'image'],
+            limit
+        ) -%}
+        {% include '@ibexadesign/personalization/page_builder/blocks/pim_block_preview.html.twig' with {recommendations: recommendation_items} only %}
+    </div>
+{% endblock %}

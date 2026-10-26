@@ -39,10 +39,7 @@ const KNOWN_DIFFERENCES = {
             // R9: "Built on Ibexa DXP." vs "A headless demo built on Ibexa DXP.".
             { selector: '.footer__bottom > span:last-child', text: BUILT_ON },
         ],
-        hide: [
-            // product cards: Phase 4 (the home page's Product collection block keeps its stock commerce template).
-            '.block_product_collection',
-        ],
+        hide: [],
     },
     headless: {
         normalise: [
@@ -55,8 +52,6 @@ const KNOWN_DIFFERENCES = {
             // A folder description band whose rich text renders nothing: headless keeps the padded, empty band
             // (News); Twig leaves an empty description out (Review Focus 1), so there is nothing to compare.
             'main div.reveal:has(> div > div.prose:empty)',
-            // product cards: Phase 4. Headless block wrappers carry no type class; this one holds the product links.
-            '.landing-page__block:has(a[href*="/products/"])',
         ],
     },
 };

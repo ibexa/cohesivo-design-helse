@@ -1,0 +1,12 @@
+{# Page Builder "Product embed" (`product_embed`): one product as a card, wide from 64rem. `product` may be null (the
+   editor has picked none, or it is gone): the block is then its wrapper only. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'product_embed' %}
+{% block block_content %}
+    {%- set resolved = helse_product(product ?? null) -%}
+    {% if resolved %}
+        {%- set summary = helse_product_summary(resolved) -%}
+        {% if summary.content|default(null) %}{{ ibexa_http_cache_tag_relation_ids(summary.content.id) }}{% endif %}
+        {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'embed'} only %}
+    {% endif %}
+{% endblock %}

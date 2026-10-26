@@ -1,0 +1,18 @@
+{# Page Builder "last_viewed" block: the recommendations of a scenario, drawn by pim_block_preview (product cards). The data call
+   is the stock one; unconfigured personalization leaves the wrapper only, with no "unsupported block" note. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'last_viewed' %}
+{% block block_content %}
+    <div class="ibexa-last-viewed-block">
+        {% if block_name|default('') != '' %}
+            {% include '@ibexadesign/components/section_heading.html.twig' with {heading: block_name, level: 2} only %}
+        {% endif %}
+        {{ render(controller('ibexa_personalization::showRecommendationsAction', {
+            'scenario': scenario,
+            'outputType': product_types,
+            'limit': limit,
+            'template': '@ibexadesign/personalization/page_builder/blocks/pim_block_preview.html.twig',
+            'attributes': ['name'],
+        })) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{# What the personalization blocks draw for their `recommendations`: a product card for an item that resolves to a
+   product (by `code`, else by `name`), else a plain tile with the item's name. An item that is neither (no product, no
+   name) is left out, and nothing at all is drawn when nothing is left. #}
+{% trans_default_domain 'helse' %}
+{%- set cards = [] -%}
+{% for item in recommendations|default([]) %}
+    {%- set item_name = ((item.name ?? item.title ?? '') ~ '')|trim -%}
+    {%- set product = helse_product(item.code ?? item.name ?? null) -%}
+    {%- set card = null -%}
+    {% if product %}
+        {%- set summary = helse_product_summary(product) -%}
+        {%- set card -%}
+            {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'default'} only %}
+        {%- endset -%}
+    {% elseif item_name != '' %}
+        {%- set card -%}
+            {% include '@ibexadesign/components/card.html.twig' with {title: item_name, accent: 'accent', icon: 'product'} only %}
+        {%- endset -%}
+    {% endif %}
+    {% if card is not null %}{%- set cards = cards|merge([card]) -%}{% endif %}
+{% endfor %}
+{% if cards is not empty %}
+    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: 3} only %}
+{% endif %}

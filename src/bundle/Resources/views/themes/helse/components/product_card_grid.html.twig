@@ -1,0 +1,23 @@
+{# The product grid of the product collection and catalog blocks: 1 column, 2 from 40rem, 3 from 64rem (listing_grid).
+   Params: products (a Pagerfanta or a list of products; a plain product code works too).
+   Every item goes through helse_product(), which answers null for a product that was deleted, unpublished or that the
+   visitor may not read, and such an item is left out: neither the summary nor the card is ever asked about it.
+   Each remaining product's content id is tagged for the HTTP cache, so the block follows the product it shows.
+   Renders nothing when no product is left. #}
+{%- set cards = [] -%}
+{%- set content_ids = [] -%}
+{% for item in products|default([]) %}
+    {%- set product = helse_product(item) -%}
+    {% if product %}
+        {%- set summary = helse_product_summary(product) -%}
+        {% if summary.content|default(null) %}{%- set content_ids = content_ids|merge([summary.content.id]) -%}{% endif %}
+        {%- set card -%}
+            {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'default'} only %}
+        {%- endset -%}
+        {%- set cards = cards|merge([card]) -%}
+    {% endif %}
+{% endfor %}
+{% if cards is not empty %}
+    {% if content_ids is not empty %}{{ ibexa_http_cache_tag_relation_ids(content_ids) }}{% endif %}
+    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: 3} only %}
+{% endif %}

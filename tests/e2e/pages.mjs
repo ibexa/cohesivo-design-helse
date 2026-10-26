@@ -21,8 +21,7 @@ export const pages = [
         twigPath: '/en/',
         headlessPath: '/en',
         regions: ['header', 'footer', 'main'],
-        // The Product collection block is hidden in both apps (product cards: Phase 4, parity.spec.mjs). What is left:
-        // the block cards (hero rail, two-column collection) use Helse's content-type card mapping (short name, byline
+        // The Product collection block is compared (Phase 4 Task 6). Besides it, the block cards (hero rail, two-column collection) use Helse's content-type card mapping (short name, byline
         // or store address in the meta line), where headless ResolvedContentCard shows the full name, the date and an
         // "Explore" button, so the cards differ in text and height and the bands below shift by a few lines.
         // Measured 0.125-0.133 (390) and 0.143-0.148 (1440).

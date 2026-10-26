@@ -1,0 +1,7 @@
+{# Page Builder "Catalog" (`catalog`): the products of the chosen catalog, as product cards in the 3-column grid.
+   Unreadable products are skipped; with none left the block is its wrapper only. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'catalog' %}
+{% block block_content %}
+    {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products ?? []} only %}
+{% endblock %}

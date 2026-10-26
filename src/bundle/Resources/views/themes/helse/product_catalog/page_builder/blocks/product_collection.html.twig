@@ -1,0 +1,7 @@
+{# Page Builder "Product collection" (`product_collection`): the products the editor picked, as product cards in the
+   3-column grid. A product that is gone or unreadable is skipped; with none left the block is its wrapper only. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'product_collection' %}
+{% block block_content %}
+    {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products ?? []} only %}
+{% endblock %}

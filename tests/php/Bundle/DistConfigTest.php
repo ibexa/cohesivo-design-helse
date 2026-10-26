@@ -81,8 +81,22 @@ final class DistConfigTest extends TestCase
         self::assertSame(['person'], $views['card']['helse_person']['match']['Identifier\ContentType']);
     }
 
-    /** The nine bundle blocks and the layout whose `@Ibexa...` default template Helse replaces. */
-    private const array BLOCK_REPOINTS = ['banner', 'contentlist', 'embed', 'gallery', 'richtext', 'rss', 'tag', 'video', 'form'];
+    /**
+     * The blocks and the layout whose `@Ibexa...` default template Helse replaces: block type => template. Eight live in
+     * `blocks/`, `personalized` (ibexa/personalization) in its own folder.
+     */
+    private const array BLOCK_REPOINTS = [
+        'banner' => '@ibexadesign/blocks/banner.html.twig',
+        'contentlist' => '@ibexadesign/blocks/contentlist.html.twig',
+        'embed' => '@ibexadesign/blocks/embed.html.twig',
+        'gallery' => '@ibexadesign/blocks/gallery.html.twig',
+        'richtext' => '@ibexadesign/blocks/richtext.html.twig',
+        'rss' => '@ibexadesign/blocks/rss.html.twig',
+        'tag' => '@ibexadesign/blocks/tag.html.twig',
+        'video' => '@ibexadesign/blocks/video.html.twig',
+        'form' => '@ibexadesign/blocks/form.html.twig',
+        'personalized' => '@ibexadesign/personalization/page_builder/blocks/personalized.html.twig',
+    ];
 
     public function testPageBuilderRepointsTheBundleBlocksAndTheDefaultLayout(): void
     {
@@ -90,16 +104,15 @@ final class DistConfigTest extends TestCase
 
         self::assertSame(['default'], array_keys($page['layouts']));
         self::assertSame('@ibexadesign/layouts/default.html.twig', $page['layouts']['default']['template']);
-        self::assertEqualsCanonicalizing(self::BLOCK_REPOINTS, array_keys($page['blocks']));
-        foreach (self::BLOCK_REPOINTS as $type) {
+        self::assertEqualsCanonicalizing(array_keys(self::BLOCK_REPOINTS), array_keys($page['blocks']));
+        foreach (self::BLOCK_REPOINTS as $type => $template) {
             self::assertSame(['default'], array_keys($page['blocks'][$type]['views']), $type);
-            self::assertSame('@ibexadesign/blocks/' . $type . '.html.twig', $page['blocks'][$type]['views']['default']['template'], $type);
+            self::assertSame($template, $page['blocks'][$type]['views']['default']['template'], $type);
         }
     }
 
     /**
-     * Phase 3 shipped every template the repoints name (the list of pending ones it kept while they landed is empty),
-     * so a repoint never sends a page to the fallback placeholder.
+     * Every template a repoint names is shipped, so a repoint never sends a page to the fallback placeholder.
      */
     public function testEveryRepointedPageBuilderTemplateIsShipped(): void
     {
