@@ -1,0 +1,147 @@
+// Page Builder "Form", "User profile" and "SeenThis" blocks (blocks/form, blocks/user/profile, blocks/seenthis).
+// The Qualifio block reuses the richtext campaign frame (`.rt-frame`).
+
+$_sm: 40rem;
+$_column: 36rem; // `max-w-xl`, the width of the form view
+
+// The form is the embed view's own card; this only fixes the column and centres it in a wider zone.
+.form-block {
+    max-width: $_column;
+    margin-inline: auto;
+}
+
+// ---- User profile ----
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: $_column;
+    margin-inline: auto;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    @media (width >= $_sm) {
+        padding: var(--space-6);
+    }
+}
+
+.profile-card__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-full);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.profile-card__body {
+    min-width: 0;
+}
+
+.profile-card__name,
+.profile-card__email {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-card__name {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+}
+
+.profile-card__email {
+    margin-top: var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+}
+
+// ---- SeenThis ----
+
+// The player builds itself into the frame and sizes to its video, so the frame sets no ratio of its own. Until it has
+// (`data-state="ready"`, set by the block's script) or if it never does, the placeholder shows instead.
+.seenthis__frame {
+    display: none;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+}
+
+.seenthis[data-state='ready'] {
+    .seenthis__frame {
+        display: block;
+    }
+
+    .seenthis__placeholder {
+        display: none;
+    }
+}
+
+.seenthis__placeholder {
+    padding: var(--space-10) var(--space-6);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+    text-align: center;
+
+    @media (width >= $_sm) {
+        padding-inline: var(--space-10);
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.seenthis__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-14);
+    height: var(--space-14);
+    margin: 0 auto var(--space-5);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--ink-700) 10%, transparent);
+    color: var(--ink-on-tint);
+}
+
+.seenthis__eyebrow {
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.seenthis__title {
+    margin-top: var(--space-2);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.seenthis__video-id {
+    margin-top: var(--space-4);
+    color: var(--muted-foreground);
+    font-family: ui-monospace, SFMono-Regular, menlo, consolas, monospace;
+    font-size: var(--text-small);
+
+    span {
+        color: var(--foreground);
+    }
+}

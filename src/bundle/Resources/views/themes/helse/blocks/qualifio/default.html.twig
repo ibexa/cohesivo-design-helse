@@ -1,0 +1,14 @@
+{# Page Builder "Qualifio" (`qualifio`, ibexa/connector-qualifio): a campaign in an iframe. embed/qualifio/default is
+   the connector's template for the `qualifio` custom tag and Helse styles that one; this block has its own stock
+   template (`blocks/qualifio/default`) that prints an unstyled iframe and the editor's `block_style` raw, so Helse
+   ships a block template around the same components/qualifio_frame. The connector passes `url` only when the campaign
+   resolves: without it the block is its wrapper only, like the stock template. The frame defaults to 600px high
+   (headless QualifioBlock), the stock block used 1200; `width` and `height` are the editor's HtmlElementSize values and
+   a bare unit ("px", "%") from an empty field is ignored by the frame. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'qualifio' %}
+{% block block_content %}
+    {% if (url ?? '') != '' %}
+        {% include '@ibexadesign/components/qualifio_frame.html.twig' with {url: url, width: width ?? '', height: height ?? ''} only %}
+    {% endif %}
+{% endblock %}

@@ -1290,6 +1290,18 @@
         <source>carousel.goTo</source>
         <target>Ir a la diapositiva %number%</target>
       </trans-unit>
+      <trans-unit id="seenthis.eyebrow" resname="seenthis.eyebrow">
+        <source>seenthis.eyebrow</source>
+        <target>Emplazamiento de vídeo</target>
+      </trans-unit>
+      <trans-unit id="seenthis.placeholderTitle" resname="seenthis.placeholderTitle">
+        <source>seenthis.placeholderTitle</source>
+        <target>Vídeo de SeenThis</target>
+      </trans-unit>
+      <trans-unit id="seenthis.videoId" resname="seenthis.videoId">
+        <source>seenthis.videoId</source>
+        <target>ID de vídeo:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

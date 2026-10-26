@@ -86,7 +86,6 @@ final class DistConfigTest extends TestCase
      * removes its line; Task 11 asserts the list is empty. Until then the fallback loader draws the placeholder.
      */
     private const PENDING = [
-        'blocks/form.html.twig',
     ];
 
     /** The nine bundle blocks and the layout whose `@Ibexa...` default template Helse replaces. */

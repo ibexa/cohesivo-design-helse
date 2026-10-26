@@ -1,0 +1,21 @@
+{# Page Builder "Form" (`form`): a Form Builder form in the narrow panel of headless FormBlock. The form itself is the
+   `embed` view of the form content (embed/form.html.twig, with the Phase 2 form theme), rendered in a sub-request like
+   the stock block does, so Form Builder keeps handling the POST: the form stays a native POST and an invalid or valid
+   submission swaps this fragment for the errors or the success panel (form_builder/form_submit_*, which see `no_layout`).
+   `contentId` is a raw id: helse_content_from_id() answers null for content that is deleted, hidden or unreadable, and
+   the block is then its wrapper only, instead of a sub-request that would answer 404/403. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'form' %}
+{% block block_content %}
+    {%- set form_content = helse_content_from_id(contentId ?? null) -%}
+    {% if form_content is not null and (locationId ?? null) is not null %}
+        {{ ibexa_http_cache_tag_relation_location_ids([locationId]) }}
+        <div class="form-block">
+            {{ render(controller('ibexa_content::viewAction', {
+                'contentId': contentId,
+                'locationId': locationId,
+                'viewType': 'embed'
+            })) }}
+        </div>
+    {% endif %}
+{% endblock %}

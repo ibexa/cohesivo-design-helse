@@ -1,0 +1,24 @@
+{# Page Builder "User profile" (`user/profile`, prototype-page): the signed-in visitor's name and e-mail on a card with
+   an avatar initial. New design: headless has no renderer for it, and the stock template is an admin-style definition
+   list of every user field. Anonymous visitors get the wrapper only; `app.user` is empty for them even though Ibexa
+   loads the Anonymous user for permissions. The block shows personal data, so it must not sit in a shared cache (see
+   docs/dev-environment.md). The user's name is the `first_name` and `last_name` fields of the user content type, with
+   the content name (the login) when both are empty. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set block_type = 'user_profile' %}
+{% block block_content %}
+    {%- if (app.user ?? null) is not null -%}
+        {%- set member = ibexa_current_user() -%}
+        {%- set member_content = member.content -%}
+        {%- set full_name = ((helpers.field_text(member_content, 'first_name') ~ ' ' ~ helpers.field_text(member_content, 'last_name'))|trim) -%}
+        {%- set display_name = full_name != '' ? full_name : ibexa_content_name(member_content) -%}
+        <div class="profile-card">
+            <span class="profile-card__avatar" aria-hidden="true">{{ display_name|first|upper }}</span>
+            <div class="profile-card__body">
+                <p class="profile-card__name">{{ display_name }}</p>
+                {% if member.email|default('') != '' %}<p class="profile-card__email">{{ member.email }}</p>{% endif %}
+            </div>
+        </div>
+    {%- endif -%}
+{% endblock %}

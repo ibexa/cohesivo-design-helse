@@ -1,0 +1,62 @@
+{# Page Builder "SeenThis" (`seenthis`, ibexa/connector-seenthis): the connector's own player in a rounded frame, with
+   headless SeenthisBlock's dashed placeholder showing until the player has built itself (and for good when the script
+   cannot load, or JavaScript is off). The player script URL and the `new SeenthisPlayer(selector, video, tracker,
+   options)` call are the stock template's: the connector's runtime, which only that third-party script can provide, so
+   it stays a script from video.seenthis.se rather than something Helse bundles. The stock template also builds the
+   player again on `ibexa-post-update-blocks-preview`, because Page Builder's preview swaps the block's markup; that
+   listener is kept. The editor's values reach the script as data attributes, never inside the script text, so no
+   value can break out of it. The "1"/"0" selects are read with `== '1'` like the stock template. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'seenthis' %}
+{% block block_content %}
+    {%- set video = (video_id ?? '')|trim -%}
+    {% if video != '' %}
+        {%- set options = {
+            bigPlayButton: (big_play_button ?? '') == '1',
+            autoplay: (autoplay ?? '') == '1',
+            muted: (muted ?? '') == '1',
+            playButton: (play_button ?? '') == '1',
+            muteButton: (mute_button ?? '') == '1',
+            loop: (loop ?? '') == '1',
+            includeAudio: (include_audio ?? '') == '1'
+        } -%}
+        {%- if (loop_count ?? 0) > 1 -%}
+            {%- set options = options|merge({loopCount: loop_count|round(0, 'floor')}) -%}
+        {%- endif -%}
+        {%- set title = (block_name ?? '')|trim -%}
+        <div class="seenthis" data-seenthis data-video-id="{{ video }}" data-tracker-id="{{ tracker_id ?? '' }}" data-options="{{ options|json_encode }}">
+            <div class="seenthis__frame" id="seenthis-player-{{ block_id|default('') }}"></div>
+            <div class="seenthis__placeholder">
+                <span class="seenthis__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+                </span>
+                <p class="seenthis__eyebrow">{{ 'seenthis.eyebrow'|trans }}</p>
+                <p class="seenthis__title">{{ title != '' ? title : 'seenthis.placeholderTitle'|trans }}</p>
+                <p class="seenthis__video-id">{{ 'seenthis.videoId'|trans }} <span>{{ video }}</span></p>
+            </div>
+        </div>
+        <script src="https://video.seenthis.se/v2/player/92/player.js"></script>
+        <script>
+            (function () {
+                function mount() {
+                    document.querySelectorAll('[data-seenthis]:not([data-state])').forEach(function (root) {
+                        var frame = root.querySelector('.seenthis__frame');
+                        // The placeholder stays when the player script did not load.
+                        if (!frame || typeof SeenthisPlayer !== 'function') { return; }
+                        root.setAttribute('data-state', 'ready');
+                        try {
+                            new SeenthisPlayer('#' + frame.id, root.getAttribute('data-video-id'), root.getAttribute('data-tracker-id'), JSON.parse(root.getAttribute('data-options')));
+                        } catch (error) {
+                            root.setAttribute('data-state', 'failed');
+                        }
+                    });
+                }
+                window.addEventListener('DOMContentLoaded', function () {
+                    document.body.addEventListener('ibexa-post-update-blocks-preview', function () { setTimeout(mount); });
+                });
+                mount();
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

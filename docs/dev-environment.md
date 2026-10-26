@@ -130,6 +130,14 @@ No rich text or landing page on v6d embeds a form. The embedded case (a rich tex
 checked with a script on the dev kernel that pushes a POST main request and handles that sub-request: an invalid
 POST renders the embed with inline errors, a valid one only the success panel (no second page layout).
 
+Page Builder `form`, `user/profile`, `seenthis` and `qualifio` blocks (Phase 3 Task 10): `form` is repointed by the dist
+config; the other three are stock template names (`@ibexadesign/blocks/user/profile`, `…/seenthis/default`,
+`…/qualifio/default`) that the Helse theme answers first. `seenthis` keeps the connector's player script from
+video.seenthis.se (the connector's runtime) and shows the placeholder until it has built the player. `user/profile`
+prints the signed-in visitor's name and e-mail: do not put it in a zone that is served from a shared cache without
+`Vary` on the session. On v6d no page carries a `form`, `user/profile` or `qualifio` block yet; the home page's
+`seenthis` block (id 27) is the only one checked live.
+
 ## End-to-end checks (Playwright)
 
 `tests/e2e/` holds four specs, run against the live Twig site and the headless Next.js app:
