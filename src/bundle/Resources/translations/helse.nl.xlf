@@ -1230,6 +1230,30 @@
         <source>styleguide.error.intro</source>
         <target>De inhoud van de foutpagina’s 404, 403 en serverfout.</target>
       </trans-unit>
+      <trans-unit id="code.copy" resname="code.copy">
+        <source>code.copy</source>
+        <target>Kopiëren</target>
+      </trans-unit>
+      <trans-unit id="code.copied" resname="code.copied">
+        <source>code.copied</source>
+        <target>Gekopieerd</target>
+      </trans-unit>
+      <trans-unit id="rss.empty" resname="rss.empty">
+        <source>rss.empty</source>
+        <target>Er zijn momenteel geen items om te tonen.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.title" resname="styleguide.code.title">
+        <source>styleguide.code.title</source>
+        <target>Codeblok</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.intro" resname="styleguide.code.intro">
+        <source>styleguide.code.intro</source>
+        <target>Het codeblok van de Page Builder: geëscapete tekst in een scrollbaar vak. De kopieerknop verschijnt alleen waar de browser toegang tot het klembord toestaat.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.sample" resname="styleguide.code.sample">
+        <source>styleguide.code.sample</source>
+        <target>{"name": "Helse", "theme": "light"}</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

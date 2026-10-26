@@ -81,7 +81,7 @@ final class TokenCatalogue
     private const ICONS = [
         'search', 'chevron-down', 'chevron-right', 'menu', 'close', 'sun', 'moon', 'bookmark',
         'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail', 'phone',
-        'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder',
+        'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder', 'copy',
     ];
 
     /** @return array<string, list<string>> scale name => custom property names (`--brand-500`) */

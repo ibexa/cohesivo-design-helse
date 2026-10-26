@@ -1,0 +1,26 @@
+{# Page Builder "Double Headline" (`double_line_text`), after headless DoubleLineTextBlock. Despite the name the live
+   data is a short title and a paragraph, so it is drawn as a display statement: the heading under a short accent rule
+   beside a lead paragraph, stacked below 64rem. Both attributes are plain text and are escaped. Nothing authored: the
+   wrapper alone, so Page Builder still has something to select. The width is the zone's, not the block's. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'double_line_text' %}
+{% block block_content %}
+    {%- set heading_text = ((heading ?? '') ~ '')|trim -%}
+    {%- set line_text = ((line ?? '') ~ '')|trim -%}
+    {% if heading_text != '' or line_text != '' %}
+        <div class="double-headline">
+            {% if heading_text != '' %}
+                <div class="double-headline__heading{{ line_text == '' ? ' double-headline__heading--wide' }}">
+                    <span class="double-headline__rule" aria-hidden="true"></span>
+                    <h2 class="double-headline__title">{{ heading_text }}</h2>
+                </div>
+            {% endif %}
+            {% if line_text != '' %}
+                <div class="double-headline__body{{ heading_text == '' ? ' double-headline__body--wide' }}">
+                    {% if heading_text == '' %}<span class="double-headline__rule" aria-hidden="true"></span>{% endif %}
+                    <p class="double-headline__line">{{ line_text }}</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

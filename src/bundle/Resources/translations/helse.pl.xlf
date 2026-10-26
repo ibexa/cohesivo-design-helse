@@ -1230,6 +1230,30 @@
         <source>styleguide.error.intro</source>
         <target>Treść stron błędów 404, 403 i błędu serwera.</target>
       </trans-unit>
+      <trans-unit id="code.copy" resname="code.copy">
+        <source>code.copy</source>
+        <target>Kopiuj</target>
+      </trans-unit>
+      <trans-unit id="code.copied" resname="code.copied">
+        <source>code.copied</source>
+        <target>Skopiowano</target>
+      </trans-unit>
+      <trans-unit id="rss.empty" resname="rss.empty">
+        <source>rss.empty</source>
+        <target>Brak elementów do wyświetlenia.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.title" resname="styleguide.code.title">
+        <source>styleguide.code.title</source>
+        <target>Blok kodu</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.intro" resname="styleguide.code.intro">
+        <source>styleguide.code.intro</source>
+        <target>Blok kodu z Page Buildera: tekst z zabezpieczonymi znakami w przewijanym polu. Przycisk kopiowania pojawia się tylko tam, gdzie przeglądarka zezwala na dostęp do schowka.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.sample" resname="styleguide.code.sample">
+        <source>styleguide.code.sample</source>
+        <target>{"name": "Helse", "theme": "light"}</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

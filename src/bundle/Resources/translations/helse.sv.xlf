@@ -1230,6 +1230,30 @@
         <source>styleguide.error.intro</source>
         <target>Innehållet på felsidorna 404, 403 och serverfel.</target>
       </trans-unit>
+      <trans-unit id="code.copy" resname="code.copy">
+        <source>code.copy</source>
+        <target>Kopiera</target>
+      </trans-unit>
+      <trans-unit id="code.copied" resname="code.copied">
+        <source>code.copied</source>
+        <target>Kopierat</target>
+      </trans-unit>
+      <trans-unit id="rss.empty" resname="rss.empty">
+        <source>rss.empty</source>
+        <target>Det finns inga objekt att visa just nu.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.title" resname="styleguide.code.title">
+        <source>styleguide.code.title</source>
+        <target>Kodblock</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.intro" resname="styleguide.code.intro">
+        <source>styleguide.code.intro</source>
+        <target>Page Builders kodblock: escapad text i en rullningsbar ruta. Kopieringsknappen visas bara där webbläsaren tillåter åtkomst till urklipp.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.sample" resname="styleguide.code.sample">
+        <source>styleguide.code.sample</source>
+        <target>{"name": "Helse", "theme": "light"}</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

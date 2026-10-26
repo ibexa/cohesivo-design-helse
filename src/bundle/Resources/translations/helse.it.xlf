@@ -1230,6 +1230,30 @@
         <source>styleguide.error.intro</source>
         <target>Il contenuto delle pagine di errore 404, 403 e del server.</target>
       </trans-unit>
+      <trans-unit id="code.copy" resname="code.copy">
+        <source>code.copy</source>
+        <target>Copia</target>
+      </trans-unit>
+      <trans-unit id="code.copied" resname="code.copied">
+        <source>code.copied</source>
+        <target>Copiato</target>
+      </trans-unit>
+      <trans-unit id="rss.empty" resname="rss.empty">
+        <source>rss.empty</source>
+        <target>Nessun elemento da mostrare al momento.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.title" resname="styleguide.code.title">
+        <source>styleguide.code.title</source>
+        <target>Blocco di codice</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.intro" resname="styleguide.code.intro">
+        <source>styleguide.code.intro</source>
+        <target>Il blocco di codice del Page Builder: testo con caratteri di escape in un riquadro scorrevole. Il pulsante di copia compare solo dove il browser consente l'accesso agli appunti.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.code.sample" resname="styleguide.code.sample">
+        <source>styleguide.code.sample</source>
+        <target>{"name": "Helse", "theme": "light"}</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

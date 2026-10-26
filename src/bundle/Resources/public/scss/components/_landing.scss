@@ -64,10 +64,22 @@
     // Columns start at 64rem; narrower screens stack the zones, as the headless app does for every layout.
     @media (width >= 64rem) {
         gap: var(--space-16);
+
         // Slot N pins to track N, so an empty zone on the live site leaves its track empty.
-        .landing__zone--col-1 { grid-column: 1; grid-row: 1; }
-        .landing__zone--col-2 { grid-column: 2; grid-row: 1; }
-        .landing__zone--col-3 { grid-column: 3; grid-row: 1; }
+        .landing__zone--col-1 {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .landing__zone--col-2 {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .landing__zone--col-3 {
+            grid-column: 3;
+            grid-row: 1;
+        }
 
         &--left-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
         &--right-sidebar { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

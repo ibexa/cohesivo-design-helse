@@ -1,0 +1,58 @@
+// Page Builder "Double Headline" (blocks/divider/default.html.twig), after headless DoubleLineTextBlock: a 12-column
+// grid, the heading under a short accent rule in 5 columns and the lead paragraph in 7, stacked below 64rem. With
+// only one of the two the single column widens (8 / 9 columns), as headless does.
+
+.double-headline {
+    display: grid;
+    gap: var(--space-6);
+
+    @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--space-14);
+    }
+}
+
+.double-headline__heading {
+    @media (width >= 64rem) {
+        grid-column: span 5;
+
+        &--wide {
+            grid-column: span 8;
+        }
+    }
+}
+
+.double-headline__body {
+    @media (width >= 64rem) {
+        grid-column: span 7;
+
+        // Optical drop so the first line sits below the heading's cap height.
+        padding-top: var(--space-2);
+
+        &--wide {
+            grid-column: span 9;
+        }
+    }
+}
+
+.double-headline__rule {
+    display: block;
+    width: var(--space-14);
+    height: var(--space-0-5);
+    margin-bottom: var(--space-6);
+    border-radius: var(--radius-full);
+    background-color: var(--accent-500);
+}
+
+.double-headline__title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+}
+
+.double-headline__line {
+    color: var(--muted-foreground);
+    font-size: var(--text-lead);
+    text-wrap: pretty;
+}

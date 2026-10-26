@@ -81,14 +81,20 @@
     {%- endif -%}
 {%- endmacro %}
 
+{# Rendered rich text HTML as `<div class="prose {modifiers}">`, or nothing when it is empty. For a value that is not a
+   content field, such as a Page Builder `richtext` block attribute (a DOMDocument), which the caller converts with
+   `ibexa_richtext_to_html5`. An empty paragraph is what an emptied editor leaves behind, so it counts as empty. #}
+{% macro prose_html(html, modifiers = '') -%}
+    {%- if ((html ?? '') ~ '')|replace({'<p></p>': ''})|trim != '' -%}
+        <div class="prose{{ modifiers ? ' ' ~ modifiers }}">{{ html|raw }}</div>
+    {%- endif -%}
+{%- endmacro %}
+
 {# A rich text field as `<div class="prose {modifiers}">`, or nothing when it is missing or empty, so a view never
    prints an empty wrapper. `modifiers`: prose-lead (standfirst) or prose-dropcap (article body), plus any helper class. #}
 {% macro prose(content, identifier, modifiers = '') -%}
     {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
-        {%- set html = ibexa_field_value(content, identifier).xml|ibexa_richtext_to_html5 -%}
-        {%- if (html ~ '')|replace({'<p></p>': ''})|trim != '' -%}
-            <div class="prose{{ modifiers ? ' ' ~ modifiers }}">{{ html|raw }}</div>
-        {%- endif -%}
+        {{- _self.prose_html(ibexa_field_value(content, identifier).xml|ibexa_richtext_to_html5, modifiers) -}}
     {%- endif -%}
 {%- endmacro %}
 

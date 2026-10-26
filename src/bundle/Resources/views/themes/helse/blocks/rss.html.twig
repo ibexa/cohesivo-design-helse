@@ -1,0 +1,42 @@
+{# Page Builder "RSS" (`rss`). Headless has no renderer, so this is a new design from Phase 2 parts: a section heading
+   and a list of items (linked title, date, snippet). `feeds` are Laminas feed entries: `title`, `links`,
+   `dateModified` and `description` (feed-supplied HTML, shown as plain text). A feed link is editor/third-party
+   input, so it goes through safe_href and an unsafe one leaves the title unlinked. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'rss' %}
+{% block block_content %}
+    {%- set heading_text = ((title ?? '') ~ '')|trim -%}
+    {%- set feed_href = helpers.safe_href(link ?? '') ~ '' -%}
+    <div class="rss">
+        {% if heading_text != '' %}
+            {% include '@ibexadesign/components/section_heading.html.twig' with {heading: heading_text, level: 2} only %}
+        {% endif %}
+        {% if feeds|default([]) is empty %}
+            {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'rss.empty'|trans} only %}
+        {% else %}
+            <ul class="rss__list">
+                {% for item in feeds %}
+                    {%- set item_title = ((item.title ?? '') ~ '')|trim -%}
+                    {%- set item_href = helpers.safe_href(item.links[0] ?? '') ~ '' -%}
+                    {%- set item_date = item.dateModified ?? null -%}
+                    {%- set snippet = ((item.description ?? '') ~ '')|striptags|trim -%}
+                    {% if item_title != '' %}
+                        <li class="rss__item">
+                            <h3 class="rss__title">
+                                {%- if item_href != '' -%}
+                                    <a class="rss__link" href="{{ item_href }}" target="_blank" rel="noopener noreferrer">{{ item_title }}</a>
+                                {%- else -%}
+                                    {{ item_title }}
+                                {%- endif -%}
+                            </h3>
+                            {% include '@ibexadesign/components/meta_row.html.twig' with {items: [item_date is not null ? item_date|format_date('long') : null]} only %}
+                            {% if snippet != '' %}<p class="rss__snippet">{{ snippet|length > 240 ? snippet|slice(0, 240)|trim ~ '…' : snippet }}</p>{% endif %}
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

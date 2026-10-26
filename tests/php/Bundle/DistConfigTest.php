@@ -90,9 +90,6 @@ final class DistConfigTest extends TestCase
         'blocks/contentlist.html.twig',
         'blocks/embed.html.twig',
         'blocks/gallery.html.twig',
-        'blocks/richtext.html.twig',
-        'blocks/rss.html.twig',
-        'blocks/tag.html.twig',
         'blocks/video.html.twig',
         'blocks/form.html.twig',
     ];

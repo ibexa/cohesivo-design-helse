@@ -30,3 +30,16 @@ test('double initAll then Escape focuses the label once', () => {
 
     assert.equal(focused, 1);
 });
+
+test('double initAll then one copy click writes once', async () => {
+    const win = makeDom(`<button data-helse="copy-button" data-copy-target="c" data-copied-label="Copied" hidden><span data-copy-label>Copy</span></button><code id="c">x</code>`);
+    const writes = [];
+
+    Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async (text) => { writes.push(text); } }, configurable: true });
+    initAll(win.document);
+    initAll(win.document);
+    win.document.querySelector('button').click();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.deepEqual(writes, ['x']);
+});

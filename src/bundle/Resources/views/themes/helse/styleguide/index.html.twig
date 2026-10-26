@@ -266,6 +266,21 @@
             </div>
         </div>
     </section>
+    {# ---- Code block: escaped text in <pre><code>; the copy button stays hidden until copy-button.js finds the Clipboard API ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-code">
+        {{ sg.heading('sg-code', 'styleguide.code.title'|trans, 'styleguide.code.intro'|trans) }}
+        <div class="code-block">
+            <div class="code-block__bar">
+                <button type="button" class="code-block__copy" data-helse="copy-button" data-copy-target="sg-code-sample" data-copied-label="{{ 'code.copied'|trans }}" hidden>
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'copy', class: 'code-block__icon'} only %}
+                    <span data-copy-label>{{ 'code.copy'|trans }}</span>
+                </button>
+            </div>
+            <div class="code-block__scroll" tabindex="0">
+                <pre class="code-block__pre"><code id="sg-code-sample">{{ 'styleguide.code.sample'|trans }}</code></pre>
+            </div>
+        </div>
+    </section>
     {# ---- Field renderers: the markup of fields/content_fields.html.twig, as static samples (the blocks need real
          Field values). StyleguideTest checks each sample against the block's classes. ---- #}
     <section class="styleguide__section" aria-labelledby="sg-fields">

@@ -1,0 +1,10 @@
+{# Page Builder "Text" (`richtext`). `document` is the block attribute's DOMDocument, rendered like a richtext field
+   and wrapped in the shared `.prose`. Empty or missing: the wrapper only, never an empty `.prose`. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set block_type = 'richtext' %}
+{% block block_content %}
+    {%- if document|default(null) is not null -%}
+        {{ helpers.prose_html(document|ibexa_richtext_to_html5) }}
+    {%- endif -%}
+{% endblock %}

@@ -4,7 +4,7 @@
    other widths (chevron-right 2, arrow-right 2, news 1.6, pdf 1.4, placeholder 1.5, folder 1.5). `label` is a
    translation key. #}
 {% trans_default_domain 'helse' %}
-{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'phone': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22} %}
+{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'phone': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22, 'copy': 14} %}
 {% set icon = sizes[name] is defined ? name : 'default' %}
 {% set size = sizes[icon] %}
 <svg class="icon{{ class|default('') ? ' ' ~ class : '' }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="{{ icon in ['linkedin', 'instagram', 'facebook', 'x'] ? 'currentColor' : 'none' }}"{% if label|default(null) %} role="img"{% else %} aria-hidden="true"{% endif %} focusable="false">
@@ -63,5 +63,7 @@
         <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     {% elseif icon == 'folder' %}
         <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.5"/>
+    {% elseif icon == 'copy' %}
+        <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     {% endif %}
 </svg>
