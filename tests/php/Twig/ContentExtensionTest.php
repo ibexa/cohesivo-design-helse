@@ -10,10 +10,16 @@ namespace Ibexa\Tests\DesignHelse\Twig;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
+use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchHit;
+use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\DesignHelse\Twig\ContentExtension;
 use PHPUnit\Framework\TestCase;
 use Twig\TwigFunction;
@@ -282,5 +288,52 @@ final class ContentExtensionTest extends TestCase
         $functions = $this->functions(new ContentExtension(false));
 
         self::assertSame($minutes, $functions['helse_reading_minutes']($this->content($fields), $identifiers));
+    }
+
+    private static function location(int $id, int $parent = 3): Location
+    {
+        return new \Ibexa\Core\Repository\Values\Content\Location(['id' => $id, 'parentLocationId' => $parent]);
+    }
+
+    public function testSiblingLocationsSearchesVisibleSiblingsOfTheTypeWithoutSelfByPriority(): void
+    {
+        $search = $this->createMock(SearchService::class);
+        $query = null;
+        $search->expects(self::once())->method('findLocations')->willReturnCallback(
+            static function (LocationQuery $q) use (&$query): SearchResult {
+                $query = $q;
+
+                return new SearchResult(['searchHits' => [new SearchHit(['valueObject' => self::location(11)]), new SearchHit(['valueObject' => self::location(12)])]]);
+            }
+        );
+        $functions = $this->functions(new ContentExtension(false, null, null, null, null, $search));
+
+        $siblings = $functions['helse_sibling_locations'](self::location(10), 'person', 3);
+
+        self::assertSame([11, 12], array_map(static fn (Location $l): int => $l->id, $siblings));
+        self::assertSame(3, $query->limit);
+        self::assertInstanceOf(Criterion\LogicalAnd::class, $query->filter);
+        $criteria = $query->filter->criteria;
+        self::assertEquals(new Criterion\ParentLocationId(3), $criteria[0]);
+        self::assertEquals(new Criterion\ContentTypeIdentifier('person'), $criteria[1]);
+        self::assertEquals(new Criterion\Visibility(Criterion\Visibility::VISIBLE), $criteria[2]);
+        self::assertEquals(new Criterion\LogicalNot(new Criterion\LocationId(10)), $criteria[3], 'excludes the location itself');
+        self::assertEquals([new SortClause\Location\Priority(LocationQuery::SORT_ASC)], $query->sortClauses);
+    }
+
+    public function testSiblingLocationsAreEmptyWhenTheSearchFails(): void
+    {
+        $search = $this->createStub(SearchService::class);
+        $search->method('findLocations')->willThrowException(new \Ibexa\Core\Base\Exceptions\InvalidArgumentException('query', 'broken'));
+        $functions = $this->functions(new ContentExtension(false, null, null, null, null, $search));
+
+        self::assertSame([], $functions['helse_sibling_locations'](self::location(10), 'person', 3));
+    }
+
+    public function testSiblingLocationsAreEmptyWithoutASearchService(): void
+    {
+        $functions = $this->functions(new ContentExtension(false));
+
+        self::assertSame([], $functions['helse_sibling_locations'](self::location(10), 'person', 3));
     }
 }

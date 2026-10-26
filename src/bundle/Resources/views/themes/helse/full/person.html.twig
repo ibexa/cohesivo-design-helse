@@ -1,0 +1,71 @@
+{# Full view of a person, after headless PersonView: a profile hero (3:4 portrait beside name, position and contact
+   pills), the bio as a lead and as a band, then up to three other members of the same team as cards.
+   The prototype view config passes no siblings to `person`, so helse_sibling_locations() asks for them. Every part
+   but the name is optional and left out (no empty wrapper) when its field is empty. Without an image the portrait
+   slot shows the person placeholder, as the card does. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+
+{% block content %}
+    {{ parent() }}
+    {% set full_name = ((helpers.field_text(content, 'first_name') ~ '') ~ ' ' ~ (helpers.field_text(content, 'last_name') ~ ''))|trim %}
+    {% set name = full_name != '' ? full_name : ibexa_content_name(content) %}
+    {% set position = helpers.field_text(content, 'position') ~ '' %}
+    {% set email = helpers.field_text(content, 'email') ~ '' %}
+    {% set phone = helpers.field_text(content, 'telephone') ~ '' %}
+    {% set lead = read.snippet(content, 'bio', 200) ~ '' %}
+    {% set bio = helpers.prose(content, 'bio', 'person-bio__prose') ~ '' %}
+    {# A hidden or forbidden sibling never reaches the search results, so every hit has a card. #}
+    {% set others = [] %}
+    {% for sibling in location|default(null) ? helse_sibling_locations(location, 'person', 3) : [] %}
+        {% set others = others|merge([render(controller('ibexa_content::viewAction', {locationId: sibling.id, viewType: 'card', layout: false}))]) %}
+    {% endfor %}
+    <article class="person">
+        <header class="person-hero">
+            <div class="container">
+                <div class="person-hero__grid">
+                    <figure class="person-hero__portrait">
+                        {% include '@ibexadesign/components/image.html.twig' with {content: content, field: 'image', alias: 'helse_portrait', class: 'person-hero__image', loading: 'eager', fallback_icon: 'person'} only %}
+                    </figure>
+                    <div class="person-hero__main">
+                        <p class="person-hero__eyebrow">{{ 'eyebrow.team'|trans }}</p>
+                        <h1 class="person-hero__name">{{ name }}</h1>
+                        {% if position != '' %}<p class="person-hero__position">{{ position }}</p>{% endif %}
+                        <div class="person-hero__rule" aria-hidden="true"></div>
+                        {% if email != '' or phone != '' %}
+                            <div class="contact-pills">
+                                {% if email != '' %}
+                                    <a class="contact-pill" href="mailto:{{ email }}">{% include '@ibexadesign/components/icon.html.twig' with {name: 'mail', class: 'contact-pill__icon'} only %}<span class="contact-pill__text contact-pill__text--lower">{{ email }}</span></a>
+                                {% endif %}
+                                {% if phone != '' %}
+                                    <a class="contact-pill" href="tel:{{ phone|replace({' ': ''}) }}">{% include '@ibexadesign/components/icon.html.twig' with {name: 'phone', class: 'contact-pill__icon'} only %}<span class="contact-pill__text">{{ phone }}</span></a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        {% if lead != '' %}<p class="prose-lead person-hero__lead">{{ lead|raw }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+        {% if bio != '' %}
+            <div class="person-bio reveal">
+                <div class="container"><div class="editorial__column">{{ bio|raw }}</div></div>
+            </div>
+        {% endif %}
+        {% if others is not empty %}
+            <section class="person-others reveal">
+                <div class="container">
+                    {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'eyebrow.team'|trans, heading: 'heading.otherTeamMembers'|trans} only %}
+                    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: others, reveal: false} only %}
+                </div>
+            </section>
+        {% endif %}
+        {% if ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') %}
+            <div class="container editorial__tags">
+                <div class="editorial__column">{{ ibexa_render_field(content, 'tags') }}</div>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

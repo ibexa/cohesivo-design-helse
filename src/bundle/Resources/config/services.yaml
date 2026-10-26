@@ -24,6 +24,7 @@ services:
             $imageExtension: '@Ibexa\Prototype\Bundle\Base\Templating\Twig\ImageExtension'
             $contentService: '@ibexa.api.service.content'
             $locationService: '@ibexa.api.service.location'
+            $searchService: '@ibexa.api.service.search'
         tags:
             - twig.extension
 

@@ -160,6 +160,20 @@ $_measure: 42rem; // `max-w-2xl`
     box-shadow: var(--shadow-sm);
 }
 
+// Fill mode of the map field: the figure and its iframe take the height of the slot, the caption stays below.
+.field-map--fill {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: none;
+
+    .field-map__frame {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+    }
+}
+
 .field-map__frame {
     display: block;
     width: 100%;

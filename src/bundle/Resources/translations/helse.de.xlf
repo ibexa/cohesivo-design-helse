@@ -658,6 +658,50 @@
         <source>count.postsNewest</source>
         <target>%count% Beitrag, neueste zuerst|%count% Beiträge, neueste zuerst</target>
       </trans-unit>
+      <trans-unit id="heading.otherTeamMembers" resname="heading.otherTeamMembers">
+        <source>heading.otherTeamMembers</source>
+        <target>Weitere Teammitglieder</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.relatedRoles" resname="eyebrow.relatedRoles">
+        <source>eyebrow.relatedRoles</source>
+        <target>Ähnliche Stellen</target>
+      </trans-unit>
+      <trans-unit id="job.refPrefix" resname="job.refPrefix">
+        <source>job.refPrefix</source>
+        <target>Ref.-Nr. %id%</target>
+      </trans-unit>
+      <trans-unit id="job.emailSubject" resname="job.emailSubject">
+        <source>job.emailSubject</source>
+        <target>Bewerbung: %title%</target>
+      </trans-unit>
+      <trans-unit id="job.ctaHeading" resname="job.ctaHeading">
+        <source>job.ctaHeading</source>
+        <target>Interesse an dieser Stelle?</target>
+      </trans-unit>
+      <trans-unit id="job.ctaBody" resname="job.ctaBody">
+        <source>job.ctaBody</source>
+        <target>Senden Sie Ihre Bewerbung und unser Team meldet sich bei Ihnen.</target>
+      </trans-unit>
+      <trans-unit id="job.applyButton" resname="job.applyButton">
+        <source>job.applyButton</source>
+        <target>Für diese Stelle bewerben</target>
+      </trans-unit>
+      <trans-unit id="job.viewAllRoles" resname="job.viewAllRoles">
+        <source>job.viewAllRoles</source>
+        <target>Alle offenen Stellen ansehen</target>
+      </trans-unit>
+      <trans-unit id="store.consultants" resname="store.consultants">
+        <source>store.consultants</source>
+        <target>Berater</target>
+      </trans-unit>
+      <trans-unit id="store.products" resname="store.products">
+        <source>store.products</source>
+        <target>Produkte</target>
+      </trans-unit>
+      <trans-unit id="store.b2bCoordinators" resname="store.b2bCoordinators">
+        <source>store.b2bCoordinators</source>
+        <target>B2B-Koordinatoren</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

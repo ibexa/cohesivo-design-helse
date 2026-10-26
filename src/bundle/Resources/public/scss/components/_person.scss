@@ -1,0 +1,179 @@
+// Person full view, ported from headless PersonView: a profile hero (tall framed portrait beside name, position
+// and contact pills), the bio band and the other-team-members band. Breakpoints are Tailwind's (sm 40rem, lg 64rem).
+
+$_sm: 40rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.person-hero {
+    padding-block: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20) var(--space-16);
+    }
+}
+
+// 12 columns from `lg`: the portrait takes 4, the text 8. The portrait slot is always there, with the person
+// glyph when the content has no image, so the text keeps the same layout.
+.person-hero__grid {
+    display: grid;
+    align-items: start;
+    gap: var(--space-10);
+
+    @media (width >= $_lg) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+}
+
+.person-hero__portrait {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 20rem;
+    margin-inline: auto;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+    box-shadow: var(--shadow-md);
+
+    @media (width >= $_lg) {
+        grid-column: span 4;
+        max-width: none;
+        margin-inline: 0;
+    }
+
+    .image-placeholder {
+        width: var(--space-16);
+        height: var(--space-16);
+        color: var(--brand-300);
+    }
+}
+
+.person-hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.person-hero__main {
+    @media (width >= $_lg) {
+        grid-column: span 8;
+    }
+}
+
+.person-hero__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.person-hero__name {
+    margin-top: var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+}
+
+.person-hero__position {
+    margin-top: var(--space-3);
+    color: var(--muted-foreground);
+    font-size: var(--text-h3);
+    font-weight: 500;
+    line-height: var(--leading-h3);
+}
+
+.person-hero__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin-top: var(--space-8);
+    background-color: var(--accent-500);
+}
+
+.person-hero__lead {
+    max-width: none;
+    margin-top: var(--space-8);
+    color: var(--muted-foreground);
+    font-family: var(--font-serif);
+}
+
+// Phone and e-mail pills, shared with the store buttons' row.
+.contact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+}
+
+.contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    transition: all 200ms $_ease;
+
+    &:hover {
+        transform: translateY(calc(-1 * var(--space-0-5)));
+        box-shadow: inset 0 0 0 1px var(--brand-300), var(--shadow-md);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// The icons are 13px glyphs in the icon set; the pills show them at 16px, as headless does.
+.contact-pill__icon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+.contact-pill__text--lower {
+    text-transform: lowercase;
+}
+
+.person-bio {
+    padding-block: var(--space-14);
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-muted);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+.person-bio__prose {
+    max-width: none;
+}
+
+.person-others {
+    padding-block: var(--space-14);
+    border-top: 1px solid var(--border);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}

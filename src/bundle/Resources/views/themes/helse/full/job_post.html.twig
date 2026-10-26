@@ -1,0 +1,79 @@
+{# Full view of a job post, after headless JobPostView: the editorial hero with a meta row (countries, work type,
+   category, posted date, reference), the description, an apply band and the related roles.
+   Type and category labels are read from the field definition (components/_macros `selection_labels`), not from
+   fixed dictionary keys, so an editor who renames an option sees it here.
+   Headless hard-codes careers@helse.co; here the apply button mails the project information e-mail and is left out
+   when there is none. The "view all roles" link points at the Careers folder and is left out when that folder is
+   missing. The function wants a *location* remote id (`location__careers`); the `content__careers` used by the view
+   config's `Id\Remote` matcher is the content's. Without either button the band is left out. `related_jobs` is a relation field of the content (the
+   configured view passes no controller variable); hidden, trashed and forbidden targets are dropped before the
+   cards render, so they leave no empty band. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set short_title = helpers.field_text(content, 'short_title') ~ '' %}
+    {% set title = short_title != '' ? short_title : ((helpers.field_text(content, 'title') ~ '') ?: ibexa_content_name(content)) %}
+    {% set offer_id = helpers.field_text(content, 'offer_id') ~ '' %}
+    {% set posted = helpers.long_date(content, 'posted_on') ~ '' %}
+    {% set meta = [
+        helpers.country_names(content, 'location') ~ '',
+        helpers.selection_labels(content, 'type') ~ '',
+        helpers.selection_labels(content, 'category') ~ '',
+        posted != '' ? 'card.postedPrefix'|trans({'%date%': posted}) : '',
+        offer_id != '' ? 'job.refPrefix'|trans({'%id%': offer_id}) : '',
+    ] %}
+    {% set description = helpers.prose(content, 'description') ~ '' %}
+    {% set email = (helse_project_information().email|default(null) ~ '')|trim %}
+    {% set apply_href = email != '' ? 'mailto:' ~ email ~ '?subject=' ~ 'job.emailSubject'|trans({'%title%': title})|url_encode : '' %}
+    {% set careers_href = prototype_get_path_by_location_remote_id('location__careers') ~ '' %}
+    {% set related = [] %}
+    {% if ibexa_has_field(content, 'related_jobs') and not ibexa_field_is_empty(content, 'related_jobs') %}
+        {% for id in helse_visible_content_ids(ibexa_field_value(content, 'related_jobs').destinationContentIds|default([])) %}
+            {% set related = related|merge([render(controller('ibexa_content::viewAction', {contentId: id, viewType: 'card', layout: false}))]) %}
+        {% endfor %}
+    {% endif %}
+    <article class="editorial">
+        {% include '@ibexadesign/full/_editorial_hero.html.twig' with {
+            content: content,
+            eyebrow: 'eyebrow.careers'|trans,
+            kicker_field: null,
+            title_field: short_title != '' ? 'short_title' : 'title',
+            intro_field: null,
+            image_field: null,
+            meta: meta,
+            tone: 'light',
+        } only %}
+        {% if description != '' %}
+            <div class="editorial__body reveal">
+                <div class="container"><div class="editorial__column">{{ description|raw }}</div></div>
+            </div>
+        {% endif %}
+        {% if apply_href != '' or careers_href != '' %}
+            <section class="job-apply reveal">
+                <div class="container">
+                    <div class="job-apply__inner">
+                        <div class="job-apply__text">
+                            <p class="job-apply__heading">{{ 'job.ctaHeading'|trans }}</p>
+                            <p class="job-apply__body">{{ 'job.ctaBody'|trans }}</p>
+                        </div>
+                        <div class="job-apply__actions">
+                            {% if apply_href != '' %}<a class="btn btn--primary btn--md" href="{{ apply_href }}">{{ 'job.applyButton'|trans }}</a>{% endif %}
+                            {% if careers_href != '' %}<a class="btn btn--secondary btn--md" href="{{ careers_href }}">{{ 'job.viewAllRoles'|trans }}</a>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+        {% if related is not empty %}
+            <section class="editorial-band reveal">
+                <div class="container">
+                    {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'eyebrow.careers'|trans, heading: 'eyebrow.relatedRoles'|trans} only %}
+                    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: related, reveal: false} only %}
+                </div>
+            </section>
+        {% endif %}
+    </article>
+{% endblock %}

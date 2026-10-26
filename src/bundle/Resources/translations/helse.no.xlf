@@ -658,6 +658,50 @@
         <source>count.postsNewest</source>
         <target>%count% innlegg, nyeste først|%count% innlegg, nyeste først</target>
       </trans-unit>
+      <trans-unit id="heading.otherTeamMembers" resname="heading.otherTeamMembers">
+        <source>heading.otherTeamMembers</source>
+        <target>Andre teammedlemmer</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.relatedRoles" resname="eyebrow.relatedRoles">
+        <source>eyebrow.relatedRoles</source>
+        <target>Lignende stillinger</target>
+      </trans-unit>
+      <trans-unit id="job.refPrefix" resname="job.refPrefix">
+        <source>job.refPrefix</source>
+        <target>Ref. %id%</target>
+      </trans-unit>
+      <trans-unit id="job.emailSubject" resname="job.emailSubject">
+        <source>job.emailSubject</source>
+        <target>Søknad: %title%</target>
+      </trans-unit>
+      <trans-unit id="job.ctaHeading" resname="job.ctaHeading">
+        <source>job.ctaHeading</source>
+        <target>Interessert i denne stillingen?</target>
+      </trans-unit>
+      <trans-unit id="job.ctaBody" resname="job.ctaBody">
+        <source>job.ctaBody</source>
+        <target>Send søknaden din, så tar teamet vårt kontakt med deg.</target>
+      </trans-unit>
+      <trans-unit id="job.applyButton" resname="job.applyButton">
+        <source>job.applyButton</source>
+        <target>Søk på denne stillingen</target>
+      </trans-unit>
+      <trans-unit id="job.viewAllRoles" resname="job.viewAllRoles">
+        <source>job.viewAllRoles</source>
+        <target>Se alle ledige stillinger</target>
+      </trans-unit>
+      <trans-unit id="store.consultants" resname="store.consultants">
+        <source>store.consultants</source>
+        <target>Konsulenter</target>
+      </trans-unit>
+      <trans-unit id="store.products" resname="store.products">
+        <source>store.products</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="store.b2bCoordinators" resname="store.b2bCoordinators">
+        <source>store.b2bCoordinators</source>
+        <target>B2B-koordinatorer</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

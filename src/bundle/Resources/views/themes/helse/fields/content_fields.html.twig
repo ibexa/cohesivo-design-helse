@@ -166,14 +166,15 @@
 {% endblock %}
 
 {# OpenStreetMap's embed (no script, no key): a box of +-0.01 degrees around the point, with its marker. The
-   title names the frame for assistive tech; the address is a visible caption, as in headless. #}
+   title names the frame for assistive tech; the address is a visible caption, as in headless. `parameters.fill`
+   makes the figure take the height of its parent (the store's image + map band) instead of the default 18rem. #}
 {% block ibexa_gmap_location_field %}
     {%- set lat = field.value.latitude|default(null) -%}
     {%- set lon = field.value.longitude|default(null) -%}
     {%- if lat is not null and lon is not null -%}
         {%- set bbox = [(lon - 0.01)|round(6), (lat - 0.01)|round(6), (lon + 0.01)|round(6), (lat + 0.01)|round(6)]|join('%2C') -%}
         {%- set address = field.value.address|default('') -%}
-        <figure class="field-map">
+        <figure class="field-map{{ parameters.fill|default(false) ? ' field-map--fill' }}">
             <iframe class="field-map__frame" title="{{ 'field.mapTitle'|trans }}" src="https://www.openstreetmap.org/export/embed.html?bbox={{ bbox }}&amp;layer=mapnik&amp;marker={{ lat|round(6) }}%2C{{ lon|round(6) }}" loading="lazy"></iframe>
             {%- if address is not empty %}
             <figcaption class="field-map__caption">{{ address }}</figcaption>

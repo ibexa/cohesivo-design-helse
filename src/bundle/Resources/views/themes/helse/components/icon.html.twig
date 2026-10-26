@@ -4,7 +4,7 @@
    other widths (chevron-right 2, arrow-right 2, news 1.6, pdf 1.4, placeholder 1.5, folder 1.5). `label` is a
    translation key. #}
 {% trans_default_domain 'helse' %}
-{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22} %}
+{% set sizes = {'search': 20, 'chevron-down': 20, 'chevron-right': 12, 'menu': 20, 'close': 20, 'sun': 20, 'moon': 20, 'bookmark': 20, 'linkedin': 18, 'instagram': 18, 'facebook': 18, 'x': 18, 'article': 13, 'blog': 13, 'news': 13, 'person': 13, 'mail': 13, 'phone': 13, 'job': 13, 'store': 13, 'product': 13, 'pdf': 13, 'default': 13, 'image-placeholder': 28, 'download': 16, 'arrow-right': 14, 'folder': 22} %}
 {% set icon = sizes[name] is defined ? name : 'default' %}
 {% set size = sizes[icon] %}
 <svg class="icon{{ class|default('') ? ' ' ~ class : '' }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="{{ icon in ['linkedin', 'instagram', 'facebook', 'x'] ? 'currentColor' : 'none' }}"{% if label|default(null) %} role="img"{% else %} aria-hidden="true"{% endif %} focusable="false">
@@ -43,6 +43,8 @@
         <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.1-3.6 4-5.5 7-5.5s5.9 1.9 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     {% elseif icon == 'mail' %}
         <rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 7.5 7.5 5 7.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    {% elseif icon == 'phone' %}
+        <path d="M6.6 3.5h3l1.3 4.4-2.1 1.7a12.7 12.7 0 0 0 5.6 5.6l1.7-2.1 4.4 1.3v3a1.8 1.8 0 0 1-1.9 1.8A16.5 16.5 0 0 1 4.8 5.4a1.8 1.8 0 0 1 1.8-1.9Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     {% elseif icon == 'job' %}
         <rect x="4" y="8" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 13h16" stroke="currentColor" stroke-width="1.8"/>
     {% elseif icon == 'store' %}

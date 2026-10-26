@@ -1,0 +1,101 @@
+{# Full view of a store, after headless StoreView: name and address with phone/e-mail buttons beside the
+   description, a band with the store image and its map, and a trio of statistics.
+   Every part is optional. The address is left out when it has no line, the band when it has neither image nor map
+   position, and a statistic when its number is 0 or missing (headless shows a 0 as "0"; a "0 products" figure on a
+   store page reads as an error, so it is hidden). The map is the field renderer's OpenStreetMap embed in fill mode,
+   so it takes the height of the band (`store-band__slot`: 18rem, 20rem from `sm`, 26rem from `lg`, the headless
+   `h-72 sm:h-80 lg:h-[26rem]`). #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set name = (helpers.field_text(content, 'name') ~ '') ?: ibexa_content_name(content) %}
+    {% set city_line = [helpers.field_text(content, 'zip') ~ '', helpers.field_text(content, 'city') ~ '']|filter(part => part != '')|join(' ') %}
+    {% set place_line = [city_line, helpers.country_names(content, 'country', 1) ~ '']|filter(part => part != '')|join(', ') %}
+    {% set address_lines = [helpers.field_text(content, 'address') ~ '', place_line]|filter(line => line != '') %}
+    {% set phone = helpers.field_text(content, 'phone') ~ '' %}
+    {% set email = helpers.field_text(content, 'email') ~ '' %}
+    {% set description = helpers.prose(content, 'description', 'prose-lead store-hero__prose') ~ '' %}
+    {% set image = ibexa_has_field(content, 'image') and not ibexa_field_is_empty(content, 'image')
+        ? helse_image_value(content, 'image', 'helse_hero')
+        : null %}
+    {% set has_image = image is not null and image.uri|default(null) %}
+    {% set position = ibexa_has_field(content, 'map') and not ibexa_field_is_empty(content, 'map') ? ibexa_field_value(content, 'map') : null %}
+    {% set has_map = position is not null and position.latitude|default(null) is not null and position.longitude|default(null) is not null %}
+    {% set stats = [] %}
+    {% for stat in [
+        {id: 'consultants', label: 'store.consultants'|trans, suffix: ''},
+        {id: 'products', label: 'store.products'|trans, suffix: '+'},
+        {id: 'b2b_coordinators', label: 'store.b2bCoordinators'|trans, suffix: ''},
+    ] %}
+        {% set number = ibexa_has_field(content, stat.id) and not ibexa_field_is_empty(content, stat.id) ? (ibexa_field_value(content, stat.id) ~ '')|trim : '' %}
+        {% if number matches '/^\\d+$/' and number + 0 != 0 %}
+            {% set stats = stats|merge([{label: stat.label, value: (number + 0)|format_number ~ stat.suffix}]) %}
+        {% endif %}
+    {% endfor %}
+    <article class="store">
+        <header class="store-hero">
+            <div class="container">
+                <div class="store-hero__grid">
+                    <div class="store-hero__main">
+                        <p class="store-hero__eyebrow">{{ 'eyebrow.store'|trans }}</p>
+                        <h1 class="store-hero__name">{{ name }}</h1>
+                        {% if address_lines is not empty %}
+                            <div class="store-hero__place">
+                                {% include '@ibexadesign/components/icon.html.twig' with {name: 'store', class: 'store-hero__pin'} only %}
+                                <address class="store-hero__address">
+                                    {% for line in address_lines %}<span class="store-hero__line">{{ line }}</span>{% endfor %}
+                                </address>
+                            </div>
+                        {% endif %}
+                        <div class="store-hero__rule" aria-hidden="true"></div>
+                        {% if phone != '' or email != '' %}
+                            <div class="contact-pills">
+                                {% if phone != '' %}
+                                    <a class="btn btn--secondary btn--sm" href="tel:{{ phone|replace({' ': ''}) }}">{% include '@ibexadesign/components/icon.html.twig' with {name: 'phone', class: 'contact-pill__icon'} only %}{{ phone }}</a>
+                                {% endif %}
+                                {% if email != '' %}
+                                    <a class="btn btn--secondary btn--sm" href="mailto:{{ email }}">{% include '@ibexadesign/components/icon.html.twig' with {name: 'mail', class: 'contact-pill__icon'} only %}<span class="contact-pill__text--lower">{{ email }}</span></a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% if description != '' %}<div class="store-hero__description">{{ description|raw }}</div>{% endif %}
+                </div>
+            </div>
+        </header>
+        {% if has_image or has_map %}
+            <section class="store-band reveal">
+                <div class="container">
+                    <div class="store-band__grid{{ has_image and has_map ? ' store-band__grid--split' }}">
+                        {% if has_image %}
+                            <figure class="store-band__slot store-band__figure">
+                                <img src="{{ image.uri }}"
+                                    {%- if image.width|default(null) and image.height|default(null) %} width="{{ image.width }}" height="{{ image.height }}"{% endif %} alt="{{ image.alternativeText|default('') }}" loading="lazy" decoding="async">
+                            </figure>
+                        {% endif %}
+                        {% if has_map %}
+                            <div class="store-band__slot store-band__map">{{ ibexa_render_field(content, 'map', {parameters: {fill: true}}) }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+        {% if stats is not empty %}
+            <section class="store-stats reveal">
+                <div class="container">
+                    <div class="store-stats__grid">
+                        {% for stat in stats %}
+                            <div class="store-stats__item">
+                                <p class="store-stats__value">{{ stat.value }}</p>
+                                <p class="store-stats__label">{{ stat.label }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+    </article>
+{% endblock %}

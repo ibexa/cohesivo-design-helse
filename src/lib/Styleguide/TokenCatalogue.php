@@ -80,7 +80,7 @@ final class TokenCatalogue
      */
     private const ICONS = [
         'search', 'chevron-down', 'chevron-right', 'menu', 'close', 'sun', 'moon', 'bookmark',
-        'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail',
+        'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail', 'phone',
         'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder',
     ];
 

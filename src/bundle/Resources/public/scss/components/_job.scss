@@ -1,0 +1,50 @@
+// Apply band of the job post full view, ported from headless JobPostView. The hero, description and related roles
+// reuse the editorial classes (components/hero). Breakpoints are Tailwind's (sm 40rem).
+
+$_sm: 40rem;
+
+.job-apply {
+    padding-block: var(--space-12);
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-muted);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+.job-apply__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    max-width: 48rem;
+    margin-inline: auto;
+
+    @media (width >= $_sm) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.job-apply__heading {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.job-apply__body {
+    margin-top: var(--space-1);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.job-apply__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}

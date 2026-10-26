@@ -658,6 +658,50 @@
         <source>count.postsNewest</source>
         <target>%count% post, newest first|%count% posts, newest first</target>
       </trans-unit>
+      <trans-unit id="heading.otherTeamMembers" resname="heading.otherTeamMembers">
+        <source>heading.otherTeamMembers</source>
+        <target>Other team members</target>
+      </trans-unit>
+      <trans-unit id="eyebrow.relatedRoles" resname="eyebrow.relatedRoles">
+        <source>eyebrow.relatedRoles</source>
+        <target>Related roles</target>
+      </trans-unit>
+      <trans-unit id="job.refPrefix" resname="job.refPrefix">
+        <source>job.refPrefix</source>
+        <target>Ref. %id%</target>
+      </trans-unit>
+      <trans-unit id="job.emailSubject" resname="job.emailSubject">
+        <source>job.emailSubject</source>
+        <target>Application: %title%</target>
+      </trans-unit>
+      <trans-unit id="job.ctaHeading" resname="job.ctaHeading">
+        <source>job.ctaHeading</source>
+        <target>Interested in this role?</target>
+      </trans-unit>
+      <trans-unit id="job.ctaBody" resname="job.ctaBody">
+        <source>job.ctaBody</source>
+        <target>Send your application and our team will get back to you.</target>
+      </trans-unit>
+      <trans-unit id="job.applyButton" resname="job.applyButton">
+        <source>job.applyButton</source>
+        <target>Apply for this role</target>
+      </trans-unit>
+      <trans-unit id="job.viewAllRoles" resname="job.viewAllRoles">
+        <source>job.viewAllRoles</source>
+        <target>View all open roles</target>
+      </trans-unit>
+      <trans-unit id="store.consultants" resname="store.consultants">
+        <source>store.consultants</source>
+        <target>Consultants</target>
+      </trans-unit>
+      <trans-unit id="store.products" resname="store.products">
+        <source>store.products</source>
+        <target>Products</target>
+      </trans-unit>
+      <trans-unit id="store.b2bCoordinators" resname="store.b2bCoordinators">
+        <source>store.b2bCoordinators</source>
+        <target>B2B Coordinators</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

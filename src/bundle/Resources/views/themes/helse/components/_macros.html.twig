@@ -88,3 +88,39 @@
         {%- endif -%}
     {%- endif -%}
 {%- endmacro %}
+
+{# The country names of an ibexa_country field in the request language (ICU data), joined with ", ", or ''. `limit`
+   keeps the first n names (a store shows its first country only). Raw like the other readers. #}
+{% macro country_names(content, identifier, limit = null) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set names = [] -%}
+        {%- for code, country in ibexa_field_value(content, identifier).countries|default([]) -%}
+            {%- set names = names|merge([(country.Alpha2|default(code))|country_name]) -%}
+        {%- endfor -%}
+        {{- (limit ? names|slice(0, limit) : names)|join(', ')|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# The labels of an ibexa_selection field joined with ", ", or ''. Labels come from the field definition, as in
+   fields/content_fields: the content language's own options when it has them, else the main language's, else the
+   base list. An index with no label is left out rather than shown as a number. Raw like the other readers. #}
+{% macro selection_labels(content, identifier) -%}
+    {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
+        {%- set settings = content.contentType.getFieldDefinition(identifier).fieldSettings|default({}) -%}
+        {%- set options = settings.options|default([]) -%}
+        {%- set language = content.getField(identifier).languageCode|default('') -%}
+        {%- set main_language = content.contentInfo.mainLanguageCode|default('') -%}
+        {%- if settings.multilingualOptions[language] is defined -%}
+            {%- set options = settings.multilingualOptions[language] -%}
+        {%- elseif settings.multilingualOptions[main_language] is defined -%}
+            {%- set options = settings.multilingualOptions[main_language] -%}
+        {%- endif -%}
+        {%- set labels = [] -%}
+        {%- for index in ibexa_field_value(content, identifier).selection|default([]) -%}
+            {%- if options[index] is defined -%}
+                {%- set labels = labels|merge([options[index]]) -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {{- labels|join(', ')|raw -}}
+    {%- endif -%}
+{%- endmacro %}

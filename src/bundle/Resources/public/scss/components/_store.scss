@@ -1,0 +1,196 @@
+// Store full view, ported from headless StoreView: name, address and contact buttons beside the description, an
+// image + map band and a statistics trio. Breakpoints are Tailwind's (sm 40rem, lg 64rem).
+
+$_sm: 40rem;
+$_lg: 64rem;
+
+.store-hero {
+    padding-block: var(--space-14) var(--space-12);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20) var(--space-16);
+    }
+}
+
+.store-hero__grid {
+    display: grid;
+    align-items: start;
+    gap: var(--space-10);
+
+    @media (width >= $_lg) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+}
+
+.store-hero__main {
+    @media (width >= $_lg) {
+        grid-column: span 5;
+    }
+}
+
+.store-hero__description {
+    @media (width >= $_lg) {
+        grid-column: span 7;
+    }
+}
+
+.store-hero__prose {
+    max-width: none;
+}
+
+.store-hero__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.store-hero__name {
+    margin-top: var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+}
+
+.store-hero__place {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2-5);
+    margin-top: var(--space-6);
+    color: var(--muted-foreground);
+    font-size: var(--text-body);
+}
+
+// The pin is the 13px `store` glyph; headless draws it at 18px.
+.store-hero__pin {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: var(--space-0-5);
+}
+
+.store-hero__address {
+    font-style: normal;
+    line-height: 1.625;
+}
+
+.store-hero__line {
+    display: block;
+}
+
+.store-hero__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin-top: var(--space-8);
+    background-color: var(--accent-500);
+}
+
+// Image and map share one height so the two columns line up: `h-72 sm:h-80 lg:h-[26rem]`.
+.store-band {
+    padding-block: var(--space-12);
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-muted);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+.store-band__grid {
+    display: grid;
+    align-items: stretch;
+    gap: var(--space-6);
+
+    @media (width >= $_lg) {
+        grid-template-columns: minmax(0, 1fr);
+
+        &--split {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+    }
+}
+
+.store-band__slot {
+    height: 18rem;
+
+    @media (width >= $_sm) {
+        height: 20rem;
+    }
+
+    @media (width >= $_lg) {
+        height: 26rem;
+    }
+}
+
+.store-band__grid--split > .store-band__figure {
+    @media (width >= $_lg) {
+        grid-column: span 7;
+    }
+}
+
+.store-band__grid--split > .store-band__map {
+    @media (width >= $_lg) {
+        grid-column: span 5;
+    }
+}
+
+.store-band__figure {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.store-stats {
+    padding-block: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+.store-stats__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    text-align: center;
+
+    @media (width >= $_sm) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.store-stats__value {
+    color: var(--brand-600);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+}
+
+.store-stats__label {
+    margin-top: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+}

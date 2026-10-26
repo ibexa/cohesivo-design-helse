@@ -12,7 +12,12 @@ use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -35,6 +40,7 @@ final class ContentExtension extends AbstractExtension
      *     stand in for it with another object that has `getImageFieldValue()`.
      * @param ?ContentService $contentService with $locationService, used by `helse_visible_content_ids()`; without them
      *     every id is kept
+     * @param ?SearchService $searchService used by `helse_sibling_locations()`; without it there are no siblings
      */
     public function __construct(
         private readonly bool $hasSeo,
@@ -42,6 +48,7 @@ final class ContentExtension extends AbstractExtension
         private readonly ?object $imageExtension = null,
         private readonly ?ContentService $contentService = null,
         private readonly ?LocationService $locationService = null,
+        private readonly ?SearchService $searchService = null,
     ) {
     }
 
@@ -53,6 +60,7 @@ final class ContentExtension extends AbstractExtension
             new TwigFunction('helse_image_value', $this->imageValue(...)),
             new TwigFunction('helse_visible_content_ids', $this->visibleContentIds(...)),
             new TwigFunction('helse_reading_minutes', $this->readingMinutes(...)),
+            new TwigFunction('helse_sibling_locations', $this->siblingLocations(...)),
         ];
     }
 
@@ -113,6 +121,39 @@ final class ContentExtension extends AbstractExtension
                 return false;
             }
         }));
+    }
+
+    /**
+     * Visible locations of the given content type under the same parent as `$location`, without `$location` itself,
+     * in location priority order. The prototype view config hands the `person` view no siblings, so the view asks
+     * for them here. A search failure (index down, invalid query) gives no siblings: the "other members" band is
+     * optional, and a broken index must not take the profile page with it.
+     *
+     * @return list<Location>
+     */
+    public function siblingLocations(Location $location, string $contentTypeIdentifier, int $limit): array
+    {
+        if ($this->searchService === null || $limit < 1) {
+            return [];
+        }
+
+        $query = new LocationQuery();
+        $query->filter = new Criterion\LogicalAnd([
+            new Criterion\ParentLocationId($location->parentLocationId),
+            new Criterion\ContentTypeIdentifier($contentTypeIdentifier),
+            new Criterion\Visibility(Criterion\Visibility::VISIBLE),
+            new Criterion\LogicalNot(new Criterion\LocationId($location->id)),
+        ]);
+        $query->sortClauses = [new SortClause\Location\Priority(LocationQuery::SORT_ASC)];
+        $query->limit = $limit;
+
+        try {
+            $hits = $this->searchService->findLocations($query)->searchHits;
+        } catch (\Exception) {
+            return [];
+        }
+
+        return array_values(array_map(static fn ($hit): Location => $hit->valueObject, $hits));
     }
 
     /**

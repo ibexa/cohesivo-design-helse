@@ -37,7 +37,8 @@ final class FakeContent
 
     /**
      * @param array<string, array{type?: string, value?: mixed, html?: ?string, empty?: bool}> $fields
-     * @param array{name?: string, id?: int, locationId?: ?int, publishedDate?: \DateTimeInterface, typeName?: string} $opts
+     * @param array{name?: string, id?: int, locationId?: ?int, publishedDate?: \DateTimeInterface, typeName?: string, fieldSettings?: array<string, array<string, mixed>>} $opts
+     *     `fieldSettings`: identifier => field settings of the content type's field definition (selection options)
      */
     public static function create(string $type, array $fields, array $opts = []): self
     {
@@ -66,7 +67,17 @@ final class FakeContent
             $id,
             $name,
             $contentInfo,
-            (object)['identifier' => $type, 'name' => $opts['typeName'] ?? ucfirst(str_replace('_', ' ', $type))],
+            new class($type, $opts['typeName'] ?? ucfirst(str_replace('_', ' ', $type)), $opts['fieldSettings'] ?? []) {
+                /** @param array<string, array<string, mixed>> $fieldSettings */
+                public function __construct(public readonly string $identifier, public readonly string $name, private readonly array $fieldSettings)
+                {
+                }
+
+                public function getFieldDefinition(string $identifier): ?object
+                {
+                    return isset($this->fieldSettings[$identifier]) ? (object)['fieldSettings' => $this->fieldSettings[$identifier]] : null;
+                }
+            },
             (object)['contentInfo' => $contentInfo],
             $byIdentifier,
         );
