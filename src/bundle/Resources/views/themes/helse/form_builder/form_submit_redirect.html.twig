@@ -1,20 +1,43 @@
 {# Shown after a valid submission when the form's submit button redirects (to a location or a URL; Form Builder's
-   HandleSubmitAction adds `redirect_url`). Form Builder's own template redirects with a script; a meta refresh does
-   it without JavaScript, and the link is there for a browser that ignores the refresh. #}
-{% extends '@ibexadesign/pagelayout.html.twig' %}
+   HandleSubmitAction adds `redirect_url`). Form Builder's own template redirects with an inline script.
+
+   - On the form's own page (a main-request view): a meta refresh in <head> redirects without JavaScript, and the
+     link is there for a browser that ignores it.
+   - In an embedded form or a view rendered without a layout (`no_layout`, see form_submit_message.html.twig): the
+     link alone, since a refresh outside <head> is not valid HTML. js/modules/form-redirect.js follows the link
+     (`data-helse="form-redirect"`) in both cases, so an embedded form redirects too when scripts run.
+
+   The URL can be typed by an editor, so it passes the safe_href allow-list (components/_macros); an unsafe one
+   (`javascript:` and the like) gets no refresh and no link, only the headless "submission received" text. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% block header_meta %}
     {{ parent() }}
-    <meta http-equiv="refresh" content="0;url={{ redirect_url }}">
+    {% set target = helpers.safe_href(redirect_url|default('')) ~ '' %}
+    {% if target != '' %}
+        <meta http-equiv="refresh" content="0;url={{ target }}">
+    {% endif %}
 {% endblock %}
 
 {% block content %}
-    <div class="form-view">
-        <div class="container">
-            <div class="form-view__column">
-                <p class="form-view__redirect"><a href="{{ redirect_url }}">{{ 'form.redirecting'|trans }}</a></p>
+    {% set target = helpers.safe_href(redirect_url|default('')) ~ '' %}
+    {% if no_layout|default(false) %}
+        <div class="form-view__column not-prose">{{ block('helse_form_redirect') }}</div>
+    {% else %}
+        <div class="form-view">
+            <div class="container">
+                <div class="form-view__column">{{ block('helse_form_redirect') }}</div>
             </div>
         </div>
-    </div>
+    {% endif %}
+{% endblock %}
+
+{% block helse_form_redirect %}
+    {% if target != '' %}
+        <p class="form-view__redirect"><a href="{{ target }}" data-helse="form-redirect">{{ 'form.redirecting'|trans }}</a></p>
+    {% else %}
+        <p class="form-view__redirect">{{ 'form.successBody'|trans }}</p>
+    {% endif %}
 {% endblock %}

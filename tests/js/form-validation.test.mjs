@@ -195,3 +195,42 @@ test('a required radio group is checked as a whole and described on its fieldset
     assert.ok(!fieldset.hasAttribute('aria-invalid'));
 });
 
+// The name row as the server returns it after a rule the script cannot check failed (a length rule, say).
+const SERVER_INVALID = FORM
+    .replace('<div class="helse-form__field" data-helse="form-field">', '<div class="helse-form__field helse-form__field--invalid" data-helse="form-field">')
+    .replace('class="helse-form__input">', 'class="helse-form__input" value="Jane Doe" aria-invalid="true" aria-describedby="name_error1"><p id="name_error1" class="helse-form__error" role="alert">Too long.</p>');
+
+test('a server error stays when the visitor tabs past the field without changing it', () => {
+    const { blur, error, field } = setup(SERVER_INVALID);
+
+    field('name').focus();
+    blur('name');
+
+    assert.equal(error('name')?.textContent, 'Too long.');
+    assert.equal(field('name').getAttribute('aria-invalid'), 'true');
+    assert.equal(field('name').getAttribute('aria-describedby'), 'name_error1');
+});
+
+test('a submit with the server-invalid field unchanged goes to the server, which decides again', () => {
+    const { submit, error, field } = setup(SERVER_INVALID);
+
+    field('email').value = 'jane@example.com';
+    field('consent').checked = true;
+
+    assert.ok(!submit().defaultPrevented);
+    assert.equal(error('name')?.textContent, 'Too long.');
+});
+
+test('once changed, the server-invalid field is checked by the script, also back at its old value', () => {
+    const { type, blur, error } = setup(SERVER_INVALID);
+
+    type('name', 'Jane');
+
+    assert.equal(error('name'), null);
+
+    type('name', 'Jane Doe');
+    blur('name');
+
+    assert.equal(error('name'), null, 'the script finds nothing wrong; the server will say again if it does');
+});
+

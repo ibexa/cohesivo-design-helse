@@ -349,6 +349,85 @@ final class FormTest extends TemplateTestCase
         $html = $this->render('@ibexadesign/form_builder/form_submit_redirect.html.twig', ['content' => self::formContent(), 'location' => (object)['id' => 412], 'redirect_url' => '/en/thanks?a=1&b=2']);
 
         self::assertMatchesRegularExpression('#<head>.*<meta http-equiv="refresh" content="0;url=/en/thanks\?a=1&amp;b=2">.*</head>#s', $html);
-        self::assertStringContainsString('<a href="/en/thanks?a=1&amp;b=2">form.redirecting</a>', $html);
+        self::assertStringContainsString('<a href="/en/thanks?a=1&amp;b=2" data-helse="form-redirect">form.redirecting</a>', $html);
+    }
+
+    /**
+     * How Ibexa renders an embedded form (rich text embed: ibexa_content::embedAction with `layout: false`, which
+     * Form Builder handles in that sub-request) and a full view rendered as a fragment: `no_layout` is true.
+     *
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function fragmentContexts(): array
+    {
+        return [
+            'rich text embed' => [['no_layout' => true, 'view_base_layout' => 'frag.html.twig', 'objectParameters' => []]],
+            'full view without layout' => [['no_layout' => true, 'view_base_layout' => 'frag.html.twig']],
+        ];
+    }
+
+    /**
+     * @dataProvider fragmentContexts
+     *
+     * @param array<string, mixed> $context
+     */
+    public function testSubmitMessageInAFragmentIsThePanelAlone(array $context): void
+    {
+        $html = $this->render('@ibexadesign/form_builder/form_submit_message.html.twig', $context + [
+            'content' => self::formContent(),
+            'location' => (object)['id' => 412],
+            'submit_message' => 'Thanks.',
+        ], [], ['frag.html.twig' => '[{% block content %}{% endblock %}]']);
+
+        self::assertStringStartsWith('[', trim($html));
+        self::assertStringNotContainsString('<html', $html);
+        self::assertStringNotContainsString('<h1', $html, 'the host page has its own heading');
+        self::assertMatchesRegularExpression('#<div class="form-view__column not-prose">\s*<div class="form-success" role="status">#', $html);
+        self::assertStringContainsString('Thanks.', $html);
+    }
+
+    /**
+     * @dataProvider fragmentContexts
+     *
+     * @param array<string, mixed> $context
+     */
+    public function testRedirectInAFragmentIsTheLinkAloneWithNoRefresh(array $context): void
+    {
+        $html = $this->render('@ibexadesign/form_builder/form_submit_redirect.html.twig', $context + [
+            'content' => self::formContent(),
+            'location' => (object)['id' => 412],
+            'redirect_url' => '/en/thanks',
+        ], [], ['frag.html.twig' => '[{% block content %}{% endblock %}]']);
+
+        self::assertStringStartsWith('[', trim($html));
+        self::assertStringNotContainsString('<html', $html);
+        self::assertStringNotContainsString('http-equiv', $html, 'a refresh outside <head> is not valid');
+        self::assertStringContainsString('<a href="/en/thanks" data-helse="form-redirect">form.redirecting</a>', $html);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function unsafeRedirects(): array
+    {
+        return [
+            'javascript' => ['javascript:alert(1)'],
+            'data' => ['data:text/html,<script>alert(1)</script>'],
+            'tab-split scheme' => ["java\tscript:alert(1)"],
+            'empty' => [''],
+        ];
+    }
+
+    /**
+     * @dataProvider unsafeRedirects
+     */
+    public function testAnUnsafeRedirectTargetGetsNoRefreshAndNoLink(string $url): void
+    {
+        $html = $this->render('@ibexadesign/form_builder/form_submit_redirect.html.twig', ['content' => self::formContent(), 'location' => (object)['id' => 412], 'redirect_url' => $url]);
+
+        self::assertStringNotContainsString('http-equiv', $html);
+        self::assertStringNotContainsString('form-redirect', $html);
+        self::assertStringNotContainsString('script:', $html);
+        self::assertStringContainsString('form.successBody', $html, 'the submission went through; say so');
     }
 }

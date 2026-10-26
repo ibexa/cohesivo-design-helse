@@ -314,6 +314,11 @@ legend.helse-form__label {
     text-align: center;
 }
 
+// In an embed the panel takes the form's place, with no heading above it.
+.form-view__column > .form-success:first-child {
+    margin-top: 0;
+}
+
 // `size-16 rounded-full bg-success-500/15 text-success-500`.
 .form-success__circle {
     display: flex;

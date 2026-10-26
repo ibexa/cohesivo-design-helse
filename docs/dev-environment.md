@@ -104,9 +104,14 @@ On v6d (Phase 2 Task 14, 2026-10-26): Contact Us (`/en/forms/contact-us`, conten
 (`/en/forms/apply-to-a-job`, content 412) are the only forms. Their text fields carry `min_length 0` and `max_length 0`
 validators, which Form Builder turns into "exactly 0 characters", so a submission with a Name (or a Last Name) always
 fails server-side; a valid Contact Us submission leaves Name empty. The e-mail fields have no e-mail validator on the
-server (only the Helse script checks the format). The five test submissions Task 14 created (ids 1-5, e-mails
-`*@helse.test`, 09:17-09:19 UTC) were deleted from `ibexa_form_submission` and `ibexa_form_submission_data`; the tables
-were empty before.
+server (only the Helse script checks the format). The six test submissions Task 14 created (ids 1-5, e-mails
+`*@helse.test`, 09:17-09:19 UTC; id 6, `task14-embed@helse.test`, 09:32 UTC, from the embedded-form check) were deleted
+from `ibexa_form_submission` and `ibexa_form_submission_data`; the tables were empty before.
+
+No rich text or landing page on v6d embeds a form. The embedded case (a rich text embed is rendered by
+`ibexa_content::embedAction` in a sub-request with `layout: false`, and Form Builder handles the POST there) was
+checked with a script on the dev kernel that pushes a POST main request and handles that sub-request: an invalid
+POST renders the embed with inline errors, a valid one only the success panel (no second page layout).
 
 ## End-to-end checks (Playwright)
 

@@ -2,6 +2,7 @@
 // Each module binds to its own `data-helse="…"` hooks and exports an idempotent `init(root)`; a missing hook is
 // a no-op and already-bound elements are skipped, so `initAll` can be called again for any inserted fragment.
 import { init as initAccordion } from './modules/accordion.js';
+import { init as initFormRedirect } from './modules/form-redirect.js';
 import { init as initFormValidation } from './modules/form-validation.js';
 import { init as initMobileNav } from './modules/mobile-nav.js';
 import { init as initNavProgress } from './modules/nav-progress.js';
@@ -9,7 +10,7 @@ import { init as initReveal } from './modules/reveal.js';
 import { init as initStyleguide } from './modules/styleguide.js';
 import { init as initThemeToggle } from './modules/theme-toggle.js';
 
-const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation];
+const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect];
 
 // Later fragments (search overlay results, Page Builder preview refresh) call this with their new root.
 export const initAll = (root = document) => modules.forEach((init) => init(root));

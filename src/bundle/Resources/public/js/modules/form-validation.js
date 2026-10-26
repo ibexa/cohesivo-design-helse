@@ -1,7 +1,8 @@
 // Client-side checks for Form Builder forms (`<form data-helse="form">`, form/form_theme.html.twig), after headless
 // FormField.tsx: a required field must be filled and an e-mail field must look like an address. Every field is
 // checked on submit, and a field is re-checked on blur and while it changes once it has been touched (left once, or
-// marked invalid by the server). The form posts natively and the server validates again, so with no script the
+// marked invalid by the server); an error the server rendered stays until that field's value changes, since it can
+// be about a rule the script does not know. The form posts natively and the server validates again, so with no script the
 // same errors come back from the server, in the same markup.
 //
 // The error goes into the structure the theme renders: `<p id="<field id>_error1" class="helse-form__error"
@@ -110,17 +111,37 @@ const check = (row, form, win) => {
     return true;
 };
 
+// What a row holds right now, to tell whether the visitor changed it.
+const snapshot = (row) => [...row.querySelectorAll(CONTROLS)]
+    .map((control) => (control.type === 'checkbox' || control.type === 'radio' ? control.checked : control.value))
+    .join('\u0000');
+
 const bind = (form, win) => {
-    // Rows the server already marked invalid count as touched: typing a fix clears the error at once.
-    const touched = new Set(form.querySelectorAll(`${ROW}.${INVALID}`));
+    // Rows the server marked invalid, with what they held when the page came back. Their error can say something
+    // the script cannot check (a wrong captcha, a length or file rule), so it stays until the value changes; from
+    // then on the row is checked like any touched row, and typing a fix clears the error at once.
+    const serverRows = new Map([...form.querySelectorAll(`${ROW}.${INVALID}`)].map((row) => [row, snapshot(row)]));
+    const touched = new Set(serverRows.keys());
     const rowOf = (target) => (target.matches?.(CONTROLS) ? target.closest(ROW) : null);
+    const validate = (row) => {
+        if (serverRows.has(row)) {
+            if (snapshot(row) === serverRows.get(row)) {
+                // Unchanged: the server's message stays; a client-side failure still blocks the submit.
+                return errorFor(row, form) !== null;
+            }
+
+            serverRows.delete(row);
+        }
+
+        return check(row, form, win);
+    };
 
     form.addEventListener('focusout', (event) => {
         const row = rowOf(event.target);
 
         if (row) {
             touched.add(row);
-            check(row, form, win);
+            validate(row);
         }
     });
 
@@ -128,7 +149,7 @@ const bind = (form, win) => {
         const row = rowOf(event.target);
 
         if (row && touched.has(row)) {
-            check(row, form, win);
+            validate(row);
         }
     };
 
@@ -141,7 +162,7 @@ const bind = (form, win) => {
         form.querySelectorAll(ROW).forEach((row) => {
             touched.add(row);
 
-            if (check(row, form, win) && !first) {
+            if (validate(row) && !first) {
                 first = row;
             }
         });

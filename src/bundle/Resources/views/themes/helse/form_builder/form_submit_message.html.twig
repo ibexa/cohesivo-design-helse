@@ -1,37 +1,53 @@
 {# Shown after a valid submission when the form's submit button is set to "show a message" (Form Builder's
-   HandleSubmitAction swaps the form view for this template and adds `submit_message`, the editor's text). It keeps
-   the form page's header and puts the headless success panel (FormField.tsx) where the form card was: a circle that
-   pops in, a check that draws itself, the `form.successHeading` heading and the message. `role="status"` announces
-   it. The motion is CSS only (_form.scss) and shows the final state under reduced motion. An empty message falls
-   back to the headless `form.successBody`. #}
-{% extends '@ibexadesign/pagelayout.html.twig' %}
+   HandleSubmitAction swaps the form view for this template and adds `submit_message`, the editor's text). The panel
+   is the headless success panel (FormField.tsx): a circle that pops in, a check that draws itself, the
+   `form.successHeading` heading and the message, announced by `role="status"`. The motion is CSS only (_form.scss)
+   and shows the final state under reduced motion. An empty message falls back to the headless `form.successBody`.
+
+   Where it renders depends on the view Form Builder swapped:
+   - the form's own page (a main-request full view): the whole page, with the form page's header and the panel where
+     the form card was;
+   - an embedded form (a rich text embed is rendered by ibexa_content::embedAction in a sub-request with
+     `layout: false`, and Form Builder handles the POST in that sub-request too) or any view rendered without a
+     layout: Ibexa passes `no_layout`, and the panel alone takes the form's place in the host page. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% block content %}
-    {{ parent() }}
-    {% set page_content = content|default(null) %}
-    {% set title = page_content ? ((helpers.field_text(page_content, 'title') ~ '') ?: ibexa_content_name(page_content)) : '' %}
-    {% set message = (submit_message|default('') ~ '')|trim %}
+    {% if no_layout|default(false) %}
+        <div class="form-view__column not-prose">
+            {{ block('helse_form_success') }}
+        </div>
+    {% else %}
+        {{ parent() }}
+        {% set page_content = content|default(null) %}
+        {% set title = page_content ? ((helpers.field_text(page_content, 'title') ~ '') ?: ibexa_content_name(page_content)) : '' %}
 
-    <div class="form-view">
-        <div class="container">
-            <div class="form-view__column">
-                {% if title != '' %}
-                    {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'form.eyebrow'|trans, heading: title, level: 1} only %}
-                {% endif %}
-                <div class="form-success" role="status">
-                    <span class="form-success__circle" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" focusable="false">
-                            <path class="form-success__check" d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="form-success__heading">{{ 'form.successHeading'|trans }}</p>
-                        <p class="form-success__body">{{ message != '' ? message|nl2br : 'form.successBody'|trans }}</p>
-                    </div>
+        <div class="form-view">
+            <div class="container">
+                <div class="form-view__column">
+                    {% if title != '' %}
+                        {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'form.eyebrow'|trans, heading: title, level: 1} only %}
+                    {% endif %}
+                    {{ block('helse_form_success') }}
                 </div>
             </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block helse_form_success %}
+    {% set message = (submit_message|default('') ~ '')|trim %}
+    <div class="form-success" role="status">
+        <span class="form-success__circle" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" focusable="false">
+                <path class="form-success__check" d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
+        <div>
+            <p class="form-success__heading">{{ 'form.successHeading'|trans }}</p>
+            <p class="form-success__body">{{ message != '' ? message|nl2br : 'form.successBody'|trans }}</p>
         </div>
     </div>
 {% endblock %}
