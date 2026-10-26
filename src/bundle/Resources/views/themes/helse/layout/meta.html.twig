@@ -9,7 +9,8 @@
 {% set site_name = company ?: (root_info is not null ? ibexa_content_name(root_info) : '') %}
 {% set site_name = site_name ?: 'meta.site_name_fallback'|trans %}
 {% set page = content ?? null %}
-<title>{% if page is not null %}{{ ibexa_content_name(page) }} · {% endif %}{{ site_name }}</title>
+{# A page with no content (search, error pages) names itself through `page_title`. #}
+<title>{% if page is not null %}{{ ibexa_content_name(page) }} · {% elseif page_title|default(null) %}{{ page_title }} · {% endif %}{{ site_name }}</title>
 {# The editor's SEO description wins: crawlers take the first description tag, so ours is only emitted when the SEO
    output carries none. Order of ours: content summary, then the site-wide description. #}
 {% set seo_meta = page is not null ? helse_seo_meta(page) : '' %}

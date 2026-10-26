@@ -18,6 +18,16 @@
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
 
+{# The Helse form theme gives the field its border, background and focus ring (.helse-form__input); no global
+   form_themes setting applies it to a prototype-base form. #}
+{% form_theme form '@ibexadesign/form/form_theme.html.twig' %}
+
+{# `page_title` is read by layout/meta.html.twig (a page with no `content` has no other title). The query is
+   escaped when the title is printed. #}
+{% set page_title = (form.query.vars.value|default('')) ~ '' != '' and results is defined and results is not null
+    ? 'search.metaTitlePrefix'|trans({'%q%': (form.query.vars.value|default('')) ~ ''})
+    : 'search.metaTitle'|trans %}
+
 {# Types that have `section.<type>` and `sectionEyebrow.<type>` keys: headless's, plus `product` for the base_search
    default list. Anything else (a partner's `event`) is grouped under the `default` keys, never shown as a raw key. #}
 {% set section_types = ['folder', 'article', 'blog', 'blog_post', 'news', 'person', 'job_post', 'store', 'pdf', 'landing_page', 'faq', 'faq_topic', 'project_information', 'link', 'image', 'video', 'audio', 'file', 'form', 'product'] %}

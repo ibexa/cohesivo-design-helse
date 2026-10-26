@@ -1010,6 +1010,14 @@
         <source>sectionEyebrow.product</source>
         <target>Produkt</target>
       </trans-unit>
+      <trans-unit id="search.metaTitlePrefix" resname="search.metaTitlePrefix">
+        <source>search.metaTitlePrefix</source>
+        <target>Søgning: %q%</target>
+      </trans-unit>
+      <trans-unit id="search.metaTitle" resname="search.metaTitle">
+        <source>search.metaTitle</source>
+        <target>Søgning</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

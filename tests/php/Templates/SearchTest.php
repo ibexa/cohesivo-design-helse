@@ -19,6 +19,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\FormView;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
@@ -41,6 +42,29 @@ final class SearchTest extends TemplateTestCase
         $twig->addExtension(new FormExtension());
         $engine = new TwigRendererEngine(['form_div_layout.html.twig'], $twig);
         $twig->addRuntimeLoader(new FactoryRuntimeLoader([FormRenderer::class => static fn (): FormRenderer => new FormRenderer($engine)]));
+    }
+
+    /**
+     * Keys come back with their parameters (`search.noResults[%q%=…]`), so a test sees what reaches each sink.
+     */
+    protected function translator(): TranslatorInterface
+    {
+        return new class() implements TranslatorInterface {
+            public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
+            {
+                $out = $id;
+                foreach ($parameters as $name => $value) {
+                    $out .= '[' . $name . '=' . $value . ']';
+                }
+
+                return $out;
+            }
+
+            public function getLocale(): string
+            {
+                return 'en';
+            }
+        };
     }
 
     private static function form(string $query = ''): FormView
@@ -113,6 +137,7 @@ final class SearchTest extends TemplateTestCase
         self::assertStringNotContainsString('count.results', $html);
         self::assertStringNotContainsString('search-groups', $html);
         self::assertMatchesRegularExpression('#<form name="search" method="get" class="search-form" role="search" aria-label="search.formLabel"#', $html);
+        self::assertMatchesRegularExpression('#<input type="search" id="search_query" name="search\[query\]" class="helse-form__input search-form__input"#', $html, 'the Helse form theme styles the field');
         self::assertMatchesRegularExpression('#<input type="search" id="search_query" name="search\[query\]"[^>]*minlength="2"[^>]*placeholder="search.placeholder"#', $html);
         self::assertStringContainsString('aria-label="search.pageQueryLabel"', $html);
         self::assertMatchesRegularExpression('#<button type="submit" class="btn btn--primary[^"]*">\s*search.submit\s*</button>#', $html, 'a plain submit, no script needed');
@@ -255,5 +280,22 @@ final class SearchTest extends TemplateTestCase
 
         self::assertStringContainsString('href="/en/listing?search%5Bquery%5D=a%26b%20c&amp;search%5Bpage%5D=3" rel="next"', $html);
         self::assertStringContainsString('href="/en/listing?search%5Bquery%5D=a%26b%20c" rel="prev"', $html);
+    }
+
+    public function testTheTitleNamesTheSearchAndEscapesTheQuery(): void
+    {
+        self::assertStringContainsString('<title>search.metaTitle · meta.site_name_fallback</title>', $this->view(['form' => self::form()]));
+        self::assertStringContainsString('<title>search.metaTitlePrefix[%q%=helse] · meta.site_name_fallback</title>', $this->view(['form' => self::form('helse'), 'results' => [], 'pager' => self::pager(1, 0)]));
+        $hostile = $this->view(['form' => self::form('</title><script>x</script>'), 'results' => [], 'pager' => self::pager(1, 0)]);
+        self::assertStringContainsString('[%q%=&lt;/title&gt;&lt;script&gt;x&lt;/script&gt;]', $hostile);
+        self::assertStringNotContainsString('</title><script>x', $hostile);
+    }
+
+    public function testTheMessagesCarryTheQueryEscaped(): void
+    {
+        $results = $this->view(['form' => self::form('<script>x</script>'), 'results' => [], 'pager' => self::pager(1, 0)]);
+        self::assertStringContainsString('search.noResults[%q%=&lt;script&gt;x&lt;/script&gt;]', $results);
+        $error = $this->view(['form' => self::form('<script>x</script>'), 'error' => true]);
+        self::assertStringContainsString('search.errorBody[%q%=&lt;script&gt;x&lt;/script&gt;]', $error);
     }
 }

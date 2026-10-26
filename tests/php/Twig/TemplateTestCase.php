@@ -11,6 +11,7 @@ namespace Ibexa\Tests\DesignHelse\Twig;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extra\Intl\IntlExtension;
 use Twig\Loader\ArrayLoader;
@@ -100,7 +101,7 @@ abstract class TemplateTestCase extends TestCase
         $loader = new ChainLoader([new ArrayLoader($templates), $filesystem]);
 
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
-        $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
+        $twig->addExtension(new TranslationExtension($this->translator()));
         $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing']]);
         $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
 
@@ -172,6 +173,14 @@ abstract class TemplateTestCase extends TestCase
         $this->configureTwig($twig);
 
         return $twig->render($template, $context);
+    }
+
+    /**
+     * The translator behind `|trans`; a test that must see substituted parameters overrides it.
+     */
+    protected function translator(): TranslatorInterface
+    {
+        return new IdentityTranslator();
     }
 
     /**
