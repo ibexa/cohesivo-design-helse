@@ -1,0 +1,33 @@
+{# Full view of a faq_topic, after headless FaqTopicView: the question as the h1, an optional 16:9 image, then the
+   answer (the short answer when there is none, the empty-answer text when there is neither). This is the topic's own
+   page; the faq view shows the same content inline. `no_layout` and `view_base_layout` are passed by Ibexa when a full
+   view is rendered as a fragment; the pagelayout is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set question = (helpers.field_text(content, 'question') ~ '') ?: ibexa_content_name(content) %}
+    {% set answer = helpers.prose(content, 'answer', 'faq-topic__answer') ~ '' %}
+    {% if answer == '' %}{% set answer = helpers.prose(content, 'short_answer', 'faq-topic__answer') ~ '' %}{% endif %}
+    {% set has_image = ibexa_has_field(content, 'image') and not ibexa_field_is_empty(content, 'image') and (helse_image_value(content, 'image', 'helse_hero').uri|default(null)) %}
+    <article class="faq-topic">
+        <div class="container">
+            <div class="faq-topic__column">
+                <p class="listing-header__eyebrow">{{ 'eyebrow.faq'|trans }}</p>
+                <h1 class="listing-header__title">{{ question }}</h1>
+                {% if has_image %}
+                    <figure class="faq-topic__figure">
+                        {% include '@ibexadesign/components/image.html.twig' with {content: content, field: 'image', alias: 'helse_hero', class: 'faq-topic__image', loading: 'eager'} only %}
+                    </figure>
+                {% endif %}
+                {% if answer != '' %}
+                    {{ answer|raw }}
+                {% else %}
+                    <p class="faq__empty-answer">{{ 'empty.faqAnswer'|trans }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endblock %}

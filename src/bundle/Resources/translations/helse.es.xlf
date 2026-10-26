@@ -702,6 +702,50 @@
         <source>store.b2bCoordinators</source>
         <target>Coordinadores B2B</target>
       </trans-unit>
+      <trans-unit id="eyebrow.faq" resname="eyebrow.faq">
+        <source>eyebrow.faq</source>
+        <target>Preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="empty.faq" resname="empty.faq">
+        <source>empty.faq</source>
+        <target>Todavía no se ha publicado ninguna pregunta aquí.</target>
+      </trans-unit>
+      <trans-unit id="empty.faqAnswer" resname="empty.faqAnswer">
+        <source>empty.faqAnswer</source>
+        <target>Aún no se ha proporcionado ninguna respuesta.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.title" resname="styleguide.faq.title">
+        <source>styleguide.faq.title</source>
+        <target>Acordeón de preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.intro" resname="styleguide.faq.intro">
+        <source>styleguide.faq.intro</source>
+        <target>Elementos details nativos con un panel deslizante. Se abren sin JavaScript y puede haber varios abiertos a la vez.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q1" resname="styleguide.faq.q1">
+        <source>styleguide.faq.q1</source>
+        <target>¿Cómo pido una cita?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a1" resname="styleguide.faq.a1">
+        <source>styleguide.faq.a1</source>
+        <target>Llame a la clínica o reserve en línea. Confirmamos cada cita por correo electrónico.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q2" resname="styleguide.faq.q2">
+        <source>styleguide.faq.q2</source>
+        <target>¿Puedo cambiar o cancelar una visita?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a2" resname="styleguide.faq.a2">
+        <source>styleguide.faq.a2</source>
+        <target>Sí, hasta 24 horas antes de la visita y sin coste.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q3" resname="styleguide.faq.q3">
+        <source>styleguide.faq.q3</source>
+        <target>¿Necesito un volante?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a3" resname="styleguide.faq.a3">
+        <source>styleguide.faq.a3</source>
+        <target>No para una primera consulta. Algunas especialidades requieren un volante de su médico.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

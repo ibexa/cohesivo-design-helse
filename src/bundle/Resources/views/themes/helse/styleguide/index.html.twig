@@ -240,6 +240,30 @@
             {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'empty.section'|trans} only %}
         </div>
     </section>
+
+    {# ---- FAQ accordion: native <details> items (js/modules/accordion.js only adds the slide), no content needed ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-faq">
+        {{ sg.heading('sg-faq', 'styleguide.faq.title'|trans, 'styleguide.faq.intro'|trans) }}
+        <div class="faq">
+            <div class="faq__list">
+                {# Literal keys, so the translation check can see them. #}
+                {% for item in [{q: 'styleguide.faq.q1'|trans, a: 'styleguide.faq.a1'|trans}, {q: 'styleguide.faq.q2'|trans, a: 'styleguide.faq.a2'|trans}, {q: 'styleguide.faq.q3'|trans, a: 'styleguide.faq.a3'|trans}] %}
+                    <details class="faq__item" data-helse="accordion-item">
+                        <summary class="faq__summary">
+                            <h3 class="faq__question">{{ item.q }}</h3>
+                            {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'faq__chevron'} only %}
+                        </summary>
+                        <div class="faq__panel">
+                            <div class="faq__panel-inner">
+                                <div class="faq__content">
+                                    <div class="prose faq__answer"><p>{{ item.a }}</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
 </div>
 {% endblock %}
-

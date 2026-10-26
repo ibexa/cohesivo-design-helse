@@ -702,6 +702,50 @@
         <source>store.b2bCoordinators</source>
         <target>Coordinatori B2B</target>
       </trans-unit>
+      <trans-unit id="eyebrow.faq" resname="eyebrow.faq">
+        <source>eyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="empty.faq" resname="empty.faq">
+        <source>empty.faq</source>
+        <target>Non è stata ancora pubblicata nessuna domanda qui.</target>
+      </trans-unit>
+      <trans-unit id="empty.faqAnswer" resname="empty.faqAnswer">
+        <source>empty.faqAnswer</source>
+        <target>Nessuna risposta fornita finora.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.title" resname="styleguide.faq.title">
+        <source>styleguide.faq.title</source>
+        <target>Fisarmonica FAQ</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.intro" resname="styleguide.faq.intro">
+        <source>styleguide.faq.intro</source>
+        <target>Elementi details nativi con un pannello scorrevole. Si aprono senza JavaScript e più voci possono restare aperte insieme.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q1" resname="styleguide.faq.q1">
+        <source>styleguide.faq.q1</source>
+        <target>Come prenoto un appuntamento?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a1" resname="styleguide.faq.a1">
+        <source>styleguide.faq.a1</source>
+        <target>Chiami la clinica o prenoti online. Confermiamo ogni appuntamento via e-mail.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q2" resname="styleguide.faq.q2">
+        <source>styleguide.faq.q2</source>
+        <target>Posso modificare o annullare una visita?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a2" resname="styleguide.faq.a2">
+        <source>styleguide.faq.a2</source>
+        <target>Sì, fino a 24 ore prima della visita e senza costi.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q3" resname="styleguide.faq.q3">
+        <source>styleguide.faq.q3</source>
+        <target>Serve l’impegnativa?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a3" resname="styleguide.faq.a3">
+        <source>styleguide.faq.a3</source>
+        <target>Non per una prima visita. Alcune cure specialistiche richiedono l’impegnativa del medico.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

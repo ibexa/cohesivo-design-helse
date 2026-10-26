@@ -702,6 +702,50 @@
         <source>store.b2bCoordinators</source>
         <target>B2B-koordinatorer</target>
       </trans-unit>
+      <trans-unit id="eyebrow.faq" resname="eyebrow.faq">
+        <source>eyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="empty.faq" resname="empty.faq">
+        <source>empty.faq</source>
+        <target>Det er ikke publisert noen spørsmål her ennå.</target>
+      </trans-unit>
+      <trans-unit id="empty.faqAnswer" resname="empty.faqAnswer">
+        <source>empty.faqAnswer</source>
+        <target>Det er ikke gitt noe svar ennå.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.title" resname="styleguide.faq.title">
+        <source>styleguide.faq.title</source>
+        <target>FAQ-trekkspill</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.intro" resname="styleguide.faq.intro">
+        <source>styleguide.faq.intro</source>
+        <target>Native details-elementer med et glidende panel. De åpnes uten JavaScript, og flere kan være åpne samtidig.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q1" resname="styleguide.faq.q1">
+        <source>styleguide.faq.q1</source>
+        <target>Hvordan bestiller jeg time?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a1" resname="styleguide.faq.a1">
+        <source>styleguide.faq.a1</source>
+        <target>Ring klinikken eller bestill på nett. Vi bekrefter hver time på e-post.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q2" resname="styleguide.faq.q2">
+        <source>styleguide.faq.q2</source>
+        <target>Kan jeg endre eller avbestille en time?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a2" resname="styleguide.faq.a2">
+        <source>styleguide.faq.a2</source>
+        <target>Ja, inntil 24 timer før timen, uten kostnad.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q3" resname="styleguide.faq.q3">
+        <source>styleguide.faq.q3</source>
+        <target>Trenger jeg henvisning?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a3" resname="styleguide.faq.a3">
+        <source>styleguide.faq.a3</source>
+        <target>Ikke til en første konsultasjon. Enkelte spesialisttjenester krever henvisning fra legen din.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

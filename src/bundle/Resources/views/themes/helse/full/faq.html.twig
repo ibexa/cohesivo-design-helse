@@ -1,0 +1,76 @@
+{# Full view of a faq, after headless FaqView and FaqAccordion: header (kicker, name, short_description lead, description),
+   then one native <details> per faq_topic child. Matched by content type faq (prototype_design_views.yaml), controller
+   ibexa_query::locationQueryAction, which assigns the faq_topic children to `children` as a SearchResult; each hit's
+   valueObject is a Location, whose content holds the question and answer.
+   The items are plain <details>/<summary>, so they open and close with no JavaScript; js/modules/accordion.js only adds
+   the slide. Several can be open at once. `no_layout` and `view_base_layout` are passed by Ibexa when a full view is
+   rendered as a fragment; the pagelayout is named directly, as in article.html.twig. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set name = ibexa_content_name(content) %}
+    {% set short_name = helpers.field_text(content, 'short_name') ~ '' %}
+    {% set kicker = short_name != '' and short_name != name ? short_name : 'eyebrow.faq'|trans %}
+    {% set lead = helpers.prose(content, 'short_description', 'prose-lead listing-header__lead') ~ '' %}
+    {% set body = helpers.prose(content, 'description', 'faq__description') ~ '' %}
+    {% set hits = children|default(null) ? children.searchHits : [] %}
+
+    <div class="listing-view">
+        <header class="listing-header reveal">
+            <div class="container">
+                <div class="listing-header__inner">
+                    <p class="listing-header__eyebrow">{{ kicker }}</p>
+                    <h1 class="listing-header__title">{{ name }}</h1>
+                    {{ lead|raw }}
+                    {{ body|raw }}
+                    <div class="listing-header__rule" aria-hidden="true"></div>
+                </div>
+            </div>
+        </header>
+
+        <section class="editorial-band reveal">
+            <div class="container">
+                <div class="faq">
+                    {% if hits is not empty %}
+                        <div class="faq__list">
+                            {% for hit in hits %}
+                                {% set topic = hit.valueObject.content %}
+                                {% set question = (helpers.field_text(topic, 'question') ~ '') ?: ibexa_content_name(topic) %}
+                                {% set answer = helpers.prose(topic, 'answer', 'faq__answer') ~ '' %}
+                                {% if answer == '' %}{% set answer = helpers.prose(topic, 'short_answer', 'faq__answer') ~ '' %}{% endif %}
+                                {% set has_image = ibexa_has_field(topic, 'image') and not ibexa_field_is_empty(topic, 'image') and (helse_image_value(topic, 'image', 'helse_card').uri|default(null)) %}
+                                <details class="faq__item" data-helse="accordion-item">
+                                    <summary class="faq__summary">
+                                        <h3 class="faq__question">{{ question }}</h3>
+                                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'faq__chevron'} only %}
+                                    </summary>
+                                    <div class="faq__panel">
+                                        <div class="faq__panel-inner">
+                                            <div class="faq__content">
+                                                {% if has_image %}
+                                                    <div class="faq__media">
+                                                        {% include '@ibexadesign/components/image.html.twig' with {content: topic, field: 'image', alias: 'helse_card', class: 'faq__image', sizes: '10rem'} only %}
+                                                    </div>
+                                                {% endif %}
+                                                {% if answer != '' %}
+                                                    {{ answer|raw }}
+                                                {% else %}
+                                                    <p class="faq__empty-answer">{{ 'empty.faqAnswer'|trans }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'empty.faq'|trans} only %}
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}

@@ -702,6 +702,50 @@
         <source>store.b2bCoordinators</source>
         <target>Koordynatorzy B2B</target>
       </trans-unit>
+      <trans-unit id="eyebrow.faq" resname="eyebrow.faq">
+        <source>eyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="empty.faq" resname="empty.faq">
+        <source>empty.faq</source>
+        <target>Nie opublikowano tu jeszcze żadnych pytań.</target>
+      </trans-unit>
+      <trans-unit id="empty.faqAnswer" resname="empty.faqAnswer">
+        <source>empty.faqAnswer</source>
+        <target>Nie podano jeszcze odpowiedzi.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.title" resname="styleguide.faq.title">
+        <source>styleguide.faq.title</source>
+        <target>Akordeon FAQ</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.intro" resname="styleguide.faq.intro">
+        <source>styleguide.faq.intro</source>
+        <target>Natywne elementy details z wysuwanym panelem. Otwierają się bez JavaScriptu i kilka może być otwartych naraz.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q1" resname="styleguide.faq.q1">
+        <source>styleguide.faq.q1</source>
+        <target>Jak umówić wizytę?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a1" resname="styleguide.faq.a1">
+        <source>styleguide.faq.a1</source>
+        <target>Zadzwoń do kliniki lub zarezerwuj online. Każdą wizytę potwierdzamy e-mailem.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q2" resname="styleguide.faq.q2">
+        <source>styleguide.faq.q2</source>
+        <target>Czy mogę zmienić lub odwołać wizytę?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a2" resname="styleguide.faq.a2">
+        <source>styleguide.faq.a2</source>
+        <target>Tak, do 24 godzin przed wizytą i bez opłat.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q3" resname="styleguide.faq.q3">
+        <source>styleguide.faq.q3</source>
+        <target>Czy potrzebuję skierowania?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a3" resname="styleguide.faq.a3">
+        <source>styleguide.faq.a3</source>
+        <target>Nie na pierwszą konsultację. Niektóre usługi specjalistyczne wymagają skierowania od lekarza.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

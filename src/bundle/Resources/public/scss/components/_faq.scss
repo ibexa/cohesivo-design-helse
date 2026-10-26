@@ -1,0 +1,184 @@
+// FAQ accordion and the faq_topic page, ported from headless `FaqAccordion` and `FaqTopicView`.
+//
+// The items are native <details>, so with no JavaScript they open and close on their own and the panel is simply
+// shown at full height (`1fr`). js/modules/accordion.js adds `data-state="closed"` while an item slides shut, and
+// when it opens one; that is the only thing the 0fr/1fr rules below react to. The inner wrapper clips the content
+// while the row track animates, as `overflow-hidden` does in headless.
+
+$_sm: 40rem;
+$_ease-out: ease-out;
+$_thumb: 10rem; // `sm:w-40`
+$_column: 48rem; // `max-w-3xl`
+
+// `divide-y rounded-2xl border bg-surface shadow-sm`; overflow clips the hover fill to the rounded corners.
+.faq__list {
+    max-width: $_column;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.faq__item + .faq__item {
+    border-top: 1px solid var(--border);
+}
+
+.faq .empty-state {
+    max-width: $_column;
+    margin-inline: auto;
+}
+
+.faq__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 200ms $_ease-out;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+}
+
+.faq__question {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+    text-wrap: balance;
+}
+
+.faq__chevron {
+    flex-shrink: 0;
+    transition: transform 300ms $_ease-out;
+    color: var(--accent-on-tint);
+}
+
+.faq__item[open] .faq__chevron {
+    transform: rotate(180deg);
+}
+
+// Sliding shut: the chevron turns back with the panel.
+.faq__item[data-state='closed'] .faq__chevron {
+    transform: none;
+}
+
+.faq__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 300ms $_ease-out;
+}
+
+.faq__item[data-state='closed'] .faq__panel {
+    grid-template-rows: 0fr;
+}
+
+.faq__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.faq__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: 0 var(--space-6) var(--space-6);
+
+    @media (width >= $_sm) {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+}
+
+// 4:3 thumbnail; the image is cropped to the slot by object-fit.
+.faq__media {
+    flex-shrink: 0;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+
+    @media (width >= $_sm) {
+        width: $_thumb;
+    }
+}
+
+.faq__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.faq__answer,
+.faq-topic__answer,
+.faq__description {
+    max-width: none;
+}
+
+.faq__description {
+    margin-top: var(--space-6);
+}
+
+.faq__empty-answer {
+    color: var(--muted-foreground);
+    font-style: italic;
+}
+
+// faq_topic page: a compact article column under the shared listing-header type.
+.faq-topic {
+    padding-block: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20);
+    }
+}
+
+.faq-topic__column {
+    max-width: $_column;
+    margin-inline: auto;
+}
+
+.faq-topic__figure {
+    aspect-ratio: 16 / 9;
+    margin-top: var(--space-8);
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.faq-topic__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.faq-topic__answer,
+.faq-topic .faq__empty-answer {
+    margin-top: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq__summary,
+    .faq__chevron,
+    .faq__panel {
+        transition: none;
+    }
+}

@@ -702,6 +702,50 @@
         <source>store.b2bCoordinators</source>
         <target>Coordinateurs B2B</target>
       </trans-unit>
+      <trans-unit id="eyebrow.faq" resname="eyebrow.faq">
+        <source>eyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="empty.faq" resname="empty.faq">
+        <source>empty.faq</source>
+        <target>Aucune question n’a encore été publiée ici.</target>
+      </trans-unit>
+      <trans-unit id="empty.faqAnswer" resname="empty.faqAnswer">
+        <source>empty.faqAnswer</source>
+        <target>Aucune réponse fournie pour le moment.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.title" resname="styleguide.faq.title">
+        <source>styleguide.faq.title</source>
+        <target>Accordéon FAQ</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.intro" resname="styleguide.faq.intro">
+        <source>styleguide.faq.intro</source>
+        <target>Éléments details natifs avec un panneau coulissant. Ils s’ouvrent sans JavaScript et plusieurs peuvent être ouverts en même temps.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q1" resname="styleguide.faq.q1">
+        <source>styleguide.faq.q1</source>
+        <target>Comment prendre rendez-vous ?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a1" resname="styleguide.faq.a1">
+        <source>styleguide.faq.a1</source>
+        <target>Appelez la clinique ou réservez en ligne. Nous confirmons chaque rendez-vous par e-mail.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q2" resname="styleguide.faq.q2">
+        <source>styleguide.faq.q2</source>
+        <target>Puis-je modifier ou annuler une visite ?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a2" resname="styleguide.faq.a2">
+        <source>styleguide.faq.a2</source>
+        <target>Oui, jusqu’à 24 heures avant la visite, sans frais.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.q3" resname="styleguide.faq.q3">
+        <source>styleguide.faq.q3</source>
+        <target>Ai-je besoin d’une lettre d’adressage ?</target>
+      </trans-unit>
+      <trans-unit id="styleguide.faq.a3" resname="styleguide.faq.a3">
+        <source>styleguide.faq.a3</source>
+        <target>Pas pour une première consultation. Certains soins spécialisés exigent une lettre de votre médecin.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
