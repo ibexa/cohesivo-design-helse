@@ -1,0 +1,119 @@
+// Error pages (exceptions/404, 403, general), ported from headless `components/errors/NotFoundContent.tsx`: a giant
+// serif code over two soft blurred blobs, so a wrong turn still feels like this site. The `danger` tone swaps the
+// blobs to the danger tint for a server error.
+
+$_sm: 40rem;
+$_text-width: 42rem; // `max-w-2xl`
+$_lead-width: 36rem; // `max-w-xl`
+
+.error-page {
+    --error-page-blob-a: var(--brand-100);
+    --error-page-blob-b: var(--accent-200);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 70vh;
+    overflow: hidden;
+    padding-block: var(--space-14);
+    background-color: var(--background);
+    isolation: isolate;
+}
+
+.error-page--danger {
+    --error-page-blob-a: var(--danger-100);
+    --error-page-blob-b: var(--danger-100);
+}
+
+// Decoration only: pointer-events off, and the page background shows through at the stated opacity.
+.error-page__blob {
+    position: absolute;
+    z-index: -1;
+    border-radius: var(--radius-full);
+    filter: blur(64px);
+    pointer-events: none;
+}
+
+.error-page__blob--top {
+    top: -10rem;
+    right: -10rem;
+    width: 36rem;
+    height: 36rem;
+    background-color: var(--error-page-blob-a);
+    opacity: 0.6;
+}
+
+.error-page__blob--bottom {
+    bottom: 0;
+    left: -8rem;
+    width: 26rem;
+    height: 26rem;
+    background-color: var(--error-page-blob-b);
+    opacity: 0.5;
+}
+
+.error-page__inner {
+    position: relative;
+    text-align: center;
+}
+
+.error-page__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+// `text-brand-500/90`
+.error-page__code {
+    margin-top: var(--space-2);
+    color: color-mix(in srgb, var(--brand-500) 90%, transparent);
+    font-family: var(--font-serif);
+    font-size: 6rem;
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+
+    @media (width >= $_sm) {
+        font-size: 8.5rem;
+    }
+}
+
+// `-mt-2`: the title tucks under the numeral.
+.error-page__title {
+    max-width: $_text-width;
+    margin: calc(-1 * var(--space-2)) auto 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    text-wrap: balance;
+}
+
+.error-page__message {
+    max-width: $_lead-width;
+    margin: var(--space-5) auto 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+}
+
+.error-page__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin: var(--space-8) auto 0;
+    background-color: var(--accent-500);
+}
+
+.error-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+}

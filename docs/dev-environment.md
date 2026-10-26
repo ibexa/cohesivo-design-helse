@@ -200,3 +200,24 @@ public function performAccessCheck(): void
 
 or extend `Symfony\Bundle\FrameworkBundle\Controller\AbstractController` instead of the AdminUi controller. Until
 then the page can only be checked logged in. Anonymous check on v6d: pending the upstream fix.
+
+## Error pages and the Encore reset (Task 17)
+
+`exceptions/{404,403,general}.html.twig` are rendered by prototype-base's `ExceptionSubscriber`, which only acts when
+the kernel environment is `prod`. Checked on v6d (`APP_ENV=prod`):
+
+- It resets the TagRenderer and the `ezplatform` entrypoint lookup, not the `ibexa` one the Helse pagelayout uses. That
+  is not a problem: `symfony/webpack-encore-bundle` registers its own `kernel.exception` listener
+  (`webpack_encore.exception_listener`) that resets the lookup of every build, `ibexa` included, and it runs before
+  prototype-base's. Reproduction: a temporary `full/article.html.twig`, `blog_post.html.twig` and `news.html.twig` in
+  `templates/themes/helse_commerce/full/` extending the pagelayout with `{% set e = [] %}{{ max(e) }}` in the content
+  block (a Twig `RuntimeError` after the head was rendered; `{{ undefined_function() }}` is a compile-time
+  `SyntaxError`, which never reaches the head). `/en/stories/helping-kids-cope-with-anxiety` answered 500 with the
+  Helse error page and `helse-styles.css`, so no `EncoreResetSubscriber` was added. The templates were removed after
+  the check.
+- `templates/themes/helse_commerce/` must exist (empty is fine): the `helse` design lists it and Twig's filesystem
+  loader refuses a missing directory when the container is built, which turns every page into a Symfony 500.
+- 403: an anonymous visitor to a forbidden location is redirected to `/en/login` by the firewall, so the 403 page only
+  shows for a logged-in user without the policy. It was checked by dispatching `kernel.exception` with an
+  `AccessDeniedHttpException` on the prod kernel (status 403, Helse page, `helse-styles`, login link `/en/login`).
+- The login route is `login` (`/login`, siteaccess-prefixed as `/en/login`); the search page is `base.search`.

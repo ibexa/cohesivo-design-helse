@@ -1066,6 +1066,66 @@
         <source>search.kbdEsc</source>
         <target>Esc</target>
       </trans-unit>
+      <trans-unit id="notFound.eyebrow" resname="notFound.eyebrow">
+        <source>notFound.eyebrow</source>
+        <target>Error 404</target>
+      </trans-unit>
+      <trans-unit id="notFound.heading" resname="notFound.heading">
+        <source>notFound.heading</source>
+        <target>No hemos podido encontrar esa página.</target>
+      </trans-unit>
+      <trans-unit id="notFound.message" resname="notFound.message">
+        <source>notFound.message</source>
+        <target>Es posible que la página que buscas se haya movido o que nunca haya existido. Vuelve al inicio o prueba a buscar.</target>
+      </trans-unit>
+      <trans-unit id="notFound.home" resname="notFound.home">
+        <source>notFound.home</source>
+        <target>Volver al inicio</target>
+      </trans-unit>
+      <trans-unit id="notFound.search" resname="notFound.search">
+        <source>notFound.search</source>
+        <target>Buscar en el sitio</target>
+      </trans-unit>
+      <trans-unit id="error.generic.eyebrow" resname="error.generic.eyebrow">
+        <source>error.generic.eyebrow</source>
+        <target>Algo salió mal</target>
+      </trans-unit>
+      <trans-unit id="error.generic.heading" resname="error.generic.heading">
+        <source>error.generic.heading</source>
+        <target>Esta página ha tenido un problema.</target>
+      </trans-unit>
+      <trans-unit id="error.generic.message" resname="error.generic.message">
+        <source>error.generic.message</source>
+        <target>Se ha producido un error inesperado al mostrar esta página. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="error.retry" resname="error.retry">
+        <source>error.retry</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="error.home" resname="error.home">
+        <source>error.home</source>
+        <target>Volver al inicio</target>
+      </trans-unit>
+      <trans-unit id="forbidden.eyebrow" resname="forbidden.eyebrow">
+        <source>forbidden.eyebrow</source>
+        <target>Error 403</target>
+      </trans-unit>
+      <trans-unit id="forbidden.heading" resname="forbidden.heading">
+        <source>forbidden.heading</source>
+        <target>No tienes acceso a esta página.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.message" resname="forbidden.message">
+        <source>forbidden.message</source>
+        <target>Esta página está restringida. Si crees que deberías poder verla, inicia sesión con otra cuenta o vuelve al inicio.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.home" resname="forbidden.home">
+        <source>forbidden.home</source>
+        <target>Volver al inicio</target>
+      </trans-unit>
+      <trans-unit id="forbidden.login" resname="forbidden.login">
+        <source>forbidden.login</source>
+        <target>Iniciar sesión</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

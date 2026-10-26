@@ -1,0 +1,22 @@
+{# Every other status (500 and any other HttpException), rendered by prototype-base's ExceptionSubscriber (prod only)
+   with no variables. "Try again" is a plain GET of the same URL, so it works without JavaScript. #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set page_title = 'error.generic.heading'|trans %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+    {% include '@ibexadesign/exceptions/_error_page.html.twig' with {
+        code_label: '500',
+        eyebrow: 'error.generic.eyebrow'|trans,
+        heading: 'error.generic.heading'|trans,
+        message: 'error.generic.message'|trans,
+        primary: {href: app.request.uri, label: 'error.retry'|trans},
+        secondary: {href: ibexa_path(ibexa.rootLocation), label: 'error.home'|trans},
+        tone: 'danger',
+    } only %}
+{% endblock %}

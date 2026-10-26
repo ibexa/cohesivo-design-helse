@@ -1066,6 +1066,66 @@
         <source>search.kbdEsc</source>
         <target>Esc</target>
       </trans-unit>
+      <trans-unit id="notFound.eyebrow" resname="notFound.eyebrow">
+        <source>notFound.eyebrow</source>
+        <target>Foutmelding 404</target>
+      </trans-unit>
+      <trans-unit id="notFound.heading" resname="notFound.heading">
+        <source>notFound.heading</source>
+        <target>We konden die pagina niet vinden.</target>
+      </trans-unit>
+      <trans-unit id="notFound.message" resname="notFound.message">
+        <source>notFound.message</source>
+        <target>De pagina die je zoekt, is mogelijk verplaatst of heeft nooit bestaan. Ga terug naar de homepage of probeer te zoeken.</target>
+      </trans-unit>
+      <trans-unit id="notFound.home" resname="notFound.home">
+        <source>notFound.home</source>
+        <target>Terug naar home</target>
+      </trans-unit>
+      <trans-unit id="notFound.search" resname="notFound.search">
+        <source>notFound.search</source>
+        <target>Zoeken op de site</target>
+      </trans-unit>
+      <trans-unit id="error.generic.eyebrow" resname="error.generic.eyebrow">
+        <source>error.generic.eyebrow</source>
+        <target>Er ging iets mis</target>
+      </trans-unit>
+      <trans-unit id="error.generic.heading" resname="error.generic.heading">
+        <source>error.generic.heading</source>
+        <target>Deze pagina liep tegen een probleem aan.</target>
+      </trans-unit>
+      <trans-unit id="error.generic.message" resname="error.generic.message">
+        <source>error.generic.message</source>
+        <target>Er is een onverwachte fout opgetreden tijdens het weergeven van deze pagina. Probeer het opnieuw.</target>
+      </trans-unit>
+      <trans-unit id="error.retry" resname="error.retry">
+        <source>error.retry</source>
+        <target>Opnieuw proberen</target>
+      </trans-unit>
+      <trans-unit id="error.home" resname="error.home">
+        <source>error.home</source>
+        <target>Terug naar home</target>
+      </trans-unit>
+      <trans-unit id="forbidden.eyebrow" resname="forbidden.eyebrow">
+        <source>forbidden.eyebrow</source>
+        <target>Foutmelding 403</target>
+      </trans-unit>
+      <trans-unit id="forbidden.heading" resname="forbidden.heading">
+        <source>forbidden.heading</source>
+        <target>Je hebt geen toegang tot deze pagina.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.message" resname="forbidden.message">
+        <source>forbidden.message</source>
+        <target>Deze pagina is beperkt toegankelijk. Denk je dat je hem zou moeten kunnen zien, log dan in met een ander account of ga terug naar de homepage.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.home" resname="forbidden.home">
+        <source>forbidden.home</source>
+        <target>Terug naar home</target>
+      </trans-unit>
+      <trans-unit id="forbidden.login" resname="forbidden.login">
+        <source>forbidden.login</source>
+        <target>Inloggen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -32,7 +32,7 @@ use Twig\TwigFunction;
  * ad-hoc child such as `{% extends '@ibexadesign/pagelayout.html.twig' %}…` under any name.
  *
  * Globals (overridable through `$context`):
- *  - app: `app.request.locale` = 'en'
+ *  - app: `app.request.locale` = 'en', `app.request.uri` = 'https://example.test/en/listing'
  *  - ibexa: `ibexa.rootLocation` = object with id 2; `ibexa.configResolver` = {@see self::configResolver()} with no
  *    parameters (tests override the whole `ibexa` global through `$context`)
  *
@@ -102,7 +102,7 @@ abstract class TemplateTestCase extends TestCase
 
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension($this->translator()));
-        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing']]);
+        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing', 'uri' => 'https://example.test/en/listing']]);
         $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
 
         $route = static fn (string|object $name = '', array $params = []): string => is_object($name)

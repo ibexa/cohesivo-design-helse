@@ -1066,6 +1066,66 @@
         <source>search.kbdEsc</source>
         <target>Esc</target>
       </trans-unit>
+      <trans-unit id="notFound.eyebrow" resname="notFound.eyebrow">
+        <source>notFound.eyebrow</source>
+        <target>Fejl 404</target>
+      </trans-unit>
+      <trans-unit id="notFound.heading" resname="notFound.heading">
+        <source>notFound.heading</source>
+        <target>Vi kunne ikke finde den side.</target>
+      </trans-unit>
+      <trans-unit id="notFound.message" resname="notFound.message">
+        <source>notFound.message</source>
+        <target>Siden, du leder efter, er måske blevet flyttet eller har aldrig eksisteret. Gå til forsiden, eller prøv at søge i stedet.</target>
+      </trans-unit>
+      <trans-unit id="notFound.home" resname="notFound.home">
+        <source>notFound.home</source>
+        <target>Tilbage til forsiden</target>
+      </trans-unit>
+      <trans-unit id="notFound.search" resname="notFound.search">
+        <source>notFound.search</source>
+        <target>Søg på siden</target>
+      </trans-unit>
+      <trans-unit id="error.generic.eyebrow" resname="error.generic.eyebrow">
+        <source>error.generic.eyebrow</source>
+        <target>Noget gik galt</target>
+      </trans-unit>
+      <trans-unit id="error.generic.heading" resname="error.generic.heading">
+        <source>error.generic.heading</source>
+        <target>Denne side stødte på et problem.</target>
+      </trans-unit>
+      <trans-unit id="error.generic.message" resname="error.generic.message">
+        <source>error.generic.message</source>
+        <target>Der opstod en uventet fejl under visning af denne side. Prøv igen.</target>
+      </trans-unit>
+      <trans-unit id="error.retry" resname="error.retry">
+        <source>error.retry</source>
+        <target>Prøv igen</target>
+      </trans-unit>
+      <trans-unit id="error.home" resname="error.home">
+        <source>error.home</source>
+        <target>Tilbage til forsiden</target>
+      </trans-unit>
+      <trans-unit id="forbidden.eyebrow" resname="forbidden.eyebrow">
+        <source>forbidden.eyebrow</source>
+        <target>Fejl 403</target>
+      </trans-unit>
+      <trans-unit id="forbidden.heading" resname="forbidden.heading">
+        <source>forbidden.heading</source>
+        <target>Du har ikke adgang til denne side.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.message" resname="forbidden.message">
+        <source>forbidden.message</source>
+        <target>Siden er begrænset. Hvis du mener, at du bør kunne se den, kan du logge ind med en anden konto eller gå til forsiden.</target>
+      </trans-unit>
+      <trans-unit id="forbidden.home" resname="forbidden.home">
+        <source>forbidden.home</source>
+        <target>Tilbage til forsiden</target>
+      </trans-unit>
+      <trans-unit id="forbidden.login" resname="forbidden.login">
+        <source>forbidden.login</source>
+        <target>Log ind</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

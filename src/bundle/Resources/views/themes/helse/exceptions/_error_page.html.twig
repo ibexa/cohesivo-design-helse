@@ -1,0 +1,24 @@
+{# Body of every error page, ported from headless NotFoundContent.tsx: a giant serif code over two soft blurred blobs.
+   Params:
+   - code_label: the big code, decorative (aria-hidden): the eyebrow and heading already say it in words
+   - eyebrow, heading, message: translated text
+   - primary: {href, label}
+   - secondary: {href, label} or null
+   - tone: brand (default) or danger (a server error) #}
+<section class="error-page error-page--{{ tone|default('brand') }}">
+    <div class="error-page__blob error-page__blob--top" aria-hidden="true"></div>
+    <div class="error-page__blob error-page__blob--bottom" aria-hidden="true"></div>
+    <div class="container error-page__inner">
+        <span class="error-page__eyebrow">{{ eyebrow }}</span>
+        <p class="error-page__code" aria-hidden="true">{{ code_label }}</p>
+        <h1 class="error-page__title">{{ heading }}</h1>
+        <p class="error-page__message">{{ message }}</p>
+        <div class="error-page__rule" aria-hidden="true"></div>
+        <div class="error-page__actions">
+            <a class="btn btn--primary btn--lg" href="{{ primary.href }}">{{ primary.label }}</a>
+            {% if secondary|default(null) %}
+                <a class="btn btn--secondary btn--lg" href="{{ secondary.href }}">{{ secondary.label }}</a>
+            {% endif %}
+        </div>
+    </div>
+</section>

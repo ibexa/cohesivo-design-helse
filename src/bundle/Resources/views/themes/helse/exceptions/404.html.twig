@@ -1,0 +1,22 @@
+{# Rendered by prototype-base's ExceptionSubscriber (prod only) with no variables: no content, location or exception.
+   `page_title` is the pagelayout's title hook for pages that have no content. #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set page_title = 'notFound.heading'|trans %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+    {% include '@ibexadesign/exceptions/_error_page.html.twig' with {
+        code_label: '404',
+        eyebrow: 'notFound.eyebrow'|trans,
+        heading: 'notFound.heading'|trans,
+        message: 'notFound.message'|trans,
+        primary: {href: ibexa_path(ibexa.rootLocation), label: 'notFound.home'|trans},
+        secondary: {href: path('base.search'), label: 'notFound.search'|trans},
+        tone: 'brand',
+    } only %}
+{% endblock %}
