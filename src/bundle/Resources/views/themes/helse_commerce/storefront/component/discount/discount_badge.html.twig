@@ -1,0 +1,22 @@
+{# Helse rewrite of the stock discount badge: an accent pill holding the discount (`-10%`), usually the discounts
+   bundle's own badge text (component/discount_badge.html.twig) placed in the `content` block by an embed.
+   Variables: size (small, the default, | medium), content, attr. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set size = size|default('small') %}
+{% set size_classes = {
+    small: 'discount-badge--small ibexa-store-discount-badge--small',
+    medium: 'discount-badge--medium ibexa-store-discount-badge--medium',
+} %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('discount-badge ibexa-store-discount-badge'
+        ~ (size_classes[size] is defined ? ' ' ~ size_classes[size])
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% block component %}
+    <span{{ helpers.attributes(attr) }}>
+        {%- block content -%}
+            {{ content|default('') }}
+        {%- endblock -%}
+    </span>
+{% endblock %}

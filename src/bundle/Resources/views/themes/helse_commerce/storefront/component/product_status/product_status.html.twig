@@ -1,0 +1,21 @@
+{# Helse rewrite of the stock product status: a small tone badge. `type` is the stock one (success, error, or any
+   other word); it picks the Helse tone (success → success, error → danger, anything else → neutral) and stays in the
+   stock modifier class. `badge_class` replaces the Helse classes (product_availability uses the availability badge).
+   Variables: type, content, attr. The `component` and `content` blocks are the stock ones, for the templates that
+   extend this one (product_availability, the cart's entry violation status). #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set type = type|default('') %}
+{% set tones = {success: 'success', error: 'danger'} %}
+{% set badge_class = badge_class|default('status-badge status-badge--' ~ (tones[type] ?? 'neutral')) %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: (badge_class ~ ' ibexa-store-product-status ibexa-store-product-status--' ~ type
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% block component %}
+    <span{{ helpers.attributes(attr) }}>
+        {% block content %}
+            {{ content|default('') }}
+        {% endblock %}
+    </span>
+{% endblock %}

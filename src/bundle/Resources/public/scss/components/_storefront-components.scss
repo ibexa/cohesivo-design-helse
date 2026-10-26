@@ -1,0 +1,315 @@
+// Small storefront components the stock pages include (helse_commerce storefront/component/*), in Helse tokens:
+// the status badge, the discount badge and info, the info box, the counter title, the tucked menu, the popup menu
+// (currency, region and user menus) and the user menu. Every state class the storefront scripts toggle is styled here
+// (`ibexa-store-popup-menu--collapsed`, `ibexa-store-tucked-menu__popup-menu--hidden`), because the storefront CSS is
+// not loaded.
+
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ---- Status badge (product status, cart entry violations) ----
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-0-5) var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+
+    &--success {
+        background-color: var(--success-100);
+        color: var(--foreground);
+    }
+
+    &--danger {
+        background-color: var(--danger-100);
+        color: var(--foreground);
+    }
+}
+
+// ---- Discounts ----
+
+.discount-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+
+    &--medium {
+        padding: var(--space-1) var(--space-3);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+    }
+}
+
+.discount-info {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-highlight);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    &--small {
+        padding: var(--space-2) var(--space-3);
+    }
+}
+
+.discount-info__badge {
+    grid-row: span 2;
+}
+
+.discount-info__label {
+    font-weight: 600;
+}
+
+.discount-info__description {
+    grid-column: 2;
+    color: var(--muted-foreground);
+}
+
+.discount-info__value {
+    grid-column: 3;
+    grid-row: 1;
+    font-weight: 600;
+}
+
+.discount-info__action {
+    grid-column: 3;
+}
+
+.discount-info__label,
+.discount-info__description,
+.discount-info__value,
+.discount-info__action {
+    &:empty {
+        display: none;
+    }
+}
+
+// ---- Info box ----
+
+.info-box {
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.info-box__content {
+    max-width: 48rem;
+
+    &--wide {
+        max-width: none;
+    }
+}
+
+// ---- Counter title ----
+
+.counter-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.counter-title__count {
+    padding: var(--space-0-5) var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+
+    &:empty {
+        display: none;
+    }
+}
+
+// ---- Tucked menu (more actions) ----
+
+.tucked-menu {
+    position: relative;
+    display: inline-block;
+}
+
+// Three dots drawn with box-shadows, so the button holds no text.
+.tucked-menu__dots {
+    width: var(--space-1);
+    height: var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: currentcolor;
+    box-shadow: calc(-1.5 * var(--space-1-5)) 0 currentcolor, calc(1.5 * var(--space-1-5)) 0 currentcolor;
+}
+
+.tucked-menu__list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 30;
+    min-width: 12rem;
+    margin-top: var(--space-1);
+    padding: var(--space-1-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.ibexa-store-tucked-menu__popup-menu--hidden {
+    display: none;
+}
+
+.tucked-menu__action {
+    display: block;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+}
+
+.ibexa-store-tucked-menu__popup-menu-item--disabled .tucked-menu__action {
+    color: var(--muted-foreground);
+    cursor: default;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+// ---- Popup menu (currency, region and user menus) ----
+
+.popup-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.popup-menu__toggler {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-2) var(--space-3-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    cursor: pointer;
+    transition: box-shadow 150ms $_ease;
+
+    &:hover {
+        box-shadow: inset 0 0 0 1px var(--brand-300);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .popup-menu--compact & {
+        padding: var(--space-1-5) var(--space-3);
+    }
+}
+
+.popup-menu__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+}
+
+.popup-menu__icon {
+    display: flex;
+    color: var(--ink-400);
+    transition: transform 200ms $_ease;
+
+    .icon {
+        width: var(--space-4);
+        height: var(--space-4);
+    }
+}
+
+.popup-menu__list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 30;
+    min-width: 100%;
+    margin-top: var(--space-1);
+    padding: var(--space-1-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.ibexa-store-popup-menu--collapsed .popup-menu__list {
+    display: none;
+}
+
+.popup-menu:not(.ibexa-store-popup-menu--collapsed) .popup-menu__icon {
+    transform: rotate(180deg);
+}
+
+.popup-menu__link {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    white-space: nowrap;
+
+    &:hover {
+        background-color: var(--surface-muted);
+        color: var(--primary-text);
+    }
+
+    &--current {
+        background-color: var(--surface-highlight);
+        color: var(--brand-on-tint);
+        font-weight: 600;
+    }
+}
+
+// ---- User menu ----
+
+.user-menu__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.user-avatar {
+    width: var(--space-5);
+    height: var(--space-5);
+}

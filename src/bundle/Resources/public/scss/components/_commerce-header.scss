@@ -1,0 +1,52 @@
+// Storefront header actions (helse_commerce layout/header_actions.html.twig): the wish list or saved list, the
+// account and the mini cart, each an `.icon-button` (components/_header.scss) like headless SavedListIndicator, the
+// count badges as its `absolute -top-0.5 -right-0.5 h-4 min-w-4 rounded-full bg-primary px-1 text-[0.65rem]
+// font-semibold leading-none text-primary-foreground ring-2 ring-surface`.
+
+$_sm: 40rem;
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+}
+
+// On a phone the bar holds the logo, theme, search, the three actions and the menu button; the account link moves
+// out first. The order list and login stay reachable from the cart and checkout pages.
+.header-actions__account {
+    @media (width < $_sm) {
+        display: none;
+    }
+}
+
+.minicart,
+.saved-list-link {
+    position: relative;
+}
+
+.minicart__counter,
+.saved-list-link__count {
+    position: absolute;
+    top: calc(-1 * var(--space-0-5));
+    right: calc(-1 * var(--space-0-5));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--space-4);
+    height: var(--space-4);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--surface);
+    color: var(--primary-foreground);
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+// The cart script writes the count as text; modules/minicart-count.js mirrors it into data-count. Hidden while 0, and
+// without JavaScript, where the count stays the printed 0.
+.minicart__counter[data-count='0'],
+.saved-list-link__count[hidden] {
+    display: none;
+}

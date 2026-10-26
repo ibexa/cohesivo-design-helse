@@ -1,0 +1,18 @@
+{# Helse rewrite of the stock discount price: the undiscounted price, struck through and muted beside the price (the
+   Helse `price__original`). Variables: original_price (a Money; null leaves the element empty, as the stock one does),
+   attr. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('price__original ibexa-store-discount-price' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% block component %}
+    <s{{ helpers.attributes(attr) }}>
+        {%- block content -%}
+            {%- if original_price|default(null) is not null -%}
+                <span class="sr-only">{{ 'product.originalPrice'|trans }} </span>{{ original_price|ibexa_format_price }}
+            {%- endif -%}
+        {%- endblock -%}
+    </s>
+{% endblock %}

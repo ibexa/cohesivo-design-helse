@@ -1,0 +1,6 @@
+{# Helse rewrite of the discounts bundle's badge (`ibexa_discounts_render_discount_badge()` renders it): the formatted
+   discount value alone. The storefront discount badge (storefront/component/discount/discount_badge.html.twig) wraps
+   it in the pill, so this one carries no chrome of its own. Variables: text. #}
+{%- if text|default('') is not empty -%}
+    <span class="discount-value">{{- text -}}</span>
+{%- endif -%}

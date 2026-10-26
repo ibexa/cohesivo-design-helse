@@ -1,0 +1,68 @@
+{# Helse rewrite of the stock add to cart component: a quantity stepper and the primary button.
+   Variables are the stock ones: product, product_code (the code that goes to the cart; null leaves the button inert, as
+   in the stock component), is_disabled, is_product_with_variants, attr, quantity_input_attr, add_to_cart_btn_attr (each
+   map is merged into the defaults; a class is added to the Helse and hook classes).
+   The component is disabled when the caller says so or when the cart bundle says the product cannot be added, as the
+   stock one is. helse/ templates cannot ask the cart bundle (Twig resolves functions when it compiles, and helse/ must
+   compile without it), so they pass `is_disabled: false` and this check is the one that counts.
+   The storefront cart script binds `.ibexa-store-add-to-cart` and reads `data-product-code`, the quantity input and the
+   button by their `ibexa-crt-*` classes; modules/quantity-stepper.js changes the input and fires `input` and `change`,
+   so the script sees a stepped value as a typed one. The stock blocks are kept for templates that embed this one.
+   The stock `storefront-before/after-add-to-cart` component groups are not rendered: Helse owns this markup. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set is_disabled = is_disabled|default(false) or not ibexa_can_be_added_to_cart(product) %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('add-to-cart ibexa-store-add-to-cart ibexa-crt-add-to-cart'
+        ~ (is_product_with_variants|default(false) ? ' ibexa-store-product__add-to-cart--variant')
+        ~ (is_disabled ? ' add-to-cart--disabled ibexa-crt-add-to-cart--disabled')
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+    'data-product-code': product_code|default(null),
+}) %}
+{# The input id is unique per render: a page can show the same product twice (the hero and a related card). #}
+{% set quantity_input_attr = quantity_input_attr|default({}) %}
+{% set quantity_input_attr = quantity_input_attr|merge({
+    class: ('quantity-stepper__input ibexa-store-input ibexa-store-input--number ibexa-store-add-to-cart__quantity-input ibexa-crt-add-to-cart__quantity-input'
+        ~ (quantity_input_attr.class|default('') ? ' ' ~ quantity_input_attr.class)),
+    name: quantity_input_attr.name|default('quantity'),
+    type: 'number',
+    min: quantity_input_attr.min|default('1'),
+    value: quantity_input_attr.value|default('1'),
+    id: quantity_input_attr.id|default('add-to-cart-quantity-' ~ random()),
+    inputmode: 'numeric',
+}) %}
+{% set add_to_cart_btn_attr = add_to_cart_btn_attr|default({}) %}
+{% set add_to_cart_btn_attr = add_to_cart_btn_attr|merge({
+    class: ('btn btn--primary btn--md add-to-cart__button ibexa-store-btn ibexa-store-btn--primary ibexa-store-add-to-cart__add-to-cart-btn ibexa-crt-add-to-cart__add-to-cart-btn'
+        ~ (add_to_cart_btn_attr.class|default('') ? ' ' ~ add_to_cart_btn_attr.class)),
+    type: add_to_cart_btn_attr.type|default('button'),
+}) %}
+{% if is_disabled %}
+    {% set add_to_cart_btn_attr = add_to_cart_btn_attr|merge({disabled: true}) %}
+    {% set quantity_input_attr = quantity_input_attr|merge({disabled: true}) %}
+{% endif %}
+{% block component %}
+    <div{{ helpers.attributes(attr) }}>
+        {% block content %}
+            {% block quantity %}
+                <div class="quantity-stepper" data-helse="quantity-stepper">
+                    <button type="button" class="quantity-stepper__button" data-step="-1" aria-label="{{ 'cart.decrease'|trans }}"{{ is_disabled ? ' disabled' }}>
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'minus'} only %}
+                    </button>
+                    <input{{ helpers.attributes(quantity_input_attr) }} />
+                    <label class="sr-only ibexa-store-add-to-cart__quantity-input-label" for="{{ quantity_input_attr.id }}">{{ 'cart.quantity'|trans }}</label>
+                    <button type="button" class="quantity-stepper__button" data-step="1" aria-label="{{ 'cart.increase'|trans }}"{{ is_disabled ? ' disabled' }}>
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'plus'} only %}
+                    </button>
+                </div>
+            {% endblock %}
+            {% block add_to_cart_btn %}
+                <button{{ helpers.attributes(add_to_cart_btn_attr) }}>
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                    {% block add_to_cart_btn_label %}{{ 'cart.addToCart'|trans }}{% endblock %}
+                </button>
+            {% endblock %}
+        {% endblock %}
+    </div>
+{% endblock %}

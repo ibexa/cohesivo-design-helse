@@ -1,0 +1,20 @@
+{# Helse rewrite of the stock popup menu's knp template: the menu's first level as a list of links, the current item
+   marked and not linked. Self-contained (KnpMenu renders the whole template with `item`, `options` and `matcher`), so
+   it does not extend the KnpMenu bundle's own template. Labels are printed as the menu builds them (currency codes,
+   region names). #}
+{% if item.hasChildren and item.displayChildren %}
+    <ul class="popup-menu__list ibexa-store-popup-menu__list">
+        {% for child in item.children %}
+            {% if child.displayed %}
+                {% set is_current = matcher.isCurrent(child) %}
+                <li class="popup-menu__item{{ is_current ? ' popup-menu__item--current' }}">
+                    {% if child.uri is not empty and not is_current %}
+                        <a href="{{ child.uri }}" class="popup-menu__link ibexa-store-popup-menu__link">{{ child.label }}</a>
+                    {% else %}
+                        <span class="popup-menu__link popup-menu__link--current"{{ is_current ? ' aria-current="true"' }}>{{ child.label }}</span>
+                    {% endif %}
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+{% endif %}

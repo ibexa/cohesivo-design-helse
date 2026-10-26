@@ -1,0 +1,30 @@
+{# The storefront's header actions, overriding the empty helse extension point by path: the wish list (or, without the
+   wish list bundle, the saved list), the account and the mini cart, each a round icon link like headless's
+   SavedListIndicator.
+   Nothing here depends on who is visiting except the account link, which switches on the same security check as the
+   stock user menu (`IS_AUTHENTICATED_REMEMBERED`), so the HTML can be cached per user context like a stock page. No
+   user name, cart count or wish list state is printed: the mini cart prints `0` and the cart script fills it in.
+   The guard repeats what the design list already ensures (helse_commerce is only in it with the storefront), so a
+   page rendered without the storefront carries no storefront markup. #}
+{% trans_default_domain 'helse' %}
+{% if helse_has_storefront() %}
+    <div class="header-actions" data-helse="header-actions">
+        {% if helse_has_wishlist() %}
+            <a href="{{ path('ibexa.storefront.shopping_list.default') }}" class="icon-button header-actions__wishlist" aria-label="{{ 'account.wishlist'|trans }}">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}
+            </a>
+        {% else %}
+            {% include '@ibexadesign/layout/_saved_list_link.html.twig' %}
+        {% endif %}
+        {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+            <a href="{{ path('ibexa.storefront.order.list') }}" class="icon-button header-actions__account" aria-label="{{ 'account.myAccount'|trans }}">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'user'} only %}
+            </a>
+        {% else %}
+            <a href="{{ path('login') }}" class="icon-button header-actions__account" aria-label="{{ 'account.signIn'|trans }}">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'user'} only %}
+            </a>
+        {% endif %}
+        {% include '@ibexadesign/cart/component/minicart/minicart.html.twig' only %}
+    </div>
+{% endif %}

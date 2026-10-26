@@ -1,0 +1,5 @@
+{# The storefront's CSRF meta tag, as the stock template prints it: the storefront JS sends this token with its REST
+   calls. layout/commerce_head.html.twig renders it through the uncached DisabledCacheController fragment, so a cached
+   page never carries another visitor's token. Variables: csrf_token (null: a fresh REST token). #}
+{% set token = csrf_token ?? csrf_token(ibexa_get_rest_csrf_token_intention()) %}
+<meta name="CSRF-Token" content="{{ token }}" />

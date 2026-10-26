@@ -1,0 +1,18 @@
+{# Helse rewrite of the stock popup menu: a pill toggle showing the active item, over a small popover listing a knp
+   menu (storefront/knp_menu/popup_menu.html.twig). store.popup.menu.js toggles `ibexa-store-popup-menu--collapsed`;
+   collapsed, the list is hidden. Variables: menu, active_item_label, compact (a smaller pill, for toolbars). The
+   `active_label` block is the stock one (the user menu fills it). #}
+{% set compact = compact|default(false) %}
+<div class="popup-menu{{ compact ? ' popup-menu--compact' }} ibexa-store-popup-menu ibexa-store-popup-menu--collapsed">
+    <button type="button" class="popup-menu__toggler ibexa-store-popup-menu__toggler">
+        <span class="popup-menu__label ibexa-store-popup-menu__label">
+            {% block active_label %}
+                {{ active_item_label|default('') }}
+            {% endblock %}
+        </span>
+        <span class="popup-menu__icon ibexa-store-popup-menu__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down'} only %}</span>
+    </button>
+    {{ knp_menu_render(menu, {
+        template: '@ibexadesign/storefront/knp_menu/popup_menu.html.twig',
+    }) }}
+</div>

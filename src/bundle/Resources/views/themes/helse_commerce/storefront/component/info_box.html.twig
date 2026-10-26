@@ -1,0 +1,10 @@
+{# Helse rewrite of the stock info box: a bordered surface card around the `content` block. Variables: is_wide (the
+   content spans the full width). #}
+{% set is_wide = is_wide|default(false) %}
+<div class="info-box ibexa-store-info-box">
+    <div class="info-box__inner ibexa-store-info-box__content-wrapper">
+        <div class="info-box__content ibexa-store-info-box__content{{ is_wide ? ' info-box__content--wide ibexa-store-info-box__content--wide' }}">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+{# Helse rewrite of the stock currency switcher: the storefront's currency menu (`ibexa_storefront.menu.currency`) as a
+   compact popup menu labelled with the active currency. One currency is nothing to switch to, so fewer than two render
+   nothing. The catalog toolbar places it. #}
+{% trans_default_domain 'helse' %}
+{% set currency_menu = knp_menu_get('ibexa_storefront.menu.currency') %}
+{% if currency_menu.getChildren()|length >= 2 %}
+    {% set currency = ibexa_storefront_get_active_currency() %}
+    <div class="currency-switcher ibexa-store-currency-switcher">
+        {% include '@ibexadesign/storefront/component/popup_menu.html.twig' with {
+            menu: currency_menu,
+            active_item_label: 'currency.label'|trans({'%currency%': currency.code|default('')}),
+            compact: true,
+        } only %}
+    </div>
+{% endif %}

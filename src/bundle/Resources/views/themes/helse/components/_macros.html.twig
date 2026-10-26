@@ -39,6 +39,21 @@
     {{- attrs|raw -}}
 {%- endmacro %}
 
+{# ` name="value"` for each entry of an attribute map, HTML-escaped (each value sits in double quotes), in map order,
+   as the stock storefront components' `html.attributes` macro prints them: they take `attr` maps that callers extend.
+   `true` prints `name="name"`; `false` and null leave the attribute out. #}
+{% macro attributes(attr) -%}
+    {%- set attrs = '' -%}
+    {%- for name, value in attr|default({}) -%}
+        {%- if value is same as(true) -%}
+            {%- set attrs = attrs ~ ' ' ~ name|e ~ '="' ~ name|e ~ '"' -%}
+        {%- elseif value is not same as(false) and value is not null -%}
+            {%- set attrs = attrs ~ ' ' ~ name|e ~ '="' ~ value|e ~ '"' -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {{- attrs|raw -}}
+{%- endmacro %}
+
 {# A file size as headless formatBytes() shows it: "512 B", "1.5 KB", "2.3 MB", "12 GB" (one decimal below 10),
    with the number in the request locale and a translated unit ("Mo" in French). '' for null or a negative size. #}
 {% macro file_size(bytes) -%}

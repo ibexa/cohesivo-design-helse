@@ -1,0 +1,28 @@
+{# Helse rewrite of the stock user menu. Signed in: a popup menu of the storefront's user menu
+   (`ibexa_storefront.menu.user`: orders, shopping lists, settings, log out) labelled "My account" with the generic user
+   glyph, never the user's name or avatar, because the page HTML may be cached. Anonymous: the login and registration
+   links the storefront allows. It switches on the same check as the header actions. Helse's own header uses
+   layout/header_actions.html.twig; this keeps a stock page that includes the user menu in the Helse look. #}
+{% trans_default_domain 'helse' %}
+<div class="user-menu ibexa-store-user-menu">
+    {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+        {% embed '@ibexadesign/storefront/component/popup_menu.html.twig' with {menu: knp_menu_get('ibexa_storefront.menu.user')} only %}
+            {% trans_default_domain 'helse' %}
+            {% block active_label %}
+                <span class="user-menu__avatar ibexa-store-user-menu__user-avatar">
+                    {% include '@ibexadesign/storefront/component/user_avatar.html.twig' %}
+                </span>
+                <span class="user-menu__name ibexa-store-user-menu__user-name">{{ 'account.myAccount'|trans }}</span>
+            {% endblock %}
+        {% endembed %}
+    {% else %}
+        <div class="user-menu__links ibexa-store-user-menu__not-logged">
+            {% if ibexa_storefront_has_login_access() %}
+                <a href="{{ path('login') }}" class="btn btn--ghost btn--sm ibexa-store-user-menu__login-link">{{ 'account.signIn'|trans }}</a>
+            {% endif %}
+            {% if ibexa_storefront_has_register_access() %}
+                <a href="{{ path('ibexa.user.register') }}" class="btn btn--secondary btn--sm ibexa-store-user-menu__register-link">{{ 'account.register'|trans }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

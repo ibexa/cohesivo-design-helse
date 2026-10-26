@@ -1,0 +1,34 @@
+{# Helse rewrite of the stock notice card: an inline notice in the success or warning tone with a close button
+   (ibexa-storefront-notice-card-js removes the card; the pages that show notices load it). Variables: type
+   (success | warning | other: neutral), content (text or markup), attr. The `content` and `actions` blocks are the
+   stock ones. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set type = type|default('') %}
+{% set tones = {
+    warning: ['notice--warning', 'ibexa-store-notice-card--warning'],
+    success: ['notice--success', 'ibexa-store-notice-card--success'],
+} %}
+{% set tone = tones[type] ?? ['notice--neutral', ''] %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('notice ' ~ tone[0] ~ ' ibexa-store-notice-card' ~ (tone[1] ? ' ' ~ tone[1])
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+    role: attr.role|default('status'),
+}) %}
+{% block component %}
+    <div{{ helpers.attributes(attr) }}>
+        {% block content %}
+            <div class="notice__content ibexa-store-notice-card__content">
+                {{ content|default('') }}
+            </div>
+        {% endblock %}
+        {% block actions %}
+            <div class="notice__actions ibexa-store-notice-card__actions">
+                <button type="button" class="notice__close ibexa-store-btn ibexa-store-notice-card__close-btn" aria-label="{{ 'search.kbdClose'|trans }}">
+                    <span class="ibexa-store-notice-card__close-cross">{% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}</span>
+                </button>
+            </div>
+        {% endblock %}
+    </div>
+{% endblock %}

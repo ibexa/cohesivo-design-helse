@@ -1,0 +1,14 @@
+{# Helse rewrite of the stock notification: a toast in the notifications container (layout/commerce_foot.html.twig).
+   This is the template store.notifications.ts fills: it is rendered once with `label` and `message` set to the literal
+   `{{ label }}` and `{{ message }}`, and the script replaces each once, then adds `ibexa-store-notification--<type>`
+   (error by default, success, …) for the tone. #}
+{% trans_default_domain 'helse' %}
+<div class="notification ibexa-store-notification" role="status">
+    <div class="notification__content ibexa-store-notification__content">
+        <div class="notification__label ibexa-store-notification__label">{{ label }}</div>
+        <div class="notification__message ibexa-store-notification__message">{{ message }}</div>
+    </div>
+    <button type="button" class="icon-button icon-button--sm notification__close ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-notification__close-btn" aria-label="{{ 'search.kbdClose'|trans }}">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
+    </button>
+</div>

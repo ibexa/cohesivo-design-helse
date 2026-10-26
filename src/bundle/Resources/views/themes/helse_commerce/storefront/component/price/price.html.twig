@@ -1,0 +1,8 @@
+{# Helse rewrite of the stock storefront price: the Helse price amount (components/_price.scss) for a Money, formatted by
+   product-catalog's `ibexa_format_price` in the active currency. A null price renders nothing, never `0`. The stock
+   `type` (full | price_only) is accepted; both print the amount alone, as the Helse product price does. #}
+{% if price|default(null) is not null %}
+    <span class="price ibexa-store-price">
+        <span class="price__amount ibexa-store-price__price">{{ price|ibexa_format_price }}</span>
+    </span>
+{% endif %}

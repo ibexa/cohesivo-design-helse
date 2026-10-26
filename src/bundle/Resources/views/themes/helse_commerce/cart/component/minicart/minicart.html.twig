@@ -1,0 +1,12 @@
+{# Helse rewrite of the stock mini cart: a round header icon link to the cart with a count badge.
+   The count is always the literal `0`, whatever the context holds: the page HTML is cached for every visitor, and the
+   storefront cart script (`.ibexa-store-minicart`, counter `.ibexa-crt-minicart__counter`) writes the real count once
+   it has loaded the visitor's cart. The badge is hidden while the count is 0 (`data-count`, kept in step with the
+   text by modules/minicart-count.js). The stock `storefront-before/after-minicart` component groups are not rendered:
+   Helse owns this markup. #}
+{% trans_default_domain 'helse' %}
+<a href="{{ path('ibexa.cart.view') }}" class="icon-button ibexa-store-minicart ibexa-crt-minicart minicart">
+    {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart', class: 'ibexa-store-minicart__image'} only %}
+    <span class="sr-only">{{ 'cart.title'|trans }}</span>
+    <span class="minicart__counter ibexa-crt-minicart__counter ibexa-store-minicart__counter" data-helse="minicart-count" data-count="0">0</span>
+</a>

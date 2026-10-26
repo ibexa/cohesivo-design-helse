@@ -1,0 +1,15 @@
+{# Helse rewrite of the stock region switcher: the storefront's region menu (`ibexa_storefront.menu.region`) as a
+   compact popup menu labelled with the active region. Nothing without regions. Helse places no region switcher of its
+   own; this keeps a stock page that includes it in the Helse look. #}
+{% trans_default_domain 'helse' %}
+{% set region_menu = knp_menu_get('ibexa_storefront.menu.region') %}
+{% if region_menu.hasChildren() %}
+    {% set region = ibexa_storefront_get_active_region() %}
+    <div class="region-switcher ibexa-store-region-switcher">
+        {% include '@ibexadesign/storefront/component/popup_menu.html.twig' with {
+            menu: region_menu,
+            active_item_label: 'currency.region'|trans({'%region%': region ? region.identifier : ''}),
+            compact: true,
+        } only %}
+    </div>
+{% endif %}

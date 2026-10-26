@@ -1522,6 +1522,58 @@
         <source>product.nextImage</source>
         <target>Volgende afbeelding</target>
       </trans-unit>
+      <trans-unit id="savedList.indicatorAria" resname="savedList.indicatorAria">
+        <source>savedList.indicatorAria</source>
+        <target>Opgeslagen producten</target>
+      </trans-unit>
+      <trans-unit id="account.wishlist" resname="account.wishlist">
+        <source>account.wishlist</source>
+        <target>Verlanglijst</target>
+      </trans-unit>
+      <trans-unit id="account.signIn" resname="account.signIn">
+        <source>account.signIn</source>
+        <target>Inloggen</target>
+      </trans-unit>
+      <trans-unit id="account.myAccount" resname="account.myAccount">
+        <source>account.myAccount</source>
+        <target>Mijn account</target>
+      </trans-unit>
+      <trans-unit id="account.register" resname="account.register">
+        <source>account.register</source>
+        <target>Account aanmaken</target>
+      </trans-unit>
+      <trans-unit id="account.moreActions" resname="account.moreActions">
+        <source>account.moreActions</source>
+        <target>Meer acties</target>
+      </trans-unit>
+      <trans-unit id="cart.title" resname="cart.title">
+        <source>cart.title</source>
+        <target>Winkelwagen</target>
+      </trans-unit>
+      <trans-unit id="cart.addToCart" resname="cart.addToCart">
+        <source>cart.addToCart</source>
+        <target>In winkelwagen</target>
+      </trans-unit>
+      <trans-unit id="cart.quantity" resname="cart.quantity">
+        <source>cart.quantity</source>
+        <target>Aantal</target>
+      </trans-unit>
+      <trans-unit id="cart.decrease" resname="cart.decrease">
+        <source>cart.decrease</source>
+        <target>Aantal verlagen</target>
+      </trans-unit>
+      <trans-unit id="cart.increase" resname="cart.increase">
+        <source>cart.increase</source>
+        <target>Aantal verhogen</target>
+      </trans-unit>
+      <trans-unit id="currency.label" resname="currency.label">
+        <source>currency.label</source>
+        <target>Valuta: %currency%</target>
+      </trans-unit>
+      <trans-unit id="currency.region" resname="currency.region">
+        <source>currency.region</source>
+        <target>Regio: %region%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

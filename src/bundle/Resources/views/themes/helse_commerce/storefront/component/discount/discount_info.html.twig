@@ -1,0 +1,38 @@
+{# Helse rewrite of the stock discount info: a tinted row with the discount badge, its label and description, and an
+   optional value and action (the cart summary's coupon uses them). Each part is a stock block, and the stock JS item
+   template (`data-discount-info-template`) fills them with `{{ … }}` placeholders.
+   Variables: size (small | ''), type (coupon | ''), attr, badge_content, label_content, description_content,
+   value_content, action_content. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set size = size|default('') %}
+{% set type = type|default('') %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('discount-info ibexa-store-discount-info'
+        ~ (size == 'small' ? ' discount-info--small ibexa-store-discount-info--small')
+        ~ (type == 'coupon' ? ' discount-info--coupon ibexa-store-discount-info--coupon')
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% block component %}
+    <div{{ helpers.attributes(attr) }}>
+        <div class="discount-info__badge ibexa-store-discount-info__badge">
+            {%- block badge_content -%}
+                {% embed '@ibexadesign/storefront/component/discount/discount_badge.html.twig' with {attr: {}, size: 'small'} %}
+                    {% block content %}{{- badge_content|default('')|raw -}}{% endblock %}
+                {% endembed %}
+            {%- endblock -%}
+        </div>
+        <div class="discount-info__label ibexa-store-discount-info__label">
+            {%- block label_content -%}{{- label_content|default('') -}}{%- endblock -%}
+        </div>
+        <div class="discount-info__description ibexa-store-discount-info__description">
+            {%- block description_content -%}{{- description_content|default('') -}}{%- endblock -%}
+        </div>
+        <div class="discount-info__value ibexa-store-discount-info__value">
+            {%- block value_content -%}{{- value_content|default('') -}}{%- endblock -%}
+        </div>
+        <div class="discount-info__action ibexa-store-discount-info__action">
+            {%- block action_content -%}{{- action_content|default('') -}}{%- endblock -%}
+        </div>
+    </div>
+{% endblock %}

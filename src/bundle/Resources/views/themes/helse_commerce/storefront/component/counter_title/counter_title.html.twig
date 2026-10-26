@@ -1,0 +1,13 @@
+{# Helse rewrite of the stock counter title: a heading with its count in a muted pill (the pill is empty, and hidden by
+   CSS, when the count is 0 or null; the account scripts may fill it later). Variables: header_tag_size (1-6), title,
+   count, attr. #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set level = header_tag_size|default(2) %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('counter-title ibexa-store-counter-title' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+<h{{ level }}{{ helpers.attributes(attr) }}>
+    {{ title }}
+    <span class="counter-title__count ibexa-store-counter-title__counter">{% if count|default(null) is not null and count > 0 %}{{ count }}{% endif %}</span>
+</h{{ level }}>

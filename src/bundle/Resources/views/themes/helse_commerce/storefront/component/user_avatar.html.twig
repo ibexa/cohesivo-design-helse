@@ -1,0 +1,4 @@
+{# Helse rewrite of the stock user avatar: the generic user glyph, whoever the user is. The stock avatar prints the
+   user's own thumbnail and name; Helse prints nothing user-specific into page HTML, which may be cached. Variables:
+   user (accepted, not read). #}
+{% include '@ibexadesign/components/icon.html.twig' with {name: 'user', class: 'user-avatar'} only %}

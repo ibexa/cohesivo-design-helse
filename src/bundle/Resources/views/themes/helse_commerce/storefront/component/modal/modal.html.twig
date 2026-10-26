@@ -1,0 +1,69 @@
+{# Helse rewrite of the stock storefront modal, on the search overlay's surface: a dimmed, blurred backdrop and a
+   rounded panel. store.modals.ts opens and closes it with `ibexa-store-modal--open` (a closable one also closes on its
+   close button and on a click outside the dialog). Variables: title, body, footer, is_closable, attr (its `id` names
+   the modal for the scripts that open it) and the stock modal_dialog_*_attr maps. The `header`, `body` and `footer`
+   blocks are the stock ones. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set is_closable = is_closable|default(false) %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('modal ibexa-store-modal'
+        ~ (is_closable ? ' ibexa-store-modal--closable')
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% set title_id = attr.id is defined ? attr.id ~ '-title' : null %}
+{% set modal_dialog_attr = modal_dialog_attr|default({}) %}
+{% set modal_dialog_attr = modal_dialog_attr|merge({
+    class: ('modal__dialog ibexa-store-modal-dialog' ~ (modal_dialog_attr.class|default('') ? ' ' ~ modal_dialog_attr.class))|trim,
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-labelledby': title_id,
+}) %}
+{% set modal_dialog_content_attr = modal_dialog_content_attr|default({}) %}
+{% set modal_dialog_content_attr = modal_dialog_content_attr|merge({
+    class: ('modal__content ibexa-store-modal-dialog__content' ~ (modal_dialog_content_attr.class|default('') ? ' ' ~ modal_dialog_content_attr.class))|trim,
+}) %}
+{% set modal_dialog_header_attr = modal_dialog_header_attr|default({}) %}
+{% set modal_dialog_header_attr = modal_dialog_header_attr|merge({
+    class: ('modal__header ibexa-store-modal-dialog__header' ~ (modal_dialog_header_attr.class|default('') ? ' ' ~ modal_dialog_header_attr.class))|trim,
+}) %}
+{% set modal_dialog_title_attr = modal_dialog_title_attr|default({}) %}
+{% set modal_dialog_title_attr = modal_dialog_title_attr|merge({
+    class: ('modal__title ibexa-store-modal-dialog__title' ~ (modal_dialog_title_attr.class|default('') ? ' ' ~ modal_dialog_title_attr.class))|trim,
+    id: modal_dialog_title_attr.id|default(title_id),
+}) %}
+{% set modal_dialog_body_attr = modal_dialog_body_attr|default({}) %}
+{% set modal_dialog_body_attr = modal_dialog_body_attr|merge({
+    class: ('modal__body ibexa-store-modal-dialog__body' ~ (modal_dialog_body_attr.class|default('') ? ' ' ~ modal_dialog_body_attr.class))|trim,
+}) %}
+{% set modal_dialog_footer_attr = modal_dialog_footer_attr|default({}) %}
+{% set modal_dialog_footer_attr = modal_dialog_footer_attr|merge({
+    class: ('modal__footer ibexa-store-modal-dialog__footer' ~ (modal_dialog_footer_attr.class|default('') ? ' ' ~ modal_dialog_footer_attr.class))|trim,
+}) %}
+<div{{ helpers.attributes(attr) }}>
+    <div{{ helpers.attributes(modal_dialog_attr) }}>
+        <div{{ helpers.attributes(modal_dialog_content_attr) }}>
+            <div{{ helpers.attributes(modal_dialog_header_attr) }}>
+                {% block header %}
+                    <h2{{ helpers.attributes(modal_dialog_title_attr) }}>{{ title|default('') }}</h2>
+                    {% if is_closable %}
+                        <button type="button" class="icon-button icon-button--sm modal__close ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-modal-dialog__close-btn" aria-label="{{ 'search.kbdClose'|trans }}">
+                            {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
+                        </button>
+                    {% endif %}
+                {% endblock header %}
+            </div>
+            <div{{ helpers.attributes(modal_dialog_body_attr) }}>
+                {% block body %}
+                    {{ body|default('') }}
+                {% endblock body %}
+            </div>
+            <div{{ helpers.attributes(modal_dialog_footer_attr) }}>
+                {%- block footer -%}
+                    {{ footer|default('') }}
+                {%- endblock footer -%}
+            </div>
+        </div>
+    </div>
+</div>

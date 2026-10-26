@@ -1,0 +1,16 @@
+{# Helse rewrite of the stock product availability: the Helse availability badge (a dot and In stock / Out of stock)
+   on the stock product status, keeping the stock `--in` / `--out` classes. Variables: is_available, attr. #}
+{% extends '@ibexadesign/storefront/component/product_status/product_status.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set is_available = is_available|default(false) %}
+{% set type = is_available ? 'success' : 'error' %}
+{% set badge_class = 'availability-badge availability-badge--' ~ (is_available ? 'in' : 'out') %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('ibexa-store-product-availability ' ~ (is_available ? 'ibexa-store-product-availability--in' : 'ibexa-store-product-availability--out')
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+{% block content %}
+    <span class="availability-badge__dot" aria-hidden="true"></span>
+    {{ (is_available ? 'product.inStock' : 'product.outOfStock')|trans }}
+{% endblock %}

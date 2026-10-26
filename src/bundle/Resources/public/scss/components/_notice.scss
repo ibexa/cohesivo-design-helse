@@ -1,0 +1,126 @@
+// Notices and notifications of the storefront.
+// - The notice card (storefront/component/notice_card): an inline tinted card in the success or warning tone with a
+//   close button (ibexa-storefront-notice-card-js removes it).
+// - Notifications (storefront/component/notifications/notification): toasts that store.notifications.ts appends to
+//   `.ibexa-store-notifications-container` (layout/commerce_foot.html.twig), tinted by the `--error` (default),
+//   `--success`, `--warning` or `--info` class it adds.
+// `--warning` is the headless amber in both schemes; the tint mixes it into the surface so it follows dark mode.
+
+$_sm: 40rem;
+
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-left-width: var(--space-1);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    &--success {
+        border-color: var(--success-500);
+        background-color: var(--success-100);
+    }
+
+    &--warning {
+        border-color: var(--warning);
+        background-color: color-mix(in oklab, var(--warning) 12%, var(--surface));
+    }
+}
+
+.notice__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notice__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-7);
+    height: var(--space-7);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+    border-radius: var(--radius-full);
+    color: var(--muted-foreground);
+    cursor: pointer;
+
+    &:hover {
+        background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .icon {
+        width: var(--space-4);
+        height: var(--space-4);
+    }
+}
+
+.ibexa-store-notifications-container {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    pointer-events: none;
+
+    @media (width >= $_sm) {
+        left: auto;
+        width: 24rem;
+    }
+}
+
+.notification {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-left: var(--space-1) solid var(--danger-500);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    pointer-events: auto;
+    animation: search-panel-in 200ms ease-out;
+}
+
+.ibexa-store-notification--success {
+    border-left-color: var(--success-500);
+}
+
+.ibexa-store-notification--warning {
+    border-left-color: var(--warning);
+}
+
+.ibexa-store-notification--info {
+    border-left-color: var(--primary);
+}
+
+.notification__content {
+    flex: 1;
+    min-width: 0;
+    padding-block: var(--space-1);
+}
+
+.notification__label {
+    font-weight: 600;
+
+    &:empty {
+        display: none;
+    }
+}

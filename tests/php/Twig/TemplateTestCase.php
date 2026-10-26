@@ -59,6 +59,7 @@ use Twig\TwigFunction;
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
  *  - helse_block_style: the real {@see PageBuilderExtension}
+ *  - is_granted: false (an anonymous visitor)
  *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
  *    helse_project_information: no e-mail, no legal links; any other `helse_*`: ''
  */
@@ -136,6 +137,8 @@ abstract class TemplateTestCase extends TestCase
             'encore_entry_script_tags' => static fn (): string => '',
             'helse_has_storefront' => static fn (): bool => false,
             'helse_has_wishlist' => static fn (): bool => false,
+            // Symfony's security check, compiled into the helse_commerce header actions; nobody is signed in.
+            'is_granted' => static fn (): bool => false,
             'helse_logo_source' => static fn (): string => 'svg',
             'helse_siteaccess_path' => static fn (string $path): string => $path,
             'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],

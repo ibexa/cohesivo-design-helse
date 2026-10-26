@@ -1,0 +1,45 @@
+{# Helse rewrite of the stock tucked menu: a round "more actions" button opening a small popover of actions.
+   store.tucked.menu.js toggles `ibexa-store-tucked-menu__popup-menu--hidden` on the list and closes it on a click
+   outside. Variables: items, a list of {label, is_disabled, item_attr, action_attr}; an action with an `href` is a
+   link, else a button. The `component`, `content` and `items` blocks are the stock ones. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% block component %}
+    <div class="tucked-menu ibexa-store-tucked-menu">
+        {% block content %}
+            <button type="button" class="icon-button icon-button--sm tucked-menu__button ibexa-store-btn ibexa-store-btn--ghost ibexa-store-tucked-menu__btn" aria-label="{{ 'account.moreActions'|trans }}">
+                <span class="tucked-menu__dots ibexa-store-tucked-menu__dots" aria-hidden="true"></span>
+            </button>
+            <ul class="tucked-menu__list ibexa-store-tucked-menu__popup-menu ibexa-store-tucked-menu__popup-menu--hidden">
+                {% block items %}
+                    {% for item in items|default([]) %}
+                        {% set is_item_disabled = item.is_disabled|default(false) %}
+                        {% set item_attr = item.item_attr|default({}) %}
+                        {% set item_attr = item_attr|merge({
+                            class: ('tucked-menu__item ibexa-store-tucked-menu__popup-menu-item'
+                                ~ (is_item_disabled ? ' ibexa-store-tucked-menu__popup-menu-item--disabled')
+                                ~ (item_attr.class|default('') ? ' ' ~ item_attr.class))|trim,
+                        }) %}
+                        {% set action_attr = {class: ''}|merge(item.action_attr|default({})) %}
+                        {% set action_attr = action_attr|merge({
+                            class: ('tucked-menu__action ibexa-store-tucked-menu__popup-menu-item-content'
+                                ~ (action_attr.class ? ' ' ~ action_attr.class))|trim,
+                            disabled: is_item_disabled,
+                        }) %}
+                        <li{{ helpers.attributes(item_attr) }}>
+                            {% if action_attr.href is defined %}
+                                <a{{ helpers.attributes(action_attr) }}>
+                                    {{ item.label }}
+                                </a>
+                            {% else %}
+                                <button type="button"{{ helpers.attributes(action_attr) }}>
+                                    {{ item.label }}
+                                </button>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                {% endblock %}
+            </ul>
+        {% endblock %}
+    </div>
+{% endblock %}

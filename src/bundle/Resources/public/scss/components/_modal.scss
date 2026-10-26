@@ -1,0 +1,73 @@
+// Storefront modal (storefront/component/modal) on the search overlay's surface (components/_search-overlay.scss): the
+// dimmed, blurred backdrop and the rounded translucent panel. store.modals.ts adds `ibexa-store-modal--open` to show
+// it; closed, it is not rendered at all, so its controls are out of the Tab order.
+
+$_sm: 40rem;
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10vh var(--space-4) var(--space-4);
+    overflow-y: auto;
+    background-color: color-mix(in oklab, var(--ink-900) 55%, transparent);
+    backdrop-filter: blur(8px);
+
+    @media (width >= $_sm) {
+        padding-top: 14vh;
+    }
+}
+
+.ibexa-store-modal--open {
+    display: flex;
+    animation: search-backdrop-in 180ms ease-out;
+}
+
+.modal__dialog {
+    width: 100%;
+    max-width: 32rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: color-mix(in oklab, var(--surface) 95%, transparent);
+    box-shadow: var(--shadow-lg);
+    color: var(--foreground);
+    backdrop-filter: blur(24px);
+    animation: search-panel-in 200ms ease-out;
+}
+
+.modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border);
+}
+
+.modal__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: var(--leading-lg);
+}
+
+.modal__body {
+    padding: var(--space-5);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+}
+
+.modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: 0 var(--space-5) var(--space-5);
+
+    &:empty {
+        display: none;
+    }
+}
