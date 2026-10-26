@@ -46,7 +46,8 @@ async function audit(browser, target, theme) {
         const dialog = page.locator('dialog[data-helse="search-overlay"]');
         await expect(dialog).toHaveAttribute('open', '');
         await dialog.locator('input').fill(target.overlay);
-        // Results (or the empty state) replace the hint once the debounced request has answered.
+        // Each target's query has results: waiting for an option (not just any answer) means axe scans the filled
+        // listbox, and an empty result set fails here rather than passing with nothing to check.
         await expect(dialog.locator('[role="option"]').first()).toBeVisible();
     }
     // The Seenthis video block is prototype-page's own template and its player is a third-party script that injects

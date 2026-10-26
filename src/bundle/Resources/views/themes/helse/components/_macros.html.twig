@@ -5,14 +5,17 @@
    prints finished, escaped attribute markup and is printed as is. #}
 {% trans_default_domain 'helse' %}
 
-{# The trimmed URL when it is safe in an href, else ''. Editor-typed URLs (embed links, custom tag attributes) are
-   allow-listed rather than deny-listed: http(s), mail, phone, site-relative (`/`, `#`, `?`) or a value without any
-   colon (a relative path). So `javascript:`, `data:` and a `java<tab>script:` that a browser would still run never
-   reach an href. web_only: only an absolute http(s) URL with a host (third-party embeds). #}
+{# The trimmed URL when it is safe in an href, else ''. Editor-typed URLs (embed links, URL fields, custom tag
+   attributes) are allow-listed rather than deny-listed: http(s), mail, phone, site-relative (`/`, `#`, `?`) or a
+   value without any colon (a relative path). So `javascript:`, `data:` and a `java<tab>script:` that a browser would
+   still run never reach an href. A URL with a control character anywhere is refused, because browsers drop tabs and
+   newlines inside a URL and C0 controls around it. A value that starts with two slashes (`//host`, `/\host`,
+   `\\host`) is protocol-relative, a link to another host, so it is not site-relative.
+   web_only: only an absolute http(s) URL with a host (third-party embeds). #}
 {% macro safe_href(url, web_only = false) -%}
     {%- set candidate = (url ~ '')|trim -%}
-    {%- set pattern = web_only ? '{^https?://[^/\\s]+}i' : '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' -%}
-    {%- if candidate != '' and candidate matches pattern -%}{{ candidate|raw }}{%- endif -%}
+    {%- set pattern = web_only ? '{^https?://[^/\\s]+}i' : '{^(https?:|mailto:|tel:|[#?]|/(?![/\\\\])|(?![/\\\\])[^:]*$)}i' -%}
+    {%- if candidate != '' and candidate matches pattern and not (candidate matches '{[\\x00-\\x1F\\x7F]}') -%}{{ candidate|raw }}{%- endif -%}
 {%- endmacro %}
 
 {# ` target="…" rel="…" title="…"` from Ibexa's embed `linkParameters` (the editor link around an embed), each only

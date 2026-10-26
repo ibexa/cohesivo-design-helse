@@ -41,7 +41,8 @@ use Twig\TwigFunction;
  *    given an object instead of a route name (a Location), they return `/location/<id>`
  *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
  *  - content fields, read from a {@see FakeContent}:
- *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field_value its `value`;
+ *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field the field itself;
+ *    ibexa_field_value its `value`;
  *    ibexa_field_name the identifier humanised (`Body text`); ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Ibexa); ibexa_has_field whether it exists;
  *    prototype_image_field_value and helse_image_value
  *    `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
@@ -133,6 +134,7 @@ abstract class TemplateTestCase extends TestCase
             'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],
             'ibexa_render_field' => static fn (object $content, string $identifier, array $params = []): string => self::field($content, $identifier)?->html
                 ?? '<field:' . $identifier . '>',
+            'ibexa_field' => static fn (object $content, string $identifier): ?object => self::field($content, $identifier),
             'ibexa_field_value' => static fn (object $content, string $identifier): mixed => self::field($content, $identifier)?->value,
             'ibexa_field_is_empty' => static fn (object $content, string|object $field): bool => self::field($content, is_object($field) ? $field->fieldDefIdentifier : $field)?->empty ?? true,
             'ibexa_field_name' => static fn (object $content, string $identifier): string => ucfirst(str_replace('_', ' ', $identifier)),

@@ -41,9 +41,12 @@
     {%- endif -%}
 {% endblock %}
 
+{# Ibexa's empty document is not "empty" to ibexa_field_is_empty but renders as `<p></p>`; the same guard as
+   helpers.prose() (components/_macros) keeps that from printing an empty prose wrapper. #}
 {% block ibexa_richtext_field %}
-    {%- if not ibexa_field_is_empty(content, field) -%}
-        <div class="prose">{{ field.value.xml|ibexa_richtext_to_html5|raw }}</div>
+    {%- set html = ibexa_field_is_empty(content, field) ? '' : field.value.xml|ibexa_richtext_to_html5 -%}
+    {%- if (html ~ '')|replace({'<p></p>': ''})|trim != '' -%}
+        <div class="prose">{{ html|raw }}</div>
     {%- else -%}
         {%- set empty_text = 'field.notSet'|trans -%}
         {{- block('helse_field_empty') -}}
@@ -186,18 +189,21 @@
     {%- endif -%}
 {% endblock %}
 
-{# A link with a scheme opens in a new tab. A script-like scheme (editors can type anything into this field) is
-   shown as text, never as a link. #}
+{# An http(s) link opens in a new tab. Editors (and REST, migrations, the PHP API) can store anything in this field,
+   so the link goes through the safe_href allow-list (components/_macros); a URL it refuses (`javascript:`, a
+   `java<tab>script:`, a protocol-relative `//host`) is shown as text, never as a link. #}
 {% block ibexa_url_field %}
     {%- set link = field.value.link|default('')|trim -%}
     {%- if link is not empty -%}
+        {%- import '@ibexadesign/components/_macros.html.twig' as helpers -%}
         {%- set label = field.value.text|default(link) -%}
-        {%- if link matches '#^(javascript|data|vbscript):#i' -%}
+        {%- set safe = helpers.safe_href(link) ~ '' -%}
+        {%- if safe == '' -%}
             <span class="field-string">{{ label }}</span>
-        {%- elseif link matches '#^https?://#i' -%}
-            <a class="field-link" href="{{ link }}" target="_blank" rel="noopener">{{ label }}</a>
+        {%- elseif safe matches '#^https?://#i' -%}
+            <a class="field-link" href="{{ safe }}" target="_blank" rel="noopener">{{ label }}</a>
         {%- else -%}
-            <a class="field-link" href="{{ link }}">{{ label }}</a>
+            <a class="field-link" href="{{ safe }}">{{ label }}</a>
         {%- endif -%}
     {%- else -%}
         {%- set empty_text = 'field.notSet'|trans -%}

@@ -178,10 +178,23 @@ const bind = (dialog, doc) => {
         const controller = new win.AbortController();
         const separator = texts.suggestUrl.includes('?') ? '&' : '?';
 
-        pending = controller;
         timer = null;
 
-        win.fetch(`${texts.suggestUrl}${separator}q=${encodeURIComponent(query)}`, {
+        let url;
+
+        try {
+            url = `${texts.suggestUrl}${separator}q=${encodeURIComponent(query)}`;
+        } catch {
+            // encodeURIComponent throws a URIError on a lone surrogate (a pasted broken character). This runs in the
+            // debounce timer, so an uncaught throw would leave the skeleton up for good; show the error state instead.
+            showError();
+
+            return;
+        }
+
+        pending = controller;
+
+        win.fetch(url, {
             signal: controller.signal,
             headers: { Accept: 'application/json' },
         })
@@ -209,7 +222,9 @@ const bind = (dialog, doc) => {
     };
 
     const onInput = () => {
-        const query = input.value.trim().slice(0, MAX_QUERY_LENGTH).trim();
+        // Cut by code points, as the server's mb_substr() does: a cut by UTF-16 units can split an emoji and leave
+        // a lone surrogate, which encodeURIComponent cannot encode.
+        const query = Array.from(input.value.trim()).slice(0, MAX_QUERY_LENGTH).join('').trim();
 
         cancelPending();
         clearResults();

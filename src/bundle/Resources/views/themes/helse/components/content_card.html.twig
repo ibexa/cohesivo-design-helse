@@ -183,10 +183,13 @@
 
 {% set image_identifier = kind == 'author' ? read.image_field(item, 'image') ~ '' : read.image_field(item, named_image) ~ '' %}
 {% set picture = image_identifier != '' ? {content: item, field: image_identifier} : null %}
-{# The taxonomy assignment keeps its entries in a private property, so the getter is called when there is one. #}
-{% set assignment = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field_value(item, 'tags') : null %}
+{# The taxonomy assignment keeps its entries in a private property, so the getter is called when there is one. Each
+   label is the entry's name in the field's language, else its main name, as in fields/content_fields. #}
+{% set tags_field = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field(item, 'tags') : null %}
+{% set assignment = tags_field.value|default(null) %}
+{% set tags_language = tags_field.languageCode|default('') %}
 {% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
-{% set tag_labels = tag_entries|map(entry => (entry.name|default('') ~ '')|trim)|filter(label => label != '') %}
+{% set tag_labels = tag_entries|map(entry => (entry.names[tags_language]|default(entry.name|default('')) ~ '')|trim)|filter(label => label != '') %}
 
 {% if unlinked|default(false) %}{% set href = null %}{% endif %}
 

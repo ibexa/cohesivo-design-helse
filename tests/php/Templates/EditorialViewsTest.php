@@ -158,8 +158,20 @@ final class EditorialViewsTest extends TemplateTestCase
     {
         // An assignment with no entries is not empty to Ibexa; the field block then prints nothing (v6d articles).
         $tags = ['tags' => ['type' => 'ibexa_taxonomy_entry_assignment', 'value' => (object)['x' => 1], 'html' => "\n  "]];
-        foreach (['article', 'blog_post', 'news'] as $view) {
+        foreach (['article', 'blog_post', 'news', 'person'] as $view) {
             self::assertStringNotContainsString('editorial__tags', $this->view($view, self::article($tags)), $view);
+        }
+    }
+
+    public function testTagsBandWrapsTheRenderedTagsInEveryView(): void
+    {
+        $tags = ['tags' => ['type' => 'ibexa_taxonomy_entry_assignment', 'value' => (object)['x' => 1], 'html' => "\n <ul class=\"tag-list\"></ul>\n"]];
+        foreach (['article', 'blog_post', 'news', 'person'] as $view) {
+            self::assertMatchesRegularExpression(
+                '#<div class="container editorial__tags">\s*<div class="editorial__column"><ul class="tag-list"></ul></div>\s*</div>#',
+                $this->view($view, self::article($tags)),
+                $view
+            );
         }
     }
 

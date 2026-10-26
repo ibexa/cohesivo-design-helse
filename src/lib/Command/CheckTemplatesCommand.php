@@ -110,7 +110,7 @@ final class CheckTemplatesCommand extends Command
     {
         $this
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write the coverage matrix as Markdown to this file')
-            ->addOption('only', null, InputOption::VALUE_REQUIRED, 'Comma-separated source prefixes; keep only rows whose source starts with one of them (e.g. content_view.full,richtext.)')
+            ->addOption('only', null, InputOption::VALUE_REQUIRED, 'Comma-separated source prefixes matched by whole dotted segments; keep only rows whose source is one of them or lies under one (content_view.card matches content_view.card.article, not content_view.card_dark; e.g. content_view.full,richtext)')
             ->addOption('except', null, InputOption::VALUE_REQUIRED, 'Comma-separated fnmatch globs; drop rows whose source matches one (e.g. "*product*")')
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'

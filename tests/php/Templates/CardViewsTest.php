@@ -298,6 +298,23 @@ final class CardViewsTest extends TemplateTestCase
         self::assertStringContainsString('Cardiology', $html);
     }
 
+    public function testTaxonomyTagsShowTheEntryNameInTheFieldLanguage(): void
+    {
+        // As fields/content_fields does: the entry's name in the field's language, else its main name.
+        $entries = [
+            (object)['name' => 'Cardiology', 'names' => ['fre-FR' => 'Cardiologie', 'eng-GB' => 'Cardiology']],
+            (object)['name' => 'Sleep', 'names' => ['eng-GB' => 'Sleep']],
+        ];
+        $content = FakeContent::create('article', [
+            'tags' => ['type' => 'ibexa_taxonomy_entry_assignment', 'value' => (object)['taxonomyEntries' => $entries], 'languageCode' => 'fre-FR'],
+        ], ['name' => 'Tagged']);
+        $html = $this->render('@ibexadesign/card/article.html.twig', ['content' => $content]);
+
+        self::assertStringContainsString('Cardiologie', $html);
+        self::assertStringNotContainsString('Cardiology', $html);
+        self::assertStringContainsString('Sleep', $html);
+    }
+
     public function testTagsOfARealAssignmentValueAreReadThroughItsGetter(): void
     {
         // Ibexa's TaxonomyEntryAssignment\Value keeps the entries in a private property behind getTaxonomyEntries().

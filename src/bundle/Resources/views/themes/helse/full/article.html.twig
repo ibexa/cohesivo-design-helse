@@ -29,12 +29,6 @@
                 <div class="container"><div class="editorial__column">{{ body|raw }}</div></div>
             </div>
         {% endif %}
-        {# An assignment field with no entries is not "empty" to Ibexa but renders nothing; no wrapper then. #}
-        {% set tags = ibexa_has_field(content, 'tags') and not ibexa_field_is_empty(content, 'tags') ? ibexa_render_field(content, 'tags')|trim : '' %}
-        {% if tags != '' %}
-            <div class="container editorial__tags">
-                <div class="editorial__column">{{ tags|raw }}</div>
-            </div>
-        {% endif %}
+        {% include '@ibexadesign/full/_tags_band.html.twig' with {content: content} only %}
     </article>
 {% endblock %}

@@ -23,7 +23,7 @@ final class FakeContent
 {
     /**
      * @param array<string, object> $fieldsByLanguage identifier => field (fieldDefIdentifier, fieldTypeIdentifier,
-     *     value, html, empty)
+     *     value, html, empty, and languageCode when given)
      */
     private function __construct(
         public readonly int $id,
@@ -36,7 +36,8 @@ final class FakeContent
     }
 
     /**
-     * @param array<string, array{type?: string, value?: mixed, html?: ?string, empty?: bool}> $fields
+     * @param array<string, array{type?: string, value?: mixed, html?: ?string, empty?: bool, languageCode?: string}> $fields
+     *     `languageCode`: the field's language; a field without one has no languageCode property
      * @param array{name?: string, id?: int, locationId?: ?int, publishedDate?: \DateTimeInterface, typeName?: string, fieldSettings?: array<string, array<string, mixed>>} $opts
      *     `fieldSettings`: identifier => field settings of the content type's field definition (selection options)
      */
@@ -54,13 +55,13 @@ final class FakeContent
         $byIdentifier = [];
         foreach ($fields as $identifier => $field) {
             $value = $field['value'] ?? null;
-            $byIdentifier[$identifier] = (object)[
+            $byIdentifier[$identifier] = (object)([
                 'fieldDefIdentifier' => $identifier,
                 'fieldTypeIdentifier' => $field['type'] ?? 'ibexa_string',
                 'value' => $value,
                 'html' => $field['html'] ?? null,
                 'empty' => $field['empty'] ?? ($value === null || $value === '' || $value === []),
-            ];
+            ] + (isset($field['languageCode']) ? ['languageCode' => $field['languageCode']] : []));
         }
 
         return new self(

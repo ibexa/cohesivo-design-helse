@@ -39,11 +39,26 @@ final class MacrosTest extends TemplateTestCase
         yield 'javascript' => ['javascript:alert(1)', false, ''];
         yield 'javascript, mixed case and space' => [' JavaScript:alert(1)', false, ''];
         yield 'tab in the scheme' => ["java\tscript:alert(1)", false, ''];
+        yield 'newline in the scheme' => ["java\nscript:alert(1)", false, ''];
+        yield 'carriage return in the scheme' => ["java\rscript:alert(1)", false, ''];
+        yield 'leading control character' => ["\x01javascript:alert(1)", false, ''];
+        yield 'leading whitespace and controls' => [" \t\n\x0Bjavascript:alert(1)", false, ''];
+        yield 'mixed case vbscript' => ['VbScRiPt:msgbox(1)', false, ''];
         yield 'data' => ['data:text/html,x', false, ''];
+        yield 'protocol-relative' => ['//evil.example/login', false, ''];
+        yield 'protocol-relative, backslash' => ['/\\evil.example/login', false, ''];
+        yield 'protocol-relative, two backslashes' => ['\\\\evil.example', false, ''];
+        yield 'protocol-relative, leading space' => ['  //evil.example', false, ''];
+        yield 'protocol-relative, tab between the slashes' => ["/\t/evil.example", false, ''];
+        yield 'protocol-relative behind a control character' => ["\x01//evil.example", false, ''];
+        yield 'site-relative with a double slash later on' => ['/en//promo', false, '/en//promo'];
+        yield 'query only' => ['?page=2', false, '?page=2'];
+        yield 'phone' => ['tel:+4712345678', false, 'tel:+4712345678'];
         yield 'null' => [null, false, ''];
         yield 'web only: https' => ['https://x.com/a', true, 'https://x.com/a'];
         yield 'web only: relative' => ['/en/promo', true, ''];
         yield 'web only: no host' => ['https://', true, ''];
+        yield 'web only: control character' => ["https://x.com/\x01a", true, ''];
     }
 
     /**

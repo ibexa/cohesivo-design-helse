@@ -164,7 +164,7 @@ $_sm: 40rem;
         padding-bottom: var(--space-4);
         border-bottom: 1px solid var(--border);
 
-        @media (width >= 40rem) {
+        @media (width >= $_sm) {
             grid-template-columns: 12rem 1fr;
         }
     }
@@ -193,7 +193,6 @@ $_sm: 40rem;
         font-size: var(--text-small);
     }
 }
-
 
 .styleguide-token {
     display: flex;

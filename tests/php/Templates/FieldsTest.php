@@ -77,6 +77,25 @@ final class FieldsTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<div class="prose">\s*<p>Hello</p>\s*</div>#', $html);
     }
 
+    /**
+     * Ibexa's empty rich text document is not "empty" to ibexa_field_is_empty but renders as `<p></p>` (or nothing).
+     * Same guard as helpers.prose(): no empty prose wrapper.
+     */
+    public function testRichTextThatRendersNoTextLeavesNoProseWrapper(): void
+    {
+        foreach (['<p></p>', "\n  <p></p>\n", '<p></p><p></p>', '  '] as $xml) {
+            self::assertStringNotContainsString('prose', $this->block('ibexa_richtext', (object)['xml' => $xml], empty: false), json_encode($xml));
+        }
+    }
+
+    public function testRichTextThatRendersNoTextShowsTheEmptyTextWhenAsked(): void
+    {
+        $html = $this->block('ibexa_richtext', (object)['xml' => '<p></p>'], parameters: ['show_empty' => true], empty: false);
+
+        self::assertStringNotContainsString('prose', $html);
+        self::assertStringContainsString('class="field-empty"', $html);
+    }
+
     public function testImageRendersAFigureWithTheImagePartial(): void
     {
         $html = $this->block('ibexa_image', (object)['id' => 'x']);
@@ -343,6 +362,53 @@ final class FieldsTest extends TemplateTestCase
 
         self::assertStringNotContainsString('<a ', $html);
         self::assertStringContainsString('Click', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unsafeUrls(): iterable
+    {
+        yield 'tab in the scheme' => ["java\tscript:alert(1)"];
+        yield 'newline in the scheme' => ["java\nscript:alert(1)"];
+        yield 'carriage return in the scheme' => ["java\rscript:alert(1)"];
+        yield 'leading control character' => ["\x01javascript:alert(1)"];
+        yield 'leading whitespace and a control character' => [" \t\x0Bjavascript:alert(1)"];
+        yield 'mixed case' => ['JaVaScRiPt:alert(1)'];
+        yield 'vbscript' => ['VBScript:msgbox(1)'];
+        yield 'data' => ['data:text/html;base64,PHNjcmlwdD4='];
+        yield 'protocol-relative' => ['//evil.example/login'];
+        yield 'protocol-relative, backslash' => ['/\\evil.example/login'];
+    }
+
+    /**
+     * The field goes through the safe_href allow-list (components/_macros): anything a browser could run as script,
+     * or read as another host, is text.
+     *
+     * @dataProvider unsafeUrls
+     */
+    public function testUnsafeUrlIsTextNotALink(string $link): void
+    {
+        $html = $this->block('ibexa_url', (object)['link' => $link, 'text' => 'Click']);
+
+        self::assertStringNotContainsString('<a ', $html);
+        self::assertStringNotContainsString('href=', $html);
+        self::assertMatchesRegularExpression('#<span class="field-string">Click</span>#', $html);
+    }
+
+    public function testMixedCaseHttpsUrlOpensInANewTab(): void
+    {
+        $html = $this->block('ibexa_url', (object)['link' => '  HTTPS://example.com/a  ', 'text' => 'Example']);
+
+        self::assertStringContainsString('href="HTTPS://example.com/a"', $html);
+        self::assertStringContainsString('target="_blank" rel="noopener"', $html);
+    }
+
+    public function testMailtoUrlIsALinkInTheSameTab(): void
+    {
+        $html = $this->block('ibexa_url', (object)['link' => 'mailto:care@helse.example', 'text' => 'Write']);
+
+        self::assertStringContainsString('<a class="field-link" href="mailto:care@helse.example">Write</a>', $html);
     }
 
     public function testEmailIsAMailtoLink(): void

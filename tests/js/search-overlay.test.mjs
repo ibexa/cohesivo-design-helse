@@ -232,6 +232,32 @@ test('the query is URL-encoded, and a 500-character one is cut to the server\'s 
     assert.equal(fetches[0].url, `/en/_helse/search/suggest?q=${encodeURIComponent(long.slice(0, 200))}`);
 });
 
+test('the 200-character cut counts code points, so an emoji on the boundary is kept whole', () => {
+    const { fetches, status, open, type, tick } = setup();
+    // 199 code units, then a surrogate pair: a cut by code units would keep only its high half.
+    const long = `${'x'.repeat(199)}😀${'y'.repeat(20)}`;
+
+    open();
+    type(long);
+    tick(DEBOUNCE_MS);
+
+    assert.equal(fetches.length, 1);
+    assert.equal(fetches[0].url, `/en/_helse/search/suggest?q=${'x'.repeat(199)}${encodeURIComponent('😀')}`);
+    assert.notEqual(status.textContent, 'Search is unavailable right now.');
+});
+
+test('a query that cannot be URL-encoded (a lone surrogate) shows the error state, not an endless skeleton', () => {
+    const { fetches, status, skeleton, open, type, tick } = setup();
+
+    open();
+    type('he\uD800lse');
+    assert.doesNotThrow(() => tick(DEBOUNCE_MS));
+
+    assert.equal(fetches.length, 0);
+    assert.equal(status.textContent, 'Search is unavailable right now.');
+    assert.ok(skeleton.hidden);
+});
+
 test('Enter while an IME composition is open does not open a result', async () => {
     const { input, dialog, key, options, search } = setup();
 

@@ -200,6 +200,7 @@ Largest diff ratio per page and region over the four viewport × theme runs (thr
 - No RED run recorded for Tasks 2 and 13 (implementation before tests). (T2, T13)
 - ~~coverage-matrix.md not regenerated after the collector change~~ — regenerated in Task 18. (T8)
 - Commit trailers mix "Claude Sonnet 5.5" and "Claude Opus 5.5" (cosmetic). (T4)
+- `check:translations` does not see keys selected by ternaries or passed as variables, so the gate prints 3 false-positive "unused key" warnings: `field.imageUnavailable` (a ternary in `fields/content_fields`), `empty.blogPosts` and `count.postsNewest` (passed as `empty_key`/`count_key`). (T18)
 
 ### Layout, head and fallbacks
 - `_fallback/layout` passes null ids to `render_esi` without context; skip the block render when `version_info` is null. (T1)
@@ -216,7 +217,8 @@ Largest diff ratio per page and region over the four viewport × theme runs (thr
 - pagelayout `<noscript>` comment misattributes the lint exemption; no double-init tests for nav-progress/styleguide. (T4)
 - FAQ: a closed item stays focusable if `transitionend` never fires; add `inert` or a timeout fallback. (T12)
 - Overlay: status region silent when results arrive (matches headless); raw rem skeleton/key-cap sizes, not tokens. (T16)
-- Overlay: the client query cap uses `String.slice`, a lone surrogate at 200 makes `encodeURIComponent` throw (pasted/scripted input only); self-closing `ezconfig` regex edge in the snippet. (T16)
+- ~~Overlay: the client query cap uses `String.slice`, a lone surrogate at 200 makes `encodeURIComponent` throw~~ — fixed in the final-review round: the cap counts code points, and a query that cannot be encoded shows the error state. (T16)
+- Overlay: self-closing `ezconfig` regex edge in the snippet. (T16)
 - `form-redirect.js` does not follow `mailto:`/`tel:` in an embed (link fallback). (T14)
 
 ### Cards and components
@@ -233,7 +235,7 @@ Largest diff ratio per page and region over the four viewport × theme runs (thr
 - No render tests for `widget/store`, `widget/pdf`; DistConfigTest does not check `content_view_defaults` template existence. (T13)
 
 ### Fields and URLs
-- URL scheme blocklist bypassable (`java\tscript:`, `//host` treated as internal) — prefer an allowlist; `safe_href` also accepts protocol-relative `//host` (shared macro). (T6, T14)
+- ~~URL scheme blocklist bypassable (`java\tscript:`, `//host` treated as internal); `safe_href` also accepts protocol-relative `//host` (shared macro)~~ — fixed in the final-review round: the URL field goes through the `safe_href` allow-list, which now also refuses control characters and protocol-relative `//host` / `/\host`. (T6, T14)
 - Untested `selection` `multilingualOptions` and taxonomy `names[lang]`; the asset test duplicates the image test. (T6)
 - Mono font stack raw value duplicated (`_field.scss` and `_prose.scss`) — add a `--font-mono` token. (T6)
 - Image asset resolved twice per render; a failed card sub-request leaves an empty relations item. (T6)
