@@ -1254,6 +1254,18 @@
         <source>styleguide.code.sample</source>
         <target>{"name": "Helse", "theme": "light"}</target>
       </trans-unit>
+      <trans-unit id="landing.cta" resname="landing.cta">
+        <source>landing.cta</source>
+        <target>Esplora →</target>
+      </trans-unit>
+      <trans-unit id="landing.unavailable" resname="landing.unavailable">
+        <source>landing.unavailable</source>
+        <target>Non disponibile</target>
+      </trans-unit>
+      <trans-unit id="download.cta" resname="download.cta">
+        <source>download.cta</source>
+        <target>Scarica</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

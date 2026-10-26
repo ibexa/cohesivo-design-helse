@@ -1,0 +1,41 @@
+{# Page Builder "Download" (`download`): a card for one file, with its icon, type, name, snippet and a button to the
+   file (headless DownloadBlock). `content` is what the core listener loaded with no visibility check, so it is
+   re-resolved through helse_content_from_id(): hidden or unreadable content leaves the wrapper only. The editor's
+   selects map to the Phase 1 button modifiers (sm/regular/xl = btn--sm|md|lg, solid/bordered/transparent =
+   btn--primary|secondary|ghost) and `download__button--*` for the colour; an unknown value falls back to the default.
+   Content with no file keeps the button as dimmed "Unavailable" text, never a link to nowhere. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'download' %}
+{% block block_content %}
+    {%- set item = (content ?? null) ? helse_content_from_id(content.id) : null -%}
+    {% if item %}
+        {{ ibexa_http_cache_tag_relation_ids(item.id) }}
+        {%- set align_value = (align ?? 'left') in ['left', 'center', 'right'] ? align : 'left' -%}
+        {%- set size_class = {sm: 'btn--sm', regular: 'btn--md', xl: 'btn--lg'}[button_size ?? 'regular'] ?? 'btn--md' -%}
+        {%- set style_class = {solid: 'btn--primary', bordered: 'btn--secondary', transparent: 'btn--ghost'}[button_style ?? 'solid'] ?? 'btn--primary' -%}
+        {%- set color_class = (button_color ?? 'primary') == 'dark-grey' ? 'download__button--dark' : 'download__button--primary' -%}
+        {%- set button_class = 'btn ' ~ style_class ~ ' ' ~ size_class ~ ' download__button ' ~ color_class -%}
+        {%- set file = ibexa_has_field(item, 'file') and not ibexa_field_is_empty(item, 'file') ? ibexa_field_value(item, 'file') : null -%}
+        {%- set url = file and file.fileName|default('') != '' ? prototype_get_binary_download_url_by_content(item, 'file') ~ '' : '' -%}
+        {%- set meta = file ? [file.fileName|default('')|trim, helpers.file_size(file.fileSize|default(null)) ~ '']|filter(part => part != '')|join(' · ') : '' -%}
+        {%- set snippet = read.first_snippet(item, 200) ~ '' -%}
+        {%- set type = item.contentType.identifier|default('') -%}
+        <div class="download download--{{ align_value }}">
+            <div class="download__head">
+                <span class="download__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: type == 'pdf' ? 'pdf' : 'download'} only %}</span>
+                <span class="download__eyebrow">{{ type == 'pdf' ? 'eyebrow.pdf'|trans : item.contentType.name|default(type) }}</span>
+                <h3 class="download__title">{{ read.text(item, 'title') ~ '' ?: ibexa_content_name(item) }}</h3>
+                {% if snippet != '' %}<p class="download__snippet">{{ snippet|raw }}</p>{% endif %}
+                {% if meta != '' %}<span class="download__meta">{{ meta }}</span>{% endif %}
+            </div>
+            {% if url != '' %}
+                <a class="{{ button_class }}" href="{{ url }}" download>{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}{{ 'download.cta'|trans }}</a>
+            {% else %}
+                <span class="{{ button_class }}" aria-disabled="true">{{ 'landing.unavailable'|trans }}</span>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{# Shared body of the Page Builder call to action blocks (headless CallToActionExternalBlock / CallToActionInternalBlock):
+   a bordered card, the image on the left and the copy on the right from 40rem. The `image_*_button` views of both
+   blocks include this with their own button target.
+   Params: image (the Content the subscriber loaded, or null), title, text, show_title, href ('' = no link), external,
+   label.
+   The subscriber loads `image` without a visibility check, so it is re-resolved here: hidden or unreadable content, or
+   content without an image field, leaves the copy full width with no <img>. A card with no image, title or text is
+   empty and renders nothing. Printing the button is the `button` macro, shared with the overlay view. #}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% macro button(href, label, external = false) -%}
+    {#- An unusable target stays on the page as a dimmed, inert button, as headless does: the editor's button is the
+        card's reason to exist, so it is never dropped, and never a broken link. -#}
+    {%- if href != '' -%}
+        <a class="btn btn--primary btn--md cta__button" href="{{ href }}"{% if external %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            {{- label -}}
+            {%- if external %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'cta__button-icon'} only %}{% endif -%}
+        </a>
+    {%- else -%}
+        <span class="btn btn--primary btn--md cta__button" aria-disabled="true">{{ label }}</span>
+    {%- endif -%}
+{%- endmacro %}
+{%- set item = (image ?? null) ? helse_content_from_id(image.id) : null -%}
+{%- set image_identifier = item ? read.image_field(item, 'image') ~ '' : '' -%}
+{%- set has_image = image_identifier != '' -%}
+{%- set heading = show_title and (title ?? '')|trim != '' -%}
+{%- set copy = (text ?? '')|trim -%}
+{% if has_image or heading or copy != '' %}
+    {% if item %}{{ ibexa_http_cache_tag_relation_ids(item.id) }}{% endif %}
+    <div class="cta {{ has_image ? 'cta--split' : 'cta--full' }}">
+        {% if has_image %}
+            <div class="cta__media">
+                {% include '@ibexadesign/components/image.html.twig' with {content: item, field: image_identifier, alias: 'helse_card', class: 'cta__image', sizes: '(min-width: 40rem) 40rem, 100vw'} only %}
+            </div>
+        {% endif %}
+        <div class="cta__body">
+            {% if heading %}<h2 class="cta__title">{{ title|trim }}</h2>{% endif %}
+            {% if copy != '' %}<p class="cta__text">{{ copy }}</p>{% endif %}
+            {{ _self.button(href, label, external) }}
+        </div>
+    </div>
+{% endif %}

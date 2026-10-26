@@ -1,0 +1,116 @@
+// Page Builder "Call to action" blocks (blocks/cta_external, blocks/cta_internal), after headless
+// CallToActionExternalBlock / CallToActionInternalBlock: a bordered card, 4:3 image left and copy right from 40rem
+// (`--split`), the copy alone when there is no image (`--full`), or the copy over a 16:9 / 21:9 image (`--overlay`).
+
+.cta {
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+}
+
+.cta--split,
+.cta--full {
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.cta--split {
+    @media (width >= 40rem) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+}
+
+.cta__media {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= 40rem) {
+        aspect-ratio: auto;
+    }
+}
+
+.cta__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cta__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-8);
+
+    @media (width >= 40rem) {
+        padding: var(--space-10);
+    }
+}
+
+.cta__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.cta__text {
+    max-width: 36rem;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+.cta__button-icon {
+    flex: none;
+}
+
+// The overlay keeps its dark surface without an image, so the on-dark copy always has something to sit on. The
+// gradient is the permanently dark surface token, which does not follow the theme.
+.cta--overlay {
+    display: flex;
+    position: relative;
+    align-items: flex-end;
+    aspect-ratio: 16 / 9;
+    background-color: var(--surface-dark);
+
+    @media (width >= 40rem) {
+        aspect-ratio: 21 / 9;
+    }
+
+    .cta__scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to top,
+            color-mix(in srgb, var(--surface-dark) 95%, transparent),
+            color-mix(in srgb, var(--surface-dark) 35%, transparent) 50%,
+            transparent
+        );
+    }
+
+    .cta__body {
+        position: relative;
+        width: 100%;
+        color: var(--on-dark);
+    }
+
+    .cta__title {
+        color: var(--on-dark);
+    }
+
+    .cta__text {
+        color: color-mix(in srgb, var(--on-dark) 85%, transparent);
+    }
+}

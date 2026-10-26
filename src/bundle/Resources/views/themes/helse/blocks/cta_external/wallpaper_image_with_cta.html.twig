@@ -1,0 +1,31 @@
+{# Page Builder "Call to action (external)", view `image_title_text_button_overlay`: the copy sits on the image (16:9,
+   21:9 from 40rem) over a bottom gradient in the permanently dark surface, so it reads on any photo in either theme
+   (headless CallToActionExternalBlock overlay). Image handling and the `url` rule are the split card's: without a
+   readable image the card keeps its dark surface and the copy; a url that is not safe leaves an inert button. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% import '@ibexadesign/blocks/cta_external/_split.html.twig' as split %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'cta_external' %}
+{% block block_content %}
+    {%- set item = (image ?? null) ? helse_content_from_id(image.id) : null -%}
+    {%- set image_identifier = item ? read.image_field(item, 'image') ~ '' : '' -%}
+    {%- set heading = (title ?? '')|trim -%}
+    {%- set copy = (text ?? '')|trim -%}
+    {% if image_identifier != '' or heading != '' or copy != '' %}
+        {% if item %}{{ ibexa_http_cache_tag_relation_ids(item.id) }}{% endif %}
+        {%- set label = (button_text ?? '')|trim != '' ? (button_text ~ '')|trim : 'landing.explore'|trans -%}
+        <div class="cta cta--overlay">
+            {% if image_identifier != '' %}
+                {% include '@ibexadesign/components/image.html.twig' with {content: item, field: image_identifier, alias: 'helse_hero', class: 'cta__image', sizes: '100vw'} only %}
+            {% endif %}
+            <div class="cta__scrim"></div>
+            <div class="cta__body">
+                {% if heading != '' %}<h2 class="cta__title">{{ heading }}</h2>{% endif %}
+                {% if copy != '' %}<p class="cta__text">{{ copy }}</p>{% endif %}
+                {{ split.button(helpers.safe_href(url ?? '') ~ '', label, true) }}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

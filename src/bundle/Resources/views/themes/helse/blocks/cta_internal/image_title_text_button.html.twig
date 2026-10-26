@@ -1,0 +1,13 @@
+{# Page Builder "Call to action (internal)", view `image_title_text_button`: the split card with a button to content on this site
+   (headless CallToActionInternalBlock). `location` is a raw CONTENT id, resolved with helse_content_from_id() and
+   linked through its main location. Deleted, hidden or unreadable content, or no id, leaves the button as dimmed
+   "Unavailable" text: a card never links to a page the visitor cannot open. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'cta_internal' %}
+{% block block_content %}
+    {%- set target = helse_content_from_id(location ?? null) -%}
+    {%- if target -%}{{ ibexa_http_cache_tag_relation_ids(target.id) }}{%- endif -%}
+    {%- set label = target ? ((button_text ?? '')|trim != '' ? (button_text ~ '')|trim : 'landing.cta'|trans) : 'landing.unavailable'|trans -%}
+    {% include '@ibexadesign/blocks/cta_external/_split.html.twig' with {image: image ?? null, title: title ?? '', text: text ?? '', show_title: true, href: target ? ibexa_path(target) : '', external: false, label: label} only %}
+{% endblock %}
