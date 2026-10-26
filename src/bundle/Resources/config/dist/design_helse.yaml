@@ -32,3 +32,58 @@ ibexa:
             # define still fall through to core and the field-type bundles.
             field_templates:
                 - { template: '@ibexadesign/fields/content_fields.html.twig', priority: 100 }
+
+# The view each view type falls back to when no `content_view` rule matches (a content type without a Helse
+# template, or a view type nothing configures). Ibexa keeps these per siteaccess as one parameter, and a parameter
+# replaces the default scope's hash instead of merging into it, so this is the whole hash: core's
+# (vendor/ibexa/core/src/bundle/Core/Resources/config/default_settings.yml, whose `full`, `line`, `text_linked`
+# and `embed` templates ibexa/standard-design repoints through the `ibexa.default_view_templates.*` parameters)
+# plus `content_query_field`, which ibexa/fieldtype-query adds to the default scope at compile time and which would
+# otherwise be lost here (it is only ever rendered by that field type).
+# Helse takes over the rich text embeds: `embed` (with core's image matcher) and `embed-inline`.
+# `@@` escapes the `@`: a parameter value starting with a single `@` is read as a service reference.
+parameters:
+    ibexa.site_access.config.site_group.content_view_defaults:
+        full:
+            default:
+                template: '%ibexa.default_view_templates.content.full%'
+                match: []
+        line:
+            default:
+                template: '%ibexa.default_view_templates.content.line%'
+                match: []
+        text_linked:
+            default:
+                template: '%ibexa.default_view_templates.content.text_linked%'
+                match: []
+        embed:
+            image:
+                template: '@@ibexadesign/embed/image.html.twig'
+                match:
+                    Identifier\ContentType: '%ibexa.content_view.image_embed_content_types_identifiers%'
+            default:
+                template: '@@ibexadesign/embed/default.html.twig'
+                match: []
+        embed-inline:
+            default:
+                template: '@@ibexadesign/embed_inline/default.html.twig'
+                match: []
+        asset_image:
+            default:
+                template: '%ibexa.default_view_templates.content.asset_image%'
+                match: []
+        content_query_field:
+            default:
+                template: '@@IbexaFieldTypeQuery/content/contentquery.html.twig'
+                match: []
+
+    # An embed the visitor may not read: core prints "Content #<id>: You do not have permission to view this
+    # Content" in English. Helse shows the headless "unavailable" note (inline: nothing), keeping the cache tags.
+    ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.content_denied:
+        template: '@@ibexadesign/ibexa_richtext/embed/content_denied.html.twig'
+    ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.content_inline_denied:
+        template: '@@ibexadesign/ibexa_richtext/embed/content_inline_denied.html.twig'
+    ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.location_denied:
+        template: '@@ibexadesign/ibexa_richtext/embed/location_denied.html.twig'
+    ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.location_inline_denied:
+        template: '@@ibexadesign/ibexa_richtext/embed/location_inline_denied.html.twig'

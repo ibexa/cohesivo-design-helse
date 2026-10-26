@@ -1,0 +1,2 @@
+{# Custom style button_gray: text styled as a button. It is not interactive (an editor links it, or not), so a <span>. #}
+{% include '@ibexadesign/field_type/ibexa_richtext/custom_styles/_style.html.twig' with {class: 'btn btn--md rt-button rt-button--gray', content: content|default(null), is_inline: is_inline ?? true, id: id|default(null)} only %}

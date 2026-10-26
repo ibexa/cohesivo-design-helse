@@ -3,7 +3,8 @@
    `variant` (default for card/, rail for line/ and widget/).
    Params: content; location (optional, an embed may have none); kind: article | blog_post | news | person |
    job_post | store | pdf | author | default (eyebrow = the content type name, first image, first text as snippet);
-   variant: default | wide | rail.
+   variant: default | wide | rail; unlinked (default false): the card gets no link of its own, for a caller that
+   wraps the whole card in its link (an embed with an editor link), since links cannot nest.
    Every field a content type may lack is probed with ibexa_has_field() before it is read, and an empty value leaves
    its part out, so a bare item (name only) renders a title-only card and never an empty wrapper or an exception. #}
 {% trans_default_domain 'helse' %}
@@ -191,6 +192,8 @@
 {% set assignment = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field_value(item, 'tags') : null %}
 {% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
 {% set tag_labels = tag_entries|map(entry => (entry.name|default('') ~ '')|trim)|filter(label => label != '') %}
+
+{% if unlinked|default(false) %}{% set href = null %}{% endif %}
 
 {# A captured block is real safe markup (the raw filter only affects the output it sits in), which is what lets the
    snippet's entities reach the card unescaped a second time. #}

@@ -542,6 +542,34 @@
         <source>field.download</source>
         <target>Last ned</target>
       </trans-unit>
+      <trans-unit id="richtext.viewItem" resname="richtext.viewItem">
+        <source>richtext.viewItem</source>
+        <target>Vis</target>
+      </trans-unit>
+      <trans-unit id="richtext.imageAlt" resname="richtext.imageAlt">
+        <source>richtext.imageAlt</source>
+        <target>Innebygd bilde</target>
+      </trans-unit>
+      <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
+        <source>richtext.videoTitle</source>
+        <target>Innebygd video</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
+        <source>richtext.campaignUnavailable</source>
+        <target>Denne kampanjen er for øyeblikket ikke tilgjengelig.</target>
+      </trans-unit>
+      <trans-unit id="richtext.viewPost" resname="richtext.viewPost">
+        <source>richtext.viewPost</source>
+        <target>Vis innlegg</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignTitle" resname="richtext.campaignTitle">
+        <source>richtext.campaignTitle</source>
+        <target>Qualifio-kampanje</target>
+      </trans-unit>
+      <trans-unit id="richtext.embedUnavailable" resname="richtext.embedUnavailable">
+        <source>richtext.embedUnavailable</source>
+        <target>Dette innholdet er ikke tilgjengelig.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

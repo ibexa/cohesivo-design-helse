@@ -186,6 +186,32 @@ $muted-foreground-on-muted: readable-on(
     ink-value(700)
 );
 
+// Brand as text on light surfaces (--brand-on-tint: eyebrows, and the link fallback below). Headless uses brand-600,
+// which a light generator primary (a yellow) leaves far below AA, so the next darker step that passes is taken.
+$brand-on-tint: readable-on(
+    $_light-background,
+    step-value('brand', 600),
+    step-value('brand', 700),
+    step-value('brand', 800),
+    step-value('brand', 900)
+);
+
+// The generator hyperlink colours are free picks (#ffff00 is a valid choice in the generator). Rich text shows them
+// on the light page and on white cards, so a colour that misses 4.5:1 on either is replaced by --brand-on-tint
+// (null here means "use the fallback"). Dark mode never uses them (see _dark.scss).
+$_light-surface: map.get(raw.$constant-light, surface);
+
+@function _link-or-null($color) {
+    @if contrast($_light-background, $color) >= 4.5 and contrast($_light-surface, $color) >= 4.5 {
+        @return $color;
+    }
+
+    @return null;
+}
+
+$link: _link-or-null(gen.$link);
+$link-hover: _link-or-null(gen.$link-hover);
+
 @mixin custom-properties($map, $prefix: '') {
     @each $name, $value in $map {
         --#{$prefix}#{$name}: #{$value};

@@ -1,0 +1,11 @@
+{# Custom tag `qualifio` {campaign, width, height}: a Qualifio campaign. The campaign id becomes a URL only through
+   the connector (its client id and channel), so the tag hands its params to the connector's controller exactly as
+   the connector's own template does; the controller renders `@ibexadesign/embed/qualifio/default.html.twig`
+   (Helse's iframe) with `url` set when the campaign resolves.
+   Without a campaign there is nothing to ask for, so the dashed placeholder from headless Qualifio.tsx shows. #}
+{% trans_default_domain 'helse' %}
+{% if params.campaign|default('')|trim != '' %}
+    {{ render(controller('Ibexa\\Bundle\\ConnectorQualifio\\Controller\\QualifioController::embedCampaign', {params: params})) }}
+{% else %}
+    <div class="rt-placeholder">{{ 'richtext.campaignUnavailable'|trans }}</div>
+{% endif %}

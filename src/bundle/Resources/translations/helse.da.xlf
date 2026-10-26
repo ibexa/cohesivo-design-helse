@@ -542,6 +542,34 @@
         <source>field.download</source>
         <target>Download</target>
       </trans-unit>
+      <trans-unit id="richtext.viewItem" resname="richtext.viewItem">
+        <source>richtext.viewItem</source>
+        <target>Vis</target>
+      </trans-unit>
+      <trans-unit id="richtext.imageAlt" resname="richtext.imageAlt">
+        <source>richtext.imageAlt</source>
+        <target>Indlejret billede</target>
+      </trans-unit>
+      <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
+        <source>richtext.videoTitle</source>
+        <target>Indlejret video</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
+        <source>richtext.campaignUnavailable</source>
+        <target>Denne kampagne er i øjeblikket ikke tilgængelig.</target>
+      </trans-unit>
+      <trans-unit id="richtext.viewPost" resname="richtext.viewPost">
+        <source>richtext.viewPost</source>
+        <target>Se opslag</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignTitle" resname="richtext.campaignTitle">
+        <source>richtext.campaignTitle</source>
+        <target>Qualifio-kampagne</target>
+      </trans-unit>
+      <trans-unit id="richtext.embedUnavailable" resname="richtext.embedUnavailable">
+        <source>richtext.embedUnavailable</source>
+        <target>Dette indhold er ikke tilgængeligt.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -67,7 +67,8 @@ test('teal generator maps accent, links and foreground', () => {
     assert.match(css.teal, /--accent-500: #f15a10;/);
     assert.match(css.teal, /--accent-100: color-mix\(in oklch, var\(--accent-500\)/);
     assert.match(css.teal, /--link: #333333;/);
-    assert.match(css.teal, /--link-hover: #ff0000;/);
+    // #ff0000 is 4.0:1 on the light page, short of AA, so hover falls back to the on-tint brand colour.
+    assert.match(css.teal, /--link-hover: var\(--brand-on-tint\);/);
     assert.match(css.teal, /--ink-900: #000000;/);
     assert.match(css.teal, /--foreground: var\(--ink-900\);/);
 });
@@ -238,6 +239,36 @@ for (const fixture of ['helse', 'teal', 'bright']) {
         }
     });
 }
+
+for (const fixture of ['helse', 'teal', 'bright']) {
+    test(`${fixture}: links reach WCAG AA on the page and on cards in light and dark`, () => {
+        for (const map of [tokens(css[fixture]), tokens(css[fixture], true)]) {
+            for (const name of ['link', 'link-hover', 'brand-on-tint']) {
+                for (const surface of ['background', 'surface']) {
+                    const ratio = contrast(map, name, surface);
+                    assert.ok(ratio >= 4.5, `${name} on ${surface}: ${ratio}`);
+                }
+            }
+        }
+    });
+}
+
+test('a generator link colour that fails AA falls back to the on-tint brand colour', () => {
+    const light = css.bright.split(/@media|:root\[data-theme/)[0];
+
+    assert.doesNotMatch(light, /--link: #ffff00;/);
+    assert.match(light, /--link: var\(--brand-on-tint\);/);
+    // The bright hover colour passes and is kept.
+    assert.match(light, /--link-hover: #4d4300;/);
+});
+
+test('helse keeps its link colours and the brand-600 on-tint colour', () => {
+    const light = css.helse.split(/@media|:root\[data-theme/)[0];
+
+    assert.match(light, /--link: #1c75bc;/);
+    assert.match(light, /--link-hover: #154e80;/);
+    assert.match(light, /--brand-on-tint: var\(--brand-600\);/);
+});
 
 test('helse primary text is the primary itself, as in headless', () => {
     assert.match(css.helse.split(/@media|:root\[data-theme/)[0], /--primary-text: var\(--primary\);/);

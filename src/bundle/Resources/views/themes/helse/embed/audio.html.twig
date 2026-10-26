@@ -1,0 +1,15 @@
+{# embed view for an audio item: its name and the browser's own player. preload="none" so a page with several
+   recordings downloads none of them until one is played. Headless has no audio embed; this follows the pdf row.
+   Nothing without a file. An editor link (linkParameters) links the title; a player cannot sit inside a link. #}
+{% set file = ibexa_has_field(content, 'file') and not ibexa_field_is_empty(content, 'file') ? ibexa_field_value(content, 'file') : null %}
+{% set source = file ? prototype_get_binary_download_url_by_content(content, 'file') : '' %}
+{% if source != '' %}
+    {% set title = ibexa_has_field(content, 'name') and not ibexa_field_is_empty(content, 'name') ? (ibexa_field_value(content, 'name') ~ '')|trim : '' %}
+    {% set title = title ?: ibexa_content_name(content) %}
+    {% set link_href = linkParameters.href|default('')|trim %}
+    {% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+    <div class="embed embed-audio not-prose">
+        {%- if title %}<p class="embed-audio__title">{% if link_href %}<a href="{{ link_href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</p>{% endif %}
+        <audio class="embed-audio__player" controls preload="none" src="{{ source }}"></audio>
+    </div>
+{% endif %}

@@ -1,0 +1,325 @@
+// Rich text embeds (views/themes/helse/embed/, embed_inline/), ported from headless
+// `components/richtext/embeds/*`. Card embeds reuse the card shell; the rest are styled here. Every block embed is
+// `not-prose`, so the editorial link treatment stays off it.
+
+$_sm: 40rem;
+$_md: 48rem;
+
+// Ibexa wraps a block embed in `<div class="align-left|center|right">` when the editor aligns it.
+.prose {
+    .align-left,
+    .align-right {
+        @media (width >= $_md) {
+            max-width: 50%;
+        }
+    }
+
+    .align-left {
+        @media (width >= $_md) {
+            float: left;
+            margin: 0.4em var(--space-6) var(--space-4) 0;
+        }
+    }
+
+    .align-right {
+        @media (width >= $_md) {
+            float: right;
+            margin: 0.4em 0 var(--space-4) var(--space-6);
+        }
+    }
+
+    .align-center {
+        margin-inline: auto;
+        text-align: center;
+    }
+}
+
+// ---- Card embeds ----
+
+.embed {
+    margin-block: 1.5em;
+}
+
+// An editor link wraps the whole card: no underline, and the card's own hover applies.
+.embed__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-xl);
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// ---- Image ----
+
+.embed-image {
+    margin-block: 1.5em;
+
+    &--small {
+        max-width: 20rem;
+    }
+
+    &--medium {
+        max-width: 34rem;
+    }
+
+    .embed__link {
+        border-radius: var(--radius-lg);
+    }
+}
+
+.embed-image__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+}
+
+.embed-image__caption {
+    margin-top: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    .prose {
+        max-width: none;
+        font-size: inherit;
+        color: inherit;
+    }
+}
+
+// ---- PDF: the attachment row ----
+
+.embed-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block: 1.5em;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+    text-decoration: none;
+    transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+
+    @media (width >= $_sm) {
+        gap: var(--space-5);
+        padding: var(--space-4);
+    }
+
+    &:is(a):hover {
+        border-color: var(--brand-300);
+        box-shadow: var(--shadow-md);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.embed-file__thumb {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= $_sm) {
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+}
+
+.embed-file__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.embed-file__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.embed-file__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--ink-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+    text-transform: uppercase;
+}
+
+.embed-file__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.3;
+    transition: color 200ms ease-out;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    .embed-file:is(a):hover & {
+        color: var(--primary-text);
+    }
+}
+
+.embed-file__meta {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.embed-file__pill {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-highlight);
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    transition: border-color 200ms ease-out;
+
+    @media (width >= $_sm) {
+        padding-inline: var(--space-4);
+    }
+
+    .embed-file:hover & {
+        border-color: var(--brand-300);
+    }
+}
+
+// The label shows from sm; below that the glyph alone carries the pill (the row has its own accessible name).
+.embed-file__pill-label {
+    display: none;
+
+    @media (width >= $_sm) {
+        display: inline;
+    }
+}
+
+// ---- Audio ----
+
+.embed-audio {
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+}
+
+.embed-audio__title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-serif);
+    font-weight: 600;
+}
+
+.embed-audio__player {
+    display: block;
+    width: 100%;
+}
+
+// ---- Chart: the data as a table ----
+
+.embed-chart {
+    margin-block: 1.5em;
+}
+
+.embed-chart__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.embed-chart__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: var(--space-2-5) var(--space-4);
+        border-bottom: 1px solid var(--border);
+        text-align: right;
+    }
+
+    thead th,
+    thead td {
+        background-color: var(--surface-muted);
+        color: var(--muted-foreground-on-muted);
+        font-weight: 600;
+    }
+
+    tbody th {
+        color: var(--foreground);
+        font-weight: 600;
+        text-align: left;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+.embed-chart__title {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    font-weight: 600;
+    text-align: left;
+}
+
+// ---- Inline: a link with the item's name inside a line of text ----
+
+.embed-inline {
+    font-weight: 500;
+}
+
+// ---- An embed the visitor may not read (headless EmbedFallback) ----
+
+.embed-unavailable {
+    margin-block: 1.5em;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    color: var(--muted-foreground);
+    font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .embed-file,
+    .embed-file__title,
+    .embed-file__pill {
+        transition: none;
+    }
+}

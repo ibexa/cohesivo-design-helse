@@ -1,0 +1,4 @@
+{# Custom tag `row` {id}: lays its inner tags (usually `card`) side by side, stacked on small screens, as headless
+   components/richtext/tags/Row.tsx. `id` is the tag attribute; the element's own xml:id arrives as `id` too. #}
+{% set anchor = params.id|default(id|default(null)) %}
+<div class="rt-row"{% if anchor %} id="{{ anchor }}"{% endif %}>{{ content|default('')|raw }}</div>

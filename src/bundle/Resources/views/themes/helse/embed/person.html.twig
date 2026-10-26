@@ -1,0 +1,2 @@
+{# embed view: the embedded item as a wide card, see embed/_card. #}
+{% include '@ibexadesign/embed/_card.html.twig' with {content: content, location: location|default(null), kind: 'person', linkParameters: linkParameters|default(null)} only %}

@@ -1,0 +1,45 @@
+{# embed view for a chart item: its data as a table, captioned with the chart title. The prototype draws a canvas
+   with Chart.js from a CDN; Helse loads no CDN library, and a table is readable without JavaScript and by screen
+   readers. Columns are the series that have a label (label_series_1..5), rows the matrix rows with their
+   x-axis label as the row header. Nothing when there is no labelled series or no row. An editor link
+   (linkParameters) links the caption. #}
+{% set series = [] %}
+{% for number in 1..5 %}
+    {% set identifier = 'label_series_' ~ number %}
+    {% if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) and (ibexa_field_value(content, identifier) ~ '')|trim != '' %}
+        {% set series = series|merge([{key: 'series_' ~ number, label: (ibexa_field_value(content, identifier) ~ '')|trim}]) %}
+    {% endif %}
+{% endfor %}
+{% set rows = ibexa_has_field(content, 'data') and not ibexa_field_is_empty(content, 'data') ? ibexa_field_value(content, 'data').rows|default([]) : [] %}
+{% if series is not empty and rows|length > 0 %}
+    {% set title = ibexa_has_field(content, 'title') and not ibexa_field_is_empty(content, 'title') ? (ibexa_field_value(content, 'title') ~ '')|trim : '' %}
+    {% set title = title ?: ibexa_content_name(content) %}
+    {% set link_href = linkParameters.href|default('')|trim %}
+    {% set link_href = link_href != '' and link_href matches '{^(https?:|mailto:|tel:|[/#?]|[^:]*$)}i' ? link_href : null %}
+    <figure class="embed-chart not-prose">
+        <div class="embed-chart__scroll">
+            <table class="embed-chart__table">
+                {%- if title %}<caption class="embed-chart__title">{% if link_href %}<a href="{{ link_href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</caption>{% endif %}
+                <thead>
+                    <tr>
+                        <td></td>
+                        {% for column in series %}
+                            <th scope="col">{{ column.label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set cells = row.cells|default({}) %}
+                        <tr>
+                            <th scope="row">{{ cells.x_axis_labels|default('') }}</th>
+                            {% for column in series %}
+                                <td>{{ cells[column.key]|default('') }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </figure>
+{% endif %}

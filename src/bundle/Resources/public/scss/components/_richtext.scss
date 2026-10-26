@@ -1,0 +1,328 @@
+// Rich text custom tags and custom styles (views/themes/helse/{field_type,fields,}/ibexa_richtext/), ported from
+// headless `components/richtext/tags/*` and `styles/CustomStyle.tsx`. They sit inside `.prose`, so block tags set
+// their own vertical margin (em, like the prose rhythm) and keep the prose link treatment off their own links.
+
+$_md: 48rem;
+
+// ---- row: side by side from md, stacked below ----
+
+.rt-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-block: 1.5em;
+
+    @media (width >= $_md) {
+        flex-direction: row;
+    }
+
+    > * {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+    }
+}
+
+// ---- card: a tinted surface. The prototype's nine background choices collapse onto four tokens. ----
+
+.rt-card {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    margin-block: 1.5em;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-muted);
+
+    &--highlight {
+        background-color: var(--surface-highlight);
+    }
+
+    &--success {
+        background-color: var(--success-100);
+    }
+
+    &--brand {
+        background-color: var(--brand-100);
+    }
+}
+
+// --brand-100 is a raw step and stays light in dark mode; the dark highlight surface takes its place there.
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .rt-card--brand {
+        background-color: var(--surface-highlight);
+    }
+}
+
+:root[data-theme='dark'] .rt-card--brand {
+    background-color: var(--surface-highlight);
+}
+
+.prose .rt-card__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.rt-card__body {
+    flex: 1;
+    font-size: var(--text-small);
+
+    > * + * {
+        margin-top: 0.85em;
+    }
+}
+
+.prose .rt-card__cta {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-1-5);
+    margin-top: var(--space-4);
+    font-weight: 500;
+}
+
+.rt-card__arrow {
+    transition: transform 200ms ease-out;
+
+    .rt-card__cta:hover & {
+        transform: translateX(var(--space-0-5));
+    }
+}
+
+// ---- factbox: an aside with an accent rule ----
+
+.rt-factbox {
+    margin-block: 1.75em;
+    padding: var(--space-5) var(--space-6);
+    border-left: 3px solid var(--accent-500);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    background-color: var(--surface-muted);
+
+    > * + * {
+        margin-top: 0.75em;
+    }
+}
+
+.prose .rt-factbox__title {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+    text-transform: uppercase;
+}
+
+.rt-factbox__body > * + * {
+    margin-top: 0.85em;
+}
+
+// ---- call to action: the inner link as a Helse button ----
+
+.rt-cta {
+    margin-block: 1.75em;
+}
+
+// The button classes carry their own colours; the prose link colour and underline must not win over them.
+.prose .rt-cta .btn {
+    text-decoration: none;
+}
+
+.prose .rt-cta .btn--primary {
+    color: var(--primary-foreground);
+}
+
+.prose .rt-cta .btn--secondary {
+    color: var(--foreground);
+}
+
+// ---- custom styles ----
+
+.rt-heading {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--foreground);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+
+    &--1 {
+        font-size: var(--text-h1);
+    }
+
+    &--2 {
+        font-size: var(--text-h2);
+    }
+
+    &--3 {
+        font-size: var(--text-h3);
+    }
+
+    &--4 {
+        font-size: var(--text-h4);
+    }
+
+    &--5 {
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+    }
+
+    &--6 {
+        font-family: var(--font-sans);
+        font-size: var(--text-small);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+}
+
+.prose-lead--large,
+.prose-lead--medium {
+    color: var(--muted-foreground);
+    line-height: 1.55;
+}
+
+.prose-lead--large {
+    font-size: var(--text-lead);
+}
+
+.prose-lead--medium {
+    font-size: var(--text-h4);
+}
+
+// A button-styled run of text; headless `bg-ink-900 text-on-dark` / `bg-surface-muted text-foreground`.
+.rt-button {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-button-md);
+    white-space: normal;
+
+    &--dark {
+        background-color: var(--ink-900);
+        color: var(--on-dark);
+    }
+
+    &--gray {
+        background-color: var(--surface-muted);
+        color: var(--foreground);
+    }
+
+    // Not interactive unless the editor linked it, so no lift.
+    &:hover {
+        transform: none;
+    }
+}
+
+// ---- YouTube: 16:9, no third-party script ----
+
+.rt-video {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    margin-block: 1.5em;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-muted);
+}
+
+.rt-video__iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+// ---- X / Facebook: a link card instead of the network's embed script ----
+
+.rt-link-card-wrap {
+    margin-block: 1.25em;
+}
+
+.prose .rt-link-card {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+    text-decoration: none;
+    transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+
+    &:hover {
+        border-color: var(--brand-300);
+        box-shadow: var(--shadow-md);
+        color: var(--foreground);
+    }
+}
+
+.rt-link-card__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-9);
+    height: var(--space-9);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--foreground);
+}
+
+.rt-link-card__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.rt-link-card__label {
+    color: var(--link);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.rt-link-card__host {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rt-link-card__arrow {
+    flex-shrink: 0;
+    color: var(--link);
+}
+
+// ---- Qualifio: the campaign frame, or a dashed placeholder ----
+
+.rt-frame {
+    width: 100%;
+    margin-block: 1.5em;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+}
+
+.rt-frame__iframe {
+    display: block;
+    max-width: 100%;
+    border: 0;
+}
+
+.rt-placeholder {
+    margin-block: 1.5em;
+    padding: var(--space-8) var(--space-4);
+    border: 1px dashed var(--ink-200);
+    border-radius: var(--radius-lg);
+    color: var(--muted-foreground);
+    font-style: italic;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rt-card__arrow,
+    .prose .rt-link-card {
+        transition: none;
+    }
+}

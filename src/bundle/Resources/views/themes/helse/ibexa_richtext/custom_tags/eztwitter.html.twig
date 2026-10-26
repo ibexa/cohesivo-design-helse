@@ -1,0 +1,4 @@
+{# Custom tag `eztwitter` {tweet_url, …} (ibexa/fieldtype-richtext): a link card to the post instead of the network's embed
+   script, as headless components/richtext/tags/ (no third-party script on the page). Only an http(s) URL is
+   linked; anything else renders nothing. The other attributes only configure the network's widget. #}
+{% include '@ibexadesign/ibexa_richtext/custom_tags/_link_card.html.twig' with {url: params.tweet_url|default(''), icon: 'x'} only %}

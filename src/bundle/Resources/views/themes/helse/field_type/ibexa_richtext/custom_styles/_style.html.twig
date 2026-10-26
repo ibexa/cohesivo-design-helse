@@ -1,0 +1,10 @@
+{# Shared body of the rich text custom styles (ibexa_fieldtype_richtext.custom_styles): wraps the styled run in one
+   element with the style's classes, as headless components/richtext/styles/CustomStyle.tsx does.
+   Params: class; content (the rendered inner HTML, null when empty); is_inline (default true: every style the
+   prototype configures is `inline: true`, rendered from <eztemplateinline>, and Ibexa passes no flag of its own);
+   id (the element's xml:id, when set).
+   An inline style is a <span>; a block style wraps paragraphs, so it is a <div>. Nothing is printed without content. #}
+{% if content %}
+    {%- set element = (is_inline ?? true) ? 'span' : 'div' -%}
+    <{{ element }} class="{{ class }}"{% if id|default(null) %} id="{{ id }}"{% endif %}>{{ content|raw }}</{{ element }}>
+{%- endif %}

@@ -62,13 +62,20 @@ $_constants: map.merge(raw.$constant-light, (primary-foreground: derived.hex(der
 
     // Accent and brand as TEXT on a tinted surface. Cyan (accent-500) fails contrast as small
     // text on white, so text always takes the 700 step here and a light step in dark mode.
+    // Brand takes 600 unless a light generator primary needs a darker step (see _derived.scss).
     --accent-on-tint: var(--accent-700);
     --accent-on-tint-hover: var(--accent-600);
-    --brand-on-tint: var(--brand-600);
     --ink-on-tint: var(--ink-700);
 
+    @if derived.$brand-on-tint == derived.step-value('brand', 600) {
+        --brand-on-tint: var(--brand-600);
+    } @else {
+        --brand-on-tint: #{derived.hex(derived.$brand-on-tint)};
+    }
+
     // Generator hyperlink colours. With the Helse defaults these equal --primary/--primary-hover,
-    // which is what headless links use.
-    --link: #{gen.$link};
-    --link-hover: #{gen.$link-hover};
+    // which is what headless links use. A colour that is unreadable on the light page falls back
+    // to --brand-on-tint (contrast-checked in _derived.scss).
+    --link: #{derived.$link or var(--brand-on-tint)};
+    --link-hover: #{derived.$link-hover or var(--brand-on-tint)};
 }

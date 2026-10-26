@@ -38,7 +38,9 @@
     }
 
     // Headless colours these with --primary; --link carries the generator's hyperlink colour,
-    // which equals --primary for the Helse defaults.
+    // which equals --primary for the Helse defaults. A generator colour that misses 4.5:1 on the
+    // page is already replaced by --brand-on-tint in the tokens (_derived.scss), so links here
+    // are readable whatever the palette.
     a {
         color: var(--link);
         text-decoration: underline;
@@ -51,6 +53,12 @@
     a:hover {
         color: var(--link-hover);
         text-decoration-color: var(--link);
+    }
+
+    a:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+        border-radius: var(--radius-xs);
     }
 
     strong {

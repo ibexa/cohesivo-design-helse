@@ -51,13 +51,18 @@ final class TemplateReferenceCollectorTest extends TestCase
         self::assertSame(['content_view.full.article' => '@ibexadesign/full/article.html.twig'], self::bySource($references));
     }
 
-    public function testCollectsFieldTemplatesViewDefaultsAndEnabledRichTextTagsAndStyles(): void
+    /**
+     * Ibexa renders a custom tag or style from its global definition whatever the siteaccess enables (the enabled
+     * list only feeds the editor toolbar), and editors insert them in the back office, so every defined one is
+     * listed, enabled on the siteaccess or not.
+     */
+    public function testCollectsFieldTemplatesViewDefaultsAndEveryDefinedRichTextTagAndStyle(): void
     {
         $collector = new TemplateReferenceCollector(
             new ArrayConfigResolver([
                 'field_templates' => [['template' => '@ibexadesign/fields.html.twig', 'priority' => 10]],
                 'content_view_defaults' => ['full' => ['default' => ['template' => '@ibexadesign/full/default.html.twig', 'match' => []]]],
-                'fieldtypes.ibexa_richtext.custom_tags' => ['ezyoutube'],
+                'fieldtypes.ibexa_richtext.custom_tags' => [],
                 'fieldtypes.ibexa_richtext.custom_styles' => ['button_dark'],
             ]),
             null,
@@ -65,6 +70,7 @@ final class TemplateReferenceCollectorTest extends TestCase
             [
                 'ezyoutube' => ['template' => '@ibexadesign/richtext/youtube.html.twig'],
                 'qualifio' => ['template' => '@ibexadesign/richtext/not-enabled.html.twig'],
+                'broken' => ['template' => ''],
             ],
             ['button_dark' => ['template' => '@ibexadesign/richtext/button_dark.html.twig']],
         );
@@ -73,6 +79,7 @@ final class TemplateReferenceCollectorTest extends TestCase
             'field_templates.0' => '@ibexadesign/fields.html.twig',
             'content_view_defaults.full.default' => '@ibexadesign/full/default.html.twig',
             'richtext.custom_tag.ezyoutube' => '@ibexadesign/richtext/youtube.html.twig',
+            'richtext.custom_tag.qualifio' => '@ibexadesign/richtext/not-enabled.html.twig',
             'richtext.custom_style.button_dark' => '@ibexadesign/richtext/button_dark.html.twig',
         ], self::bySource($collector->collect('en')));
     }

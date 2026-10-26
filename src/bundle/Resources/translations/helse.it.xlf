@@ -542,6 +542,34 @@
         <source>field.download</source>
         <target>Scarica</target>
       </trans-unit>
+      <trans-unit id="richtext.viewItem" resname="richtext.viewItem">
+        <source>richtext.viewItem</source>
+        <target>Vedi</target>
+      </trans-unit>
+      <trans-unit id="richtext.imageAlt" resname="richtext.imageAlt">
+        <source>richtext.imageAlt</source>
+        <target>Immagine incorporata</target>
+      </trans-unit>
+      <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
+        <source>richtext.videoTitle</source>
+        <target>Video incorporato</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
+        <source>richtext.campaignUnavailable</source>
+        <target>Questa campagna non è al momento disponibile.</target>
+      </trans-unit>
+      <trans-unit id="richtext.viewPost" resname="richtext.viewPost">
+        <source>richtext.viewPost</source>
+        <target>Visualizza post</target>
+      </trans-unit>
+      <trans-unit id="richtext.campaignTitle" resname="richtext.campaignTitle">
+        <source>richtext.campaignTitle</source>
+        <target>Campagna Qualifio</target>
+      </trans-unit>
+      <trans-unit id="richtext.embedUnavailable" resname="richtext.embedUnavailable">
+        <source>richtext.embedUnavailable</source>
+        <target>Questo contenuto non è disponibile.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

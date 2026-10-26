@@ -1,0 +1,4 @@
+{# A rich text embed of a location the visitor may not read; see content_denied.html.twig. #}
+{% trans_default_domain 'helse' %}
+{{ ibexa_http_cache_tag_relation_location_ids([embedParams.id]) }}
+<p class="embed-unavailable">{{ 'richtext.embedUnavailable'|trans }}</p>

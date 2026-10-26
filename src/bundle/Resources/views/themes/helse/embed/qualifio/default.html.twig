@@ -1,0 +1,16 @@
+{# The Qualifio campaign frame, rendered by the connector's QualifioController::embedCampaign for the `qualifio`
+   custom tag (and its Page Builder block). Overrides the connector's unstyled standard-theme template; the
+   variables are the tag params (campaign, width, height) plus `url`, which the connector sets only when the
+   campaign resolves (connector configured, campaign known). Without it, headless's dashed placeholder. #}
+{% trans_default_domain 'helse' %}
+{% set frame_url = url|default('') %}
+{% if frame_url matches '{^https?://}i' %}
+    {% set frame_height = height|default('')|trim matches '{^\\d+$}' ? height|trim : '600' %}
+    {% set frame_width = width|default('')|trim matches '{^\\d+(%|px)?$}' ? width|trim : '100%' %}
+    {% set frame_width = frame_width matches '{^\\d+$}' ? frame_width ~ 'px' : frame_width %}
+    <div class="rt-frame">
+        <iframe class="rt-frame__iframe" src="{{ frame_url }}" title="{{ 'richtext.campaignTitle'|trans }}" style="width: {{ frame_width }}; height: {{ frame_height }}px" loading="lazy"></iframe>
+    </div>
+{% else %}
+    <div class="rt-placeholder">{{ 'richtext.campaignUnavailable'|trans }}</div>
+{% endif %}

@@ -64,14 +64,24 @@ configName=ibexa yarn ibexa:dev   # also after any SCSS or JS change
 
 `ibexa.json` also copies `src/bundle/Resources/config/dist/design_helse.yaml` to
 `config/packages/prototype_design_helse.yaml`: the `helse_card`, `helse_hero`, `helse_portrait` and `helse_thumb`
-image variations and the `field_templates` entry for `fields/content_fields.html.twig` (priority 100: stock templates that extend the core field template sit at 40 and 50 and would otherwise win every core block), scoped to `site_group`. Without Flex, copy it by hand (also after changing it):
+image variations and the `field_templates` entry for `fields/content_fields.html.twig` (priority 100: stock templates that extend the core field template sit at 40 and 50 and would otherwise win every core block), scoped to `site_group`.
+It also sets two `parameters` for `site_group`: the whole `content_view_defaults` hash (core's, plus
+`content_query_field` from ibexa/fieldtype-query, with `embed` and `embed-inline` pointing at Helse) and the four
+`fieldtypes.ibexa_richtext.embed.*_denied` templates (no "You do not have permission" text in article bodies).
+Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and
+the templates they name (`@ibexadesign/field_type/ibexa_richtext/…`, `@ibexadesign/ibexa_richtext/custom_tags/…`)
+are Helse's. Without Flex, copy it by hand (also after changing it):
 
 ```bash
 cp <design-helse-dir>/src/bundle/Resources/config/dist/design_helse.yaml \
    <ibexa-dir>/config/packages/prototype_design_helse.yaml
 php bin/console cache:clear --env=prod
 php bin/console debug:config ibexa --env=dev | grep helse_card   # the variation is listed
+php bin/console ibexa:debug:config-resolver --env=dev --siteaccess=en content_view_defaults | grep embed
 ```
+
+The v6d copy was last refreshed in Phase 2 Task 8 (rich text embeds); `cp` there may be aliased to `cp -i`, so use
+`/bin/cp -f`.
 
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.
 

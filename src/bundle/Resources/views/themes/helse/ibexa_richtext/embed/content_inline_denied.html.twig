@@ -1,0 +1,3 @@
+{# An inline rich text embed (inside a line of text) of content the visitor may not read: nothing but the cache tag,
+   as headless renders an unresolved inline embed. Core prints "[[ Content #<id>: You do not have permission… ]]". #}
+{{ ibexa_http_cache_tag_relation_ids([embedParams.id]) }}

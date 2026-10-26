@@ -1,0 +1,5 @@
+{# embed view for a form item: the Form Builder form, through the regular field renderer. Task 14 styles the form
+   itself. Nothing without a form. An editor link (linkParameters) is ignored: a form cannot sit inside a link. #}
+{% if ibexa_has_field(content, 'form') and not ibexa_field_is_empty(content, 'form') %}
+    <div class="embed embed-form not-prose">{{ ibexa_render_field(content, 'form') }}</div>
+{% endif %}

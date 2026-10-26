@@ -1,0 +1,31 @@
+{# Custom tag `ezyoutube` {video_url, autoplay} (ibexa/fieldtype-richtext): a responsive 16:9 player from
+   youtube-nocookie.com, as headless components/richtext/tags/YouTube.tsx. No YouTube script is loaded.
+   The id is read from watch?v=, youtu.be/, shorts/ and embed/ URLs. A URL with no id (a channel page) becomes a
+   plain link; anything that is not an http(s) URL renders nothing, so an editor-typed `javascript:` never reaches
+   an href or a src. #}
+{% trans_default_domain 'helse' %}
+{% set video_url = params.video_url|default('')|trim %}
+{% if video_url matches '{^https?://}i' %}
+    {% set without_fragment = video_url|split('#')|first %}
+    {% set path = without_fragment|split('?')|first %}
+    {% set query = '?' in without_fragment ? without_fragment|split('?', 2)|last : '' %}
+    {% set candidate = '' %}
+    {% if path matches '{^https?://(www\\.)?youtu\\.be/}i' %}
+        {% set candidate = path|split('youtu.be/', 2)|last|split('/')|first %}
+    {% elseif path matches '{^https?://([a-z0-9-]+\\.)*youtube(-nocookie)?\\.com/(shorts|embed|live)/}i' %}
+        {% set candidate = path|split('/')[4]|default('') %}
+    {% elseif path matches '{^https?://([a-z0-9-]+\\.)*youtube\\.com/watch}i' %}
+        {% for pair in query|split('&') %}
+            {% if candidate == '' and pair starts with 'v=' %}{% set candidate = pair|slice(2) %}{% endif %}
+        {% endfor %}
+    {% endif %}
+    {% set video_id = candidate matches '{^[A-Za-z0-9_-]{6,}$}' ? candidate : null %}
+    {% if video_id %}
+        {% set autoplay = params.autoplay|default('') in ['true', true, '1', 1] %}
+        <div class="rt-video">
+            <iframe class="rt-video__iframe" src="https://www.youtube-nocookie.com/embed/{{ video_id }}?autoplay={{ (autoplay ? '1&mute=1' : '0')|e }}" title="{{ 'richtext.videoTitle'|trans }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+    {% else %}
+        <p class="rt-video-link"><a href="{{ video_url }}" target="_blank" rel="noopener noreferrer">{{ video_url }}</a></p>
+    {% endif %}
+{% endif %}

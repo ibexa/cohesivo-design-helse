@@ -20,8 +20,8 @@ use Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry;
  * siteaccess is explicit), the pagelayouts, Page Builder block views (minus the back-office dashboard blocks) and
  * layouts (global, not siteaccess-aware)
  * and the storefront's siteaccess-aware template settings, plus the field templates, the Helse-owned
- * `content_view_defaults` (the view types no `content_view` rule answers) and the rich text custom tags and styles
- * the siteaccess enables. Templates that are only reached through `include` or
+ * `content_view_defaults` (the view types no `content_view` rule answers) and every rich text custom tag and style
+ * (rendered from their global definitions, see richText()). Templates that are only reached through `include` or
  * `extends` inside other templates are not configuration and are not listed.
  */
 final class TemplateReferenceCollector
@@ -79,7 +79,7 @@ final class TemplateReferenceCollector
             ...$this->templateSettings($siteAccess),
             ...$this->fieldTemplates($siteAccess),
             ...$this->contentViewDefaults($siteAccess),
-            ...$this->richText($siteAccess),
+            ...$this->richText(),
             ...$this->blocks(),
             ...$this->layouts(),
         ];
@@ -175,20 +175,22 @@ final class TemplateReferenceCollector
     }
 
     /**
-     * Only the tags and styles the siteaccess enables are rendered there; the definitions are global.
+     * Every defined custom tag and style, whatever the siteaccess enables. Ibexa's rich text renderer resolves the
+     * template from the global definition (`ibexa.field_type.richtext.custom_tags|custom_styles`); the siteaccess
+     * list (`fieldtypes.ibexa_richtext.custom_tags`) only fills the editor toolbar. Editors insert tags in the back
+     * office, so the site renders tags it does not enable itself (the prototype enables them for `admin_group` only).
      *
      * @return iterable<TemplateReference>
      */
-    private function richText(string $siteAccess): iterable
+    private function richText(): iterable
     {
         $kinds = [
-            'custom_tag' => ['fieldtypes.ibexa_richtext.custom_tags', $this->richTextCustomTags],
-            'custom_style' => ['fieldtypes.ibexa_richtext.custom_styles', $this->richTextCustomStyles],
+            'custom_tag' => $this->richTextCustomTags,
+            'custom_style' => $this->richTextCustomStyles,
         ];
-        foreach ($kinds as $kind => [$parameter, $definitions]) {
-            $enabled = $this->parameter($parameter, $siteAccess);
-            foreach (is_array($enabled) ? $enabled : [] as $name) {
-                $template = is_string($name) ? ($definitions[$name]['template'] ?? null) : null;
+        foreach ($kinds as $kind => $definitions) {
+            foreach ($definitions as $name => $definition) {
+                $template = $definition['template'] ?? null;
                 if (is_string($template) && $template !== '') {
                     yield new TemplateReference($template, sprintf('richtext.%s.%s', $kind, $name));
                 }

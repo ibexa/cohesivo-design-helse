@@ -1,0 +1,7 @@
+{# A rich text embed of content the visitor may not read (fieldtypes.ibexa_richtext.embed.content_denied, set in
+   config/dist/design_helse.yaml). Core prints "Content #<id>: You do not have permission…" in English with the
+   id; Helse shows headless's EmbedFallback note instead. The cache tag stays, so the page is purged when the
+   embedded item changes (its permissions included). #}
+{% trans_default_domain 'helse' %}
+{{ ibexa_http_cache_tag_relation_ids([embedParams.id]) }}
+<p class="embed-unavailable">{{ 'richtext.embedUnavailable'|trans }}</p>
