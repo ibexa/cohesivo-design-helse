@@ -1,0 +1,189 @@
+// Product gallery and lightbox (components/product_gallery.html.twig), ported from headless ProductGallery.tsx
+// (Tailwind → tokens). The main image reuses `.product-media__frame` (4:3 panel); here it is a button, with the
+// hover zoom. The keyframes of the lightbox are the search overlay's (base/_motion.scss), and `lightbox--animate` is
+// only added by modules/product-gallery.js when the visitor has not asked for reduced motion.
+
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// `group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-muted shadow-sm`
+.product-gallery__main {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+
+    .product-media__image {
+        transition: transform 300ms $_ease;
+    }
+
+    &:hover .product-media__image {
+        transform: scale(1.02);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// `mt-4 flex flex-wrap gap-3`
+.product-gallery__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+// `relative size-16 sm:size-20 overflow-hidden rounded-lg bg-surface-muted ring-2`: `ring-primary` active,
+// `ring-transparent hover:ring-border` otherwise. The ring is a box-shadow, so the active state is not colour alone
+// for assistive tech (aria-current) and keeps its width in forced-colors through the outline.
+.product-gallery__thumb {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-muted);
+    box-shadow: 0 0 0 2px transparent;
+    cursor: pointer;
+    transition: box-shadow 150ms $_ease;
+
+    @media (width >= 40rem) {
+        width: 5rem;
+        height: 5rem;
+    }
+
+    &:hover {
+        box-shadow: 0 0 0 2px var(--border);
+    }
+
+    &[aria-current='true'] {
+        box-shadow: 0 0 0 2px var(--primary);
+        outline: 2px solid transparent;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+    }
+}
+
+.product-gallery__thumb-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+// `fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm`: the <dialog> is a
+// transparent full-viewport layer around the image (a click on it is a backdrop click); ::backdrop is the dim.
+.lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    background: transparent;
+    color: white;
+}
+
+.lightbox::backdrop {
+    background-color: rgb(0 0 0 / 80%);
+    backdrop-filter: blur(4px);
+}
+
+.lightbox--animate::backdrop {
+    animation: search-backdrop-in 180ms ease-out;
+}
+
+.lightbox--animate .lightbox__image {
+    animation: search-panel-in 200ms ease-out;
+}
+
+// `max-h-[85vh] max-w-[90vw] rounded-lg object-contain`
+.lightbox__image {
+    display: block;
+    max-width: 90vw;
+    max-height: 85vh;
+    border-radius: var(--radius-lg);
+    object-fit: contain;
+}
+
+// The wrapper only groups the two arrows (and carries the stock slider hook classes).
+.lightbox__controls {
+    display: contents;
+}
+
+// `rounded-full bg-white/10 p-3 text-white hover:bg-white/20`
+.lightbox__button {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: rgb(255 255 255 / 10%);
+    color: white;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms $_ease;
+
+    &:hover {
+        background-color: rgb(255 255 255 / 20%);
+    }
+
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
+}
+
+.lightbox__close {
+    top: var(--space-4);
+    right: var(--space-4);
+}
+
+.lightbox__prev,
+.lightbox__next {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightbox__prev {
+    left: var(--space-4);
+}
+
+.lightbox__next {
+    right: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-gallery__main .product-media__image,
+    .product-gallery__thumb,
+    .lightbox__button {
+        transition: none;
+    }
+
+    .product-gallery__main:hover .product-media__image {
+        transform: none;
+    }
+
+    .lightbox::backdrop,
+    .lightbox .lightbox__image {
+        animation: none;
+    }
+}

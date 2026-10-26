@@ -1502,6 +1502,26 @@
         <source>heading.relatedProducts</source>
         <target>Relaterte produkter</target>
       </trans-unit>
+      <trans-unit id="product.galleryThumbnailAlt" resname="product.galleryThumbnailAlt">
+        <source>product.galleryThumbnailAlt</source>
+        <target>%name% — bilde %n%</target>
+      </trans-unit>
+      <trans-unit id="product.viewLargerImage" resname="product.viewLargerImage">
+        <source>product.viewLargerImage</source>
+        <target>Se større bilde</target>
+      </trans-unit>
+      <trans-unit id="product.closeGallery" resname="product.closeGallery">
+        <source>product.closeGallery</source>
+        <target>Lukk</target>
+      </trans-unit>
+      <trans-unit id="product.previousImage" resname="product.previousImage">
+        <source>product.previousImage</source>
+        <target>Forrige bilde</target>
+      </trans-unit>
+      <trans-unit id="product.nextImage" resname="product.nextImage">
+        <source>product.nextImage</source>
+        <target>Neste bilde</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

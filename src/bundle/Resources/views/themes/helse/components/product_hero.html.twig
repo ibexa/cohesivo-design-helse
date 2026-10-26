@@ -35,7 +35,7 @@
     <div class="container">
         <div class="product-hero__grid{{ hooks.grid|default('') ? ' ' ~ hooks.grid }}">
             <div class="product-hero__media">
-                {% include '@ibexadesign/components/product_media.html.twig' with {images: images, hooks: hooks.media|default({})} only %}
+                {% include '@ibexadesign/components/product_media.html.twig' with {images: images, name: summary.name, hooks: hooks.media|default({})} only %}
             </div>
             <div class="product-hero__identity{{ hooks.identity|default('') ? ' ' ~ hooks.identity }}">
                 <p class="product-hero__eyebrow">

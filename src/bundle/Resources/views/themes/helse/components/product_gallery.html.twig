@@ -1,0 +1,56 @@
+{# The gallery of a product with two or more images (headless ProductGallery): the main image on the 4:3 panel as a
+   button that opens the lightbox, a row of thumbnails, and the lightbox itself as a native <dialog>. Driven by
+   modules/product-gallery.js. Without JS the main image shows and nothing opens: the thumbnails stay plain images.
+   Params: images (list of image content, helse_product_images()), name (the product name: the lightbox's label and
+   the alt fallback), hooks: extra classes {root, frame, image, thumbnails_wrapper, thumbnails, thumbnail,
+   thumbnail_active (also put on the active thumbnail by the script), controls, control, control_prev, control_next}
+   for the helse_commerce rewrite of the stock storefront media, which passes the stock slider hook classes.
+   An image that cannot be shown (trashed asset, no file) is left out; the alt text is the image's own, else
+   `product.galleryThumbnailAlt`. #}
+{% trans_default_domain 'helse' %}
+{% set hooks = hooks|default({}) %}
+{% set slides = [] %}
+{% for item in images|default([]) %}
+    {% set large = ibexa_has_field(item, 'image') and not ibexa_field_is_empty(item, 'image') ? helse_image_value(item, 'image', 'helse_hero') : null %}
+    {% if large and large.uri|default(null) %}
+        {% set small = helse_image_value(item, 'image', 'helse_thumb') %}
+        {% set slides = slides|merge([{
+            large: large.uri,
+            small: small.uri|default(large.uri),
+            alt: large.alternativeText|default('') ?: 'product.galleryThumbnailAlt'|trans({'%name%': name|default(''), '%n%': slides|length + 1}),
+        }]) %}
+    {% endif %}
+{% endfor %}
+{% set thumbnail_class = 'product-gallery__thumb' ~ (hooks.thumbnail|default('') ? ' ' ~ hooks.thumbnail) %}
+<figure class="product-media product-gallery{{ hooks.root|default('') ? ' ' ~ hooks.root }}"{% if hooks.thumbnail_active|default('') %} data-active-class="{{ hooks.thumbnail_active }}"{% endif %}>
+    {% if slides is empty %}
+        <div class="product-media__frame{{ hooks.frame|default('') ? ' ' ~ hooks.frame }}">
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'image-placeholder', class: 'image-placeholder product-media__placeholder'} only %}
+        </div>
+    {% else %}
+        <button type="button" class="product-media__frame product-gallery__main{{ hooks.frame|default('') ? ' ' ~ hooks.frame }}" data-helse="product-gallery" aria-haspopup="dialog" aria-label="{{ 'product.viewLargerImage'|trans }}">
+            <img class="product-media__image{{ hooks.image|default('') ? ' ' ~ hooks.image }}" src="{{ slides[0].large }}" alt="{{ slides[0].alt }}" loading="eager" decoding="async">
+        </button>
+        <div class="product-gallery__thumbs{{ hooks.thumbnails_wrapper|default('') ? ' ' ~ hooks.thumbnails_wrapper }}">
+            <ul class="product-gallery__list{{ hooks.thumbnails|default('') ? ' ' ~ hooks.thumbnails }}">
+                {% for slide in slides %}
+                    <li>
+                        <button type="button" class="{{ thumbnail_class }}{{ loop.first and hooks.thumbnail_active|default('') ? ' ' ~ hooks.thumbnail_active }}" data-helse="product-gallery-thumb" data-src="{{ slide.large }}" data-alt="{{ slide.alt }}"{% if loop.first %} aria-current="true"{% endif %}>
+                            <img class="product-gallery__thumb-image" src="{{ slide.small }}" alt="{{ slide.alt }}" width="80" height="80" loading="lazy" decoding="async">
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <dialog class="lightbox" data-helse="product-gallery-dialog" aria-label="{{ name|default('') }}">
+            <button type="button" class="lightbox__button lightbox__close" data-helse="product-gallery-close" aria-label="{{ 'product.closeGallery'|trans }}">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
+            </button>
+            <div class="lightbox__controls{{ hooks.controls|default('') ? ' ' ~ hooks.controls }}">
+                <button type="button" class="lightbox__button lightbox__prev{{ hooks.control|default('') ? ' ' ~ hooks.control }}{{ hooks.control_prev|default('') ? ' ' ~ hooks.control_prev }}" data-helse="product-gallery-prev" aria-label="{{ 'product.previousImage'|trans }}"><span aria-hidden="true">‹</span></button>
+                <button type="button" class="lightbox__button lightbox__next{{ hooks.control|default('') ? ' ' ~ hooks.control }}{{ hooks.control_next|default('') ? ' ' ~ hooks.control_next }}" data-helse="product-gallery-next" aria-label="{{ 'product.nextImage'|trans }}"><span aria-hidden="true">›</span></button>
+            </div>
+            <img class="lightbox__image" data-helse="product-gallery-image" src="{{ slides[0].large }}" alt="{{ slides[0].alt }}">
+        </dialog>
+    {% endif %}
+</figure>

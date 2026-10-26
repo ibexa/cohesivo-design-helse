@@ -1502,6 +1502,26 @@
         <source>heading.relatedProducts</source>
         <target>Podobne produkty</target>
       </trans-unit>
+      <trans-unit id="product.galleryThumbnailAlt" resname="product.galleryThumbnailAlt">
+        <source>product.galleryThumbnailAlt</source>
+        <target>%name% — zdjęcie %n%</target>
+      </trans-unit>
+      <trans-unit id="product.viewLargerImage" resname="product.viewLargerImage">
+        <source>product.viewLargerImage</source>
+        <target>Zobacz większe zdjęcie</target>
+      </trans-unit>
+      <trans-unit id="product.closeGallery" resname="product.closeGallery">
+        <source>product.closeGallery</source>
+        <target>Zamknij</target>
+      </trans-unit>
+      <trans-unit id="product.previousImage" resname="product.previousImage">
+        <source>product.previousImage</source>
+        <target>Poprzednie zdjęcie</target>
+      </trans-unit>
+      <trans-unit id="product.nextImage" resname="product.nextImage">
+        <source>product.nextImage</source>
+        <target>Następne zdjęcie</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

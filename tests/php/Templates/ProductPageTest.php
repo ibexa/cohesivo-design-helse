@@ -335,6 +335,42 @@ final class ProductPageTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<figure class="product-media">\s*<div class="product-media__frame">\s*<img class="product-media__image" src="/img/image/helse_hero"[^>]*loading="eager"#', $html);
     }
 
+    public function testFourImagesRenderTheGalleryWithThumbnailsAndTheLightbox(): void
+    {
+        $html = $this->page([], $this->data(null, [], null, [self::image(), self::image(), self::image(), self::image()]));
+
+        self::assertSame(1, substr_count($html, 'data-helse="product-gallery"'));
+        self::assertMatchesRegularExpression('#<button type="button" class="product-media__frame product-gallery__main" data-helse="product-gallery" aria-haspopup="dialog" aria-label="product\.viewLargerImage">\s*<img class="product-media__image" src="/img/image/helse_hero"[^>]*loading="eager"#', $html);
+        self::assertSame(4, substr_count($html, 'data-helse="product-gallery-thumb"'));
+        self::assertSame(1, substr_count($html, 'aria-current="true"'), 'the first thumbnail is current');
+        self::assertStringContainsString('src="/img/image/helse_thumb"', $html);
+        self::assertMatchesRegularExpression('#<dialog class="lightbox" data-helse="product-gallery-dialog" aria-label="40 Plus Multi-Vitamins for Men">#', $html);
+        foreach (['close', 'prev', 'next'] as $control) {
+            self::assertStringContainsString('data-helse="product-gallery-' . $control . '"', $html);
+        }
+        self::assertStringContainsString('aria-label="product.closeGallery"', $html);
+        self::assertStringContainsString('aria-label="product.previousImage"', $html);
+        self::assertStringContainsString('aria-label="product.nextImage"', $html);
+    }
+
+    public function testAnImageWithoutAltTextGetsTheThumbnailAltFallback(): void
+    {
+        $noAlt = static fn (?object $content, string $identifier, string $alias = 'original'): object => (object)['uri' => '/img/' . $alias, 'alternativeText' => '', 'width' => 800, 'height' => 600];
+        $html = $this->page([], ['helse_image_value' => $noAlt] + $this->data(null, [], null, [self::image(), self::image()]));
+
+        self::assertStringContainsString('alt="product.galleryThumbnailAlt"', $html);
+    }
+
+    public function testOneImageIsAPlainFigureWithNoGallery(): void
+    {
+        $html = $this->page();
+
+        self::assertStringNotContainsString('data-helse="product-gallery"', $html);
+        self::assertStringNotContainsString('lightbox', $html);
+        self::assertStringNotContainsString('product-gallery-thumb', $html);
+        self::assertStringContainsString('<figure class="product-media">', $html);
+    }
+
     public function testNoSpecRowsLeaveNoSpecificationsBand(): void
     {
         $html = $this->page([], $this->data(null, [], []));
