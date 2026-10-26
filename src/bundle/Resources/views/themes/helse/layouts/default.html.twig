@@ -1,0 +1,8 @@
+{# Layout for pages with no refinement: every zone its own contained band, in order, whatever the zone count.
+   Also what `default_contained` renders: bands are always contained here. #}
+{% set editorial = (parameters|default({})).editorial_mode|default(false) %}
+<div class="landing__zones">
+    {% for zone in zones|default([]) %}
+        {% include '@ibexadesign/layouts/_zone.html.twig' with {zone: zone, presentation: 'band', editorial: editorial} %}
+    {% endfor %}
+</div>

@@ -1,0 +1,12 @@
+{# Home page layout, after headless LAYOUT_ZONE_PRESENTATION.homepage: tinted full-bleed hero, contained main band,
+   edge-to-edge band, muted contained band, edge-to-edge band. Zones are addressed by position and guarded, so a page
+   with fewer zones than the layout still renders the ones it has. #}
+{% set editorial = (parameters|default({})).editorial_mode|default(false) %}
+{% set presentations = ['hero', 'band', 'full', 'muted', 'full'] %}
+<div class="landing__zones">
+    {% for presentation in presentations %}
+        {% if zones[loop.index0] is defined %}
+            {% include '@ibexadesign/layouts/_zone.html.twig' with {zone: zones[loop.index0], presentation: presentation, editorial: editorial} %}
+        {% endif %}
+    {% endfor %}
+</div>

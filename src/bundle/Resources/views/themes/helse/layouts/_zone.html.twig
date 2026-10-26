@@ -1,0 +1,44 @@
+{# One Page Builder zone and its blocks. Every layout includes this, so the editor hooks and the block render call
+   live in one place. Context is inherited (no `only`): the render call reads `parameters`, `contentInfo`,
+   `versionInfo` and `field`, which Page Builder puts in the layout's context.
+
+   zone          the page's zone (`id`, `blocks`). Layouts pick it by position, never by id: page zone ids are DB ids.
+   presentation  band (contained, default) | band-wide | full (edge to edge text, gutters kept, like headless
+                 Container width="full") | hero (no container, tinted ground) | muted (contained on the muted
+                 surface) | column (no band of its own: the layout's column grid owns padding and container).
+   editorial     Page Builder preview. An empty zone still renders its `data-ibexa-zone-id` element there, so blocks
+                 can be dropped into it; on the live site it renders nothing, so it leaves no band of padding.
+   column        1-based slot of a `column` zone, so an empty neighbour does not shift it into the wrong track.
+
+   `data-ibexa-zone-id` / `data-ibexa-block-id` and the `landing-page__*` classes are what Page Builder's editor JS
+   looks for. The block's own `id="block-…"` comes from blocks/_block.html.twig inside the ESI fragment, so it is
+   not repeated here. Each block is its own ESI fragment (BlockController), so blocks stay individually cacheable. #}
+{% set zone_blocks = (zone|default(null)).blocks|default([]) %}
+{% set zone_presentation = presentation|default('band') %}
+{% if zone_blocks is not empty or editorial|default(false) %}
+    {% set location = (parameters|default({})).location|default(null) %}
+    {% set content_info = contentInfo|default(null) %}
+    {% set version_info = versionInfo|default(null) %}
+    {% set location_id = location is not null ? location.id : content_info.mainLocationId|default(null) %}
+    {% set container_class = {
+        'band': 'container',
+        'band-wide': 'container container--wide',
+        'muted': 'container',
+        'full': 'container container--full'
+    }[zone_presentation]|default(null) %}
+    <div class="landing__zone landing__zone--{{ zone_presentation }}{% if column|default(null) %} landing__zone--col-{{ column }}{% endif %}{% if zone_blocks is empty %} landing__zone--empty{% endif %} landing-page__zone landing-page__zone--{{ zone.id }}" data-ibexa-zone-id="{{ zone.id }}">
+        {% if container_class %}<div class="{{ container_class }}">{% endif %}
+        {% for block in zone_blocks %}
+            <div class="landing-page__block block_{{ block.type|default('') }}" data-ibexa-block-id="{{ block.id }}">
+                {{ render_esi(controller('Ibexa\\Bundle\\FieldTypePage\\Controller\\BlockController::renderAction', {
+                    'locationId': location_id,
+                    'contentId': content_info.id|default(null),
+                    'blockId': block.id,
+                    'versionNo': version_info.versionNo|default(null),
+                    'languageCode': (field|default(null)).languageCode|default(null)
+                })) }}
+            </div>
+        {% endfor %}
+        {% if container_class %}</div>{% endif %}
+    </div>
+{% endif %}

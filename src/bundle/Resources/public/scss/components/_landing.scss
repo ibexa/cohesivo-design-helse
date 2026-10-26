@@ -1,0 +1,85 @@
+// Page Builder layouts (views/themes/helse/layouts/). Bands follow headless PageLayout.tsx `Section`; the gap between
+// blocks follows globals.css. The width of a zone is the Phase 1 `.container`, set by the zone template.
+
+// A zone is a band: vertical padding, and for some presentations a ground. 4rem, 5rem from 40rem, 7rem from 64rem.
+.landing__zone {
+    padding-block: var(--space-16);
+
+    @media (width >= 40rem) {
+        padding-block: var(--space-20);
+    }
+
+    @media (width >= 64rem) {
+        padding-block: var(--space-28);
+    }
+
+    // Headless `Section tone="muted"`.
+    &--muted {
+        background-color: var(--surface-muted);
+    }
+
+    // Headless `Section tone="tinted"`: a soft fade from the highlight surface into the page ground. The band
+    // carries it, not the hero block, so the gradient also covers the band's own padding.
+    &--hero {
+        background-image: linear-gradient(to bottom, var(--surface-highlight), var(--surface-muted), var(--background));
+    }
+
+    // A column zone sits inside `.landing__columns`, which is the band and owns the padding.
+    &--column {
+        padding-block: 0;
+        min-width: 0;
+    }
+}
+
+// Gap between blocks of one zone. An adjacent-sibling rule, so the first block adds nothing to the band's padding.
+.landing-page__block + .landing-page__block {
+    margin-top: var(--space-12);
+
+    @media (width >= 40rem) {
+        margin-top: var(--space-16);
+    }
+
+    @media (width >= 64rem) {
+        margin-top: var(--space-20);
+    }
+}
+
+// Sidebar, split and three-way layouts: the hero zone is its own band, the other zones share this one.
+.landing__band {
+    padding-block: var(--space-16);
+
+    @media (width >= 40rem) {
+        padding-block: var(--space-20);
+    }
+
+    @media (width >= 64rem) {
+        padding-block: var(--space-28);
+    }
+}
+
+.landing__columns {
+    display: grid;
+    gap: var(--space-12);
+
+    // Columns start at 64rem; narrower screens stack the zones, as the headless app does for every layout.
+    @media (width >= 64rem) {
+        gap: var(--space-16);
+        // Slot N pins to track N, so an empty zone on the live site leaves its track empty.
+        .landing__zone--col-1 { grid-column: 1; grid-row: 1; }
+        .landing__zone--col-2 { grid-column: 2; grid-row: 1; }
+        .landing__zone--col-3 { grid-column: 3; grid-row: 1; }
+
+        &--left-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+        &--right-sidebar { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+        &--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        &--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+}
+
+// Page Builder preview only: an empty zone is still a drop target, so it needs a box to aim at.
+// The zone element is rendered only in editorial mode when empty, and Page Builder measures `[data-ibexa-zone-id]`.
+[data-ibexa-zone-id].landing__zone--empty {
+    min-height: 8rem;
+    outline: 1px dashed var(--border);
+    outline-offset: -1px;
+}

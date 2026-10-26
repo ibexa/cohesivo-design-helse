@@ -1,7 +1,7 @@
 {# Full view of a landing page, after headless LandingPageView. Matched by content type landing_page (`landing_page` in
    prototype_design_views.yaml), no controller.
-   The `page` field holds the Page Builder layout; its zones and blocks are Phase 3, so the field is rendered through
-   ibexa_render_field and the blocks keep the styled fallback until then. The name stays for assistive technology
+   The `page` field holds the Page Builder layout; ibexa_render_field includes the layout template (layouts/), which
+   designs the zones and renders each block as its own fragment. The name stays for assistive technology
    only: a page usually brings its own hero. A page with nothing in it shows the lead and a link to the site root.
    `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
    is named directly, as in article.html.twig. #}

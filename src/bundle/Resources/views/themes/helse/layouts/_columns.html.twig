@@ -1,0 +1,25 @@
+{# Shared body of the sidebar, split and three-way layouts.
+   variant    left-sidebar | right-sidebar | split | three: picks the column grid in _landing.scss
+   contained  true: the hero zone is a contained band, false: edge to edge
+   Zone 0 is the hero. Zones 1-n share ONE band and sit side by side from 64rem; below that they stack, like the
+   headless app stacks every zone. Each column zone carries its slot (`col-N`), so on the live site an empty zone
+   leaves its column empty instead of pulling the next zone into it. #}
+{% set editorial = (parameters|default({})).editorial_mode|default(false) %}
+{% set columns = zones|default([])|slice(1) %}
+{% set has_column_content = editorial or columns|filter(zone => zone.blocks|default([]) is not empty)|length > 0 %}
+<div class="landing__zones">
+    {% if zones[0] is defined %}
+        {% include '@ibexadesign/layouts/_zone.html.twig' with {zone: zones[0], presentation: contained ? 'band' : 'full', editorial: editorial} %}
+    {% endif %}
+    {% if has_column_content %}
+        <div class="landing__band">
+            <div class="container">
+                <div class="landing__columns landing__columns--{{ variant }}">
+                    {% for zone in columns %}
+                        {% include '@ibexadesign/layouts/_zone.html.twig' with {zone: zone, presentation: 'column', column: loop.index, editorial: editorial} %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
