@@ -1,0 +1,174 @@
+{# Helse form theme, applied to Form Builder forms by fields/ibexa_form_field.html.twig. The visuals follow headless
+   components/fields/FormField.tsx: a row per field (label, control, help, error), a required `*`, rounded inputs, a
+   checkbox before its label, a pill submit button. Styles: scss/components/_form.scss.
+
+   Accessibility: the `*` is hidden from assistive technology and an sr-only `form.required` says it instead. A field
+   with errors gets aria-invalid and aria-describedby pointing at its errors; its help is hidden meanwhile, as in
+   headless, so describedby never names a hidden element. Without errors describedby points at the help.
+
+   The rows carry `data-helse="form-field"` and the <form> the two messages js/modules/form-validation.js shows
+   (`data-msg-required`, `data-msg-email`): the script writes the same `<p class="helse-form__error" role="alert">` the
+   server renders here, so a client-side and a server-side error look alike. Form Builder labels, help and choices
+   are editor text and are not translated (`translation_domain: false`); only Helse's own words are keys. #}
+{% extends 'form_div_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# Rows #}
+
+{%- block form_row -%}
+    {%- set expanded_choice = 'choice' in block_prefixes and expanded|default(false) -%}
+    {%- if compound and not expanded_choice -%}
+        {# A group with no control of its own (Form Builder's `fields` wrapper): its errors and rows, no label. #}
+        {{- form_errors(form) -}}
+        {{- form_widget(form) -}}
+    {%- else -%}
+        {%- set has_errors = errors|length > 0 -%}
+        {%- set described_by = [] -%}
+        {%- if has_errors -%}
+            {%- for error in errors -%}
+                {%- set described_by = described_by|merge([id ~ '_error' ~ loop.index]) -%}
+            {%- endfor -%}
+        {%- elseif help -%}
+            {%- set described_by = [id ~ '_help'] -%}
+        {%- endif -%}
+        {%- set aria = {} -%}
+        {%- if described_by is not empty -%}
+            {%- set aria = aria|merge({'aria-describedby': described_by|join(' ')}) -%}
+        {%- endif -%}
+        {%- if has_errors -%}
+            {%- set aria = aria|merge({'aria-invalid': 'true'}) -%}
+        {%- endif -%}
+        {%- set is_check = 'checkbox' in block_prefixes -%}
+        {%- set row_class = 'helse-form__field' ~ (is_check ? ' helse-form__field--check') ~ (has_errors ? ' helse-form__field--invalid') -%}
+        {%- set row_attr = row_attr|merge({class: (row_class ~ ' ' ~ row_attr.class|default(''))|trim, 'data-helse': 'form-field'}) -%}
+        {#- A radio or checkbox group is a fieldset named by its legend; the group, not each option, is described. -#}
+        {%- if expanded_choice -%}
+            <fieldset{% with {attr: row_attr|merge(aria)} %}{{ block('attributes') }}{% endwith %}>
+                {{- form_label(form, null, {element: 'legend'}) -}}
+                {{- form_widget(form) -}}
+                {{- block('helse_form_help') -}}
+                {{- form_errors(form) -}}
+            </fieldset>
+        {%- else -%}
+            <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+                {%- if is_check -%}
+                    {{- form_widget(form, {attr: aria}) -}}
+                    {{- form_label(form) -}}
+                {%- else -%}
+                    {{- form_label(form) -}}
+                    {{- form_widget(form, {attr: aria}) -}}
+                {%- endif -%}
+                {{- block('helse_form_help') -}}
+                {{- form_errors(form) -}}
+            </div>
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock form_row -%}
+
+{# Help under the control, hidden while the field shows an error (the script shows it again once the error is fixed). #}
+{%- block helse_form_help -%}
+    {%- if help -%}
+        <p id="{{ id }}_help" class="helse-form__help"{% if errors|length > 0 %} hidden{% endif %}>{{- block('form_help_content') -}}</p>
+    {%- endif -%}
+{%- endblock helse_form_help -%}
+
+{%- block button_row -%}
+    <div class="helse-form__actions">{{- form_widget(form) -}}</div>
+{%- endblock button_row -%}
+
+{# Labels #}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- set element = element|default('label') -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' helse-form__label')|trim}) -%}
+        {%- if not compound and element == 'label' -%}
+            {%- set label_attr = {for: id}|merge(label_attr) -%}
+        {%- endif -%}
+        <{{ element }}{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- block('form_label_content') -}}
+            {%- if required -%}
+                <span class="helse-form__required" aria-hidden="true">*</span><span class="sr-only"> {{ 'form.required'|trans }}</span>
+            {%- endif -%}
+        </{{ element }}>
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{# Errors: per field at the end of its row; the form's own errors (extra fields, say) as a banner above the fields. #}
+{%- block form_errors -%}
+    {%- for error in errors -%}
+        <p id="{{ id }}_error{{ loop.index }}" class="helse-form__error{{ compound and 'choice' not in block_prefixes ? ' helse-form__error--form' }}" role="alert">{{ error.message }}</p>
+    {%- endfor -%}
+{%- endblock form_errors -%}
+
+{# Form #}
+
+{# The messages for js/modules/form-validation.js, on the <form> it binds to. #}
+{%- block form_start -%}
+    {%- set attr = attr|merge({'data-msg-required': 'form.required'|trans, 'data-msg-email': 'form.invalidEmail'|trans}) -%}
+    {{- parent() -}}
+{%- endblock form_start -%}
+
+{# Symfony repeats the root's attributes on the wrapper inside the <form>; there they would bind the script twice. #}
+{%- block form_widget_compound -%}
+    {%- set attr = (form is rootform ? {} : attr)|merge({class: 'helse-form__group'}) -%}
+    {{- parent() -}}
+{%- endblock form_widget_compound -%}
+
+{# Widgets #}
+
+{%- block form_widget_simple -%}
+    {%- set attr = attr|merge({class: ('helse-form__input ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = {rows: 5}|merge(attr)|merge({class: ('helse-form__input helse-form__input--textarea ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget -%}
+
+{# Headless always offers an empty first choice labelled `field.select`; it replaces Symfony's placeholder, which
+   Form Builder leaves unset. A required select then fails on the empty choice instead of preselecting the first. #}
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: ('helse-form__input helse-form__input--select ' ~ attr.class|default(''))|trim}) -%}
+    <select {{ block('widget_attributes') }}{% if multiple %} multiple="multiple"{% endif %}>
+        {%- if not multiple -%}
+            <option value=""{% if value is empty %} selected="selected"{% endif %}>{{ 'field.select'|trans }}</option>
+        {%- endif -%}
+        {%- if preferred_choices|length > 0 -%}
+            {%- set options = preferred_choices -%}
+            {%- set render_preferred_choices = true -%}
+            {{- block('choice_widget_options') -}}
+        {%- endif -%}
+        {%- set options = choices -%}
+        {%- set render_preferred_choices = false -%}
+        {{- block('choice_widget_options') -}}
+    </select>
+{%- endblock choice_widget_collapsed -%}
+
+{# One label per option, wrapping its radio or checkbox. #}
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: ('helse-form__options ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <label class="helse-form__option" for="{{ child.vars.id }}">
+                {{- form_widget(child) -}}
+                <span>{{ choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, choice_translation_domain) }}</span></label>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|merge({class: ('helse-form__checkbox ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock checkbox_widget -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|merge({class: ('helse-form__checkbox ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock radio_widget -%}
+
+{%- block submit_widget -%}
+    {%- set attr = attr|merge({class: ('btn btn--primary helse-form__submit ' ~ attr.class|default(''))|trim}) -%}
+    {{- parent() -}}
+{%- endblock submit_widget -%}

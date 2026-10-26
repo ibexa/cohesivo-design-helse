@@ -746,6 +746,46 @@
         <source>styleguide.faq.a3</source>
         <target>Für ein Erstgespräch nicht. Für manche Facharztleistungen ist eine Überweisung Ihres Arztes nötig.</target>
       </trans-unit>
+      <trans-unit id="form.eyebrow" resname="form.eyebrow">
+        <source>form.eyebrow</source>
+        <target>Kontaktieren Sie uns</target>
+      </trans-unit>
+      <trans-unit id="form.required" resname="form.required">
+        <source>form.required</source>
+        <target>Dieses Feld ist erforderlich.</target>
+      </trans-unit>
+      <trans-unit id="form.invalidEmail" resname="form.invalidEmail">
+        <source>form.invalidEmail</source>
+        <target>Geben Sie eine gültige E-Mail-Adresse ein.</target>
+      </trans-unit>
+      <trans-unit id="field.select" resname="field.select">
+        <source>field.select</source>
+        <target>Auswählen…</target>
+      </trans-unit>
+      <trans-unit id="form.successHeading" resname="form.successHeading">
+        <source>form.successHeading</source>
+        <target>Vielen Dank</target>
+      </trans-unit>
+      <trans-unit id="form.successBody" resname="form.successBody">
+        <source>form.successBody</source>
+        <target>Ihre Anfrage wurde übermittelt. Wir melden uns in Kürze bei Ihnen.</target>
+      </trans-unit>
+      <trans-unit id="form.noFieldsConfigured" resname="form.noFieldsConfigured">
+        <source>form.noFieldsConfigured</source>
+        <target>Für dieses Formular sind keine Felder konfiguriert.</target>
+      </trans-unit>
+      <trans-unit id="form.captchaReload" resname="form.captchaReload">
+        <source>form.captchaReload</source>
+        <target>Neuen Code anzeigen</target>
+      </trans-unit>
+      <trans-unit id="form.captchaFailed" resname="form.captchaFailed">
+        <source>form.captchaFailed</source>
+        <target>Das Bild mit dem Code konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.</target>
+      </trans-unit>
+      <trans-unit id="form.redirecting" resname="form.redirecting">
+        <source>form.redirecting</source>
+        <target>Sie werden weitergeleitet … Falls nichts passiert, folgen Sie diesem Link.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

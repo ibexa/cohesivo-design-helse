@@ -746,6 +746,46 @@
         <source>styleguide.faq.a3</source>
         <target>No para una primera consulta. Algunas especialidades requieren un volante de su médico.</target>
       </trans-unit>
+      <trans-unit id="form.eyebrow" resname="form.eyebrow">
+        <source>form.eyebrow</source>
+        <target>Ponte en contacto</target>
+      </trans-unit>
+      <trans-unit id="form.required" resname="form.required">
+        <source>form.required</source>
+        <target>Este campo es obligatorio.</target>
+      </trans-unit>
+      <trans-unit id="form.invalidEmail" resname="form.invalidEmail">
+        <source>form.invalidEmail</source>
+        <target>Introduce una dirección de correo electrónico válida.</target>
+      </trans-unit>
+      <trans-unit id="field.select" resname="field.select">
+        <source>field.select</source>
+        <target>Seleccionar…</target>
+      </trans-unit>
+      <trans-unit id="form.successHeading" resname="form.successHeading">
+        <source>form.successHeading</source>
+        <target>Gracias</target>
+      </trans-unit>
+      <trans-unit id="form.successBody" resname="form.successBody">
+        <source>form.successBody</source>
+        <target>Hemos recibido tu solicitud. Nos pondremos en contacto contigo pronto.</target>
+      </trans-unit>
+      <trans-unit id="form.noFieldsConfigured" resname="form.noFieldsConfigured">
+        <source>form.noFieldsConfigured</source>
+        <target>Este formulario no tiene campos configurados.</target>
+      </trans-unit>
+      <trans-unit id="form.captchaReload" resname="form.captchaReload">
+        <source>form.captchaReload</source>
+        <target>Mostrar un código nuevo</target>
+      </trans-unit>
+      <trans-unit id="form.captchaFailed" resname="form.captchaFailed">
+        <source>form.captchaFailed</source>
+        <target>No se ha podido cargar la imagen del código. Vuelve a cargar la página para intentarlo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="form.redirecting" resname="form.redirecting">
+        <source>form.redirecting</source>
+        <target>Redirigiendo… Si no ocurre nada, sigue este enlace.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

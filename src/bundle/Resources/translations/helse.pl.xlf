@@ -746,6 +746,46 @@
         <source>styleguide.faq.a3</source>
         <target>Nie na pierwszą konsultację. Niektóre usługi specjalistyczne wymagają skierowania od lekarza.</target>
       </trans-unit>
+      <trans-unit id="form.eyebrow" resname="form.eyebrow">
+        <source>form.eyebrow</source>
+        <target>Skontaktuj się z nami</target>
+      </trans-unit>
+      <trans-unit id="form.required" resname="form.required">
+        <source>form.required</source>
+        <target>To pole jest wymagane.</target>
+      </trans-unit>
+      <trans-unit id="form.invalidEmail" resname="form.invalidEmail">
+        <source>form.invalidEmail</source>
+        <target>Podaj prawidłowy adres e-mail.</target>
+      </trans-unit>
+      <trans-unit id="field.select" resname="field.select">
+        <source>field.select</source>
+        <target>Wybierz…</target>
+      </trans-unit>
+      <trans-unit id="form.successHeading" resname="form.successHeading">
+        <source>form.successHeading</source>
+        <target>Dziękujemy</target>
+      </trans-unit>
+      <trans-unit id="form.successBody" resname="form.successBody">
+        <source>form.successBody</source>
+        <target>Twoje zgłoszenie zostało odebrane. Wkrótce się z Tobą skontaktujemy.</target>
+      </trans-unit>
+      <trans-unit id="form.noFieldsConfigured" resname="form.noFieldsConfigured">
+        <source>form.noFieldsConfigured</source>
+        <target>Ten formularz nie ma skonfigurowanych pól.</target>
+      </trans-unit>
+      <trans-unit id="form.captchaReload" resname="form.captchaReload">
+        <source>form.captchaReload</source>
+        <target>Pokaż nowy kod</target>
+      </trans-unit>
+      <trans-unit id="form.captchaFailed" resname="form.captchaFailed">
+        <source>form.captchaFailed</source>
+        <target>Nie udało się wczytać obrazka z kodem. Odśwież stronę, aby spróbować ponownie.</target>
+      </trans-unit>
+      <trans-unit id="form.redirecting" resname="form.redirecting">
+        <source>form.redirecting</source>
+        <target>Przekierowywanie… Jeśli nic się nie dzieje, kliknij ten link.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

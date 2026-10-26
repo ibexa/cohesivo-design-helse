@@ -89,6 +89,25 @@ The v6d copy was last refreshed in Phase 2 Task 13 (`full`/`line` defaults, `con
 
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.
 
+## Form Builder forms
+
+Helse takes Form Builder over through template names, not configuration: Form Builder registers
+`@ibexadesign/fields/ibexa_form_field.html.twig` as a field template and prepends `@ibexadesign/fields/captcha.html.twig`
+to the form resources, and its submit actions switch the view to `@ibexadesign/form_builder/form_submit_message.html.twig`
+or `…/form_submit_redirect.html.twig`. The design engine answers each name from the Helse theme before `standard`, so
+`design_helse.yaml` has no entry for them. Check it on a form page: `curl -s <url> | grep 'data-helse="form"'`.
+
+The forms post natively and Form Builder validates them server-side, so a submission with JavaScript off behaves like
+one with it on (`curl -X POST` works; Form Builder forms carry no CSRF token).
+
+On v6d (Phase 2 Task 14, 2026-10-26): Contact Us (`/en/forms/contact-us`, content 411) and Apply to a job
+(`/en/forms/apply-to-a-job`, content 412) are the only forms. Their text fields carry `min_length 0` and `max_length 0`
+validators, which Form Builder turns into "exactly 0 characters", so a submission with a Name (or a Last Name) always
+fails server-side; a valid Contact Us submission leaves Name empty. The e-mail fields have no e-mail validator on the
+server (only the Helse script checks the format). The five test submissions Task 14 created (ids 1-5, e-mails
+`*@helse.test`, 09:17-09:19 UTC) were deleted from `ibexa_form_submission` and `ibexa_form_submission_data`; the tables
+were empty before.
+
 ## End-to-end checks (Playwright)
 
 `tests/e2e/` holds four specs, run against the live Twig site and the headless Next.js app:

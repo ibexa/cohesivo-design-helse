@@ -169,7 +169,17 @@ abstract class TemplateTestCase extends TestCase
                 : false
         );
 
+        $this->configureTwig($twig);
+
         return $twig->render($template, $context);
+    }
+
+    /**
+     * Hook for a test case that needs more of Twig than the stubs (the form extension, say). Runs after the stubs
+     * are registered; the loader is a ChainLoader, so further loaders can be added to it.
+     */
+    protected function configureTwig(Environment $twig): void
+    {
     }
 
     /**

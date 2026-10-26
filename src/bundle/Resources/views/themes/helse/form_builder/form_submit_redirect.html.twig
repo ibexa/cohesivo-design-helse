@@ -1,0 +1,20 @@
+{# Shown after a valid submission when the form's submit button redirects (to a location or a URL; Form Builder's
+   HandleSubmitAction adds `redirect_url`). Form Builder's own template redirects with a script; a meta refresh does
+   it without JavaScript, and the link is there for a browser that ignores the refresh. #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta http-equiv="refresh" content="0;url={{ redirect_url }}">
+{% endblock %}
+
+{% block content %}
+    <div class="form-view">
+        <div class="container">
+            <div class="form-view__column">
+                <p class="form-view__redirect"><a href="{{ redirect_url }}">{{ 'form.redirecting'|trans }}</a></p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

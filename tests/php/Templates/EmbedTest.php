@@ -210,12 +210,13 @@ final class EmbedTest extends TemplateTestCase
         }
     }
 
-    public function testFormEmbedRendersTheFormField(): void
+    public function testFormEmbedIsTheFormCardNamedAfterTheForm(): void
     {
         $content = FakeContent::create('form', ['form' => ['type' => 'ibexa_form', 'value' => (object)['formId' => 1], 'html' => '<form>fields</form>']], ['name' => 'Contact']);
         $html = $this->render('@ibexadesign/embed/form.html.twig', ['content' => $content]);
 
-        self::assertStringContainsString('<div class="embed embed-form not-prose"><form>fields</form></div>', $html);
+        // Headless FormBlock: a max-w-xl section labelled with the form's name, holding the bordered card.
+        self::assertMatchesRegularExpression('#<section class="embed embed-form not-prose" aria-label="Contact">\s*<div class="form-card"><form>fields</form></div>\s*</section>#', $html);
         self::assertSame('', trim($this->render('@ibexadesign/embed/form.html.twig', ['content' => FakeContent::create('form', [], ['name' => 'Bare'])])));
     }
 

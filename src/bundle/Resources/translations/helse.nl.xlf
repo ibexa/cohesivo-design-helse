@@ -746,6 +746,46 @@
         <source>styleguide.faq.a3</source>
         <target>Niet voor een eerste consult. Voor sommige specialistische zorg is een verwijzing van uw huisarts nodig.</target>
       </trans-unit>
+      <trans-unit id="form.eyebrow" resname="form.eyebrow">
+        <source>form.eyebrow</source>
+        <target>Neem contact op</target>
+      </trans-unit>
+      <trans-unit id="form.required" resname="form.required">
+        <source>form.required</source>
+        <target>Dit veld is verplicht.</target>
+      </trans-unit>
+      <trans-unit id="form.invalidEmail" resname="form.invalidEmail">
+        <source>form.invalidEmail</source>
+        <target>Voer een geldig e-mailadres in.</target>
+      </trans-unit>
+      <trans-unit id="field.select" resname="field.select">
+        <source>field.select</source>
+        <target>Selecteren…</target>
+      </trans-unit>
+      <trans-unit id="form.successHeading" resname="form.successHeading">
+        <source>form.successHeading</source>
+        <target>Bedankt</target>
+      </trans-unit>
+      <trans-unit id="form.successBody" resname="form.successBody">
+        <source>form.successBody</source>
+        <target>Je aanvraag is ontvangen. We nemen binnenkort contact met je op.</target>
+      </trans-unit>
+      <trans-unit id="form.noFieldsConfigured" resname="form.noFieldsConfigured">
+        <source>form.noFieldsConfigured</source>
+        <target>Dit formulier heeft geen geconfigureerde velden.</target>
+      </trans-unit>
+      <trans-unit id="form.captchaReload" resname="form.captchaReload">
+        <source>form.captchaReload</source>
+        <target>Nieuwe code tonen</target>
+      </trans-unit>
+      <trans-unit id="form.captchaFailed" resname="form.captchaFailed">
+        <source>form.captchaFailed</source>
+        <target>De afbeelding met de code kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.</target>
+      </trans-unit>
+      <trans-unit id="form.redirecting" resname="form.redirecting">
+        <source>form.redirecting</source>
+        <target>Je wordt doorgestuurd… Gebeurt er niets, volg dan deze link.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

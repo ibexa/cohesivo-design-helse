@@ -746,6 +746,46 @@
         <source>styleguide.faq.a3</source>
         <target>Non per una prima visita. Alcune cure specialistiche richiedono l’impegnativa del medico.</target>
       </trans-unit>
+      <trans-unit id="form.eyebrow" resname="form.eyebrow">
+        <source>form.eyebrow</source>
+        <target>Mettiti in contatto</target>
+      </trans-unit>
+      <trans-unit id="form.required" resname="form.required">
+        <source>form.required</source>
+        <target>Questo campo è obbligatorio.</target>
+      </trans-unit>
+      <trans-unit id="form.invalidEmail" resname="form.invalidEmail">
+        <source>form.invalidEmail</source>
+        <target>Inserisci un indirizzo email valido.</target>
+      </trans-unit>
+      <trans-unit id="field.select" resname="field.select">
+        <source>field.select</source>
+        <target>Seleziona…</target>
+      </trans-unit>
+      <trans-unit id="form.successHeading" resname="form.successHeading">
+        <source>form.successHeading</source>
+        <target>Grazie</target>
+      </trans-unit>
+      <trans-unit id="form.successBody" resname="form.successBody">
+        <source>form.successBody</source>
+        <target>La tua richiesta è stata ricevuta. Ti contatteremo presto.</target>
+      </trans-unit>
+      <trans-unit id="form.noFieldsConfigured" resname="form.noFieldsConfigured">
+        <source>form.noFieldsConfigured</source>
+        <target>Questo modulo non ha campi configurati.</target>
+      </trans-unit>
+      <trans-unit id="form.captchaReload" resname="form.captchaReload">
+        <source>form.captchaReload</source>
+        <target>Mostra un nuovo codice</target>
+      </trans-unit>
+      <trans-unit id="form.captchaFailed" resname="form.captchaFailed">
+        <source>form.captchaFailed</source>
+        <target>Non è stato possibile caricare l’immagine del codice. Ricarica la pagina per riprovare.</target>
+      </trans-unit>
+      <trans-unit id="form.redirecting" resname="form.redirecting">
+        <source>form.redirecting</source>
+        <target>Reindirizzamento in corso… Se non succede nulla, segui questo link.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,0 +1,18 @@
+{# Form Builder's field block, in place of its `standard` theme template of the same name: Form Builder registers
+   `@ibexadesign/fields/ibexa_form_field.html.twig` as a field template, and the design engine answers that name from
+   the Helse theme before `standard`, so no field_templates entry is needed. It renders the form with the Helse form
+   theme (form/form_theme.html.twig) instead of Bootstrap 4.
+
+   The form posts back to the page it is on with a plain POST: Form Builder handles the submission before the view
+   is rendered (HandleFormSubmission on PRE_CONTENT_VIEW), so it works without JavaScript. A submission that fails
+   validation renders this same form again, with the visitor's values and the errors inline. `novalidate` leaves
+   the checks to js/modules/form-validation.js and the server, so the messages are Helse's and not the browser's.
+   Nothing is rendered when the field has no form. #}
+{% block ibexa_form_field %}
+    {%- set form_value = field.value.getForm() -%}
+    {%- if form_value and not ibexa_field_is_empty(content, field) -%}
+        {%- set form = form_value.createView() -%}
+        {%- form_theme form '@ibexadesign/form/form_theme.html.twig' -%}
+        {{- form(form, {attr: {novalidate: 'novalidate', 'data-helse': 'form', class: 'helse-form'}}) -}}
+    {%- endif -%}
+{% endblock %}

@@ -1,5 +1,9 @@
-{# embed view for a form item: the Form Builder form, through the regular field renderer. Task 14 styles the form
-   itself. Nothing without a form. An editor link (linkParameters) is ignored: a form cannot sit inside a link. #}
+{# embed view for a form item, after headless FormBlock: a narrow section named after the form, holding the form in
+   the same bordered card as the full view (full/form.html.twig). The form posts back to the page it is embedded in,
+   where Form Builder handles it as on the form's own page. Nothing without a form. An editor link
+   (linkParameters) is ignored: a form cannot sit inside a link. #}
 {% if ibexa_has_field(content, 'form') and not ibexa_field_is_empty(content, 'form') %}
-    <div class="embed embed-form not-prose">{{ ibexa_render_field(content, 'form') }}</div>
+    <section class="embed embed-form not-prose" aria-label="{{ ibexa_content_name(content) }}">
+        <div class="form-card">{{ ibexa_render_field(content, 'form') }}</div>
+    </section>
 {% endif %}

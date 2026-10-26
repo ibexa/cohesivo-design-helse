@@ -1,0 +1,369 @@
+// Form Builder forms (form/form_theme.html.twig), the form page (full/form, embed/form) and the success panel
+// (form_builder/form_submit_message), ported from headless `components/fields/FormField.tsx`, `views/FormView.tsx`
+// and `blocks/FormBlock.tsx` (Tailwind classes → tokens).
+
+$_sm: 40rem;
+$_column: 36rem; // `max-w-xl`
+$_check: 1rem; // `size-4`
+$_success-circle: 4rem; // `size-16`
+
+// ---- Page and card ----
+
+// `py-14 sm:py-20`, a `max-w-xl` column.
+.form-view {
+    padding-block: var(--space-14);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-20);
+    }
+}
+
+.form-view__column {
+    max-width: $_column;
+    margin-inline: auto;
+}
+
+.form-view__subtitle {
+    margin-top: var(--space-3);
+    color: var(--muted-foreground);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+}
+
+.form-view__lead {
+    margin-top: var(--space-4);
+}
+
+.form-view__description {
+    margin-top: var(--space-10);
+}
+
+.form-view__redirect {
+    color: var(--muted-foreground);
+}
+
+// `mt-10 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8`.
+.form-card {
+    margin-top: var(--space-10);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    @media (width >= $_sm) {
+        padding: var(--space-8);
+    }
+}
+
+.form-card__empty {
+    color: var(--muted-foreground);
+}
+
+// The embed is the card alone, in a `max-w-xl` section (FormBlock).
+.embed-form {
+    max-width: $_column;
+    margin-inline: auto;
+
+    .form-card {
+        margin-top: 0;
+    }
+}
+
+// ---- Form ----
+
+// `flex flex-col gap-5`. Symfony nests the rows in the root form's wrapper and Form Builder's `fields` group; both lay
+// out like the form itself.
+.helse-form,
+.helse-form__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+// `flex flex-col gap-1.5`; a radio or checkbox group is a <fieldset>, reset here.
+.helse-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+// A single checkbox sits before its label (`flex items-start gap-2.5`); help and error take their own line.
+.helse-form__field--check {
+    flex-flow: row wrap;
+    align-items: flex-start;
+    gap: var(--space-1-5) var(--space-2-5);
+
+    > .helse-form__label {
+        flex: 1;
+        font-weight: 400;
+    }
+
+    > .helse-form__help,
+    > .helse-form__error {
+        flex-basis: 100%;
+    }
+}
+
+// `text-small font-semibold text-foreground`. A <legend> keeps out of the fieldset's flex layout, so it gets the
+// row gap as a margin instead.
+.helse-form__label {
+    padding: 0;
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+}
+
+legend.helse-form__label {
+    margin-bottom: var(--space-1-5);
+}
+
+// `ml-1 text-danger-500`.
+.helse-form__required {
+    margin-left: var(--space-1);
+    color: var(--danger-500);
+}
+
+// `w-full rounded-xl border bg-surface px-4 py-2.5 text-body`, border-strong turning primary on focus with a 40% ring;
+// the danger border when the field has an error.
+.helse-form__input {
+    width: 100%;
+    padding: var(--space-2-5) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    transition: border-color 150ms, box-shadow 150ms;
+
+    &::placeholder {
+        color: var(--ink-400);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 40%, transparent);
+    }
+
+    &[aria-invalid='true'] {
+        border-color: var(--danger-500);
+    }
+}
+
+.helse-form__input--textarea {
+    resize: vertical;
+}
+
+// A file field's button as a small muted pill instead of the platform's grey button.
+.helse-form__input::file-selector-button {
+    margin-right: var(--space-3);
+    padding: var(--space-1-5) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+// `size-4`, primary when checked, with the same focus ring as the inputs.
+.helse-form__checkbox {
+    flex: none;
+    width: $_check;
+    height: $_check;
+    margin: var(--space-0-5) 0 0;
+    accent-color: var(--primary);
+
+    &:focus-visible {
+        outline: 2px solid color-mix(in oklch, var(--ring) 40%, transparent);
+        outline-offset: 2px;
+    }
+}
+
+// Radio and checkbox options (`flex flex-col gap-2`, each `flex items-center gap-2.5 text-body`).
+.helse-form__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.helse-form__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    color: var(--foreground);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+
+    .helse-form__checkbox {
+        margin-top: 0;
+    }
+}
+
+// `text-small text-muted-foreground`.
+.helse-form__help {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+// `text-small font-medium text-danger-500`; the form's own errors are the banner headless shows above the button.
+.helse-form__error {
+    color: var(--danger-500);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.helse-form__error--form {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid color-mix(in oklch, var(--danger-500) 30%, transparent);
+    border-radius: var(--radius-xl);
+    background-color: var(--danger-100);
+}
+
+// The pill keeps its own width (`self-start`) and the headless `px-7 py-3` at body size.
+.helse-form__actions {
+    align-self: flex-start;
+}
+
+.helse-form__submit {
+    padding: var(--space-3) var(--space-7);
+    font-size: var(--text-body);
+}
+
+// ---- Captcha ----
+
+.helse-captcha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+}
+
+.helse-captcha__challenge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2-5);
+}
+
+.helse-captcha__image {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-muted);
+}
+
+// Read like the ghost button, at small size.
+.helse-captcha__reload {
+    padding: var(--space-1-5) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--primary-text);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--brand-50);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.helse-captcha__error {
+    flex-basis: 100%;
+    color: var(--danger-500);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+// Gregwar's non-AJAX captcha keeps its own markup (an image, a reload link, the input) inside the row.
+.helse-form__field > img {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+}
+
+// ---- Success panel ----
+
+// `flex flex-col items-center gap-4 rounded-2xl border border-success-500/30 bg-success-100 px-8 py-14 text-center`.
+.form-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-10);
+    padding: var(--space-14) var(--space-8);
+    border: 1px solid color-mix(in oklch, var(--success-500) 30%, transparent);
+    border-radius: var(--radius-2xl);
+    background-color: var(--success-100);
+    text-align: center;
+}
+
+// `size-16 rounded-full bg-success-500/15 text-success-500`.
+.form-success__circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $_success-circle;
+    height: $_success-circle;
+    border-radius: var(--radius-full);
+    background-color: color-mix(in oklch, var(--success-500) 15%, transparent);
+    color: var(--success-500);
+}
+
+// The path is hand-measured at 24 units long (headless); drawn by animating the offset back to 0.
+.form-success__check {
+    stroke-dasharray: 24;
+}
+
+.form-success__heading {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.form-success__body {
+    margin-top: var(--space-1);
+    color: var(--muted-foreground);
+}
+
+// ---- Motion ----
+
+// Only with motion allowed: the panel rises in, the circle pops (an overshooting curve) and the check draws after
+// it. Under reduced motion none of it runs and the check rests at offset 0, drawn. The shake is applied here, not
+// just named: headless adds the class but gives it no animation.
+@media (prefers-reduced-motion: no-preference) {
+    .form-success {
+        animation: form-success-in 320ms ease-out;
+    }
+
+    .form-success__circle {
+        animation: form-success-circle-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .form-success__check {
+        stroke-dashoffset: 24;
+        animation: form-success-check-draw 400ms ease-out 250ms forwards;
+    }
+
+    .form-field-shake {
+        animation: form-shake 400ms;
+    }
+}

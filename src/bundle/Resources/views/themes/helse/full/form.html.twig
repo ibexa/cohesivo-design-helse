@@ -1,0 +1,37 @@
+{# Full view of a form, after headless FormView: a narrow (max-w-xl) column with the `form.eyebrow` heading over the
+   title, then the form in a bordered card. Helse adds the fields the form content type has and headless leaves out:
+   `sub_title` under the title, `short_description` as the lead and `description` below the card.
+   Matched by content type form (prototype_design_views.yaml) with no controller, so only `content` and `location`
+   are passed. Form Builder handles a submission before this renders: an invalid one shows this view again with the
+   errors in the form, a valid one switches to form_builder/form_submit_message or form_submit_redirect.
+   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block content %}
+    {{ parent() }}
+    {% set title = (helpers.field_text(content, 'title') ~ '') ?: ibexa_content_name(content) %}
+    {% set sub_title = helpers.field_text(content, 'sub_title') ~ '' %}
+    {% set lead = helpers.prose(content, 'short_description', 'prose-lead form-view__lead') ~ '' %}
+    {% set body = helpers.prose(content, 'description', 'form-view__description') ~ '' %}
+    {% set has_form = ibexa_has_field(content, 'form') and not ibexa_field_is_empty(content, 'form') %}
+
+    <div class="form-view">
+        <div class="container">
+            <div class="form-view__column">
+                {% include '@ibexadesign/components/section_heading.html.twig' with {eyebrow: 'form.eyebrow'|trans, heading: title, level: 1} only %}
+                {% if sub_title != '' %}<p class="form-view__subtitle">{{ sub_title }}</p>{% endif %}
+                {{ lead|raw }}
+                <div class="form-card">
+                    {% if has_form %}
+                        {{ ibexa_render_field(content, 'form') }}
+                    {% else %}
+                        <p class="form-card__empty">{{ 'form.noFieldsConfigured'|trans }}</p>
+                    {% endif %}
+                </div>
+                {{ body|raw }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

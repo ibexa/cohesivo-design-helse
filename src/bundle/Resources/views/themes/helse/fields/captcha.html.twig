@@ -1,0 +1,28 @@
+{# Form Builder's AJAX captcha widget (Form Builder prepends `@ibexadesign/fields/captcha.html.twig` to the form
+   resources, and the design engine answers that name from the Helse theme first). Gregwar's CaptchaType is the
+   parent type; Form Builder's block prefix for the AJAX variant is `ajax_captcha`.
+
+   The markup contract is Form Builder's (its `ibexa-form-builder-ajax-captcha-js` reads it): an `img.captcha_image`
+   with `data-path` and `data-field-id`, whose `src` the script fetches, and next to it, under the same parent, a
+   `.captcha_reload` control and a `.captcha__fail-to-load` message the script unhides when the image fails. The
+   reload is a <button> instead of an `href="#"` link (the script only listens for its click); the src starts as an
+   empty data URI instead of `#`, which would fetch the page itself. The text field is rendered by the Helse form
+   theme like any other input, so its label, errors and aria wiring come from the row.
+
+   Gregwar's non-AJAX `captcha_widget` is not overridden: its markup is restyled through the row (_form.scss). #}
+{% trans_default_domain 'helse' %}
+{% block ajax_captcha_widget %}
+    {{- encore_entry_script_tags('ibexa-form-builder-ajax-captcha-js', null, 'ibexa') -}}
+    {%- if not is_human -%}
+        <div class="helse-captcha">
+            <div class="helse-captcha__challenge">
+                <p class="captcha__fail-to-load helse-captcha__error" hidden>{{ 'form.captchaFailed'|trans }}</p>
+                <img class="captcha_image helse-captcha__image" src="data:," data-field-id="{{ field.id }}" data-path="{{ path('ibexa.form_builder.captcha.get_url', {fieldId: field.id}) }}" alt="" width="{{ captcha_width }}" height="{{ captcha_height }}">
+                {%- if reload -%}
+                    <button type="button" class="captcha_reload helse-captcha__reload">{{ 'form.captchaReload'|trans }}</button>
+                {%- endif -%}
+            </div>
+            {{- form_widget(form) -}}
+        </div>
+    {%- endif -%}
+{% endblock %}
