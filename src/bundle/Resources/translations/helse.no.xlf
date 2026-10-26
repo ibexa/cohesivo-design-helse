@@ -786,6 +786,230 @@
         <source>form.redirecting</source>
         <target>Videresender … Hvis ingenting skjer, følg denne lenken.</target>
       </trans-unit>
+      <trans-unit id="search.eyebrow" resname="search.eyebrow">
+        <source>search.eyebrow</source>
+        <target>Søk</target>
+      </trans-unit>
+      <trans-unit id="search.h1Prefix" resname="search.h1Prefix">
+        <source>search.h1Prefix</source>
+        <target>Resultater for </target>
+      </trans-unit>
+      <trans-unit id="search.h1Fallback" resname="search.h1Fallback">
+        <source>search.h1Fallback</source>
+        <target>Søk på Helse</target>
+      </trans-unit>
+      <trans-unit id="search.formLabel" resname="search.formLabel">
+        <source>search.formLabel</source>
+        <target>Nettstedsøk</target>
+      </trans-unit>
+      <trans-unit id="search.pageQueryLabel" resname="search.pageQueryLabel">
+        <source>search.pageQueryLabel</source>
+        <target>Søkeord</target>
+      </trans-unit>
+      <trans-unit id="search.submit" resname="search.submit">
+        <source>search.submit</source>
+        <target>Søk</target>
+      </trans-unit>
+      <trans-unit id="search.placeholder" resname="search.placeholder">
+        <source>search.placeholder</source>
+        <target>Søk etter artikler, personer, produkter…</target>
+      </trans-unit>
+      <trans-unit id="search.noQueryHeading" resname="search.noQueryHeading">
+        <source>search.noQueryHeading</source>
+        <target>Hva ser du etter?</target>
+      </trans-unit>
+      <trans-unit id="search.noQueryBody" resname="search.noQueryBody">
+        <source>search.noQueryBody</source>
+        <target>Skriv minst 2 tegn ovenfor, og trykk Søk for å utforske artikler, personer, butikker, produkter og mer.</target>
+      </trans-unit>
+      <trans-unit id="search.errorHeading" resname="search.errorHeading">
+        <source>search.errorHeading</source>
+        <target>Søk er ikke tilgjengelig akkurat nå</target>
+      </trans-unit>
+      <trans-unit id="search.errorBody" resname="search.errorBody">
+        <source>search.errorBody</source>
+        <target>Vi fikk ikke kontakt med søkeindeksen for «%q%». Prøv igjen om et øyeblikk.</target>
+      </trans-unit>
+      <trans-unit id="search.forPrefix" resname="search.forPrefix">
+        <source>search.forPrefix</source>
+        <target> for </target>
+      </trans-unit>
+      <trans-unit id="search.noResults" resname="search.noResults">
+        <source>search.noResults</source>
+        <target>Ingen resultater for «%q%». Prøv et annet søkeord.</target>
+      </trans-unit>
+      <trans-unit id="section.folder" resname="section.folder">
+        <source>section.folder</source>
+        <target>Mapper</target>
+      </trans-unit>
+      <trans-unit id="section.article" resname="section.article">
+        <source>section.article</source>
+        <target>Artikler</target>
+      </trans-unit>
+      <trans-unit id="section.blog" resname="section.blog">
+        <source>section.blog</source>
+        <target>Blogger</target>
+      </trans-unit>
+      <trans-unit id="section.blog_post" resname="section.blog_post">
+        <source>section.blog_post</source>
+        <target>Blogginnlegg</target>
+      </trans-unit>
+      <trans-unit id="section.news" resname="section.news">
+        <source>section.news</source>
+        <target>Nyheter</target>
+      </trans-unit>
+      <trans-unit id="section.person" resname="section.person">
+        <source>section.person</source>
+        <target>Personer</target>
+      </trans-unit>
+      <trans-unit id="section.job_post" resname="section.job_post">
+        <source>section.job_post</source>
+        <target>Stillinger</target>
+      </trans-unit>
+      <trans-unit id="section.store" resname="section.store">
+        <source>section.store</source>
+        <target>Butikker</target>
+      </trans-unit>
+      <trans-unit id="section.pdf" resname="section.pdf">
+        <source>section.pdf</source>
+        <target>PDF-er</target>
+      </trans-unit>
+      <trans-unit id="section.landing_page" resname="section.landing_page">
+        <source>section.landing_page</source>
+        <target>Sider</target>
+      </trans-unit>
+      <trans-unit id="section.faq" resname="section.faq">
+        <source>section.faq</source>
+        <target>Ofte stilte spørsmål</target>
+      </trans-unit>
+      <trans-unit id="section.faq_topic" resname="section.faq_topic">
+        <source>section.faq_topic</source>
+        <target>FAQ-emner</target>
+      </trans-unit>
+      <trans-unit id="section.project_information" resname="section.project_information">
+        <source>section.project_information</source>
+        <target>Prosjekter</target>
+      </trans-unit>
+      <trans-unit id="section.link" resname="section.link">
+        <source>section.link</source>
+        <target>Lenker</target>
+      </trans-unit>
+      <trans-unit id="section.image" resname="section.image">
+        <source>section.image</source>
+        <target>Bilder</target>
+      </trans-unit>
+      <trans-unit id="section.video" resname="section.video">
+        <source>section.video</source>
+        <target>Videoer</target>
+      </trans-unit>
+      <trans-unit id="section.audio" resname="section.audio">
+        <source>section.audio</source>
+        <target>Lyd</target>
+      </trans-unit>
+      <trans-unit id="section.file" resname="section.file">
+        <source>section.file</source>
+        <target>Filer</target>
+      </trans-unit>
+      <trans-unit id="section.form" resname="section.form">
+        <source>section.form</source>
+        <target>Skjemaer</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.folder" resname="sectionEyebrow.folder">
+        <source>sectionEyebrow.folder</source>
+        <target>Mappe</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.article" resname="sectionEyebrow.article">
+        <source>sectionEyebrow.article</source>
+        <target>Artikkel</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.blog" resname="sectionEyebrow.blog">
+        <source>sectionEyebrow.blog</source>
+        <target>Blogg</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.blog_post" resname="sectionEyebrow.blog_post">
+        <source>sectionEyebrow.blog_post</source>
+        <target>Blogginnlegg</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.news" resname="sectionEyebrow.news">
+        <source>sectionEyebrow.news</source>
+        <target>Nyhet</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.person" resname="sectionEyebrow.person">
+        <source>sectionEyebrow.person</source>
+        <target>Person</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.job_post" resname="sectionEyebrow.job_post">
+        <source>sectionEyebrow.job_post</source>
+        <target>Stilling</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.store" resname="sectionEyebrow.store">
+        <source>sectionEyebrow.store</source>
+        <target>Butikk</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.pdf" resname="sectionEyebrow.pdf">
+        <source>sectionEyebrow.pdf</source>
+        <target>PDF</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.landing_page" resname="sectionEyebrow.landing_page">
+        <source>sectionEyebrow.landing_page</source>
+        <target>Landingsside</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.faq" resname="sectionEyebrow.faq">
+        <source>sectionEyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.faq_topic" resname="sectionEyebrow.faq_topic">
+        <source>sectionEyebrow.faq_topic</source>
+        <target>FAQ-emne</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.project_information" resname="sectionEyebrow.project_information">
+        <source>sectionEyebrow.project_information</source>
+        <target>Prosjektinformasjon</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.link" resname="sectionEyebrow.link">
+        <source>sectionEyebrow.link</source>
+        <target>Lenke</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.image" resname="sectionEyebrow.image">
+        <source>sectionEyebrow.image</source>
+        <target>Bilde</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.video" resname="sectionEyebrow.video">
+        <source>sectionEyebrow.video</source>
+        <target>Video</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.audio" resname="sectionEyebrow.audio">
+        <source>sectionEyebrow.audio</source>
+        <target>Lyd</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.file" resname="sectionEyebrow.file">
+        <source>sectionEyebrow.file</source>
+        <target>Fil</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.form" resname="sectionEyebrow.form">
+        <source>sectionEyebrow.form</source>
+        <target>Skjema</target>
+      </trans-unit>
+      <trans-unit id="count.results" resname="count.results">
+        <source>count.results</source>
+        <target>%count% resultat|%count% resultater</target>
+      </trans-unit>
+      <trans-unit id="section.default" resname="section.default">
+        <source>section.default</source>
+        <target>Resultater</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.default" resname="sectionEyebrow.default">
+        <source>sectionEyebrow.default</source>
+        <target>Søk</target>
+      </trans-unit>
+      <trans-unit id="section.product" resname="section.product">
+        <source>section.product</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.product" resname="sectionEyebrow.product">
+        <source>sectionEyebrow.product</source>
+        <target>Produkt</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

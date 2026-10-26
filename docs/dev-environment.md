@@ -174,3 +174,29 @@ npx playwright test --project=a11y-teal --no-deps          # teal run alone
   instance data (re-upload the file to fix the image itself). To see a hidden exception on a `prod` instance, run the
   request through a dev-env kernel in a script (`new Kernel('dev', true)`, `handle($request, 1, false)`), since the
   server logs to stderr and not to `var/log/prod.log`.
+
+## Anonymous `/en/search` redirects to `/en/login` (cause found, not fixed on the instance)
+
+Symptom: `curl -sI 'http://127.0.0.1:8000/en/search?search%5Bquery%5D=helse'` answers `302` with
+`Location: http://127.0.0.1:8000/en/login`, with or without a query and on `/search` as well. `/en/adminsearch` (the
+back-office search route) answers 200, so the site and the firewall are not at fault.
+
+Cause: prototype-base. `Ibexa\Prototype\Bundle\Base\Controller\SearchController` (route `base.search`) extends
+`Ibexa\Contracts\AdminUi\Controller\Controller`. That base class uses `AuthenticatedRememberedCheckTrait`, whose
+`performAccessCheck()` calls `denyAccessUnlessGranted('IS_AUTHENTICATED_REMEMBERED')`. An anonymous visitor fails that
+check and Ibexa's access-denied handling sends them to the login page. The search controller never overrides it. It is
+not instance configuration: `config/packages/security.yaml` has no active `access_control`, the controller needs no
+policy, and the instance's anonymous role was not touched (nothing on v6d was changed for this investigation).
+
+Proposed minimal fix, in prototype-base (not applied; vendor is never patched): give `SearchController` an override
+that lets everyone in, as the other public prototype-base controllers do, e.g.
+
+```php
+public function performAccessCheck(): void
+{
+    // The search page is public; the AdminUi base class would require a logged-in user.
+}
+```
+
+or extend `Symfony\Bundle\FrameworkBundle\Controller\AbstractController` instead of the AdminUi controller. Until
+then the page can only be checked logged in. Anonymous check on v6d: pending the upstream fix.

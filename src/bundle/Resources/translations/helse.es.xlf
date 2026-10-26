@@ -786,6 +786,230 @@
         <source>form.redirecting</source>
         <target>Redirigiendo… Si no ocurre nada, sigue este enlace.</target>
       </trans-unit>
+      <trans-unit id="search.eyebrow" resname="search.eyebrow">
+        <source>search.eyebrow</source>
+        <target>Búsqueda</target>
+      </trans-unit>
+      <trans-unit id="search.h1Prefix" resname="search.h1Prefix">
+        <source>search.h1Prefix</source>
+        <target>Resultados para </target>
+      </trans-unit>
+      <trans-unit id="search.h1Fallback" resname="search.h1Fallback">
+        <source>search.h1Fallback</source>
+        <target>Buscar en Helse</target>
+      </trans-unit>
+      <trans-unit id="search.formLabel" resname="search.formLabel">
+        <source>search.formLabel</source>
+        <target>Búsqueda en el sitio</target>
+      </trans-unit>
+      <trans-unit id="search.pageQueryLabel" resname="search.pageQueryLabel">
+        <source>search.pageQueryLabel</source>
+        <target>Término de búsqueda</target>
+      </trans-unit>
+      <trans-unit id="search.submit" resname="search.submit">
+        <source>search.submit</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="search.placeholder" resname="search.placeholder">
+        <source>search.placeholder</source>
+        <target>Buscar artículos, personas, productos…</target>
+      </trans-unit>
+      <trans-unit id="search.noQueryHeading" resname="search.noQueryHeading">
+        <source>search.noQueryHeading</source>
+        <target>¿Qué estás buscando?</target>
+      </trans-unit>
+      <trans-unit id="search.noQueryBody" resname="search.noQueryBody">
+        <source>search.noQueryBody</source>
+        <target>Escribe al menos 2 caracteres arriba y pulsa Buscar para explorar artículos, personas, tiendas, productos y más.</target>
+      </trans-unit>
+      <trans-unit id="search.errorHeading" resname="search.errorHeading">
+        <source>search.errorHeading</source>
+        <target>La búsqueda no está disponible en este momento</target>
+      </trans-unit>
+      <trans-unit id="search.errorBody" resname="search.errorBody">
+        <source>search.errorBody</source>
+        <target>No pudimos acceder al índice de búsqueda para «%q%». Inténtalo de nuevo en un momento.</target>
+      </trans-unit>
+      <trans-unit id="search.forPrefix" resname="search.forPrefix">
+        <source>search.forPrefix</source>
+        <target> para </target>
+      </trans-unit>
+      <trans-unit id="search.noResults" resname="search.noResults">
+        <source>search.noResults</source>
+        <target>Sin resultados para «%q%». Prueba con otro término de búsqueda.</target>
+      </trans-unit>
+      <trans-unit id="section.folder" resname="section.folder">
+        <source>section.folder</source>
+        <target>Carpetas</target>
+      </trans-unit>
+      <trans-unit id="section.article" resname="section.article">
+        <source>section.article</source>
+        <target>Artículos</target>
+      </trans-unit>
+      <trans-unit id="section.blog" resname="section.blog">
+        <source>section.blog</source>
+        <target>Blogs</target>
+      </trans-unit>
+      <trans-unit id="section.blog_post" resname="section.blog_post">
+        <source>section.blog_post</source>
+        <target>Entradas de blog</target>
+      </trans-unit>
+      <trans-unit id="section.news" resname="section.news">
+        <source>section.news</source>
+        <target>Noticias</target>
+      </trans-unit>
+      <trans-unit id="section.person" resname="section.person">
+        <source>section.person</source>
+        <target>Personas</target>
+      </trans-unit>
+      <trans-unit id="section.job_post" resname="section.job_post">
+        <source>section.job_post</source>
+        <target>Empleos</target>
+      </trans-unit>
+      <trans-unit id="section.store" resname="section.store">
+        <source>section.store</source>
+        <target>Tiendas</target>
+      </trans-unit>
+      <trans-unit id="section.pdf" resname="section.pdf">
+        <source>section.pdf</source>
+        <target>PDFs</target>
+      </trans-unit>
+      <trans-unit id="section.landing_page" resname="section.landing_page">
+        <source>section.landing_page</source>
+        <target>Páginas</target>
+      </trans-unit>
+      <trans-unit id="section.faq" resname="section.faq">
+        <source>section.faq</source>
+        <target>Preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="section.faq_topic" resname="section.faq_topic">
+        <source>section.faq_topic</source>
+        <target>Temas de preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="section.project_information" resname="section.project_information">
+        <source>section.project_information</source>
+        <target>Proyectos</target>
+      </trans-unit>
+      <trans-unit id="section.link" resname="section.link">
+        <source>section.link</source>
+        <target>Enlaces</target>
+      </trans-unit>
+      <trans-unit id="section.image" resname="section.image">
+        <source>section.image</source>
+        <target>Imágenes</target>
+      </trans-unit>
+      <trans-unit id="section.video" resname="section.video">
+        <source>section.video</source>
+        <target>Vídeos</target>
+      </trans-unit>
+      <trans-unit id="section.audio" resname="section.audio">
+        <source>section.audio</source>
+        <target>Audio</target>
+      </trans-unit>
+      <trans-unit id="section.file" resname="section.file">
+        <source>section.file</source>
+        <target>Archivos</target>
+      </trans-unit>
+      <trans-unit id="section.form" resname="section.form">
+        <source>section.form</source>
+        <target>Formularios</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.folder" resname="sectionEyebrow.folder">
+        <source>sectionEyebrow.folder</source>
+        <target>Carpeta</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.article" resname="sectionEyebrow.article">
+        <source>sectionEyebrow.article</source>
+        <target>Artículo</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.blog" resname="sectionEyebrow.blog">
+        <source>sectionEyebrow.blog</source>
+        <target>Blog</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.blog_post" resname="sectionEyebrow.blog_post">
+        <source>sectionEyebrow.blog_post</source>
+        <target>Entrada de blog</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.news" resname="sectionEyebrow.news">
+        <source>sectionEyebrow.news</source>
+        <target>Noticia</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.person" resname="sectionEyebrow.person">
+        <source>sectionEyebrow.person</source>
+        <target>Persona</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.job_post" resname="sectionEyebrow.job_post">
+        <source>sectionEyebrow.job_post</source>
+        <target>Empleo</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.store" resname="sectionEyebrow.store">
+        <source>sectionEyebrow.store</source>
+        <target>Tienda</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.pdf" resname="sectionEyebrow.pdf">
+        <source>sectionEyebrow.pdf</source>
+        <target>PDF</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.landing_page" resname="sectionEyebrow.landing_page">
+        <source>sectionEyebrow.landing_page</source>
+        <target>Página de aterrizaje</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.faq" resname="sectionEyebrow.faq">
+        <source>sectionEyebrow.faq</source>
+        <target>FAQ</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.faq_topic" resname="sectionEyebrow.faq_topic">
+        <source>sectionEyebrow.faq_topic</source>
+        <target>Tema de preguntas frecuentes</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.project_information" resname="sectionEyebrow.project_information">
+        <source>sectionEyebrow.project_information</source>
+        <target>Información del proyecto</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.link" resname="sectionEyebrow.link">
+        <source>sectionEyebrow.link</source>
+        <target>Enlace</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.image" resname="sectionEyebrow.image">
+        <source>sectionEyebrow.image</source>
+        <target>Imagen</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.video" resname="sectionEyebrow.video">
+        <source>sectionEyebrow.video</source>
+        <target>Vídeo</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.audio" resname="sectionEyebrow.audio">
+        <source>sectionEyebrow.audio</source>
+        <target>Audio</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.file" resname="sectionEyebrow.file">
+        <source>sectionEyebrow.file</source>
+        <target>Archivo</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.form" resname="sectionEyebrow.form">
+        <source>sectionEyebrow.form</source>
+        <target>Formulario</target>
+      </trans-unit>
+      <trans-unit id="count.results" resname="count.results">
+        <source>count.results</source>
+        <target>%count% resultado|%count% resultados</target>
+      </trans-unit>
+      <trans-unit id="section.default" resname="section.default">
+        <source>section.default</source>
+        <target>Resultados</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.default" resname="sectionEyebrow.default">
+        <source>sectionEyebrow.default</source>
+        <target>Búsqueda</target>
+      </trans-unit>
+      <trans-unit id="section.product" resname="section.product">
+        <source>section.product</source>
+        <target>Productos</target>
+      </trans-unit>
+      <trans-unit id="sectionEyebrow.product" resname="sectionEyebrow.product">
+        <source>sectionEyebrow.product</source>
+        <target>Producto</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

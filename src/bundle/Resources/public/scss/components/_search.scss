@@ -1,0 +1,128 @@
+// Search page (full/search.html.twig), ported from headless app/[locale]/search/page.tsx: a header band with the
+// eyebrow, the query in the h1 and a pill search field, then the results grouped by content type.
+
+$_sm: 40rem;
+$_column: 48rem; // `max-w-3xl`
+
+.search-hero {
+    padding-top: var(--space-14);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-top: var(--space-20);
+    }
+}
+
+.search-hero__inner {
+    max-width: $_column;
+}
+
+.search-hero__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+// A 500-character query has no break opportunity: let it wrap instead of widening the page.
+.search-hero__title {
+    margin-top: var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.search-hero__query {
+    color: var(--primary);
+}
+
+.search-hero__rule {
+    width: var(--space-24);
+    height: 1px;
+    margin-top: var(--space-8);
+    background-color: var(--accent-500);
+}
+
+// `mt-8 flex flex-col gap-3 sm:flex-row sm:items-stretch`.
+.search-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+
+    @media (width >= $_sm) {
+        flex-direction: row;
+        align-items: stretch;
+    }
+}
+
+.search-form__field {
+    position: relative;
+    flex: 1;
+}
+
+// `absolute left-4 top-1/2 -translate-y-1/2 text-ink-400`
+.search-form__icon {
+    position: absolute;
+    top: 50%;
+    left: var(--space-4);
+    display: inline-flex;
+    color: var(--ink-400);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+// `rounded-full border-border-strong bg-surface py-3.5 pl-12 pr-5 shadow-sm`; the rest comes from the form theme's
+// .helse-form__input (focus ring, placeholder colour).
+.search-form__input {
+    padding: var(--space-3-5) var(--space-5) var(--space-3-5) var(--space-12);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+
+    // The browser's own clear button is a second control next to the pill; the field has none in headless.
+    &::-webkit-search-cancel-button {
+        appearance: none;
+    }
+}
+
+.search-form__submit {
+    flex-shrink: 0;
+}
+
+.search-results {
+    padding-block: var(--space-12);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+// `mb-8 text-small font-medium text-muted-foreground`
+.search-results__count {
+    margin-bottom: var(--space-8);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    overflow-wrap: anywhere;
+}
+
+// `flex flex-col gap-14`
+.search-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+}
+
+// The heading sits above its grid like the listing bands do.
+.search-group .section-heading {
+    margin-bottom: var(--space-6);
+}

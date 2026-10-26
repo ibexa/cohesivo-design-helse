@@ -42,6 +42,7 @@ Date: 2026-10-23 · Branch: `main` (Phase 1 merged, 29 commits, final whole-bran
 - `prototype_project_information_param('socialLinks')` returns a `SocialLinks` object (violates `array|string`, TypeError); `_exists` always true.
 - `ContentItemProjectInformationProvider` matches `ezemail` (not `ibexa_email`) and can't read relation fields on DXP 6 → design-helse ships `helse_project_information()`.
 - Default Instagram social link points at LinkedIn.
+- `SearchController` (route `base.search`) extends the AdminUi `Controller`, whose `performAccessCheck()` demands `IS_AUTHENTICATED_REMEMBERED`, so anonymous visitors are redirected from `/search` to the login page and the public search page is unusable logged out. Fix: override `performAccessCheck()` as a no-op (or extend `AbstractController`). Details in `docs/dev-environment.md`.
 - `prototype-page` requires `prototype-design-base` (unused by Helse) — drop when open-sourcing.
 
 ## Phase 2 scope (from the roadmap)
