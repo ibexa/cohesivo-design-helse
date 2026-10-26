@@ -1,0 +1,137 @@
+// Page Builder "Carousel" (blocks/carousel, js/modules/carousel.js). With no script the track is a plain horizontal
+// scroll-snap row: slides are narrower than the track so the next one peeks in and the scrollability is visible.
+// Once the script has bound (`data-ready`) each slide fills the track and the controls are revealed.
+// Smooth scrolling is opt-in via `prefers-reduced-motion: no-preference`, so a reduced-motion visitor jumps instead.
+
+.carousel__track {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    border-radius: var(--radius-2xl);
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        scroll-behavior: smooth;
+    }
+}
+
+.carousel__slide {
+    flex: 0 0 min(100%, 88%);
+    min-inline-size: 0;
+    scroll-snap-align: start;
+
+    @media (width >= 40rem) {
+        flex-basis: 100%;
+    }
+}
+
+.carousel[data-ready] .carousel__slide {
+    flex-basis: 100%;
+}
+
+.carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.carousel__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// Two bars when playing; pressed (paused) shows a triangle.
+.carousel__pause-icon {
+    inline-size: 0.75rem;
+    block-size: 0.875rem;
+    border-inline: 0.25rem solid currentcolor;
+}
+
+.carousel__pause[aria-pressed="true"] .carousel__pause-icon {
+    border-block: 0.4375rem solid transparent;
+    border-inline: 0.75rem solid currentcolor;
+    border-inline-end-color: transparent;
+    inline-size: 0;
+    block-size: 0;
+}
+
+.carousel__dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1);
+}
+
+// The dot is a 1.5rem tap target drawn as a small circle, so it stays usable on touch screens.
+.carousel__dot {
+    position: relative;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0.5rem;
+        border-radius: var(--radius-full);
+        background-color: var(--border-strong);
+        transition: background-color 0.15s, transform 0.15s;
+    }
+
+    &[aria-current="true"]::before {
+        background-color: var(--primary);
+        transform: scale(1.25);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 0;
+        border-radius: var(--radius-full);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel__button,
+    .carousel__dot::before {
+        transition: none;
+    }
+}

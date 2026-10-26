@@ -1,0 +1,54 @@
+{# Page Builder "Carousel" (`carousel`): wide cards in a slider. Headless has no renderer, so this is a new design on the
+   WAI-ARIA carousel pattern. Without JS it is a horizontal scroll-snap track that shows every slide and never moves;
+   the arrows, dots and pause button ship `hidden` and js/modules/carousel.js reveals them, so no control is ever
+   offered that cannot work. `locations` comes from CarouselBlockSubscriber, which does not filter by visibility,
+   so hidden and invisible locations are dropped here (same rule as the tagged content list).
+   The select attributes arrive as the choice values `true`/`false` (booleans or their string forms), so "off" is
+   anything empty, `0`, `false` or `no`; unset means the stock default (controls and dots on, autoplay off).
+   One slide has nothing to navigate, so it gets no controls. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'carousel' %}
+{% block block_content %}
+    {%- set slides = (locations ?? [])|filter(l => not ((l.hidden ?? false) or (l.invisible ?? false)))|merge([]) -%}
+    {% if slides is not empty %}
+        {%- set off = ['', '0', 'false', 'no'] -%}
+        {%- set many = slides|length > 1 -%}
+        {%- set arrows = many and (((show_controls ?? true) ~ '')|lower not in off) -%}
+        {%- set dots = many and (((show_indicators ?? true) ~ '')|lower not in off) -%}
+        {%- set autoplay_on = many and (((autoplay ?? false) ~ '')|lower not in off) -%}
+        {%- set delay = (autoplay_interval ?? null) matches '/^\\d+$/' and autoplay_interval >= 1000 ? autoplay_interval : 4000 -%}
+        {{ ibexa_http_cache_tag_relation_location_ids(slides|map(l => l.id)) }}
+        <section class="carousel" data-helse="carousel" data-autoplay="{{ autoplay_on ? 'true' : 'false' }}" data-interval="{{ delay }}" aria-roledescription="carousel" aria-label="{{ 'carousel.label'|trans }}">
+            <div class="carousel__track" data-carousel-track tabindex="0">
+                {% for l in slides %}
+                    <div class="carousel__slide" data-carousel-slide role="group" aria-roledescription="slide" aria-label="{{ 'carousel.slide'|trans({'%number%': loop.index, '%total%': loop.length}) }}">
+                        {% include '@ibexadesign/components/content_card.html.twig' with {content: l.content, location: l, variant: 'wide'} only %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% if arrows or dots or autoplay_on %}
+                <div class="carousel__controls" data-carousel-controls hidden>
+                    {% if arrows %}
+                        <button type="button" class="carousel__button" data-carousel-prev aria-label="{{ 'carousel.previous'|trans }}"><span aria-hidden="true">‹</span></button>
+                    {% endif %}
+                    {% if dots %}
+                        <div class="carousel__dots">
+                            {% for l in slides %}
+                                <button type="button" class="carousel__dot" data-carousel-dot aria-label="{{ 'carousel.goTo'|trans({'%number%': loop.index}) }}"></button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if arrows %}
+                        <button type="button" class="carousel__button" data-carousel-next aria-label="{{ 'carousel.next'|trans }}"><span aria-hidden="true">›</span></button>
+                    {% endif %}
+                    {% if autoplay_on %}
+                        <button type="button" class="carousel__button carousel__pause" data-carousel-pause aria-pressed="false" aria-label="{{ 'carousel.pause'|trans }}" hidden>
+                            <span class="carousel__pause-icon" aria-hidden="true"></span>
+                        </button>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

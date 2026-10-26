@@ -1266,6 +1266,30 @@
         <source>download.cta</source>
         <target>Ladda ner</target>
       </trans-unit>
+      <trans-unit id="carousel.label" resname="carousel.label">
+        <source>carousel.label</source>
+        <target>Karusell</target>
+      </trans-unit>
+      <trans-unit id="carousel.previous" resname="carousel.previous">
+        <source>carousel.previous</source>
+        <target>Föregående bild</target>
+      </trans-unit>
+      <trans-unit id="carousel.next" resname="carousel.next">
+        <source>carousel.next</source>
+        <target>Nästa bild</target>
+      </trans-unit>
+      <trans-unit id="carousel.pause" resname="carousel.pause">
+        <source>carousel.pause</source>
+        <target>Pausa automatisk uppspelning</target>
+      </trans-unit>
+      <trans-unit id="carousel.slide" resname="carousel.slide">
+        <source>carousel.slide</source>
+        <target>Bild %number% av %total%</target>
+      </trans-unit>
+      <trans-unit id="carousel.goTo" resname="carousel.goTo">
+        <source>carousel.goTo</source>
+        <target>Gå till bild %number%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

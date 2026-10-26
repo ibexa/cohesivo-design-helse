@@ -1266,6 +1266,30 @@
         <source>download.cta</source>
         <target>Download</target>
       </trans-unit>
+      <trans-unit id="carousel.label" resname="carousel.label">
+        <source>carousel.label</source>
+        <target>Karrusel</target>
+      </trans-unit>
+      <trans-unit id="carousel.previous" resname="carousel.previous">
+        <source>carousel.previous</source>
+        <target>Forrige slide</target>
+      </trans-unit>
+      <trans-unit id="carousel.next" resname="carousel.next">
+        <source>carousel.next</source>
+        <target>Næste slide</target>
+      </trans-unit>
+      <trans-unit id="carousel.pause" resname="carousel.pause">
+        <source>carousel.pause</source>
+        <target>Sæt automatisk afspilning på pause</target>
+      </trans-unit>
+      <trans-unit id="carousel.slide" resname="carousel.slide">
+        <source>carousel.slide</source>
+        <target>Slide %number% af %total%</target>
+      </trans-unit>
+      <trans-unit id="carousel.goTo" resname="carousel.goTo">
+        <source>carousel.goTo</source>
+        <target>Gå til slide %number%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

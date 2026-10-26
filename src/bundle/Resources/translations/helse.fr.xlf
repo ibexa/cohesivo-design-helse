@@ -1266,6 +1266,30 @@
         <source>download.cta</source>
         <target>Télécharger</target>
       </trans-unit>
+      <trans-unit id="carousel.label" resname="carousel.label">
+        <source>carousel.label</source>
+        <target>Carrousel</target>
+      </trans-unit>
+      <trans-unit id="carousel.previous" resname="carousel.previous">
+        <source>carousel.previous</source>
+        <target>Diapositive précédente</target>
+      </trans-unit>
+      <trans-unit id="carousel.next" resname="carousel.next">
+        <source>carousel.next</source>
+        <target>Diapositive suivante</target>
+      </trans-unit>
+      <trans-unit id="carousel.pause" resname="carousel.pause">
+        <source>carousel.pause</source>
+        <target>Mettre la lecture automatique en pause</target>
+      </trans-unit>
+      <trans-unit id="carousel.slide" resname="carousel.slide">
+        <source>carousel.slide</source>
+        <target>Diapositive %number% sur %total%</target>
+      </trans-unit>
+      <trans-unit id="carousel.goTo" resname="carousel.goTo">
+        <source>carousel.goTo</source>
+        <target>Aller à la diapositive %number%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
