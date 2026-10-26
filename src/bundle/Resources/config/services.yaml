@@ -96,3 +96,8 @@ services:
         tags:
             - controller.service_arguments
             - { name: monolog.logger, channel: helse }
+
+    # After fieldtype-page's SetCacheHeadersResponseSubscriber (priority 0): the `user` block shows personal data.
+    Ibexa\DesignHelse\Event\PrivateUserBlockSubscriber:
+        tags:
+            - kernel.event_subscriber

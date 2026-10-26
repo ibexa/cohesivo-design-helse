@@ -134,8 +134,10 @@ Page Builder `form`, `user/profile`, `seenthis` and `qualifio` blocks (Phase 3 T
 config; the other three are stock template names (`@ibexadesign/blocks/user/profile`, `…/seenthis/default`,
 `…/qualifio/default`) that the Helse theme answers first. `seenthis` keeps the connector's player script from
 video.seenthis.se (the connector's runtime) and shows the placeholder until it has built the player. `user/profile`
-prints the signed-in visitor's name and e-mail: do not put it in a zone that is served from a shared cache without
-`Vary` on the session. On v6d no page carries a `form`, `user/profile` or `qualifio` block yet; the home page's
+prints the signed-in visitor's name and e-mail. fieldtype-page's `SetCacheHeadersResponseSubscriber` makes block
+fragments public (`s-maxage = content.default_ttl`, `Vary: X-User-Context-Hash`), and that hash is per role set, not per
+user, so `Ibexa\DesignHelse\Event\PrivateUserBlockSubscriber` (priority -10, after it) makes `user` block responses
+private with no `s-maxage`. On v6d no page carries a `form`, `user/profile` or `qualifio` block yet; the home page's
 `seenthis` block (id 27) is the only one checked live.
 
 ## End-to-end checks (Playwright)
