@@ -15,7 +15,7 @@
 **Spec:** `docs/superpowers/specs/2026-10-23-design-helse-design.md`. Read with:
 - `docs/superpowers/handoff/2026-10-26-phase-2-handoff.md` (state after Phase 2, the upstream findings and "What Phase 3 needs");
 - `docs/coverage-matrix.md`;
-- the Phase 3 inventory, copied to `docs/dev/phase-3-inventory.md` in Task 1. It has every layout, block, attribute, subscriber variable and headless renderer, with paths.
+- the Phase 3 inventory, `docs/dev/phase-3-inventory.md`. It has every layout, block, attribute, subscriber variable and headless renderer, with paths.
 
 ## Global Constraints
 
@@ -86,7 +86,6 @@ The Global Constraints of Phases 1 and 2 still apply in full. That includes Ruli
 Paths under `src/bundle/Resources/` are shortened as in Phase 2.
 
 ```
-docs/dev/phase-3-inventory.md                          # research input (Task 1)
 docs/dev/migrations/helse_block_showcase.yaml          # dev-only showcase page (Task 11)
 config/dist/design_helse.yaml                          # + ibexa_fieldtype_page block/layout repoints (Task 1)
 src/lib/Twig/PageBuilderExtension.php                  # helse_block_style() (Task 1)
@@ -127,7 +126,6 @@ tests/e2e/pages.mjs  parity.spec.mjs (home main, product_collection mask)  smoke
 ### Task 1: Page Builder plumbing: block wrapper, block style, repoints, view-type aliases
 
 **Files:**
-- Create: `docs/dev/phase-3-inventory.md`. Copy it from the controller's scratchpad file `phase3-inventory.md`, whose path is given in the dispatch. Keep it verbatim, except for a header line that gives its date and source.
 - Create: `src/lib/Twig/PageBuilderExtension.php`, `views/themes/helse/blocks/_block.html.twig`, `scss/components/_block.scss`
 - Modify: `config/dist/design_helse.yaml`, `config/services.yaml`, `src/lib/Twig/FallbackLoader.php`, `src/lib/Command/CheckTemplatesCommand.php`, `README.md` (shipped configuration)
 - Test: `tests/php/Twig/PageBuilderExtensionTest.php`, `tests/php/Twig/FallbackLoaderTest.php`, `tests/php/Command/CheckTemplatesCommandTest.php`, `tests/php/Config/DistConfigTest.php`, `tests/php/Templates/BlockWrapperTest.php`
