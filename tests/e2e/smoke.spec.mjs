@@ -37,6 +37,25 @@ function unexpectedFallbacks(html) {
     return [...new Set(names)].filter((name) => !fallbackExemptions.some((re) => re.test(name)));
 }
 
+/**
+ * Splits the crawl's 404s once the queue has drained, so the verdict does not depend on crawl order: a URL that some
+ * page links to outside a language switcher fails, even if it was fetched before that page was crawled. The rest
+ * (reached only through a switcher) are the upstream switcher bug (prototype-base LanguageSwitcherExtension).
+ */
+function partitionNotFound(notFound, linkedOutsideSwitcher) {
+    const failures = [];
+    const switcherOnly = [];
+    for (const { url, referrer } of notFound) {
+        if (linkedOutsideSwitcher.has(url)) {
+            failures.push(`404 ${url} (linked from ${referrer})`);
+        } else {
+            switcherOnly.push(`${url} (language switcher of ${referrer})`);
+        }
+    }
+
+    return { failures, switcherOnly };
+}
+
 function sameOriginLinks(html, base) {
     const links = new Set();
     for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
@@ -85,9 +104,10 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
     // Upstream (prototype-base LanguageSwitcherExtension): the switcher's links are the current path with the
     // siteaccess prefix swapped, not the item's alias in the other language, so a translated alias (/fr/…/nos-mission)
     // links to /en/…/nos-mission, which does not exist. A 404 on a URL that only a language switcher links to is
-    // reported, not failed; the same URL linked from anywhere else still fails.
+    // reported, not failed; the same URL linked from anywhere else still fails. 404s are judged after the crawl
+    // (partitionNotFound), against every link seen outside a switcher.
     const linkedOutsideSwitcher = new Set(queue);
-    const switcherOnly404s = [];
+    const notFound = [];
     let crawled = 0;
 
     async function worker() {
@@ -97,8 +117,8 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
             const response = await request.get(url, { maxRedirects: 5, failOnStatusCode: false });
             const type = response.headers()['content-type'] ?? '';
             const body = type.includes('html') ? await response.text() : '';
-            if (response.status() === 404 && !linkedOutsideSwitcher.has(url)) {
-                switcherOnly404s.push(`${url} (language switcher of ${referrer.get(url)})`);
+            if (response.status() === 404) {
+                notFound.push({ url, referrer: referrer.get(url) });
             } else if (response.status() >= 400) {
                 failures.push(`${response.status()} ${url} (linked from ${referrer.get(url)})`);
             }
@@ -122,6 +142,8 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
         }
     }
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    const { failures: notFoundFailures, switcherOnly: switcherOnly404s } = partitionNotFound(notFound, linkedOutsideSwitcher);
+    failures.push(...notFoundFailures);
 
     test.info().annotations.push({ type: 'crawled', description: String(crawled) });
     if (switcherOnly404s.length > 0) {
@@ -157,4 +179,19 @@ test('the fallback check flags content views, layouts and blocks and accepts onl
     }
     expect(unexpectedFallbacks(page('@ibexadesign/card/product.html.twig'))).toEqual([]);
     expect(unexpectedFallbacks(page('@ibexadesign/carousel/product_storefront.html.twig'))).toEqual([]);
+});
+
+test('a 404 linked outside a language switcher fails even when it was fetched before that link was seen', () => {
+    // Crawl order: /en/x is queued by a switcher and 404s; the page linking /en/x from its body is crawled later.
+    const notFound = [
+        { url: 'http://t/en/x', referrer: 'http://t/fr/x' },
+        { url: 'http://t/de/x', referrer: 'http://t/fr/x' },
+    ];
+    const linkedOutsideSwitcher = new Set();
+    // The later body link is recorded after the 404 was fetched; the verdict is taken at the end.
+    linkedOutsideSwitcher.add('http://t/en/x');
+
+    const { failures, switcherOnly } = partitionNotFound(notFound, linkedOutsideSwitcher);
+    expect(failures).toEqual(['404 http://t/en/x (linked from http://t/fr/x)']);
+    expect(switcherOnly).toEqual(['http://t/de/x (language switcher of http://t/fr/x)']);
 });

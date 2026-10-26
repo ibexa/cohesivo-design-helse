@@ -23,7 +23,7 @@ Date: 2026-10-26 · Branch: `feat/phase-3-page-builder` (from `main` 78ba75b; 11
 - **RSS block data shape.** Core's `RssBlockListener` builds arrays from ezcFeed items (`title`, `description`, `links`), not Laminas entries; it passes no date. The template's dead `dateModified` branch and wrong comment were removed and the test uses the real shape.
 - **Carousel shell** extracted to `components/carousel.html.twig` (used by the block and the styleguide's static sample; block tests unchanged and green).
 - **Gate.** Dashboard *layouts* are now left out of the collector like dashboard blocks were (back office only; the plan's `--except='dashboard*'` never matched `layout.dashboard_*` sources); the upstream `content_view.teaser.default` typo is classified `library` through `CheckTemplatesCommand::UPSTREAM_DEFECTS` (source and template must both match; Ruling R4). Tests added for both.
-- **e2e.** Parity hides the home page's Product collection block in both apps (see below); smoke crawls the Twig-only pages first and reports, without failing, a 404 that only a language switcher links to (upstream finding 1); the a11y SeenThis exclusion now targets Helse's player frame (`.seenthis__frame`) instead of the stock class that no longer exists.
+- **e2e.** Parity hides the home page's Product collection block in both apps (see below); smoke crawls the Twig-only pages first and reports, without failing, a 404 that only a language switcher links to (upstream finding 1); 404s are partitioned after the queue drains (`partitionNotFound`), so a URL that any crawled page links to outside a switcher fails whatever the crawl order (unit test pinned, fix round 1); the a11y SeenThis exclusion now targets Helse's player frame (`.seenthis__frame`) instead of the stock class that no longer exists.
 
 ## Showcase verification (things earlier tasks could only unit-test)
 Showcase: content **480**, location **481**, `/en/forms/helse-block-showcase` (under the Forms folder; under the root, `base_menu` would have listed it). 29 blocks, HTTP 200, no `data-fallback-template` marker. Header parity after the migration: 0.0000 on all 56 header comparisons, identical to the baseline taken before it.
@@ -207,7 +207,7 @@ helse: 125, stock: 14, bundle: 0, library: 7, alias: 35, missing: 0
   12 skipped
   93 passed (2.4m)
 ```
-Per project: parity 56 passed / 8 skipped (form, search), smoke 3, nojs 6, a11y 14 / 2 skipped (search results), a11y-teal 14 / 2 skipped.
+Per project: parity 56 passed / 8 skipped (form, search), smoke 3 (4 after fix round 1, which added the order-independence unit test; smoke re-run: 4 passed), nojs 6, a11y 14 / 2 skipped (search results), a11y-teal 14 / 2 skipped.
 
 Largest diff ratio per page and region over the four viewport × theme runs (thresholds: header/footer 0.02, main 0.03 unless `pages.mjs` says otherwise):
 
