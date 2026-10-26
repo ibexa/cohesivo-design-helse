@@ -11,7 +11,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     width: 100%;
     padding: 0;
     border: 0;
+    color: inherit;
     cursor: zoom-in;
+    text-decoration: none;
 
     .product-media__image {
         transition: transform 300ms $_ease;

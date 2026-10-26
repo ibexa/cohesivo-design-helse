@@ -75,8 +75,25 @@ const bind = (main, doc) => {
         }
     };
 
-    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i)));
-    main.addEventListener('click', open);
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', (event) => {
+        event.preventDefault();
+        show(i);
+    }));
+
+    if (main.tagName === 'A') {
+        main.setAttribute('role', 'button');
+        main.addEventListener('keydown', (event) => {
+            if (event.key === ' ') {
+                event.preventDefault();
+                open();
+            }
+        });
+    }
+    main.setAttribute('aria-haspopup', 'dialog');
+    main.addEventListener('click', (event) => {
+        event.preventDefault();
+        open();
+    });
 
     dialog.addEventListener('close', () => {
         dialog.classList.remove('lightbox--animate');

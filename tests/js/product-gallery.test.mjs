@@ -6,15 +6,15 @@ import { makeDom } from './helpers/dom.mjs';
 // The hooks of components/product_gallery.html.twig with three images; `data-src` is the large image, the thumbnails
 // carry their own alt text.
 const thumb = (n, active = false) => `
-<li><button type="button" class="thumb${active ? ' thumb--active' : ''}" data-helse="product-gallery-thumb" data-src="/img/${n}-large.jpg" data-alt="Alt ${n}"${active ? ' aria-current="true"' : ''}>
-    <img src="/img/${n}-thumb.jpg" alt="Alt ${n}"></button></li>`;
+<li><a href="/img/${n}-large.jpg" class="thumb${active ? ' thumb--active' : ''}" data-helse="product-gallery-thumb" data-src="/img/${n}-large.jpg" data-alt="Alt ${n}"${active ? ' aria-current="true"' : ''}>
+    <img src="/img/${n}-thumb.jpg" alt="Alt ${n}"></a></li>`;
 
 const PAGE = `
 <button id="outside">x</button>
 <figure class="product-gallery" data-active-class="thumb--active">
-    <button type="button" id="main" data-helse="product-gallery" aria-label="View larger image" aria-haspopup="dialog">
+    <a id="main" href="/img/1-large.jpg" data-helse="product-gallery" aria-label="View larger image">
         <img id="main-img" src="/img/1-large.jpg" alt="Alt 1">
-    </button>
+    </a>
     <ul>${thumb(1, true)}${thumb(2)}${thumb(3)}</ul>
     <dialog class="lightbox" data-helse="product-gallery-dialog" aria-label="Vitamins">
         <button type="button" id="close" data-helse="product-gallery-close">x</button>
@@ -174,6 +174,27 @@ test('init twice binds once', () => {
 
     // One ArrowRight moves exactly one image (2 -> 3); a double binding would move two and wrap to the first.
     assert.equal(mainImg.getAttribute('src'), '/img/3-large.jpg');
+});
+
+test('the main link becomes the lightbox button and its click is not a navigation', () => {
+    const { main, dialog, win } = setup();
+    const click = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+
+    assert.equal(main.getAttribute('role'), 'button');
+    assert.equal(main.getAttribute('aria-haspopup'), 'dialog');
+    main.dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true);
+    assert.equal(dialog.open, true);
+});
+
+test('Space on the main link opens the lightbox; a thumbnail click is not a navigation', () => {
+    const { main, dialog, thumbs, win } = setup();
+    const click = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+
+    thumbs[1].dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true);
+    main.dispatchEvent(new win.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    assert.equal(dialog.open, true);
 });
 
 test('without a gallery init is a no-op', () => {

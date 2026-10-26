@@ -340,10 +340,12 @@ final class ProductPageTest extends TemplateTestCase
         $html = $this->page([], $this->data(null, [], null, [self::image(), self::image(), self::image(), self::image()]));
 
         self::assertSame(1, substr_count($html, 'data-helse="product-gallery"'));
-        self::assertMatchesRegularExpression('#<button type="button" class="product-media__frame product-gallery__main" data-helse="product-gallery" aria-haspopup="dialog" aria-label="product\.viewLargerImage">\s*<img class="product-media__image" src="/img/image/helse_hero"[^>]*loading="eager"#', $html);
+        self::assertMatchesRegularExpression('#<a class="product-media__frame product-gallery__main" href="/img/image/helse_hero" data-helse="product-gallery" aria-label="product\.viewLargerImage">\s*<img class="product-media__image" src="/img/image/helse_hero"[^>]*loading="eager"#', $html);
         self::assertSame(4, substr_count($html, 'data-helse="product-gallery-thumb"'));
         self::assertSame(1, substr_count($html, 'aria-current="true"'), 'the first thumbnail is current');
         self::assertStringContainsString('src="/img/image/helse_thumb"', $html);
+        self::assertSame(4, preg_match_all('#<a class="product-gallery__thumb[^"]*" href="/img/image/helse_hero" data-helse="product-gallery-thumb"#', $html), 'the thumbnails are links to the large image without JS');
+        self::assertStringNotContainsString('<button type="button" class="product-media__frame', $html);
         self::assertMatchesRegularExpression('#<dialog class="lightbox" data-helse="product-gallery-dialog" aria-label="40 Plus Multi-Vitamins for Men">#', $html);
         foreach (['close', 'prev', 'next'] as $control) {
             self::assertStringContainsString('data-helse="product-gallery-' . $control . '"', $html);
@@ -623,6 +625,24 @@ final class ProductPageTest extends TemplateTestCase
 
         self::assertStringContainsString('class="product-media ibexa-store-product__slider-wrapper"', $html);
         self::assertStringContainsString('src="/img/image/helse_hero"', $html);
+    }
+
+    public function testTheStockAssetsComponentGalleryIsLabelledWithTheProductName(): void
+    {
+        $html = $this->render('@ibexadesign/storefront/component/product_assets.html.twig', ['product' => self::base(), 'content' => self::content(), 'assets' => []], ['helse_product_images' => static fn (): array => [self::image(), self::image()]] + $this->data());
+
+        self::assertStringContainsString('<dialog class="lightbox" data-helse="product-gallery-dialog" aria-label="40 Plus Multi-Vitamins for Men">', $html);
+        self::assertStringContainsString('ibexa-store-product-slider__thumbnail', $html);
+        self::assertStringContainsString('ibexa-store-product-slider__control--next', $html);
+    }
+
+    public function testOneRenderableImageOutOfSeveralIsAPlainImageWithoutThumbnailsOrArrows(): void
+    {
+        $html = $this->page([], ['helse_image_value' => static fn (?object $content, string $identifier, string $alias = 'original'): ?object => $content?->id === 174 ? (object)['uri' => '/img/' . $alias, 'alternativeText' => 'a', 'width' => 8, 'height' => 6] : null] + $this->data(null, [], null, [self::image(), FakeContent::create('image', ['image' => ['type' => 'ibexa_image', 'value' => (object)['id' => 2]]], ['id' => 175])]));
+
+        self::assertStringNotContainsString('product-gallery-thumb', $html);
+        self::assertStringNotContainsString('data-helse="product-gallery', $html);
+        self::assertStringContainsString('<img class="product-media__image" src="/img/helse_hero"', $html);
     }
 
     public function testTheProductAssetTemplateRendersTheAssetImage(): void
