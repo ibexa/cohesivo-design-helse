@@ -1,0 +1,17 @@
+{# Full view of a Qualifio campaign content item: its name and the campaign in its frame (`url` field, a link).
+   The frame is components/qualifio_frame, the markup of the `qualifio` custom tag. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set link = ibexa_has_field(content, 'url') and not ibexa_field_is_empty(content, 'url') ? ibexa_field_value(content, 'url') : null %}
+    <article class="generic-view">
+        <div class="container">
+            <h1 class="generic-view__title">{{ ibexa_content_name(content) }}</h1>
+            <div class="generic-view__field">
+                {% include '@ibexadesign/components/qualifio_frame.html.twig' with {url: link ? (link.link|default('')) : ''} only %}
+            </div>
+        </div>
+    </article>
+{% endblock %}

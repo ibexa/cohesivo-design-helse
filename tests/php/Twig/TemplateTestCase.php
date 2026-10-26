@@ -41,7 +41,7 @@ use Twig\TwigFunction;
  *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
  *  - content fields, read from a {@see FakeContent}:
  *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field_value its `value`;
- *    ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Ibexa); ibexa_has_field whether it exists;
+ *    ibexa_field_name the identifier humanised (`Body text`); ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Ibexa); ibexa_has_field whether it exists;
  *    prototype_image_field_value and helse_image_value
  *    `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
  *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field.
@@ -134,6 +134,7 @@ abstract class TemplateTestCase extends TestCase
                 ?? '<field:' . $identifier . '>',
             'ibexa_field_value' => static fn (object $content, string $identifier): mixed => self::field($content, $identifier)?->value,
             'ibexa_field_is_empty' => static fn (object $content, string|object $field): bool => self::field($content, is_object($field) ? $field->fieldDefIdentifier : $field)?->empty ?? true,
+            'ibexa_field_name' => static fn (object $content, string $identifier): string => ucfirst(str_replace('_', ' ', $identifier)),
             'ibexa_has_field' => static fn (object $content, string $identifier): bool => $content instanceof FakeContent && $content->getField($identifier) !== null,
             'prototype_image_field_value' => $image,
             'helse_image_value' => static fn (?object $content, string $identifier, string $alias = 'original'): ?object => $content === null ? null : $image($content, $identifier, $alias),

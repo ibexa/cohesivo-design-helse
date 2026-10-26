@@ -52,3 +52,9 @@ When no theme answers an `@ibexadesign/...` name, the `FallbackLoader` (the last
 To replace a fallback with a real template, add the file at the requested path inside `helse/`; the design engine then finds it first. `php bin/console helse:check:templates --siteaccess=en` lists what is still open (`docs/coverage-matrix.md` is its last report).
 
 Because the fallback answers every `@ibexadesign/` name, `exists()` and `ignore missing` checks in custom code always succeed in a Helse siteaccess.
+
+## Default views and content types without a template
+
+`content_view_defaults` (`config/dist/design_helse.yaml`) points `full` at `full/default.html.twig` and `line` at `line/default.html.twig`, so a content type with no `content_view` rule (`audio`, `video`, `chart`, `pdf`, `image`, `tag`, or a partner's own type) is shown in the Helse chrome: content type tag, name, first image, then every filled field under a visually hidden heading. Only `text_linked`, `asset_image` and `content_query_field` keep core or field-type-bundle values; none of them is a page.
+
+`link` and `manifest` need no template: their controllers redirect (`LinkController::follow`) and answer JSON (`ManifestController::view`) and never render Twig.

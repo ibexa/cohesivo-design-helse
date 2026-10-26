@@ -33,24 +33,44 @@ ibexa:
             field_templates:
                 - { template: '@ibexadesign/fields/content_fields.html.twig', priority: 100 }
 
+            # Views the prototype packages leave unmatched although Helse has a template for them: `store` and `pdf`
+            # in a widget slot and the `faq_topic` full view. The `helse_` key prefix means they never replace a
+            # prototype entry. (Cards for `person` and `news` need no entry: the prototype config has them.)
+            content_view:
+                full:
+                    helse_faq_topic:
+                        template: '@ibexadesign/full/faq_topic.html.twig'
+                        match:
+                            Identifier\ContentType: [faq_topic]
+                widget:
+                    helse_store:
+                        template: '@ibexadesign/widget/store.html.twig'
+                        match:
+                            Identifier\ContentType: [store]
+                    helse_pdf:
+                        template: '@ibexadesign/widget/pdf.html.twig'
+                        match:
+                            Identifier\ContentType: [pdf]
+
 # The view each view type falls back to when no `content_view` rule matches (a content type without a Helse
 # template, or a view type nothing configures). Ibexa keeps these per siteaccess as one parameter, and a parameter
 # replaces the default scope's hash instead of merging into it, so this is the whole hash: core's
-# (vendor/ibexa/core/src/bundle/Core/Resources/config/default_settings.yml, whose `full`, `line`, `text_linked`
-# and `embed` templates ibexa/standard-design repoints through the `ibexa.default_view_templates.*` parameters)
-# plus `content_query_field`, which ibexa/fieldtype-query adds to the default scope at compile time and which would
-# otherwise be lost here (it is only ever rendered by that field type).
+# (vendor/ibexa/core/src/bundle/Core/Resources/config/default_settings.yml; `text_linked` and `asset_image` keep
+# its values through the `ibexa.default_view_templates.*` parameters)
+# with `full` and `line` pointing at Helse's defaults (a content type or view type with no `content_view` rule never
+# reaches an unstyled @IbexaCore template), plus `content_query_field`, which ibexa/fieldtype-query adds to the
+# default scope at compile time and which would otherwise be lost here (it is only ever rendered by that field type).
 # Helse takes over the rich text embeds: `embed` (with core's image matcher) and `embed-inline`.
 # `@@` escapes the `@`: a parameter value starting with a single `@` is read as a service reference.
 parameters:
     ibexa.site_access.config.site_group.content_view_defaults:
         full:
             default:
-                template: '%ibexa.default_view_templates.content.full%'
+                template: '@@ibexadesign/full/default.html.twig'
                 match: []
         line:
             default:
-                template: '%ibexa.default_view_templates.content.line%'
+                template: '@@ibexadesign/line/default.html.twig'
                 match: []
         text_linked:
             default:

@@ -68,6 +68,10 @@ image variations and the `field_templates` entry for `fields/content_fields.html
 It also sets two `parameters` for `site_group`: the whole `content_view_defaults` hash (core's, plus
 `content_query_field` from ibexa/fieldtype-query, with `embed` and `embed-inline` pointing at Helse) and the four
 `fieldtypes.ibexa_richtext.embed.*_denied` templates (no "You do not have permission" text in article bodies).
+The `full` and `line` defaults are Helse's own, so a content type nothing matches never reaches `@IbexaCore`. Three
+`content_view` entries (`helse_faq_topic`, `helse_store`, `helse_pdf`, keyed so they never replace a prototype entry)
+cover views the prototype config leaves unmatched; check the merge with
+`php bin/console debug:config ibexa system.site_group.content_view --env=dev | grep helse_`.
 Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and
 the templates they name (`@ibexadesign/field_type/ibexa_richtext/…`, `@ibexadesign/ibexa_richtext/custom_tags/…`)
 are Helse's. Without Flex, copy it by hand (also after changing it):
@@ -80,7 +84,7 @@ php bin/console debug:config ibexa --env=dev | grep helse_card   # the variation
 php bin/console ibexa:debug:config-resolver --env=dev --siteaccess=en content_view_defaults | grep embed
 ```
 
-The v6d copy was last refreshed in Phase 2 Task 8 (rich text embeds); `cp` there may be aliased to `cp -i`, so use
+The v6d copy was last refreshed in Phase 2 Task 13 (`full`/`line` defaults, `content_view` entries for `faq_topic` and the `store` and `pdf` widgets); `cp` there may be aliased to `cp -i`, so use
 `/bin/cp -f`.
 
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.

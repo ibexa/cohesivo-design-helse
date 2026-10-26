@@ -245,3 +245,47 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         font-weight: 600;
     }
 }
+
+// Default full view (full/default.html.twig), after headless GenericContentView: type tag, name, hero image, then
+// each filled field under a visually hidden heading. Also the frame of the qualifio_campaign full view.
+.generic-view {
+    padding-block: var(--space-12) var(--space-16);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16) var(--space-20);
+    }
+
+    &__title {
+        max-width: 48rem;
+        margin: var(--space-4) 0 0;
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-h1);
+        font-weight: 600;
+        line-height: var(--leading-h1);
+        letter-spacing: var(--tracking-h1);
+        text-wrap: balance;
+    }
+
+    &__figure {
+        overflow: hidden;
+        margin: var(--space-8) 0 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface-muted);
+        box-shadow: var(--shadow-sm);
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 32rem;
+            object-fit: cover;
+        }
+    }
+
+    &__field {
+        margin-top: var(--space-8);
+        overflow-wrap: anywhere;
+    }
+}

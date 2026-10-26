@@ -1,0 +1,36 @@
+{# Full view of any content type without a Helse template (audio, video, chart, pdf, image, tag, a partner's
+   own types), after headless GenericContentView: content type tag, name, the first image as a hero, then every other
+   filled field in definition order, each under a visually hidden heading with the field's name.
+   Not shown: the SEO and landing page fields (metadata and a block tree) and the image already shown above.
+   A field that renders nothing (a relation to hidden content) leaves no wrapper behind. #}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block content %}
+    {{ parent() }}
+    {% set hero_field = prototype_content_field_identifier_first_filled_image_or_asset(content) %}
+    {% set hero = hero_field ? helse_image_value(content, hero_field, 'helse_hero') : null %}
+    <article class="generic-view">
+        <div class="container">
+            <span class="tag"><span class="tag__dot" aria-hidden="true"></span>{{ content.contentType.name }}</span>
+            <h1 class="generic-view__title">{{ ibexa_content_name(content) }}</h1>
+            {% if hero and hero.uri|default(null) %}
+                <figure class="generic-view__figure">
+                    <img src="{{ hero.uri }}"
+                        {%- if hero.width|default(null) and hero.height|default(null) %} width="{{ hero.width }}" height="{{ hero.height }}"{% endif %} alt="{{ hero.alternativeText|default('') }}" loading="eager" decoding="async" fetchpriority="high">
+                </figure>
+            {% endif %}
+            {% for field in content.fieldsByLanguage %}
+                {% if field.fieldTypeIdentifier not in ['ibexa_seo', 'ibexa_landing_page'] and field.fieldDefIdentifier != hero_field and not ibexa_field_is_empty(content, field) %}
+                    {% set rendered %}{{ ibexa_render_field(content, field.fieldDefIdentifier) }}{% endset %}
+                    {% if rendered|trim is not empty %}
+                        <section class="generic-view__field reveal">
+                            <h2 class="sr-only">{{ ibexa_field_name(content, field.fieldDefIdentifier) }}</h2>
+                            {{ rendered }}
+                        </section>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    </article>
+{% endblock %}
