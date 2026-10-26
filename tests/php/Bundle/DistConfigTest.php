@@ -86,8 +86,6 @@ final class DistConfigTest extends TestCase
      * removes its line; Task 11 asserts the list is empty. Until then the fallback loader draws the placeholder.
      */
     private const PENDING = [
-        'blocks/gallery.html.twig',
-        'blocks/video.html.twig',
         'blocks/form.html.twig',
     ];
 

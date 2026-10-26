@@ -1,0 +1,29 @@
+{# Page Builder "Gallery" (`gallery`): the images of a folder, after headless GalleryBlock. `contentArray` is the folder's
+   visible image content from a permission-aware search (GalleryBlockListener), so nothing is re-resolved here and a
+   deleted folder simply gives an empty list. helse_gallery_layout() picks the layout from the images' own sizes:
+   a uniform grid (shared tile ratio, complete rows of three) when all are landscape, else CSS-columns masonry at
+   natural ratios. Images are lazy-loaded; there is no link or lightbox, as in headless. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% set block_type = 'gallery' %}
+{% block block_content %}
+    {%- set images = [] -%}
+    {%- set sizes = [] -%}
+    {%- for item in (contentArray ?? [])|slice(0, 10) -%}
+        {%- set field = read.image_field(item, 'image') ~ '' -%}
+        {%- set value = field != '' ? ibexa_field_value(item, field) : null -%}
+        {%- set images = images|merge([{content: item, field: field}]) -%}
+        {%- set sizes = sizes|merge([{width: value.width|default(null), height: value.height|default(null)}]) -%}
+    {%- endfor -%}
+    {%- set layout = helse_gallery_layout(sizes) -%}
+    {% if layout.count > 0 %}
+        <div class="gallery gallery--{{ layout.mode }}">
+            {% for image in images|slice(0, layout.count) %}
+                {{ ibexa_http_cache_tag_relation_ids(image.content.id) }}
+                <div class="gallery__item"{% if layout.ratio is not null %} style="aspect-ratio: {{ layout.ratio }}"{% endif %}>
+                    {% include '@ibexadesign/components/image.html.twig' with {content: image.field != '' ? image.content : null, field: image.field != '' ? image.field : null, alias: 'helse_card', class: 'gallery__image', loading: 'lazy'} only %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

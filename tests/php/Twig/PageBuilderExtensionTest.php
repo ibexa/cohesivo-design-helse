@@ -52,11 +52,71 @@ final class PageBuilderExtensionTest extends TestCase
         self::assertSame($expected, (new PageBuilderExtension())->blockStyle($css));
     }
 
+    /**
+     * @return iterable<string, array{?string, ?string}>
+     */
+    public static function youtubeSources(): iterable
+    {
+        yield 'watch' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'];
+        yield 'watch with other parameters first' => ['https://youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=5', 'dQw4w9WgXcQ'];
+        yield 'short link' => ['https://youtu.be/dQw4w9WgXcQ?t=5', 'dQw4w9WgXcQ'];
+        yield 'embed' => ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'];
+        yield 'shorts' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'dQw4w9WgXcQ'];
+        yield 'id with dash and underscore' => ['https://youtu.be/a-b_c-d_e-f', 'a-b_c-d_e-f'];
+        yield 'another host' => ['https://evil.com/watch?v=abcdefghijk', null];
+        yield 'host that merely contains youtube.com' => ['https://youtube.com.evil.com/watch?v=abcdefghijk', null];
+        yield 'ten characters' => ['https://www.youtube.com/watch?v=abcdefghij', null];
+        yield 'plain file' => ['https://example.test/video.mp4', null];
+        yield 'null' => [null, null];
+        yield 'empty' => ['', null];
+    }
+
+    /**
+     * @dataProvider youtubeSources
+     */
+    public function testYoutubeId(?string $source, ?string $expected): void
+    {
+        self::assertSame($expected, (new PageBuilderExtension())->youtubeId($source));
+    }
+
+    public function testGalleryLayoutIsAGridOfCompleteRowsWhenEveryImageIsLandscape(): void
+    {
+        $images = array_fill(0, 7, ['width' => 1500, 'height' => 1000]);
+
+        self::assertSame(['mode' => 'grid', 'ratio' => 1.5, 'count' => 6], (new PageBuilderExtension())->galleryLayout($images));
+        self::assertSame(2, (new PageBuilderExtension())->galleryLayout(array_slice($images, 0, 2))['count'], 'fewer than one row are all kept');
+        self::assertSame(9, (new PageBuilderExtension())->galleryLayout(array_fill(0, 14, ['width' => 1500, 'height' => 1000]))['count'], 'at most ten images are read, 9 fill the rows');
+    }
+
+    public function testGalleryLayoutIsMasonryForAnythingElse(): void
+    {
+        $extension = new PageBuilderExtension();
+        $landscape = ['width' => 1500, 'height' => 1000];
+
+        self::assertSame(['mode' => 'masonry', 'ratio' => null, 'count' => 5], $extension->galleryLayout([...array_fill(0, 4, $landscape), ['width' => 800, 'height' => 1200]]));
+        self::assertSame('masonry', $extension->galleryLayout([$landscape, ['width' => 1000, 'height' => 1000]])['mode'], 'a square is not landscape');
+        self::assertSame('masonry', $extension->galleryLayout([$landscape, ['width' => null, 'height' => null]])['mode'], 'unknown dimensions are not assumed landscape');
+        self::assertSame(10, $extension->galleryLayout(array_fill(0, 12, ['width' => 800, 'height' => 1200]))['count']);
+        self::assertSame(['mode' => 'masonry', 'ratio' => null, 'count' => 0], $extension->galleryLayout([]));
+    }
+
+    public function testGalleryLayoutUsesTheMedianRatioClampedToOnePointTwoToTwo(): void
+    {
+        $extension = new PageBuilderExtension();
+
+        self::assertSame(2.0, $extension->galleryLayout([['width' => 3000, 'height' => 1000]])['ratio']);
+        self::assertSame(1.2, $extension->galleryLayout([['width' => 1010, 'height' => 1000]])['ratio']);
+        // Median, not mean: the outlier does not move the shared shape.
+        self::assertSame(1.5, $extension->galleryLayout([['width' => 1500, 'height' => 1000], ['width' => 1500, 'height' => 1000], ['width' => 3000, 'height' => 1000]])['ratio']);
+        // Even count: the mean of the two middle ratios.
+        self::assertSame(1.75, $extension->galleryLayout([['width' => 1500, 'height' => 1000], ['width' => 2000, 'height' => 1000]])['ratio']);
+    }
+
     public function testRegistersTheTwigFunction(): void
     {
         $names = array_map(static fn ($function): string => $function->getName(), (new PageBuilderExtension())->getFunctions());
 
-        self::assertSame(['helse_block_style', 'helse_locations_from_ids', 'helse_content_from_id'], $names);
+        self::assertSame(['helse_block_style', 'helse_locations_from_ids', 'helse_content_from_id', 'helse_youtube_id', 'helse_gallery_layout'], $names);
     }
 
     /**

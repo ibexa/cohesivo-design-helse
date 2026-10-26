@@ -34,6 +34,15 @@ final class PageBuilderExtension extends AbstractExtension
     private const string SAFE_VALUE = '/^[-#a-zA-Z0-9 .,%()\/]+$/D';
     private const int MAX_VALUE_LENGTH = 120;
 
+    /** A YouTube link in the four forms editors paste, on the real hosts only, with an 11-character id. */
+    private const string YOUTUBE = '~^https?://(?:(?:www|m)\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})(?![\w-])~i';
+
+    /** Widest and narrowest shared tile shape of the uniform gallery grid, from headless GalleryBlock. */
+    private const float MIN_TILE_RATIO = 1.2;
+    private const float MAX_TILE_RATIO = 2.0;
+    private const int GALLERY_COLUMNS = 3;
+    private const int GALLERY_IMAGE_CAP = 10;
+
     /**
      * @param ?LocationService $locationService used by `helse_locations_from_ids()`; without it there are no locations
      * @param ?ContentService $contentService used by `helse_content_from_id()`; without it (or without the location
@@ -51,6 +60,8 @@ final class PageBuilderExtension extends AbstractExtension
             new TwigFunction('helse_block_style', $this->blockStyle(...)),
             new TwigFunction('helse_locations_from_ids', $this->locationsFromIds(...)),
             new TwigFunction('helse_content_from_id', $this->contentFromId(...)),
+            new TwigFunction('helse_youtube_id', $this->youtubeId(...)),
+            new TwigFunction('helse_gallery_layout', $this->galleryLayout(...)),
         ];
     }
 
@@ -170,5 +181,59 @@ final class PageBuilderExtension extends AbstractExtension
         } catch (NotFoundException|UnauthorizedException) {
             return null;
         }
+    }
+
+    /**
+     * The 11-character video id of a YouTube link (`watch?v=`, `youtu.be/`, `/embed/`, `/shorts/`), or null.
+     *
+     * The id goes into the embed address, so only the real YouTube hosts and the exact id alphabet are accepted: a
+     * link on another host that merely contains `watch?v=` yields nothing.
+     */
+    public function youtubeId(?string $source): ?string
+    {
+        return $source !== null && preg_match(self::YOUTUBE, trim($source), $match) === 1 ? $match[1] : null;
+    }
+
+    /**
+     * How a gallery lays out its images, a port of the headless GalleryBlock rules.
+     *
+     * A set that is positively all landscape (width and height known, wider than tall) gets a uniform grid: one shared
+     * tile ratio, the median of the set clamped to 1.2-2.0 (a median so one outlier cannot move every tile), and only
+     * complete rows of three, so the last row is never stranded (a set of fewer than three is kept whole). Anything
+     * else (a portrait, a square, unknown size) is a CSS-columns masonry at natural ratios, which has no rows and so
+     * drops nothing. At most ten images are read, as headless does.
+     *
+     * @param iterable<array{width: ?int, height: ?int}> $images
+     *
+     * @return array{mode: 'grid'|'masonry', ratio: ?float, count: int}
+     */
+    public function galleryLayout(iterable $images): array
+    {
+        $images = array_slice([...$images], 0, self::GALLERY_IMAGE_CAP);
+        $count = count($images);
+
+        $ratios = [];
+        foreach ($images as $image) {
+            $width = $image['width'] ?? null;
+            $height = $image['height'] ?? null;
+            if (!is_int($width) || !is_int($height) || $height <= 0 || $width <= $height) {
+                return ['mode' => 'masonry', 'ratio' => null, 'count' => $count];
+            }
+            $ratios[] = $width / $height;
+        }
+
+        if ($count === 0) {
+            return ['mode' => 'masonry', 'ratio' => null, 'count' => 0];
+        }
+
+        sort($ratios);
+        $middle = intdiv($count, 2);
+        $median = $count % 2 === 0 ? ($ratios[$middle - 1] + $ratios[$middle]) / 2 : $ratios[$middle];
+
+        return [
+            'mode' => 'grid',
+            'ratio' => min(self::MAX_TILE_RATIO, max(self::MIN_TILE_RATIO, round($median, 3))),
+            'count' => $count < self::GALLERY_COLUMNS ? $count : $count - $count % self::GALLERY_COLUMNS,
+        ];
     }
 }

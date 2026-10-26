@@ -1,0 +1,53 @@
+// Page Builder "Gallery" (blocks/gallery), after headless GalleryBlock. `gallery--grid` is the uniform grid for a set
+// of landscape images (the template sets one shared `aspect-ratio` on every tile and the images crop to it);
+// `gallery--masonry` is CSS columns at the images' natural ratios, where each item must not split across columns.
+// 1 column, 2 from 40rem, 3 from 64rem.
+
+.gallery--grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+
+    @media (width >= 40rem) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (width >= 64rem) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.gallery--masonry {
+    column-count: 1;
+    column-gap: var(--space-4);
+
+    @media (width >= 40rem) {
+        column-count: 2;
+    }
+
+    @media (width >= 64rem) {
+        column-count: 3;
+    }
+
+    .gallery__item {
+        margin-block-end: var(--space-4);
+        break-inside: avoid;
+    }
+}
+
+.gallery__item {
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+}
+
+.gallery__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+.gallery--grid .gallery__image {
+    block-size: 100%;
+    object-fit: cover;
+}

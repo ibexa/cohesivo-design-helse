@@ -1,0 +1,81 @@
+// Page Builder media blocks (`quick_image`, `video_2`, `video`), after headless QuickImageBlock, Video2Block and
+// VideoBlock. `media-block--responsive` is the full-width image (Bootstrap's img-fluid in the editor's select),
+// `media-block--thumbnail` the bordered frame of at most 24rem (img-thumbnail). Both keep the image's own ratio.
+
+.media-block__image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.media-block--responsive .media-block__image {
+    border-radius: var(--radius-xl);
+}
+
+.media-block--thumbnail {
+    overflow: hidden;
+    inline-size: 100%;
+    max-inline-size: 24rem;
+    margin-inline: auto;
+    border: 4px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+// A resolved image content that has no image file: a muted box with the placeholder glyph, not a collapsed block.
+.media-block--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+
+    &.media-block--thumbnail {
+        aspect-ratio: 1;
+    }
+
+    .image-placeholder {
+        inline-size: 2rem;
+        block-size: 2rem;
+    }
+}
+
+// `video_2` and `video`: a 16:9 frame; the player fills it, cropping rather than letterboxing like headless.
+.media-block--video,
+.media-block__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface-muted);
+}
+
+.media-block__frame {
+    background-color: var(--surface-dark);
+}
+
+.media-block__player {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    object-fit: cover;
+}
+
+// The file block is the frame plus a heading under it, so the frame, not the wrapper, carries the 16:9.
+.media-block--file {
+    aspect-ratio: auto;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+}
+
+.media-block__title {
+    margin-block-start: var(--space-4);
+    font-size: var(--text-h3);
+    font-weight: 600;
+}

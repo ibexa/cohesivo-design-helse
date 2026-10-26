@@ -1,0 +1,35 @@
+{# Page Builder "Video" (`video`): the file of a video content in a native player, with the content's title below
+   (headless VideoBlock). `contentId` is a raw id, so it goes through helse_content_from_id(): deleted, hidden or
+   unreadable content, or content without a file, leaves the wrapper only (no empty heading). The file is read from the
+   content type's `Video` binary-file field and played from the download URL; no autoplay or loop, because the content
+   carries neither setting. The poster is the content's own image when it has one. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% set block_type = 'video' %}
+{% block block_content %}
+    {%- set item = helse_content_from_id(contentId ?? null) -%}
+    {%- set file_field = '' -%}
+    {%- if item -%}
+        {%- for candidate in ['Video', 'video'] -%}
+            {%- if file_field == '' and ibexa_has_field(item, candidate) and not ibexa_field_is_empty(item, candidate) -%}
+                {%- set file_field = candidate -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+    {% if file_field != '' %}
+        {{ ibexa_http_cache_tag_relation_ids(item.id) }}
+        {%- set file = ibexa_field_value(item, file_field) -%}
+        {%- set mime = file.mimeType|default('') -%}
+        {%- set poster_field = read.image_field(item, '') ~ '' -%}
+        {%- set poster = poster_field != '' ? helse_image_value(item, poster_field, 'helse_hero') : null -%}
+        {%- set title = read.text(item, 'title') ~ '' ?: ibexa_content_name(item) -%}
+        <div class="media-block media-block--file">
+            <div class="media-block__frame">
+                <video class="media-block__player" controls preload="metadata" playsinline{% if poster and poster.uri|default(null) %} poster="{{ poster.uri }}"{% endif %}>
+                    <source src="{{ prototype_get_binary_download_url_by_content(item, file_field) }}"{% if mime starts with 'video/' %} type="{{ mime }}"{% endif %}>
+                </video>
+            </div>
+            {% if title != '' %}<h3 class="media-block__title">{{ title }}</h3>{% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

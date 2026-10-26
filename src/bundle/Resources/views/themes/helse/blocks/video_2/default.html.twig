@@ -1,0 +1,31 @@
+{# Page Builder "Prototype Video" (`video_2`): a video from a link, in a 16:9 frame (headless Video2Block).
+   `video_source` is typed by the editor, so it must pass safe_href before it reaches a `src`. A YouTube link becomes
+   an iframe on the privacy-friendly youtube-nocookie.com host, with the id re-checked by helse_youtube_id(); any other
+   safe link a native `<video>` that loads nothing until played (`preload="none"`). No safe source renders nothing.
+   The subscriber passes the thumbnail as `content.image`, without a visibility check, so it is re-resolved through
+   helse_content_from_id(): a hidden thumbnail only costs the poster. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'video_2' %}
+{% block block_content %}
+    {%- set source = helpers.safe_href(video_source ?? '') ~ '' -%}
+    {% if source != '' %}
+        {%- set youtube_id = helse_youtube_id(source) -%}
+        {%- set thumbnail = (content ?? null).image ?? null -%}
+        {%- set poster_item = thumbnail ? helse_content_from_id(thumbnail.id) : null -%}
+        {%- set poster_field = poster_item ? read.image_field(poster_item, 'image') ~ '' : '' -%}
+        {%- set poster = poster_field != '' ? helse_image_value(poster_item, poster_field, 'helse_hero') : null -%}
+        {% if poster %}{{ ibexa_http_cache_tag_relation_ids(poster_item.id) }}{% endif %}
+        <div class="media-block media-block--video">
+            {% if youtube_id %}
+                <iframe class="media-block__player" src="https://www.youtube-nocookie.com/embed/{{ youtube_id }}" title="{{ 'richtext.videoTitle'|trans }}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+            {% else %}
+                <video class="media-block__player" controls preload="none" playsinline{% if poster and poster.uri|default(null) %} poster="{{ poster.uri }}"{% endif %}>
+                    <source src="{{ source }}">
+                </video>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
