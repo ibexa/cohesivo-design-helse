@@ -8,6 +8,10 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Ibexa\DesignHelse\Twig\PageBuilderExtension;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +53,63 @@ final class PageBuilderExtensionTest extends TestCase
     {
         $names = array_map(static fn ($function): string => $function->getName(), (new PageBuilderExtension())->getFunctions());
 
-        self::assertSame(['helse_block_style'], $names);
+        self::assertSame(['helse_block_style', 'helse_locations_from_ids'], $names);
+    }
+
+    /**
+     * @param array<int, Location|\Throwable> $locations
+     */
+    private function locationsFrom(array $locations): PageBuilderExtension
+    {
+        $service = $this->createStub(LocationService::class);
+        $service->method('loadLocation')->willReturnCallback(
+            static fn (int $id): Location => ($locations[$id] ?? new NotFoundException('Location', $id)) instanceof \Throwable
+                ? throw ($locations[$id] ?? new NotFoundException('Location', $id))
+                : $locations[$id]
+        );
+
+        return new PageBuilderExtension($service);
+    }
+
+    private static function location(int $id, bool $hidden = false, bool $invisible = false): Location
+    {
+        return new \Ibexa\Core\Repository\Values\Content\Location(['id' => $id, 'hidden' => $hidden, 'invisible' => $invisible]);
+    }
+
+    public function testLocationsFromIdsAcceptsAStringAnArrayOrNullAndKeepsOrder(): void
+    {
+        $extension = $this->locationsFrom([12 => self::location(12), 13 => self::location(13), 14 => self::location(14)]);
+        $ids = static fn (iterable $locations): array => array_map(static fn (Location $l): int => $l->id, [...$locations]);
+
+        self::assertSame([13, 12, 14], $ids($extension->locationsFromIds('13,12,14')));
+        self::assertSame([14, 12], $ids($extension->locationsFromIds([14, '12'])));
+        self::assertSame([], $ids($extension->locationsFromIds(null)));
+        self::assertSame([], $ids($extension->locationsFromIds('')));
+    }
+
+    public function testLocationsFromIdsSkipsNonNumericIds(): void
+    {
+        $extension = $this->locationsFrom([12 => self::location(12), 13 => self::location(13)]);
+
+        self::assertSame([12, 13], array_map(static fn (Location $l): int => $l->id, $extension->locationsFromIds('12,x,13')));
+    }
+
+    public function testLocationsFromIdsDropsGoneForbiddenAndHiddenLocations(): void
+    {
+        $extension = $this->locationsFrom([
+            1 => self::location(1),
+            2 => new NotFoundException('Location', 2),
+            3 => new UnauthorizedException('content', 'read'),
+            4 => self::location(4, hidden: true),
+            5 => self::location(5, invisible: true),
+            6 => self::location(6),
+        ]);
+
+        self::assertSame([1, 6], array_map(static fn (Location $l): int => $l->id, $extension->locationsFromIds('1,2,3,4,5,6,7')));
+    }
+
+    public function testLocationsFromIdsIsEmptyWithoutALocationService(): void
+    {
+        self::assertSame([], (new PageBuilderExtension())->locationsFromIds('1,2'));
     }
 }

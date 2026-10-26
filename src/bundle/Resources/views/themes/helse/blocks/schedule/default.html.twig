@@ -1,0 +1,25 @@
+{# Page Builder "Schedule" (`schedule`): the items the Content Scheduler shows right now. ScheduleBlockListener hands
+   the template `items`, the visible slots' locations, with deleted ones already left out. One item is promoted as a
+   featured panel, several are a three-column grid of cards (headless ScheduleBlock). A location hidden since it was
+   scheduled is left out here. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'schedule' %}
+{% block block_content %}
+    {%- set locations = (items ?? [])|filter(l => not ((l.hidden ?? false) or (l.invisible ?? false))) -%}
+    {% if locations is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
+        {% if locations|length == 1 %}
+            {% set only_location = locations|first %}
+            {% include '@ibexadesign/components/featured_panel.html.twig' with {content: only_location.content, location: only_location} only %}
+        {% else %}
+            {%- set cards = [] -%}
+            {% for l in locations %}
+                {%- set card -%}
+                    {% include '@ibexadesign/components/content_card.html.twig' with {content: l.content, location: l, variant: 'default'} only %}
+                {%- endset -%}
+                {%- set cards = cards|merge([card]) -%}
+            {% endfor %}
+            {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: 3} only %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

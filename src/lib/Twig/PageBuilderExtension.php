@@ -8,6 +8,10 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
+use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -28,10 +32,18 @@ final class PageBuilderExtension extends AbstractExtension
     private const string SAFE_VALUE = '/^[-#a-zA-Z0-9 .,%()\/]+$/D';
     private const int MAX_VALUE_LENGTH = 120;
 
+    /**
+     * @param ?LocationService $locationService used by `helse_locations_from_ids()`; without it there are no locations
+     */
+    public function __construct(private readonly ?LocationService $locationService = null)
+    {
+    }
+
     public function getFunctions(): array
     {
         return [
             new TwigFunction('helse_block_style', $this->blockStyle(...)),
+            new TwigFunction('helse_locations_from_ids', $this->locationsFromIds(...)),
         ];
     }
 
@@ -77,5 +89,44 @@ final class PageBuilderExtension extends AbstractExtension
         }
 
         return implode('; ', array_map(static fn (string $property, string $value): string => $property . ': ' . $value, array_keys($declarations), $declarations));
+    }
+
+    /**
+     * The locations a Page Builder attribute points to, in the editor's order, as far as the visitor can see them.
+     *
+     * Block attributes name content by id and say nothing about it afterwards: the item may have been deleted, hidden
+     * (itself or through an ancestor) or be out of the visitor's reach. Such an id is left out instead of failing, so
+     * a block shows what is left and never takes the page down. Accepts a comma-joined id string (the raw stored
+     * value), a list of ids, or null; anything that is not a number is skipped.
+     *
+     * @param string|iterable<int|string>|null $ids
+     *
+     * @return list<Location>
+     */
+    public function locationsFromIds(string|iterable|null $ids): array
+    {
+        if ($ids === null || $this->locationService === null) {
+            return [];
+        }
+
+        $locations = [];
+        foreach (is_string($ids) ? explode(',', $ids) : $ids as $id) {
+            $id = is_string($id) ? trim($id) : $id;
+            if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+                continue;
+            }
+
+            try {
+                $location = $this->locationService->loadLocation((int)$id);
+            } catch (NotFoundException|UnauthorizedException) {
+                continue;
+            }
+
+            if (!$location->hidden && !$location->invisible) {
+                $locations[] = $location;
+            }
+        }
+
+        return $locations;
     }
 }

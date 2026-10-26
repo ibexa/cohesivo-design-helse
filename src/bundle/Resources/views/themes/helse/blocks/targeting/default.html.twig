@@ -1,0 +1,13 @@
+{# Page Builder "Targeting" (`targeting`): one item chosen for the visitor's segment. The segmentation bundle's
+   TargetingBlockRenderSubscriber makes that choice server-side and hands the template the winning `location`, null when
+   no rule and no default gives one. It is shown as a featured panel, as headless TargetingBlock does. The cache tag
+   is the stock one: the response changes with that location. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'targeting' %}
+{% block block_content %}
+    {%- set target = location ?? null -%}
+    {% if target is not null %}
+        {{ ibexa_http_cache_tag_relation_location_ids(target.id) }}
+        {% include '@ibexadesign/components/featured_panel.html.twig' with {content: target.content, location: target} only %}
+    {% endif %}
+{% endblock %}

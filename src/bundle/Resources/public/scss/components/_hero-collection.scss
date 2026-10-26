@@ -1,0 +1,172 @@
+// Hero collection (components/hero_collection.html.twig), ported from headless `CollectionBlock.tsx` `HeroCollection`:
+// a 12-column grid with the lead in 7 columns (16:10 image, panel overlapping its bottom edge) and the rest as rail
+// cards in 5. Stacked below 64rem.
+
+.hero-collection__grid {
+    display: grid;
+    gap: var(--space-10);
+
+    @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--space-12);
+    }
+}
+
+.hero-collection__item--lead {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+
+    @media (width >= 64rem) {
+        grid-column: span 7;
+    }
+}
+
+.hero-collection__media {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= 40rem) {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+.hero-collection__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms ease;
+}
+
+.hero-collection__item--lead:hover .hero-collection__image {
+    transform: scale(1.05);
+}
+
+// The panel lifts off the page over the image's bottom edge. `position: relative` is what puts it above the image's
+// positioned box (the image is `position: absolute`), as headless found; inset from the sides from 40rem so the
+// overlap reads as layering, while narrow screens keep it full width.
+.hero-collection__panel {
+    display: flex;
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    margin-top: calc(var(--space-10) * -1);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+
+    @media (width >= 40rem) {
+        margin-top: calc(var(--space-14) * -1);
+        margin-inline: var(--space-6);
+        padding: var(--space-8);
+    }
+}
+
+.hero-collection__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+// The h2 scale on purpose: at the h1 size the title is oversized in a 7-of-12 column (headless note).
+.hero-collection__title {
+    margin-top: var(--space-3);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+}
+
+// Covers the whole lead, so it is one link (the same device as `.card__link`).
+.hero-collection__link {
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+            border-radius: var(--radius-xl);
+        }
+    }
+}
+
+.hero-collection__snippet {
+    display: -webkit-box;
+    max-width: 42rem;
+    margin-top: var(--space-4);
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-lead);
+    text-wrap: pretty;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+// Headless `CardCta tone="solid" size="lg"`: the filled pill.
+.hero-collection__cta {
+    margin-top: var(--space-6);
+    padding: var(--space-2-5) var(--space-5);
+    background-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+    color: var(--primary-foreground);
+    font-size: var(--text-body);
+}
+
+.hero-collection__item--lead:hover .hero-collection__cta {
+    background-color: var(--primary-hover);
+    box-shadow: var(--shadow-glow);
+}
+
+.hero-collection__item--lead:hover .card-cta {
+    gap: var(--space-2-5);
+}
+
+.hero-collection__item--lead:hover .card-cta__arrow {
+    transform: translateX(var(--space-0-5));
+}
+
+// Top-aligned, so the stack shares a shoulder line with the lead's image (headless).
+.hero-collection__rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    @media (width >= 64rem) {
+        grid-column: span 5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-collection__image {
+        transition: none;
+    }
+
+    .hero-collection__item--lead:hover .hero-collection__image {
+        transform: none;
+    }
+}

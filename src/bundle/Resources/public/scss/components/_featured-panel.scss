@@ -1,0 +1,123 @@
+// Featured panel (components/featured_panel.html.twig), ported from headless `FeaturedRefPanel.tsx`: a 4:3 image
+// on the left (half the width from 64rem), the text on the right. Not a card variant, so it has its own roomier padding.
+
+.featured-panel {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 200ms ease;
+
+    &:hover {
+        border-color: var(--border-strong);
+    }
+
+    @media (width >= 64rem) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+}
+
+.featured-panel__media {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+
+    @media (width >= 64rem) {
+        aspect-ratio: auto;
+    }
+}
+
+.featured-panel__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.featured-panel__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-8);
+
+    @media (width >= 40rem) {
+        padding: var(--space-10);
+    }
+}
+
+.featured-panel__eyebrow {
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.featured-panel__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+}
+
+// Covers the whole panel, so it is clickable everywhere but stays one link (the same device as `.card__link`).
+.featured-panel__link {
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+            border-radius: var(--radius-xl);
+        }
+    }
+}
+
+.featured-panel__snippet {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.featured-panel:hover .card-cta {
+    gap: var(--space-2-5);
+    box-shadow: inset 0 0 0 1px var(--brand-300), var(--shadow-sm);
+}
+
+.featured-panel:hover .card-cta__arrow {
+    transform: translateX(var(--space-0-5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .featured-panel {
+        transition: none;
+    }
+}

@@ -45,6 +45,19 @@
     {%- endif -%}
 {%- endmacro %}
 
+{# The snippet of a content type with no mapping of its own: the first plain text field with text, then the first
+   rich text, as headless firstSnippet() does. Shared with the featured panel and the hero lead, which have no kind. #}
+{% macro first_snippet(content, limit) -%}
+    {%- import _self as inner -%}
+    {%- set text_ids = content.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_text')|map(f => f.fieldDefIdentifier) -%}
+    {%- set richtext_ids = content.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_richtext')|map(f => f.fieldDefIdentifier) -%}
+    {%- set found = '' -%}
+    {%- for identifier in text_ids|merge(richtext_ids) -%}
+        {%- if found == '' -%}{%- set found = inner.snippet(content, identifier, limit) ~ '' -%}{%- endif -%}
+    {%- endfor -%}
+    {{- found|raw -}}
+{%- endmacro %}
+
 {# The first author's name of an ibexa_author field, or ''. #}
 {% macro author(content, identifier) -%}
     {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
@@ -86,6 +99,11 @@
 {% set item = content %}
 {% set item_location = location|default(null) %}
 {% set shape = variant|default('default') %}
+{# A caller that has no view mapping (a block listing locations) passes no kind: the content type picks it, as the
+   card/<type> views do; types without a mapping of their own use the generic card. #}
+{% if kind|default(null) is null %}
+    {% set kind = item.contentType.identifier|default('') in ['article', 'blog_post', 'news', 'person', 'job_post', 'store', 'pdf'] ? item.contentType.identifier : 'default' %}
+{% endif %}
 {% set name = ibexa_content_name(item) %}
 {% set href = item_location
     ? ibexa_path(item_location)
@@ -171,14 +189,7 @@
 {% else %}
     {% set accent = 'brand' %}
     {% set named_image = null %}
-    {% set first_text = '' %}
-    {# Plain text fields first (body-shaped), then rich text, as headless firstSnippet() does; the first with text wins. #}
-    {% set text_ids = item.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_text')|map(f => f.fieldDefIdentifier) %}
-    {% set richtext_ids = item.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier == 'ibexa_richtext')|map(f => f.fieldDefIdentifier) %}
-    {% for identifier in text_ids|merge(richtext_ids) %}
-        {% if first_text == '' %}{% set first_text = read.snippet(item, identifier, 160) ~ '' %}{% endif %}
-    {% endfor %}
-    {% set snippet = first_text %}
+    {% set snippet = read.first_snippet(item, 160) ~ '' %}
 {% endif %}
 
 {% set image_identifier = kind == 'author' ? read.image_field(item, 'image') ~ '' : read.image_field(item, named_image) ~ '' %}

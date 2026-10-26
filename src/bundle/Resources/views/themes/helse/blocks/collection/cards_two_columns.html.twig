@@ -1,0 +1,18 @@
+{# Page Builder "Collection", view `cards_two_columns`: a two-column grid of cards, whatever the item count (headless
+   TwoColumnCollection). Same `locationlist` and missing-item rule as collection/default. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'collection' %}
+{% block block_content %}
+    {%- set locations = helse_locations_from_ids((locationlist ?? [])|map(entry => (entry.locationId ?? null))) -%}
+    {% if locations is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
+        {%- set cards = [] -%}
+        {% for l in locations %}
+            {%- set card -%}
+                {% include '@ibexadesign/components/content_card.html.twig' with {content: l.content, location: l, variant: 'default'} only %}
+            {%- endset -%}
+            {%- set cards = cards|merge([card]) -%}
+        {% endfor %}
+        {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards, columns: 2} only %}
+    {% endif %}
+{% endblock %}

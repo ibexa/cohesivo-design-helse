@@ -1,0 +1,44 @@
+{# The hero of a collection block, after headless CollectionBlock `HeroCollection`: on a wide container and a
+   12-column grid the lead item takes 7 columns (a 16:10 image with a panel overlapping its bottom edge) and the rest
+   stack as rail cards in the other 5.
+   Params: items, a list of {content, location} in the editor's order; the first is the lead.
+   The lead's title is an h2: headless uses an h1 there, but a landing page already has its own (full/landing_page).
+   The container is part of the component because the home page's hero zone has none (layouts/_zone, `hero`), so
+   nothing above this constrains its width. Renders nothing for an empty list. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% set entries = items|default([]) %}
+{% if entries is not empty %}
+    {% set lead = entries|first %}
+    {% set lead_content = lead.content %}
+    {% set lead_location = lead.location|default(null) %}
+    {% set lead_href = lead_location
+        ? ibexa_path(lead_location)
+        : (lead_content.contentInfo.mainLocationId|default(null) ? ibexa_path(lead_content) : null) %}
+    {% set image_identifier = read.image_field(lead_content, 'image') ~ '' %}
+    {% set snippet = read.first_snippet(lead_content, 200) ~ '' %}
+    <div class="container container--wide hero-collection">
+        <div class="hero-collection__grid">
+            <article class="hero-collection__item hero-collection__item--lead">
+                <div class="hero-collection__media">
+                    {% include '@ibexadesign/components/image.html.twig' with {content: image_identifier != '' ? lead_content : null, field: image_identifier != '' ? image_identifier : null, alias: 'helse_hero', class: 'hero-collection__image', sizes: '(min-width: 64rem) 56rem, 100vw', loading: 'eager'} only %}
+                </div>
+                <div class="hero-collection__panel">
+                    <span class="hero-collection__eyebrow">{{ lead_content.contentType.name|default(lead_content.contentType.identifier|default('')) }}</span>
+                    <h2 class="hero-collection__title">{% if lead_href %}<a class="hero-collection__link" href="{{ lead_href }}">{{ ibexa_content_name(lead_content) }}</a>{% else %}{{ ibexa_content_name(lead_content) }}{% endif %}</h2>
+                    {% if snippet != '' %}<p class="hero-collection__snippet">{{ snippet|raw }}</p>{% endif %}
+                    {% if lead_href %}
+                        <span class="card-cta hero-collection__cta">{{ 'landing.explore'|trans }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% if entries|length > 1 %}
+                <div class="hero-collection__rail">
+                    {% for entry in entries|slice(1) %}
+                        {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'rail'} only %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

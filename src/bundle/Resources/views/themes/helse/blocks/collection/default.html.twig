@@ -1,0 +1,13 @@
+{# Page Builder "Collection", view `default` (`collection`): the home page hero, see components/hero_collection.
+   `locationlist` is what CollectionBlockListener sets: a list of `{locationId}` keyed by location id, already limited
+   to the locations the visitor may read. A location hidden since the editor picked it is left out as well, so the
+   block shows what is left and renders only its wrapper when that is nothing. #}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% set block_type = 'collection' %}
+{% block block_content %}
+    {%- set locations = helse_locations_from_ids((locationlist ?? [])|map(entry => (entry.locationId ?? null))) -%}
+    {% if locations is not empty %}
+        {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
+        {% include '@ibexadesign/components/hero_collection.html.twig' with {items: locations|map(l => {content: l.content, location: l})} only %}
+    {% endif %}
+{% endblock %}

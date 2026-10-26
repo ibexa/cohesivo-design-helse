@@ -1,0 +1,38 @@
+{# The full-width "featured" panel of a block that promotes one item (targeting, a schedule with a single slot), after
+   headless FeaturedRefPanel: a 4:3 image on the left (half the width from 64rem), the content type, name, snippet,
+   tags and a call to action on the right. Deliberately not a `wide` card: it reads as a page-level decision, not as a
+   list item that happens to be alone.
+   Params: content, location (optional: without one the panel links to the content's main location).
+   Renders nothing without content, so a block whose item is gone never prints an empty panel.
+   The title's link is stretched over the panel in CSS, as on the cards, so the panel has one accessible name. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/content_card.html.twig' as read %}
+{% set item = content|default(null) %}
+{% if item %}
+    {% set item_location = location|default(null) %}
+    {% set href = item_location
+        ? ibexa_path(item_location)
+        : (item.contentInfo.mainLocationId|default(null) ? ibexa_path(item) : null) %}
+    {% set image_identifier = read.image_field(item, 'image') ~ '' %}
+    {% set snippet = read.first_snippet(item, 160) ~ '' %}
+    {# Tag labels as in components/content_card: the entry's name in the field's language, else its main name. #}
+    {% set tags_field = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field(item, 'tags') : null %}
+    {% set assignment = tags_field.value|default(null) %}
+    {% set tags_language = tags_field.languageCode|default('') %}
+    {% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
+    {% set tag_labels = tag_entries|map(entry => (entry.names[tags_language]|default(entry.name|default('')) ~ '')|trim)|filter(label => label != '') %}
+    <article class="featured-panel">
+        <div class="featured-panel__media">
+            {% include '@ibexadesign/components/image.html.twig' with {content: image_identifier != '' ? item : null, field: image_identifier != '' ? image_identifier : null, alias: 'helse_card', class: 'featured-panel__image', sizes: '(min-width: 64rem) 40rem, 100vw'} only %}
+        </div>
+        <div class="featured-panel__body">
+            <span class="featured-panel__eyebrow">{{ item.contentType.name|default(item.contentType.identifier|default('')) }}</span>
+            <h2 class="featured-panel__title">{% if href %}<a class="featured-panel__link" href="{{ href }}">{{ ibexa_content_name(item) }}</a>{% else %}{{ ibexa_content_name(item) }}{% endif %}</h2>
+            {% if snippet != '' %}<p class="featured-panel__snippet">{{ snippet|raw }}</p>{% endif %}
+            {% include '@ibexadesign/components/tag_list.html.twig' with {tags: tag_labels, max: 3, class: 'featured-panel__tags'} only %}
+            {% if href %}
+                <span class="card-cta">{{ 'landing.explore'|trans }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>
+            {% endif %}
+        </div>
+    </article>
+{% endif %}
