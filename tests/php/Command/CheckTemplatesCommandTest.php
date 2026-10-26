@@ -135,6 +135,48 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertFalse($fallbackLoader->exists('@ibexadesign/full/event.html.twig'));
     }
 
+    public function testAliasedBlockOnlyViewTypeIsAliasAndDoesNotFail(): void
+    {
+        $tester = $this->tester(['content_view' => [
+            'card_tall' => ['article' => ['template' => '@ibexadesign/card_tall/article.html.twig']],
+            'teaser' => ['image' => ['template' => '@ibexadesign/teaser/image/wide.html.twig']],
+        ]]);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+        $display = $tester->getDisplay();
+        self::assertMatchesRegularExpression('/card_tall\/article\.html\.twig[\s|]+alias[\s|]+@ibexadesign\/card\/article\.html\.twig/', $display);
+        self::assertMatchesRegularExpression('/teaser\/image\/wide\.html\.twig[\s|]+alias[\s|]+@ibexadesign\/embed\/image\.html\.twig/', $display);
+        self::assertStringContainsString('alias: 2, missing: 0', $display);
+    }
+
+    public function testViewTypeWithoutAnAliasTargetStaysMissing(): void
+    {
+        $tester = $this->tester(self::event());
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        self::assertStringContainsString('alias: 0, missing: 1', $tester->getDisplay());
+    }
+
+    public function testFormBuilderContentNameIsLibraryWhateverResolvesIt(): void
+    {
+        // The template lives in the admin design, so the site design finds nothing: missing would fail the gate.
+        $tester = $this->tester(['content_view' => ['ezplatform_form_builder_content_name' => ['content_name' => ['template' => '@ibexadesign/content/content_name.html.twig']]]]);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/content_name\.html\.twig[\s|]+library/', $tester->getDisplay());
+    }
+
+    public function testAliasRowsShowTheirTargetInTheReport(): void
+    {
+        $report = $this->tmp . '/matrix.md';
+        $tester = $this->tester(['content_view' => ['card_tall' => ['article' => ['template' => '@ibexadesign/card_tall/article.html.twig']]]]);
+
+        $tester->execute(['--siteaccess' => 'en', '--report' => $report]);
+
+        self::assertStringContainsString('| content_view.card_tall.article | `@ibexadesign/card_tall/article.html.twig` | alias (`@ibexadesign/card/article.html.twig`) |', (string)file_get_contents($report));
+        self::assertStringContainsString('| alias | 1 |', (string)file_get_contents($report));
+    }
+
     public function testStockTemplatesPassUnlessStrict(): void
     {
         // Another theme of the design list, laid out like a bundle's `views/themes/standard`.
@@ -196,12 +238,12 @@ final class CheckTemplatesCommandTest extends TestCase
     {
         $parameters = ['content_view' => [
             'card' => ['article' => ['template' => '@ibexadesign/card/article.html.twig']],
-            'card_dark' => ['article' => ['template' => '@ibexadesign/card_dark/article.html.twig']],
+            'card_wide' => ['article' => ['template' => '@ibexadesign/card_wide/article.html.twig']],
         ]];
 
         $tester = $this->tester($parameters);
         self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--only' => 'content_view.card']));
-        self::assertStringNotContainsString('card_dark', $tester->getDisplay());
+        self::assertStringNotContainsString('card_wide', $tester->getDisplay());
 
         self::assertSame(1, $this->tester($parameters)->execute(['--siteaccess' => 'en', '--only' => 'content_view']));
     }

@@ -1,0 +1,7 @@
+// Page Builder block wrapper (blocks/_block.html.twig). It has no spacing of its own: the zone owns the gap between
+// blocks, and an editor's `block_style` (margin, padding, colours) must be the only spacing a block gets.
+// `min-width: 0` lets a block shrink inside a grid or flex column instead of stretching it with wide content.
+
+.block {
+    min-width: 0;
+}

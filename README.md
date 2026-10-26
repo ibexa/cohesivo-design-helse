@@ -82,7 +82,7 @@ Check the result with `php bin/console debug:config ibexa_design_engine design_l
 
 ## Shipped configuration
 
-`config/packages/prototype_design_helse.yaml` (from `config/dist/design_helse.yaml`) holds the Helse configuration that
+`config/packages/prototype_design_helse.yaml` (from `src/bundle/Resources/config/dist/design_helse.yaml`) holds the Helse configuration that
 does not depend on the installed bundles. It is scoped to `site_group`, like the prototype packages' own
 `prototype_design_views.yaml`, which it never edits:
 
@@ -102,6 +102,15 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
   `faq_topic` full view, the `store` and `pdf` widgets, and the `news` and `person` cards. Ibexa takes the first rule
   that matches, and prototype-design-base's match-all `card.default` comes before prototype-page's news and person
   card rules, so without these the demo's news and team listings show the generic card.
+
+- **Page Builder repoints** (top-level `ibexa_fieldtype_page`, because block and layout definitions are global): the
+  `default` view of the nine blocks ibexa/fieldtype-page and ibexa/form-builder ship (`banner`, `contentlist`, `embed`,
+  `gallery`, `richtext`, `rss`, `tag`, `video`, `form`) and the `default` layout point at
+  `@ibexadesign/blocks/<type>.html.twig` and `@ibexadesign/layouts/default.html.twig`, instead of unstyled `@Ibexa...`
+  templates. Only the template is replaced; name, attributes and priority keep the bundle's values. The file loads
+  before `prototype_page_*.yaml` (alphabetical), which sets none of these ten keys, so it is not overwritten; a key
+  a project redefines in a later file wins. If a prototype-page release does start defining one, move that repoint
+  into the bundle extension's `prepend()`.
 
 Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
 templates they name are Helse's.
@@ -182,7 +191,8 @@ It resolves every template that the siteaccess' view configuration, block defini
 | `helse` | a Helse theme ships it |
 | `stock` | another theme of the list answers (storefront, standard) |
 | `bundle` | a bundle template outside any theme: unstyled markup inside a Helse page; fails like `missing` |
-| `library` | a `bundle` template that is not a page Helse restyles: another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; reported, does not fail |
+| `library` | a `bundle` template that is not a page Helse restyles (or a back-office-only view such as Form Builder's `ezplatform_form_builder_content_name`): another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; reported, does not fail |
+| `alias` | a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view's template (`FallbackLoader::VIEW_TYPE_ALIASES`); the `resolved` column names it; does not fail |
 | `missing` | nothing answers it; at runtime the fallback renders |
 
 Run it on a siteaccess with a Helse design. `--strict` is for when you want to own every template. `--only` takes

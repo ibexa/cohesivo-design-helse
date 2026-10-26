@@ -48,11 +48,12 @@ final class CheckTemplatesCommand extends Command
     public const string BUNDLE = 'bundle';
     public const string MISSING = 'missing';
     public const string LIBRARY = 'library';
+    public const string ALIAS = 'alias';
 
     private const string THEMES_DIR = __DIR__ . '/../../bundle/Resources/views/themes';
     private const array HELSE_THEMES = ['helse', 'helse_commerce'];
     private const string DESIGN_NAMESPACE = '@ibexadesign/';
-    private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::LIBRARY, self::MISSING];
+    private const array STATUSES = [self::HELSE, self::STOCK, self::BUNDLE, self::LIBRARY, self::ALIAS, self::MISSING];
 
     /**
      * Sources (fnmatch globs) whose `bundle` templates are reported as `library`, which does not fail the check:
@@ -69,6 +70,15 @@ final class CheckTemplatesCommand extends Command
         'content_view_defaults.text_linked.*',
         'content_view_defaults.asset_image.*',
         'content_view_defaults.content_query_field.*',
+    ];
+
+    /**
+     * Sources (fnmatch globs) rendered only in the back office, whose `@ibexadesign/` template lives in the admin
+     * design, so the site design reports it `missing`: they are `library` however they resolve.
+     * - `ezplatform_form_builder_content_name`: Form Builder's view type for a form's name in the submission list.
+     */
+    private const array BACK_OFFICE_SOURCES = [
+        'content_view.ezplatform_form_builder_content_name.*',
     ];
 
     /**
@@ -115,7 +125,7 @@ final class CheckTemplatesCommand extends Command
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'
                 Statuses: <info>helse</info> (a Helse theme, a prospect theme or an app-level templates/themes/helse* override ships it), <info>stock</info> (resolved in another theme of the design list),
-                <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library or a default kept on purpose; does not fail), <info>missing</info>.
+                <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library or a default kept on purpose; does not fail), <info>alias</info> (a block-only view type Helse draws with another view's template; the <info>resolved</info> column names it; does not fail), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
                 Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
@@ -137,13 +147,14 @@ final class CheckTemplatesCommand extends Command
 
         $io = new SymfonyStyle($input, $output);
         $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
-        $io->table(['source', 'template', 'status'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status']], $rows));
+        $io->table(['source', 'template', 'status', 'resolved'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status'], $row['resolved']], $rows));
         $io->writeln(sprintf(
-            'helse: %d, stock: %d, bundle: %d, library: %d, missing: %d',
+            'helse: %d, stock: %d, bundle: %d, library: %d, alias: %d, missing: %d',
             $counts[self::HELSE],
             $counts[self::STOCK],
             $counts[self::BUNDLE],
             $counts[self::LIBRARY],
+            $counts[self::ALIAS],
             $counts[self::MISSING],
         ));
         // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
@@ -167,20 +178,32 @@ final class CheckTemplatesCommand extends Command
     /**
      * @param list<TemplateReference> $references
      *
-     * @return list<array{source: string, template: string, status: string}>
+     * @return list<array{source: string, template: string, status: string, resolved: string}>
      */
     private function classify(array $references): array
     {
         $rows = [];
         foreach ($references as $reference) {
             $status = $this->status($reference->template);
+            $resolved = '';
+            if ($status === self::MISSING) {
+                // A block-only view type Helse draws with another view's template is a design decision, not a gap.
+                $resolved = $this->fallbackLoader?->aliasTarget($reference->template) ?? '';
+                if ($resolved !== '') {
+                    $status = self::ALIAS;
+                }
+            }
             if ($status === self::BUNDLE && self::isLibrarySource($reference->source)) {
+                $status = self::LIBRARY;
+            }
+            if (in_array($status, [self::BUNDLE, self::MISSING], true) && self::matches(self::BACK_OFFICE_SOURCES, $reference->source)) {
                 $status = self::LIBRARY;
             }
             $rows[$reference->source . "\0" . $reference->template] = [
                 'source' => $reference->source,
                 'template' => $reference->template,
                 'status' => $status,
+                'resolved' => $resolved,
             ];
         }
         ksort($rows);
@@ -189,11 +212,11 @@ final class CheckTemplatesCommand extends Command
     }
 
     /**
-     * @param list<array{source: string, template: string, status: string}> $rows
+     * @param list<array{source: string, template: string, status: string, resolved: string}> $rows
      * @param list<string> $only
      * @param list<string> $except
      *
-     * @return list<array{source: string, template: string, status: string}>
+     * @return list<array{source: string, template: string, status: string, resolved: string}>
      */
     private function filter(array $rows, array $only, array $except): array
     {
@@ -217,7 +240,15 @@ final class CheckTemplatesCommand extends Command
 
     private static function isLibrarySource(string $source): bool
     {
-        return array_filter(self::LIBRARY_SOURCES, static fn (string $glob): bool => fnmatch($glob, $source)) !== [];
+        return self::matches(self::LIBRARY_SOURCES, $source);
+    }
+
+    /**
+     * @param list<string> $globs
+     */
+    private static function matches(array $globs, string $source): bool
+    {
+        return array_filter($globs, static fn (string $glob): bool => fnmatch($glob, $source)) !== [];
     }
 
     private function status(string $template): string
@@ -271,7 +302,7 @@ final class CheckTemplatesCommand extends Command
     }
 
     /**
-     * @param list<array{source: string, template: string, status: string}> $rows
+     * @param list<array{source: string, template: string, status: string, resolved: string}> $rows
      */
     private function hasViewReferences(array $rows): bool
     {
@@ -299,7 +330,7 @@ final class CheckTemplatesCommand extends Command
     }
 
     /**
-     * @param list<array{source: string, template: string, status: string}> $rows
+     * @param list<array{source: string, template: string, status: string, resolved: string}> $rows
      * @param array<string, int> $counts
      */
     private function writeReport(string $file, string $siteAccess, array $rows, array $counts): void
@@ -310,7 +341,7 @@ final class CheckTemplatesCommand extends Command
             sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
             '',
             ...self::caseInsensitivityNote(),
-            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, and the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value); reported, does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
+            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, and the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value); reported, does not fail. `alias`: a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view\'s template (`FallbackLoader::VIEW_TYPE_ALIASES`); the template it resolves to is in brackets; does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
             '',
             '| status | count |',
             '| --- | ---: |',
@@ -328,7 +359,7 @@ final class CheckTemplatesCommand extends Command
         foreach ($groups as $group => $groupRows) {
             array_push($lines, '', '## ' . $group, '', '| source | template | status |', '| --- | --- | --- |');
             foreach ($groupRows as $row) {
-                $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status']);
+                $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status'] . ($row['resolved'] !== '' ? sprintf(' (`%s`)', $row['resolved']) : ''));
             }
         }
 

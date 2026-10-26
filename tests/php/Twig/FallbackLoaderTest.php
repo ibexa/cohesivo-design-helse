@@ -60,9 +60,6 @@ final class FallbackLoaderTest extends TestCase
         yield 'line' => ['@ibexadesign/line/article.html.twig', 'line'];
         yield 'embed' => ['@ibexadesign/embed/image.html.twig', 'embed'];
         yield 'embed_inline' => ['@ibexadesign/embed_inline/article.html.twig', 'embed'];
-        foreach (['card', 'card_tall', 'card_dark', 'postcard', 'teaser', 'carousel', 'collection', 'gallery', 'swiper'] as $dir) {
-            yield $dir => ['@ibexadesign/' . $dir . '/article.html.twig', 'card'];
-        }
         yield 'blocks' => ['@ibexadesign/blocks/teaser/grid.html.twig', 'block'];
         yield 'layouts' => ['@ibexadesign/layouts/left_sidebar.html.twig', 'layout'];
         yield 'richtext custom style' => ['@ibexadesign/field_type/ibexa_richtext/custom_styles/lead.html.twig', 'richtext'];
@@ -97,6 +94,52 @@ final class FallbackLoaderTest extends TestCase
         self::assertSame(realpath(self::THEME . '/_fallback/' . $fallback . '.html.twig'), realpath($source->getPath()));
         // The requested name is kept so `_self` and Twig error messages point at the template that is missing.
         self::assertSame($name, $source->getName());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function aliases(): iterable
+    {
+        yield 'card_tall article' => ['@ibexadesign/card_tall/article.html.twig', 'card/article'];
+        // Helse has no card/qualifio_campaign, so the target's default stands in.
+        yield 'targeting without a same-named card' => ['@ibexadesign/targeting/qualifio_campaign.html.twig', 'card/default'];
+        yield 'wide image teaser by view type' => ['@ibexadesign/block_teaser_image_wide/image.html.twig', 'embed/image'];
+        // The path prototype-page really configures; `teaser` aliases to card, the explicit path wins.
+        yield 'wide image teaser by configured path' => ['@ibexadesign/teaser/image/wide.html.twig', 'embed/image'];
+        yield 'teaser still aliases to card' => ['@ibexadesign/teaser/news.html.twig', 'card/news'];
+        foreach (FallbackLoader::VIEW_TYPE_ALIASES as $viewType => $target) {
+            yield $viewType . ' default' => ['@ibexadesign/' . $viewType . '/unknown_type.html.twig', $target . '/default'];
+        }
+    }
+
+    /**
+     * @dataProvider aliases
+     */
+    public function testAliasedViewTypeResolvesToTheHelseTemplate(string $name, string $target): void
+    {
+        $loader = $this->fallbackLoader();
+
+        self::assertTrue($loader->exists($name));
+        self::assertSame('@ibexadesign/' . $target . '.html.twig', $loader->aliasTarget($name));
+        $source = $loader->getSourceContext($name);
+        self::assertSame(realpath(self::THEME . '/' . $target . '.html.twig'), realpath($source->getPath()));
+        self::assertSame($name, $source->getName());
+        // An alias is the design, not a gap: nothing to warn about.
+        self::assertSame([], $this->logs);
+    }
+
+    public function testAliasTargetIgnoresTheEnabledFlagAndOtherNames(): void
+    {
+        $loader = $this->fallbackLoader();
+        $loader->setEnabled(false);
+
+        self::assertFalse($loader->exists('@ibexadesign/card_tall/article.html.twig'));
+        self::assertSame('@ibexadesign/card/article.html.twig', $loader->aliasTarget('@ibexadesign/card_tall/article.html.twig'));
+        self::assertNull($loader->aliasTarget('@ibexadesign/full/article.html.twig'));
+        self::assertNull($loader->aliasTarget('@ibexadesign/card_tall.html.twig'));
+        self::assertNull($loader->aliasTarget('@Other/card_tall/article.html.twig'));
+        self::assertNull($this->fallbackLoader(new FilesystemLoader())->aliasTarget('@ibexadesign/card_tall/article.html.twig'));
     }
 
     public function testIgnoresOtherNamespaces(): void

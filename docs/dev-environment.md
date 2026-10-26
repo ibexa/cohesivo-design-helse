@@ -87,6 +87,18 @@ php bin/console ibexa:debug:config-resolver --env=dev --siteaccess=en content_vi
 The v6d copy was last refreshed in Phase 2 Task 18 (the `helse_news` and `helse_person` card rules: prototype-design-base's match-all `card.default` merges before prototype-page's `card.news`/`card.person` and shadowed them); `cp` there may be aliased to `cp -i`, so use
 `/bin/cp -f`.
 
+**Page Builder repoints (Phase 3 Task 1, 2026-10-26).** `design_helse.yaml` also repoints the `default` view of the nine
+bundle blocks (`banner contentlist embed gallery richtext rss tag video form`) and the `default` layout (top-level
+`ibexa_fieldtype_page`). Checked on v6d with `php bin/console debug:config ibexa_fieldtype_page --env=dev`: those ten
+keys are defined only by `vendor/ibexa/fieldtype-page/src/bundle/Resources/config/{blocks,layouts}.yaml` and
+`vendor/ibexa/form-builder` (the `@Ibexa...` templates, view priority -255); no `config/packages/prototype_page_*.yaml`
+sets them (`prototype_page_layouts.yaml` has `default_contained`, not `default`; `prototype_page_blocks.yaml` has none of
+the nine). So the repoint stays in the dist file and nothing needed moving into `prepend()`. After the copy, the merged
+config showed `@ibexadesign/blocks/<type>.html.twig` for all nine blocks, `@ibexadesign/layouts/default.html.twig` for the
+layout, and the bundle's `name` and `priority` untouched. Block definitions are also cached in the persistence pool, so
+`cache:clear` alone left `helse:check:templates --env=prod` on the old `@Ibexa...` paths; also run
+`php bin/console cache:pool:clear cache.tagaware.filesystem cache.app --env=prod` after changing block definitions.
+
 The styleguide is at http://127.0.0.1:8000/en/_helse/styleguide (`/<siteaccess>/_helse/styleguide`). The unprefixed `/_helse/styleguide` also answers when the default siteaccess matches it.
 
 ## Form Builder forms

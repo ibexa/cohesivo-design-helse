@@ -8,6 +8,10 @@ services:
         tags:
             - twig.extension
 
+    Ibexa\DesignHelse\Twig\PageBuilderExtension:
+        tags:
+            - twig.extension
+
     Ibexa\DesignHelse\Twig\ProjectInformationExtension:
         arguments:
             $repository: '@Ibexa\Contracts\Core\Repository\Repository'

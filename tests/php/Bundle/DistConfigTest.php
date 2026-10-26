@@ -81,6 +81,61 @@ final class DistConfigTest extends TestCase
         self::assertSame(['person'], $views['card']['helse_person']['match']['Identifier\ContentType']);
     }
 
+    /**
+     * Helse templates the Page Builder repoints name that are not shipped yet, one per line. Each task that ships one
+     * removes its line; Task 11 asserts the list is empty. Until then the fallback loader draws the placeholder.
+     */
+    private const PENDING = [
+        'layouts/default.html.twig',
+        'blocks/banner.html.twig',
+        'blocks/contentlist.html.twig',
+        'blocks/embed.html.twig',
+        'blocks/gallery.html.twig',
+        'blocks/richtext.html.twig',
+        'blocks/rss.html.twig',
+        'blocks/tag.html.twig',
+        'blocks/video.html.twig',
+        'blocks/form.html.twig',
+    ];
+
+    /** The nine bundle blocks and the layout whose `@Ibexa...` default template Helse replaces. */
+    private const BLOCK_REPOINTS = ['banner', 'contentlist', 'embed', 'gallery', 'richtext', 'rss', 'tag', 'video', 'form'];
+
+    public function testPageBuilderRepointsTheBundleBlocksAndTheDefaultLayout(): void
+    {
+        $page = self::config()['ibexa_fieldtype_page'];
+
+        self::assertSame(['default'], array_keys($page['layouts']));
+        self::assertSame('@ibexadesign/layouts/default.html.twig', $page['layouts']['default']['template']);
+        self::assertEqualsCanonicalizing(self::BLOCK_REPOINTS, array_keys($page['blocks']));
+        foreach (self::BLOCK_REPOINTS as $type) {
+            self::assertSame(['default'], array_keys($page['blocks'][$type]['views']), $type);
+            self::assertSame('@ibexadesign/blocks/' . $type . '.html.twig', $page['blocks'][$type]['views']['default']['template'], $type);
+        }
+    }
+
+    public function testEveryRepointedPageBuilderTemplateIsShippedOrListedAsPending(): void
+    {
+        $page = self::config()['ibexa_fieldtype_page'];
+        $templates = [$page['layouts']['default']['template']];
+        foreach ($page['blocks'] as $block) {
+            $templates[] = $block['views']['default']['template'];
+        }
+        $themes = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/';
+
+        foreach ($templates as $template) {
+            $path = substr($template, strlen('@ibexadesign/'));
+            self::assertTrue(
+                is_file($themes . $path) xor in_array($path, self::PENDING, true),
+                $path . (is_file($themes . $path) ? ' is shipped: remove it from PENDING' : ' is not shipped: list it in PENDING')
+            );
+        }
+        // A pending entry that no repoint names is a typo, not a promise.
+        foreach (self::PENDING as $path) {
+            self::assertContains('@ibexadesign/' . $path, $templates, $path);
+        }
+    }
+
     public function testEveryContentViewTemplateIsShippedByHelse(): void
     {
         $views = self::config()['ibexa']['system']['site_group']['content_view'];

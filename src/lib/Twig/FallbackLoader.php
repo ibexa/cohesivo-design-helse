@@ -23,6 +23,9 @@ use Twig\Source;
  * that a design may not ship. Because this loader sits after the design-engine loader in the chain, it is only
  * asked about names the real themes cannot resolve.
  *
+ * Block-only view types that Helse draws with another view's template (`card_tall`, `carousel`, `targeting`, …) are
+ * answered first, with that template (VIEW_TYPE_ALIASES, PATH_ALIASES), not with a placeholder.
+ *
  * The fallback is looked up through the design-engine loader itself, so it follows the active design: in a
  * siteaccess whose design does not include the Helse theme (the back office) the fallback does not exist and
  * this loader stays silent.
@@ -33,14 +36,16 @@ final class FallbackLoader implements LoaderInterface
 
     private const string NAMESPACE = '@ibexadesign/';
     private const string FALLBACK_DIRECTORY = '_fallback';
+    private const string EXTENSION = '.html.twig';
 
-    /** First path segment after `@ibexadesign/` => fallback template. */
-    private const array MAP = [
-        'full' => 'full',
-        'line' => 'line',
-        'embed' => 'embed',
-        'embed_inline' => 'embed',
-        'card' => 'card',
+    /**
+     * Block-only view types (rendered by Page Builder blocks, not by content type rules) => the Helse view directory
+     * that renders the same content. The prototype packages configure `@ibexadesign/<view type>/<content type>.html.twig`
+     * for them; Helse draws every one of those as a card (or, for the wide image teaser, as an embed), so they alias
+     * to the shipped template instead of each needing a copy. This is a design decision, not a missing template: the
+     * gate reports it as `alias` and it does not fail.
+     */
+    public const array VIEW_TYPE_ALIASES = [
         'card_tall' => 'card',
         'card_dark' => 'card',
         'postcard' => 'card',
@@ -49,6 +54,34 @@ final class FallbackLoader implements LoaderInterface
         'collection' => 'card',
         'gallery' => 'card',
         'swiper' => 'card',
+        'side_by_side' => 'card',
+        'flipbox' => 'card',
+        'reference' => 'card',
+        'portal_widget' => 'card',
+        'recommendation' => 'card',
+        'tabs' => 'card',
+        'accordion' => 'card',
+        'targeting' => 'card',
+        'block_teaser_image_wide' => 'embed',
+    ];
+
+    /**
+     * Template path (without `.html.twig`) => Helse template path, for a configured path that does not start with
+     * its view type's name. prototype-page configures the `block_teaser_image_wide` view type for images as
+     * `teaser/image/wide.html.twig`, a path that the view type alias cannot reach (and `teaser` aliases to card).
+     * Checked before VIEW_TYPE_ALIASES.
+     */
+    public const array PATH_ALIASES = [
+        'teaser/image/wide' => 'embed/image',
+    ];
+
+    /** First path segment after `@ibexadesign/` => fallback template. */
+    private const array MAP = [
+        'full' => 'full',
+        'line' => 'line',
+        'embed' => 'embed',
+        'embed_inline' => 'embed',
+        'card' => 'card',
         'blocks' => 'block',
         'layouts' => 'layout',
         // Whole pages that Ibexa core, ibexa/user, prototype-base and storefront render directly from a controller
@@ -100,6 +133,43 @@ final class FallbackLoader implements LoaderInterface
     public function setEnabled(bool $enabled): void
     {
         $this->enabled = $enabled;
+    }
+
+    /**
+     * The Helse template that stands in for `$name` when it is an aliased block-only view (see VIEW_TYPE_ALIASES), or
+     * null. Independent of {@see setEnabled()}: `helse:check:templates` asks it with the fallbacks off.
+     *
+     * An aliased view type resolves to the same-named template of its target directory, else the target's `default`.
+     */
+    public function aliasTarget(string $name): ?string
+    {
+        if (!str_starts_with($name, self::NAMESPACE) || !str_ends_with($name, self::EXTENSION)) {
+            return null;
+        }
+
+        $path = substr($name, strlen(self::NAMESPACE), -strlen(self::EXTENSION));
+        if (isset(self::PATH_ALIASES[$path])) {
+            $target = self::NAMESPACE . self::PATH_ALIASES[$path] . self::EXTENSION;
+
+            return $this->designLoader->exists($target) ? $target : null;
+        }
+
+        if (!str_contains($path, '/')) {
+            return null;
+        }
+        [$directory, $rest] = explode('/', $path, 2);
+        if (!isset(self::VIEW_TYPE_ALIASES[$directory])) {
+            return null;
+        }
+
+        $targetDirectory = self::NAMESPACE . self::VIEW_TYPE_ALIASES[$directory] . '/';
+        foreach ([$rest, 'default'] as $candidate) {
+            if ($this->designLoader->exists($targetDirectory . $candidate . self::EXTENSION)) {
+                return $targetDirectory . $candidate . self::EXTENSION;
+            }
+        }
+
+        return null;
     }
 
     public function exists(string $name): bool
@@ -165,6 +235,11 @@ final class FallbackLoader implements LoaderInterface
         // A missing fallback must surface as a real error, not be mapped onto another fallback.
         if ($directory === self::FALLBACK_DIRECTORY) {
             return null;
+        }
+
+        $alias = $this->aliasTarget($name);
+        if ($alias !== null) {
+            return $alias;
         }
 
         $fallback = self::NAMESPACE . self::FALLBACK_DIRECTORY . '/' . $this->fallbackFor($path, $directory) . '.html.twig';

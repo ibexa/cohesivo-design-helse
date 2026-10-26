@@ -1,0 +1,17 @@
+{# Wrapper every Page Builder block template extends, the Twig counterpart of the headless BlockView `<div>`:
+   one element carrying the editor's own class and style, whatever the block draws inside it.
+
+   A child sets the type before the parent renders, and fills `block_content`:
+
+       {% extends '@ibexadesign/blocks/_block.html.twig' %}
+       {% set block_type = 'double_line_text' %}
+       {% block block_content %}…{% endblock %}
+
+   `block_class`, `block_style` and `block_id` come from Page Builder (TemplateAttributesListener). `block_style` is the
+   editor's compiled CSS, so it is never printed raw: helse_block_style() keeps only the allow-listed declarations.
+   The zone template owns the editor hooks (`data-ibexa-block-id`, `landing-page__block`) and the spacing between
+   blocks; this wrapper has none, so a block's own markup decides its width. #}
+{% set block_style_attribute = helse_block_style(block_style|default(null)) %}
+<div class="{{ ('block block--' ~ block_type|default('generic') ~ ' ' ~ block_class|default(''))|trim }}" id="block-{{ block_id|default('') }}"{% if block_style_attribute is not empty %} style="{{ block_style_attribute }}"{% endif %}>
+    {% block block_content %}{% endblock %}
+</div>

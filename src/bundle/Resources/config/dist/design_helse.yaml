@@ -63,6 +63,54 @@ ibexa:
                         match:
                             Identifier\ContentType: [pdf]
 
+# Page Builder: Helse takes over the nine blocks and the `default` layout that ibexa/fieldtype-page and
+# ibexa/form-builder ship with their own unstyled `@Ibexa...` templates. Only the `default` view's template is
+# replaced; name, attributes and priority keep the bundle's values (a views map merges per key). Top-level, not under
+# `ibexa.system`: block and layout definitions are global. This file loads before `prototype_page_*.yaml`
+# (alphabetical), which defines none of these ten keys, so nothing here is overwritten; a project that redefines one
+# in a later file wins, as with any Symfony config.
+ibexa_fieldtype_page:
+    layouts:
+        default:
+            template: '@ibexadesign/layouts/default.html.twig'
+    blocks:
+        banner:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/banner.html.twig'
+        contentlist:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/contentlist.html.twig'
+        embed:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/embed.html.twig'
+        gallery:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/gallery.html.twig'
+        richtext:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/richtext.html.twig'
+        rss:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/rss.html.twig'
+        tag:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/tag.html.twig'
+        video:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/video.html.twig'
+        form:
+            views:
+                default:
+                    template: '@ibexadesign/blocks/form.html.twig'
+
 # The view each view type falls back to when no `content_view` rule matches (a content type without a Helse
 # template, or a view type nothing configures). Ibexa keeps these per siteaccess as one parameter, and a parameter
 # replaces the default scope's hash instead of merging into it, so this is the whole hash: core's

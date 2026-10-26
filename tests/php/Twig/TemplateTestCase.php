@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\DesignHelse\Twig\PageBuilderExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -57,6 +58,7 @@ use Twig\TwigFunction;
  *  - controller: returns ['controller' => FQCN::action, 'params' => [...]] so a `render` override can inspect it
  *  - asset: returns its argument; render/encore_entry_*_tags: return ''
  *  - any `prototype_*` function: returns ''
+ *  - helse_block_style: the real {@see PageBuilderExtension}
  *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
  *    helse_project_information: no e-mail, no legal links; any other `helse_*`: ''
  */
@@ -103,6 +105,8 @@ abstract class TemplateTestCase extends TestCase
 
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension($this->translator()));
+        // Real, not stubbed: block templates must be tested against the actual style allow-list.
+        $twig->addExtension(new PageBuilderExtension());
         $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing', 'uri' => 'https://example.test/en/listing']]);
         $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
 
