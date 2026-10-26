@@ -35,6 +35,21 @@ services:
         tags:
             - twig.extension
 
+    # Product data for cards and product pages. The price services are the ones behind `ibexa_get_product_price`
+    # (price resolver) and `ibexa_format_price` (Intl money factory); the attribute formatter is the one behind
+    # `ibexa_format_product_attribute`. ibexa/product-catalog always comes with prototype-base, so nothing is optional.
+    Ibexa\DesignHelse\Twig\ProductExtension:
+        arguments:
+            $productService: '@Ibexa\Contracts\ProductCatalog\Local\LocalProductServiceInterface'
+            $priceResolver: '@Ibexa\Contracts\ProductCatalog\PriceResolverInterface'
+            $availabilityService: '@Ibexa\Contracts\ProductCatalog\ProductAvailabilityServiceInterface'
+            $assetService: '@Ibexa\Contracts\ProductCatalog\AssetServiceInterface'
+            $contentService: '@ibexa.api.service.content'
+            $attributeFormatter: '@Ibexa\ProductCatalog\Local\Repository\Attribute\ValueFormatterDispatcherInterface'
+            $moneyFactory: '@Ibexa\ProductCatalog\Money\IntlMoneyFactory'
+        tags:
+            - twig.extension
+
     # Not tagged `twig.loader`: FallbackLoaderPass appends it as the last loader of the chain.
     # `twig.loader.native_filesystem` is decorated by the design engine, so this is the `@ibexadesign` resolver.
     Ibexa\DesignHelse\Twig\FallbackLoader:

@@ -46,6 +46,7 @@
   },
   "require-dev": {
     "ibexa/code-style": "~2.1.0",
+    "ibexa/product-catalog": "~6.0.x-dev",
     "phpunit/phpunit": "^9.6"
   },
   "autoload": {
