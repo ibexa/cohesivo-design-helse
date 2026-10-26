@@ -128,6 +128,9 @@ abstract class TemplateTestCase extends TestCase
             'ibexa_content_name' => static fn (object $content): string => (string)($content->name ?? ''),
             'asset' => static fn (string $p = ''): string => $p,
             'render' => static fn (): string => '',
+            // HTTP cache tagging prints nothing; block tests that check the tags pass their own recording stubs.
+            'ibexa_http_cache_tag_relation_ids' => static fn (): string => '',
+            'ibexa_http_cache_tag_relation_location_ids' => static fn (): string => '',
             'controller' => static fn (string $controller, array $params = []): array => ['controller' => $controller, 'params' => $params],
             'encore_entry_link_tags' => static fn (): string => '',
             'encore_entry_script_tags' => static fn (): string => '',

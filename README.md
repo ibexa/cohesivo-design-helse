@@ -15,11 +15,11 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 |---|---|---|
 | 1 | Foundation: design list, tokens, fonts, page layout, header, footer, navigation, breadcrumbs, logo, theme toggle, language switcher, fallback templates, styleguide, translations, quality gates | done |
 | 2 | Content views: full, line, card, widget and embed views for every demo content type, field renderers, rich text (embeds, custom tags and styles), FAQ, Form Builder forms, search page and ⌘K overlay, error pages, reveal motion | done |
-| 3 | Page Builder blocks | coming |
+| 3 | Page Builder: every layout, every non-commerce block view, the block-only view types (drawn with card and embed views), code copy button, carousel | done |
 | 4 | Storefront (`helse_commerce`) | coming |
 | 5 | Settings views and polish | coming |
 
-Until Phase 2-5 ship, views without a Helse template render a styled placeholder (see [Fallback loader](#fallback-loader)). `docs/coverage-matrix.md` lists what is still open.
+Until Phases 4-5 ship, views without a Helse template render a styled placeholder (see [Fallback loader](#fallback-loader)). `docs/coverage-matrix.md` lists what is still open.
 
 ## Requirements
 
@@ -191,7 +191,7 @@ It resolves every template that the siteaccess' view configuration, block defini
 | `helse` | a Helse theme ships it |
 | `stock` | another theme of the list answers (storefront, standard) |
 | `bundle` | a bundle template outside any theme: unstyled markup inside a Helse page; fails like `missing` |
-| `library` | a `bundle` template that is not a page Helse restyles (or a back-office-only view such as Form Builder's `ezplatform_form_builder_content_name`): another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; reported, does not fail |
+| `library` | a `bundle` template that is not a page Helse restyles (or a back-office-only view such as Form Builder's `ezplatform_form_builder_content_name`): another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; also a known upstream configuration defect (`CheckTemplatesCommand::UPSTREAM_DEFECTS`: `content_view.teaser.default` → `@ibexa/teaser/default.html.twig` in prototype-design-creamy, a path outside the design namespace that nothing can answer); reported, does not fail |
 | `alias` | a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view's template (`FallbackLoader::VIEW_TYPE_ALIASES`); the `resolved` column names it; does not fail |
 | `missing` | nothing answers it; at runtime the fallback renders |
 
@@ -204,6 +204,16 @@ excluded; exits 0):
 php bin/console helse:check:templates --siteaccess=en \
     --only=content_view.full,content_view.line,content_view.embed,content_view.card,content_view.widget,content_view_defaults,field_templates,richtext \
     --except='*product*,*catalog*'
+```
+
+The Phase 3 gate adds Page Builder blocks and layouts (commerce, personalization and back-office blocks excluded;
+exits 0 with every block-only view type `alias` and no `missing` row). Dashboard blocks and layouts are left out of
+every run: they render only in the back office.
+
+```bash
+php bin/console helse:check:templates --siteaccess=en \
+    --only=content_view,block,layout,field_templates,richtext \
+    --except='*product*,*catalog*,*personaliz*,dashboard*,*orders*,*sales_rep*'
 ```
 
 ## Content views, search, forms and error pages
@@ -227,7 +237,7 @@ php bin/console helse:check:templates --siteaccess=en \
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, and the Phase 2 components: cards in every variant, field renderers, rich text (every custom tag and custom style), embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page) and a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel). Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -253,8 +263,14 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   the back-office base controller, whose access check requires a logged-in user. The overlay's suggestions work
   anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
   `docs/dev-environment.md`).
-- Page Builder layouts and blocks, and the block-only view types (`card_tall`, `carousel`, `teaser`, …), keep the
-  styled fallback until Phase 3; product views until Phase 4.
+- Product views, and the commerce Page Builder blocks (product collection, catalog, product embed, personalization),
+  keep the styled fallback or their stock templates until Phase 4.
+- Page Builder blocks are ESI fragments. The `user` (profile) block's response is made private
+  (`PrivateUserBlockSubscriber`), but where `render_esi` falls back to an inline render (no ESI-capable cache in
+  front), the page's own cache headers apply to the whole page; put such a page behind Varnish/Fastly or Symfony's
+  HttpCache with ESI, or keep it out of shared caches.
+- The `qualifio` block needs Ibexa Engage configured (`ibexa_connector_qualifio`); without it the connector's block
+  subscriber throws before any template runs, and Page Builder hides the block from editors.
 
 ## Quality checks (dev tooling)
 

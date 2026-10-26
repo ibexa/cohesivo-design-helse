@@ -45,7 +45,11 @@
 }
 
 .double-headline__title {
+    // Headless renders it with its `Heading` component: serif, semibold.
+    color: var(--foreground);
+    font-family: var(--font-serif);
     font-size: var(--text-h2);
+    font-weight: 600;
     line-height: var(--leading-h2);
     letter-spacing: var(--tracking-h2);
     text-wrap: balance;

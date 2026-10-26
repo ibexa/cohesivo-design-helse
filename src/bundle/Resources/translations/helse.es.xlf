@@ -1302,6 +1302,70 @@
         <source>seenthis.videoId</source>
         <target>ID de vídeo:</target>
       </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.title" resname="styleguide.pageBuilder.title">
+        <source>styleguide.pageBuilder.title</source>
+        <target>Page Builder</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.intro" resname="styleguide.pageBuilder.intro">
+        <source>styleguide.pageBuilder.intro</source>
+        <target>Presentaciones de zona y los bloques que no necesitan contenido. La página de muestra de bloques enseña todos los demás bloques con contenido real.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.showcase" resname="styleguide.pageBuilder.showcase">
+        <source>styleguide.pageBuilder.showcase</source>
+        <target>Abrir la muestra de bloques</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zones" resname="styleguide.pageBuilder.zones">
+        <source>styleguide.pageBuilder.zones</source>
+        <target>Presentaciones de zona</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneBand" resname="styleguide.pageBuilder.zoneBand">
+        <source>styleguide.pageBuilder.zoneBand</source>
+        <target>Banda contenida, 72rem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneBandWide" resname="styleguide.pageBuilder.zoneBandWide">
+        <source>styleguide.pageBuilder.zoneBandWide</source>
+        <target>Banda ancha, 84rem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneFull" resname="styleguide.pageBuilder.zoneFull">
+        <source>styleguide.pageBuilder.zoneFull</source>
+        <target>Ancho completo, se mantienen los márgenes laterales</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneHero" resname="styleguide.pageBuilder.zoneHero">
+        <source>styleguide.pageBuilder.zoneHero</source>
+        <target>Hero: fondo tintado, sus bloques traen su propio contenedor</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneMuted" resname="styleguide.pageBuilder.zoneMuted">
+        <source>styleguide.pageBuilder.zoneMuted</source>
+        <target>Banda contenida sobre la superficie atenuada</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.headline" resname="styleguide.pageBuilder.headline">
+        <source>styleguide.pageBuilder.headline</source>
+        <target>Titular doble</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.headlineSample" resname="styleguide.pageBuilder.headlineSample">
+        <source>styleguide.pageBuilder.headlineSample</source>
+        <target>Cuidados que se adaptan a tu vida</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.lineSample" resname="styleguide.pageBuilder.lineSample">
+        <source>styleguide.pageBuilder.lineSample</source>
+        <target>Un titular breve bajo una línea de acento, junto a un párrafo de entrada que transmite el mensaje.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.cta" resname="styleguide.pageBuilder.cta">
+        <source>styleguide.pageBuilder.cta</source>
+        <target>Llamada a la acción</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.ctaTitle" resname="styleguide.pageBuilder.ctaTitle">
+        <source>styleguide.pageBuilder.ctaTitle</source>
+        <target>Reserva una consulta</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.ctaText" resname="styleguide.pageBuilder.ctaText">
+        <source>styleguide.pageBuilder.ctaText</source>
+        <target>La tarjeta dividida: la imagen a la izquierda, el texto y un botón a la derecha.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.carousel" resname="styleguide.pageBuilder.carousel">
+        <source>styleguide.pageBuilder.carousel</source>
+        <target>Carrusel</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pages, twigUrl } from './pages.mjs';
+import { pages, twigOnlyPages, twigUrl } from './pages.mjs';
 import { freeze, openThemedPage } from './support/browser.mjs';
 import { restoreVariables, swapVariables } from './support/v6d-variables.mjs';
 
@@ -19,6 +19,8 @@ const TARGETS = [
     { id: 'search-results', path: byId('search').twigPath, skip: byId('search').skip },
     { id: 'contact-form', path: byId('form').twigPath },
     { id: 'not-found', path: byId('not-found').twigPath, status: 404 },
+    // Every non-commerce Page Builder block on one page (dev data, see pages.mjs).
+    ...twigOnlyPages.map((entry) => ({ id: entry.id, path: entry.twigPath })),
     // The ⌘K overlay is Helse's own endpoint and works anonymously; opened over the styleguide with a query, so the
     // dialog, its input and the result list are all audited.
     { id: 'styleguide-overlay', path: '/en/_helse/styleguide', overlay: 'helse' },
@@ -50,9 +52,9 @@ async function audit(browser, target, theme) {
         // listbox, and an empty result set fails here rather than passing with nothing to check.
         await expect(dialog.locator('[role="option"]').first()).toBeVisible();
     }
-    // The Seenthis video block is prototype-page's own template and its player is a third-party script that injects
-    // unlabeled buttons; neither is Helse markup.
-    const results = await new AxeBuilder({ page }).exclude('.seenthis__block-video').analyze();
+    // The Seenthis player is a third-party script (video.seenthis.se) that builds its own unlabeled controls inside
+    // the frame Helse gives it; the Helse placeholder around it is still audited.
+    const results = await new AxeBuilder({ page }).exclude('.seenthis__frame').analyze();
     await context.close();
 
     const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

@@ -140,6 +140,41 @@ user, so `Ibexa\DesignHelse\Event\PrivateUserBlockSubscriber` (priority -10, aft
 private with no `s-maxage`. On v6d no page carries a `form`, `user/profile` or `qualifio` block yet; the home page's
 `seenthis` block (id 27) is the only one checked live.
 
+## Block showcase page (dev data)
+
+`docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates "Helse block showcase", a `split`
+landing page with one block of every non-commerce Page Builder type in every view Helse ships, on the demo content.
+It is development data only, never part of the package. It lives under the Forms folder (location 55): under the site
+root (136) the main menu would list it (`base_menu.content_type_identifiers` includes `landing_page`) and change the
+header that parity compares; location 55 is also outside the headless site root. Its children are a gallery folder
+(three images and one hidden image, so the gallery block's visibility filter is visible) and a `video` item with a
+file. Image and video files are read from the instance (`project_dir()`): images from `public/var/site/storage/images`,
+the video from `vendor/ibexa/version-comparison/tests/integration/_fixtures/media/landscape.webm`, so adjust the paths
+on another instance. Not placed: `user` (the landing_page content type does not allow it; the customer portal home,
+content 406, has one) and `qualifio` (Ibexa Engage is not configured on v6d).
+
+```bash
+/bin/cp -f <design-helse-dir>/docs/dev/migrations/helse_block_showcase.yaml <ibexa-dir>/src/Migrations/Ibexa/migrations/
+php bin/console ibexa:migrations:migrate --file=helse_block_showcase.yaml
+```
+
+Undo: delete the "Helse block showcase" content item (its subtree holds the gallery and the video).
+
+On v6d (Phase 3 Task 11, 2026-10-26): **content 480, location 481**, `/en/forms/helse-block-showcase` (gallery folder
+481/loc 482, images 482-485 with 485 hidden, video 486/loc 487). The page answers 200 with 29 blocks and no
+`data-fallback-template` marker. Two instance quirks: `DATABASE_URL` in `.env.local` says `serverVersion=8` (MySQL)
+while the server is MariaDB 13, so `ibexa:migrations:migrate` stops with "Migrations metadata storage is not up to
+date" (the DBAL schema comparison of `ibexa_migrations` differs per platform); the run overrode the variable for that
+one command, without touching the instance's files:
+
+```bash
+DATABASE_URL="mysql://root:local@127.0.0.1:3306/v6d?serverVersion=mariadb-10.11.0&charset=utf8mb4" \
+    php bin/console ibexa:migrations:migrate --file=helse_block_showcase.yaml --env=prod -n --disable-locking
+```
+
+`--disable-locking` because the first, failed run left the migration lock behind. A `--dry-run` first rolls back
+(checked: no content created).
+
 ## End-to-end checks (Playwright)
 
 `tests/e2e/` holds four specs, run against the live Twig site and the headless Next.js app:
@@ -147,9 +182,9 @@ private with no `s-maxage`. On v6d no page carries a `form`, `user/profile` or `
 | Spec | What it checks |
 |------|----------------|
 | `parity.spec.mjs` | Header (`banner`), footer (`contentinfo`) and page body (`main`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above 0.02 (chrome) or 0.03 (`main`), or a page's own `maxRatio`, whose cause is written next to it. Images go to `tests/e2e/output/` (git-ignored). |
-| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs from each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or a `data-fallback-template` marker inside `<main>` that is not a Phase 3/4 one (Page Builder layouts and blocks, block-only view types, product views; list in `pages.mjs`). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
+| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs, starting with the Twig-only pages of `pages.mjs` (the block showcase) and then each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or a `data-fallback-template` marker inside `<main>` that is not a commerce one (product views, Phase 4; `fallbackExemptions` in `pages.mjs`). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
 | `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible. |
-| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page and the styleguide with the ⌘K overlay open on a query, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below). |
+| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page, the block showcase and the styleguide with the ⌘K overlay open on a query, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below). |
 
 Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
 
@@ -177,7 +212,7 @@ headless paths are the same except home (`/en/` and `/en`) and:
 
 | id | Twig | Headless | Note |
 |----|------|----------|------|
-| home | `/en/` | `/en` | header and footer only: the body is a landing page (Phase 3 blocks) |
+| home | `/en/` | `/en` | the body is a landing page; its Product collection block is hidden in both apps (product cards: Phase 4) and `main` allows 0.16 (block cards, see `pages.mjs`) |
 | person | `/en/about-us/our-teams/theodore-olson` | same | headless also answers `/our-team/…`; Twig redirects that alias |
 | form | `/en/forms/contact-us` | `/en/-/l/412` | skipped: the forms folder (location 55) is outside the headless site root, so headless answers 404 |
 | search | `/en/search?search[query]=helse` | `/en/search?q=helse` | skipped: prototype-base redirects anonymous visitors to `/en/login` (below) |
@@ -186,7 +221,12 @@ headless paths are the same except home (`/en/` and `/en`) and:
 Not compared: the products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`,
 storefront layout until Phase 4).
 
-Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless, and so is a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
+Not compared either: the block showcase (`/en/forms/helse-block-showcase`), which headless has no counterpart for;
+smoke and a11y check it.
+
+Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the home page's Product collection block is
+hidden in both apps (`.block_product_collection` in Twig, the block holding the product links in headless) until
+Phase 4 designs product cards, so its height cannot shift the rest of the page; the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless, and so is a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
 
 ### Running
 

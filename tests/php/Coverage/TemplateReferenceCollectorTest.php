@@ -147,6 +147,18 @@ final class TemplateReferenceCollectorTest extends TestCase
         );
     }
 
+    public function testSkipsBackOfficeDashboardLayouts(): void
+    {
+        // Dashboard layouts share the Page Builder layout registry with the site's layouts, like dashboard blocks.
+        $registry = new LayoutDefinitionRegistry();
+        $registry->addLayoutDefinition(new LayoutDefinition('dashboard_two_columns', 'Two columns', '', '', '@ibexadesign/dashboard/builder/layouts/two_columns.html.twig', []));
+        $registry->addLayoutDefinition(new LayoutDefinition('split', 'Split', '', '', '@ibexadesign/layouts/split.html.twig', []));
+
+        $collector = new TemplateReferenceCollector(new ArrayConfigResolver([]), null, $registry);
+
+        self::assertSame(['layout.split' => '@ibexadesign/layouts/split.html.twig'], self::bySource($collector->collect('en')));
+    }
+
     public function testCollectsPagelayoutsLayoutsViewParamsAndStorefrontSettings(): void
     {
         $registry = new LayoutDefinitionRegistry();

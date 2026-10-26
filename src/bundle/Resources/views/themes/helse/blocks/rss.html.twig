@@ -1,7 +1,8 @@
 {# Page Builder "RSS" (`rss`). Headless has no renderer, so this is a new design from Phase 2 parts: a section heading
-   and a list of items (linked title, date, snippet). `feeds` are Laminas feed entries: `title`, `links`,
-   `dateModified` and `description` (feed-supplied HTML, shown as plain text). A feed link is editor/third-party
-   input, so it goes through safe_href and an unsafe one leaves the title unlinked. #}
+   and a list of items (linked title, snippet). `feeds` are the arrays core's RssBlockListener builds from the
+   ezcFeed items: `title`, `links` and `description` (feed-supplied HTML, shown as plain text); it passes no date.
+   A feed link is editor/third-party input, so it goes through safe_href and an unsafe one leaves the title
+   unlinked. #}
 {% extends '@ibexadesign/blocks/_block.html.twig' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% trans_default_domain 'helse' %}
@@ -20,7 +21,6 @@
                 {% for item in feeds %}
                     {%- set item_title = ((item.title ?? '') ~ '')|trim -%}
                     {%- set item_href = helpers.safe_href(item.links[0] ?? '') ~ '' -%}
-                    {%- set item_date = item.dateModified ?? null -%}
                     {%- set snippet = ((item.description ?? '') ~ '')|striptags|trim -%}
                     {% if item_title != '' %}
                         <li class="rss__item">
@@ -31,7 +31,6 @@
                                     {{ item_title }}
                                 {%- endif -%}
                             </h3>
-                            {% include '@ibexadesign/components/meta_row.html.twig' with {items: [item_date is not null ? item_date|format_date('long') : null]} only %}
                             {% if snippet != '' %}<p class="rss__snippet">{{ snippet|length > 240 ? snippet|slice(0, 240)|trim ~ '…' : snippet }}</p>{% endif %}
                         </li>
                     {% endif %}

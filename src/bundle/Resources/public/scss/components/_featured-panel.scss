@@ -116,6 +116,18 @@
     transform: translateX(var(--space-0-5));
 }
 
+// In a layout column narrower than 48rem (a split or sidebar zone, _landing.scss) the half-width text column is too
+// narrow for the h2 title, so the panel stacks there as it does on phones.
+@container landing-column (width < 48rem) {
+    .featured-panel {
+        display: flex;
+    }
+
+    .featured-panel__media {
+        aspect-ratio: 4 / 3;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .featured-panel {
         transition: none;

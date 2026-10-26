@@ -17,10 +17,10 @@ use Symfony\Component\Yaml\Yaml;
 final class DistConfigTest extends TestCase
 {
     /** Core's `content_view_defaults` keys, plus `content_query_field` which ibexa/fieldtype-query injects. */
-    private const REQUIRED_KEYS = ['full', 'line', 'text_linked', 'embed', 'embed-inline', 'asset_image', 'content_query_field'];
+    private const array REQUIRED_KEYS = ['full', 'line', 'text_linked', 'embed', 'embed-inline', 'asset_image', 'content_query_field'];
 
     /** Rendered only in places Helse does not style (a link, an image asset) or by another bundle: core's values stay. */
-    private const CORE_VALUED = ['text_linked', 'asset_image', 'content_query_field'];
+    private const array CORE_VALUED = ['text_linked', 'asset_image', 'content_query_field'];
 
     /**
      * @return array<string, mixed>
@@ -81,15 +81,8 @@ final class DistConfigTest extends TestCase
         self::assertSame(['person'], $views['card']['helse_person']['match']['Identifier\ContentType']);
     }
 
-    /**
-     * Helse templates the Page Builder repoints name that are not shipped yet, one per line. Each task that ships one
-     * removes its line; Task 11 asserts the list is empty. Until then the fallback loader draws the placeholder.
-     */
-    private const PENDING = [
-    ];
-
     /** The nine bundle blocks and the layout whose `@Ibexa...` default template Helse replaces. */
-    private const BLOCK_REPOINTS = ['banner', 'contentlist', 'embed', 'gallery', 'richtext', 'rss', 'tag', 'video', 'form'];
+    private const array BLOCK_REPOINTS = ['banner', 'contentlist', 'embed', 'gallery', 'richtext', 'rss', 'tag', 'video', 'form'];
 
     public function testPageBuilderRepointsTheBundleBlocksAndTheDefaultLayout(): void
     {
@@ -104,7 +97,11 @@ final class DistConfigTest extends TestCase
         }
     }
 
-    public function testEveryRepointedPageBuilderTemplateIsShippedOrListedAsPending(): void
+    /**
+     * Phase 3 shipped every template the repoints name (the list of pending ones it kept while they landed is empty),
+     * so a repoint never sends a page to the fallback placeholder.
+     */
+    public function testEveryRepointedPageBuilderTemplateIsShipped(): void
     {
         $page = self::config()['ibexa_fieldtype_page'];
         $templates = [$page['layouts']['default']['template']];
@@ -113,16 +110,9 @@ final class DistConfigTest extends TestCase
         }
         $themes = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/';
 
+        self::assertCount(1 + count(self::BLOCK_REPOINTS), $templates);
         foreach ($templates as $template) {
-            $path = substr($template, strlen('@ibexadesign/'));
-            self::assertTrue(
-                is_file($themes . $path) xor in_array($path, self::PENDING, true),
-                $path . (is_file($themes . $path) ? ' is shipped: remove it from PENDING' : ' is not shipped: list it in PENDING')
-            );
-        }
-        // A pending entry that no repoint names is a typo, not a promise.
-        foreach (self::PENDING as $path) {
-            self::assertContains('@ibexadesign/' . $path, $templates, $path);
+            self::assertFileExists($themes . substr($template, strlen('@ibexadesign/')), $template);
         }
     }
 

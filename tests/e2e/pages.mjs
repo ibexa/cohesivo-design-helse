@@ -16,9 +16,18 @@
 // - products listing (`/en/products`): on Twig the products folder redirects to the storefront's
 //   `/en/product-catalog`, which uses the storefront layout, not the Helse pagelayout, until Phase 4.
 export const pages = [
-    // The home page is a landing page: its <main> is Page Builder layout and blocks, which keep the styled fallback
-    // until Phase 3, so only the chrome is compared.
-    { id: 'home', twigPath: '/en/', headlessPath: '/en', regions: ['header', 'footer'] },
+    {
+        id: 'home',
+        twigPath: '/en/',
+        headlessPath: '/en',
+        regions: ['header', 'footer', 'main'],
+        // The Product collection block is hidden in both apps (product cards: Phase 4, parity.spec.mjs). What is left:
+        // the block cards (hero rail, two-column collection) use Helse's content-type card mapping (short name, byline
+        // or store address in the meta line), where headless ResolvedContentCard shows the full name, the date and an
+        // "Explore" button, so the cards differ in text and height and the bands below shift by a few lines.
+        // Measured 0.125-0.133 (390) and 0.143-0.148 (1440).
+        maxRatio: { main: 0.16 },
+    },
     {
         id: 'about-us',
         twigPath: '/en/about-us',
@@ -124,14 +133,16 @@ export const pages = [
 // Diff ratio above which a region fails, unless a page sets its own `maxRatio`.
 export const defaultMaxRatio = { header: 0.02, footer: 0.02, main: 0.03 };
 
-// `data-fallback-template` markers inside <main> that the smoke crawl accepts: Page Builder layouts and blocks and the
-// block-only view types are Phase 3, product views Phase 4. Any other marker is a Phase 2 content view that fell
-// through to the styled fallback.
-export const fallbackExemptions = [
-    /^@ibexadesign\/(layouts|blocks)\//,
-    /^@ibexadesign\/(card_tall|card_dark|carousel|swiper|postcard|teaser|side_by_side|tabs|accordion|flipbox|reference|portal_widget|collection|gallery|targeting|recommendation|block_teaser_image_wide|ezplatform_form_builder_content_name)\//,
-    /\/product\.html\.twig$/,
-];
+// `data-fallback-template` markers inside <main> that the smoke crawl accepts: only commerce, which is Phase 4 (product
+// views, and the product cards that commerce blocks render through block-only view types). Any other marker is a
+// content view, layout or block that fell through to the styled fallback.
+export const fallbackExemptions = [/\/product(_storefront)?\.html\.twig$/];
+
+// Pages Helse renders that headless has no counterpart for: checked by smoke (fetched directly, as the crawl may not
+// reach them) and a11y, never by parity.
+// - showcase: one block of every non-commerce Page Builder type (docs/dev/migrations/helse_block_showcase.yaml, dev
+//   data). It lives under the Forms folder (location 55), outside the site root, so no menu lists it.
+export const twigOnlyPages = [{ id: 'showcase', twigPath: '/en/forms/helse-block-showcase' }];
 
 export const viewports = [
     { name: '390x844', width: 390, height: 844 },

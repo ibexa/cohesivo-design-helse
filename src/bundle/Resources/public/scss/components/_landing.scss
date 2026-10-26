@@ -88,6 +88,12 @@
     }
 }
 
+// A column zone is a size container, so a block designed for the full width (the featured panel) can stack when a
+// split, sidebar or three-way column is too narrow for its side-by-side layout, whatever the viewport.
+.landing__zone--column {
+    container: landing-column / inline-size;
+}
+
 // Page Builder preview only: an empty zone is still a drop target, so it needs a box to aim at.
 // The zone element is rendered only in editorial mode when empty, and Page Builder measures `[data-ibexa-zone-id]`.
 [data-ibexa-zone-id].landing__zone--empty {

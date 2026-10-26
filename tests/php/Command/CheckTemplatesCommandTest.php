@@ -166,6 +166,27 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertMatchesRegularExpression('/content_name\.html\.twig[\s|]+library/', $tester->getDisplay());
     }
 
+    public function testTheKnownUpstreamTeaserTypoIsLibraryAndDoesNotFail(): void
+    {
+        // prototype_creamy_views.yaml points `teaser.default` at the non-design `@ibexa/` namespace (Ruling R4).
+        $tester = $this->tester(['content_view' => ['teaser' => ['default' => ['template' => '@ibexa/teaser/default.html.twig']]]]);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/@ibexa\/teaser\/default\.html\.twig[\s|]+library/', $tester->getDisplay());
+    }
+
+    public function testTheUpstreamDefectListMatchesSourceAndTemplateTogether(): void
+    {
+        // Another source with the same broken path, or the same source with another missing template, is a real gap.
+        $tester = $this->tester(['content_view' => [
+            'teaser' => ['default' => ['template' => '@ibexadesign/teaser/elsewhere.html.twig']],
+            'line' => ['teaser' => ['template' => '@ibexa/teaser/default.html.twig']],
+        ]], fallbackLoader: new FallbackLoader(new FilesystemLoader()));
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en']));
+        self::assertStringContainsString('library: 0, alias: 0, missing: 2', $tester->getDisplay());
+    }
+
     public function testAliasRowsShowTheirTargetInTheReport(): void
     {
         $report = $this->tmp . '/matrix.md';

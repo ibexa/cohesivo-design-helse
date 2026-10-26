@@ -1,0 +1,42 @@
+{# The carousel shell (blocks/carousel/default.html.twig, and the styleguide's static sample): a WAI-ARIA carousel
+   whose slides are already rendered. Without JS it is a horizontal scroll-snap track that shows every slide and
+   never moves; the arrows, dots and pause button ship `hidden` and js/modules/carousel.js reveals them, so no control
+   is ever offered that cannot work.
+   Params: slides (list of rendered slide HTML), arrows, dots, autoplay (booleans), delay (ms). One slide has nothing
+   to navigate, so it never gets controls. #}
+{% trans_default_domain 'helse' %}
+{%- set many = slides|length > 1 -%}
+{%- set arrows = many and (arrows ?? true) -%}
+{%- set dots = many and (dots ?? true) -%}
+{%- set autoplay_on = many and (autoplay ?? false) -%}
+<section class="carousel" data-helse="carousel" data-autoplay="{{ autoplay_on ? 'true' : 'false' }}" data-interval="{{ delay ?? 4000 }}" aria-roledescription="carousel" aria-label="{{ 'carousel.label'|trans }}">
+    <div class="carousel__track" data-carousel-track tabindex="0">
+        {% for slide in slides %}
+            <div class="carousel__slide" data-carousel-slide role="group" aria-roledescription="slide" aria-label="{{ 'carousel.slide'|trans({'%number%': loop.index, '%total%': loop.length}) }}">
+                {{ slide|raw }}
+            </div>
+        {% endfor %}
+    </div>
+    {% if arrows or dots or autoplay_on %}
+        <div class="carousel__controls" data-carousel-controls hidden>
+            {% if arrows %}
+                <button type="button" class="carousel__button" data-carousel-prev aria-label="{{ 'carousel.previous'|trans }}"><span aria-hidden="true">‹</span></button>
+            {% endif %}
+            {% if dots %}
+                <div class="carousel__dots">
+                    {% for slide in slides %}
+                        <button type="button" class="carousel__dot" data-carousel-dot aria-label="{{ 'carousel.goTo'|trans({'%number%': loop.index}) }}"></button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if arrows %}
+                <button type="button" class="carousel__button" data-carousel-next aria-label="{{ 'carousel.next'|trans }}"><span aria-hidden="true">›</span></button>
+            {% endif %}
+            {% if autoplay_on %}
+                <button type="button" class="carousel__button carousel__pause" data-carousel-pause aria-pressed="false" aria-label="{{ 'carousel.pause'|trans }}" hidden>
+                    <span class="carousel__pause-icon" aria-hidden="true"></span>
+                </button>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>

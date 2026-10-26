@@ -40,13 +40,14 @@ final class TemplateReferenceCollector
     ];
 
     /**
-     * Templates of the back-office dashboard blocks. The dashboard is a Page Builder page too, so its blocks share
-     * the global block registry with the site's blocks, but they render only in the admin siteaccess (whose design
-     * is not Helse) and Helse must never answer them. On Ibexa 6.0 these are exactly the blocks in the "Dashboard"
-     * category (ibexa/dashboard, order-management, product-catalog, personalization, prototype-base); the category
-     * is a display label and is not always set, so the template prefix is the criterion.
+     * Templates of the back-office dashboard blocks and layouts. The dashboard is a Page Builder page too, so its
+     * blocks and layouts share the global registries with the site's, but they render only in the admin siteaccess
+     * (whose design is not Helse) and Helse must never answer them. On Ibexa 6.0 these are exactly the blocks in the
+     * "Dashboard" category (ibexa/dashboard, order-management, product-catalog, personalization, prototype-base) and
+     * the `dashboard_*` layouts (`@ibexadesign/dashboard/builder/layouts/…`); the category is a display label and is
+     * not always set, so the template prefix is the criterion.
      */
-    private const array BACK_OFFICE_BLOCK_TEMPLATE_PREFIXES = [
+    private const array BACK_OFFICE_TEMPLATE_PREFIXES = [
         '@ibexadesign/dashboard/',
         '@ibexadesign/order_management/dashboard/',
         '@ibexadesign/product_catalog/dashboard/',
@@ -210,7 +211,7 @@ final class TemplateReferenceCollector
         foreach ($this->blockDefinitionFactory->getBlockIdentifiers() as $identifier) {
             foreach ($this->blockDefinitionFactory->getBlockDefinition($identifier)->getViews() as $view => $config) {
                 $template = is_array($config) ? ($config['template'] ?? null) : $config;
-                if (is_string($template) && $template !== '' && !self::isBackOfficeBlockTemplate($template)) {
+                if (is_string($template) && $template !== '' && !self::isBackOfficeTemplate($template)) {
                     yield new TemplateReference($template, sprintf('block.%s.%s', $identifier, $view));
                 }
             }
@@ -227,13 +228,15 @@ final class TemplateReferenceCollector
         }
 
         foreach ($this->layoutDefinitionRegistry->getLayoutDefinitions() as $id => $layout) {
-            yield new TemplateReference($layout->getTemplate(), 'layout.' . $id);
+            if (!self::isBackOfficeTemplate($layout->getTemplate())) {
+                yield new TemplateReference($layout->getTemplate(), 'layout.' . $id);
+            }
         }
     }
 
-    private static function isBackOfficeBlockTemplate(string $template): bool
+    private static function isBackOfficeTemplate(string $template): bool
     {
-        foreach (self::BACK_OFFICE_BLOCK_TEMPLATE_PREFIXES as $prefix) {
+        foreach (self::BACK_OFFICE_TEMPLATE_PREFIXES as $prefix) {
             if (str_starts_with($template, $prefix)) {
                 return true;
             }

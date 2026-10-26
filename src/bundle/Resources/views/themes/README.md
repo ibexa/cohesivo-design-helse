@@ -25,9 +25,10 @@ A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_
 ## What is in `helse/`
 
 - `pagelayout.html.twig` keeps the block names Creamy used (`header_meta`, `header_styles`, `navigation`, `content`, `footer`, `footer_scripts_custom`, ...). Prototype-package and storefront templates extend `@ibexadesign/pagelayout.html.twig` and fill these blocks, so the names must not change.
-- `components/` are small reusable pieces taking explicit variables, included with `only`: `logo`, `icon`, `theme_toggle`, the card shell (`card`) and its content mapping (`content_card`), `image`, `listing_grid`, `section_heading`, `meta_row`, `tag_list`, `empty_state`, `pagination`, `qualifio_frame`, and the shared readers in `_macros`.
+- `components/` are small reusable pieces taking explicit variables, included with `only`: `logo`, `icon`, `theme_toggle`, the card shell (`card`) and its content mapping (`content_card`), `image`, `listing_grid`, `section_heading`, `meta_row`, `tag_list`, `empty_state`, `pagination`, `qualifio_frame`, the Page Builder pieces (`featured_panel`, `hero_collection`, `card_grid`, `carousel`), and the shared readers in `_macros`.
 - `parts/` are templates that prototype-base calls by name (`parts/logo.html.twig` is what `prototype_logo()` renders, `parts/breadcrumbs.html.twig`, `parts/language_switcher.html.twig`).
-- `_fallback/` is explained next.
+- `layouts/` and `blocks/` are the Page Builder layouts and blocks (below).
+- `_fallback/` is explained further down.
 
 Every template that renders text starts with `{% trans_default_domain 'helse' %}`; no raw UI text (`helse:lint:raw-text` enforces it).
 
@@ -46,6 +47,49 @@ default) and a variant of the card shell (`components/card.html.twig`, after hea
 | `embed_inline` | none: a link with the item's name | inline rich text embeds |
 
 A person's card shows the role and the e-mail on two lines (`contact`); on a rail card they share one line.
+
+## Page Builder: layouts, blocks and aliases
+
+**Layouts** (`layouts/`). Every layout includes `layouts/_zone.html.twig`, which renders one zone and its blocks: the
+zone element carries `data-ibexa-zone-id` and `landing-page__zone landing-page__zone--<id>`, each block
+`landing-page__block block_<type>` and `data-ibexa-block-id` (Page Builder's editor looks for these), and each block is
+its own ESI fragment (`BlockController::renderAction`). Zones are taken by position, never by id, and a page with fewer
+zones than its layout still renders. On the live site an empty zone renders nothing; in the editor it stays as a drop
+target. A zone has a presentation: `band` (contained, 72rem), `band-wide` (84rem), `full` (edge to edge, gutters kept),
+`hero` (tinted ground, no container: its blocks bring their own), `muted` (contained on the muted surface) or `column`.
+
+| Layout | Zones |
+|---|---|
+| `default`, `default_contained` | every zone a contained band, stacked |
+| `homepage` | hero, band, full, muted, full (headless `PageLayout` homepage refinement) |
+| `left_sidebar`, `right_sidebar`, `split`, `three_way` (`layouts/_columns.html.twig`) | a full-width hero, then the other zones side by side from 64rem (1/3 + 2/3, 2/3 + 1/3, halves, thirds), stacked below; each column zone is a size container (`landing-column`) |
+| the `_contained` variants | the same, with the hero zone contained |
+
+Headless has no column layouts (it stacks every zone), so the columns are a Helse design from the same tokens.
+
+**Blocks** (`blocks/`). Every block template extends `blocks/_block.html.twig`: a `div.block.block--<type>` wrapper with
+the editor's `block_class` (escaped) and `block_style` filtered through `helse_block_style()` (an allow-list of
+properties and values). Attributes that name content go through `helse_content_from_id()` / `helse_locations_from_ids()`,
+which leave out deleted, hidden and unreadable items; a block left with nothing renders only its wrapper. Editor URLs
+go through `safe_href`. Helse ships a template for every non-commerce block view on Ibexa 6.0 with the prototype
+packages: double headline, rich text, code (`tag`), RSS, collection (hero and two columns), targeting, scheduler,
+teaser (grid and full width), content list, tagged content list, embed, banner, the five call-to-action views, download,
+image, video, prototype video, gallery, carousel, the two matrix blocks, form, user profile, SeenThis and Qualifio.
+The nine bundle blocks and the `default` layout are repointed to them in `config/dist/design_helse.yaml`; the rest are
+answered by name. Commerce, personalization and dashboard blocks keep their stock templates (Phase 4 / back office).
+Shared pieces: `components/featured_panel`, `hero_collection`, `card_grid`, `carousel` (the slider shell).
+
+**Block-only view types** (`FallbackLoader::VIEW_TYPE_ALIASES`). The prototype configuration defines view types that
+only Page Builder blocks ask for. Helse draws them with an existing view of the same content type instead of shipping
+copies; `helse:check:templates` reports them as `alias`:
+
+| View type | Drawn with |
+|---|---|
+| `card_tall`, `card_dark`, `postcard`, `teaser`, `carousel`, `collection`, `gallery`, `swiper`, `side_by_side`, `flipbox`, `reference`, `portal_widget`, `recommendation`, `tabs`, `accordion`, `targeting` | `card/<type>` |
+| `block_teaser_image_wide` | `embed/<type>`; its configured path `teaser/image/wide` maps to `embed/image` (`PATH_ALIASES`) |
+
+`content_view.teaser.default` in prototype-design-creamy points at `@ibexa/teaser/default.html.twig`, a path outside the
+design namespace that resolves nowhere; it is a known upstream defect (reported `library`), not a Helse gap.
 
 ## Remote-ID folder views
 

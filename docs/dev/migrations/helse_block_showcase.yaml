@@ -1,0 +1,496 @@
+# Helse block showcase: dev data only, never shipped. One landing page with one block of every non-commerce Page
+# Builder block type, in every view Helse ships (Phase 3), referencing existing demo content of the v6d instance
+# (ids from docs/dev/phase-3-inventory.md). Not part of the bundle: copy it into an instance's
+# src/Migrations/Ibexa/migrations/ and run
+#     php bin/console ibexa:migrations:migrate --file=helse_block_showcase.yaml
+# Undo: delete the "Helse block showcase" content item (its subtree holds the gallery folder, its images and the
+# video, so they go with it).
+#
+# Where it lives: under the Forms folder (location 55), not under the site root (136). The main menu lists every
+# landing_page child of the root (base_menu.content_type_identifiers), so a page there would change the site chrome
+# that parity compares with the headless app. Location 55 is outside the headless site root, so headless never
+# lists it either. URL: /en/forms/helse-block-showcase.
+#
+# Not placed: `user` (the landing_page content type does not allow it; only customer_portal_page does, and the
+# customer portal home, content 406, carries one), `qualifio` (Ibexa Engage is not configured on v6d; its block subscriber asks the connector for the
+# channel and throws before the template runs, and Page Builder hides the block from editors for that reason), the
+# commerce, personalization and dashboard blocks (Phase 4 / back office).
+#
+# Steps: the page is created first (empty), then the content its blocks need as children (a gallery folder with
+# three visible images and one hidden one, to check that the gallery leaves the hidden one out; a `video` item with
+# a file, to check the video block's field and its download URL), then the page field is written with the ids.
+# Image and video files come from the instance itself (project_dir()), so no media file is kept in this repository.
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: landing_page
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase
+        alwaysAvailable: true
+    location:
+        parentLocationId: 55
+        locationRemoteId: helse-block-showcase-location
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Helse block showcase'
+        -   fieldDefIdentifier: description
+            languageCode: eng-GB
+            value: 'Every Page Builder block Helse styles, on one page (development data).'
+    references:
+        -   name: helse_showcase_content_id
+            type: content_id
+        -   name: helse_showcase_location_id
+            type: location_id
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: folder
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-gallery
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_location_id") XXX###'
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Showcase gallery'
+    references:
+        -   name: helse_showcase_gallery_content_id
+            type: content_id
+        -   name: helse_showcase_gallery_location_id
+            type: location_id
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: image
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-gallery-1
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_gallery_location_id") XXX###'
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Showcase gallery: face wash'
+        -   fieldDefIdentifier: image
+            languageCode: eng-GB
+            value:
+                inputUri: '###XXX project_dir() ~ "/public/var/site/storage/images/4/2/9/0/924-1-eng-GB/2b0a52811875-deep-cleansing-foaming-face-wash.jpg" XXX###'
+                fileName: deep-cleansing-foaming-face-wash.jpg
+                fileSize: 75740
+                alternativeText: 'Foaming face wash bottle'
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: image
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-gallery-2
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_gallery_location_id") XXX###'
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Showcase gallery: laboratory'
+        -   fieldDefIdentifier: image
+            languageCode: eng-GB
+            value:
+                inputUri: '###XXX project_dir() ~ "/public/var/site/storage/images/4/2/8/0/824-1-eng-GB/1adec460d695-national-cancer-institute-lxprhcm8-ti-unsplash.jpg" XXX###'
+                fileName: laboratory.jpg
+                fileSize: 181811
+                alternativeText: 'Researcher in a laboratory'
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: image
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-gallery-3
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_gallery_location_id") XXX###'
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Showcase gallery: consultation'
+        -   fieldDefIdentifier: image
+            languageCode: eng-GB
+            value:
+                inputUri: '###XXX project_dir() ~ "/public/var/site/storage/images/8/8/7/0/788-1-eng-GB/4e62c4275367-scott-graham-oqmzwnd3thu-unsplash.jpg" XXX###'
+                fileName: consultation.jpg
+                fileSize: 105299
+                alternativeText: 'Hands on a desk with notes'
+
+# Hidden on purpose: the gallery block must leave it out.
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: image
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-gallery-hidden
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_gallery_location_id") XXX###'
+        hidden: true
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Showcase gallery: hidden headquarters'
+        -   fieldDefIdentifier: image
+            languageCode: eng-GB
+            value:
+                inputUri: '###XXX project_dir() ~ "/public/var/site/storage/images/8/6/7/0/768-1-eng-GB/7f83e944e1ca-helse-headquarters.jpg" XXX###'
+                fileName: hidden-headquarters.jpg
+                fileSize: 396285
+                alternativeText: 'Helse headquarters (hidden)'
+
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: video
+        mainTranslation: eng-GB
+        remoteId: helse-block-showcase-video
+    location:
+        parentLocationId: '###XXX reference("helse_showcase_location_id") XXX###'
+    fields:
+        -   fieldDefIdentifier: title
+            languageCode: eng-GB
+            value: 'Showcase video: landscape'
+        -   fieldDefIdentifier: Video
+            languageCode: eng-GB
+            value:
+                inputUri: '###XXX project_dir() ~ "/vendor/ibexa/version-comparison/tests/integration/_fixtures/media/landscape.webm" XXX###'
+                fileName: landscape.webm
+                fileSize: 159945
+                mimeType: video/webm
+    references:
+        -   name: helse_showcase_video_content_id
+            type: content_id
+
+# The page. Layout `split`: a full-width hero zone, then two columns from 64rem. Wide blocks (grids, hero, carousel,
+# bands) go in the hero zone; the split cards, media and forms in the columns.
+-
+    type: content
+    mode: update
+    match:
+        field: content_remote_id
+        value: helse-block-showcase
+    fields:
+        -   fieldDefIdentifier: page
+            languageCode: eng-GB
+            value:
+                layout: split
+                zones:
+                    -   id: z-hero
+                        name: 'Hero zone'
+                        blocks:
+                            -   id: b-collection-default
+                                type: collection
+                                name: 'Collection (default)'
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-collection-default-1, name: locationlist, value: '361,384,370,367' }
+                            -   id: b-double-line-text
+                                type: double_line_text
+                                name: 'Double headline'
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-double-line-text-1, name: heading, value: 'Every block, one page' }
+                                    - { id: a-double-line-text-2, name: line, value: 'This page exists to check the Helse Page Builder templates against real content: one block of every type, in every view.' }
+                            -   id: b-carousel
+                                type: carousel
+                                name: Carousel
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-carousel-1, name: location_list, value: '384,385,386,387' }
+                                    - { id: a-carousel-2, name: show_controls, value: 'true' }
+                                    - { id: a-carousel-3, name: show_indicators, value: 'true' }
+                                    - { id: a-carousel-4, name: autoplay, value: 'false' }
+                                    - { id: a-carousel-5, name: autoplay_interval, value: 4000 }
+                            -   id: b-cta-external-overlay
+                                type: call_to_action_external
+                                name: 'CTA external (overlay)'
+                                view: image_title_text_button_overlay
+                                visible: true
+                                attributes:
+                                    - { id: a-cta-external-overlay-1, name: image, value: '146' }
+                                    - { id: a-cta-external-overlay-2, name: title, value: 'Built on Ibexa DXP' }
+                                    - { id: a-cta-external-overlay-3, name: text, value: 'An external call to action over a wide image.' }
+                                    - { id: a-cta-external-overlay-4, name: url, value: 'https://www.ibexa.co/' }
+                                    - { id: a-cta-external-overlay-5, name: button_text, value: 'Visit ibexa.co' }
+                            -   id: b-banner
+                                type: banner
+                                name: Banner
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-banner-1, name: contentId, value: '150' }
+                                    - { id: a-banner-2, name: url, value: 'https://www.ibexa.co/' }
+                            -   id: b-teaser-grid
+                                type: teaser
+                                name: 'Teaser (grid)'
+                                view: grid
+                                visible: true
+                                attributes:
+                                    - { id: a-teaser-grid-1, name: teaser_location, value: '384,385,386' }
+                            -   id: b-teaser-fullwidth
+                                type: teaser
+                                name: 'Teaser (full width)'
+                                view: fullwidth
+                                visible: true
+                                attributes:
+                                    - { id: a-teaser-fullwidth-1, name: teaser_location, value: '374,375' }
+                            -   id: b-contentlist
+                                type: contentlist
+                                name: 'Content list'
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-contentlist-1, name: contentId, value: '382' }
+                                    - { id: a-contentlist-2, name: limit, value: 3 }
+                                    - { id: a-contentlist-3, name: contentType, value: news }
+                            -   id: b-tagged-content-list
+                                type: tagged_content_list
+                                name: 'Tagged content list'
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-tagged-content-list-1, name: content_types_identifiers, value: blog_post }
+                                    - { id: a-tagged-content-list-2, name: tag, value: health }
+                                    - { id: a-tagged-content-list-3, name: limit, value: 3 }
+                            -   id: b-schedule
+                                type: schedule
+                                name: 'Content scheduler'
+                                view: default
+                                visible: true
+                                # Serialised the way fieldtype-page stores them (JMS JSON): three items added in the
+                                # past, so the scheduler fills three slots on every render.
+                                attributes:
+                                    - { id: a-schedule-1, name: limit, value: 3 }
+                                    - { id: a-schedule-2, name: events, value: '[{"id":"sbe-showcase-1","type":"itemAdded","dateTime":1761400000,"item":{"id":"sbi-showcase-1","additionDate":1761400000,"location":{"id":385,"contentInfo":{"id":384,"name":"News 384"},"unavailable":false}}},{"id":"sbe-showcase-2","type":"itemAdded","dateTime":1761400001,"item":{"id":"sbi-showcase-2","additionDate":1761400001,"location":{"id":386,"contentInfo":{"id":385,"name":"News 385"},"unavailable":false}}},{"id":"sbe-showcase-3","type":"itemAdded","dateTime":1761400002,"item":{"id":"sbi-showcase-3","additionDate":1761400002,"location":{"id":387,"contentInfo":{"id":386,"name":"News 386"},"unavailable":false}}}]' }
+                                    - { id: a-schedule-3, name: snapshots, value: '[]' }
+                                    - { id: a-schedule-4, name: initial_items, value: '[]' }
+                                    - { id: a-schedule-5, name: slots, value: '[]' }
+                                    - { id: a-schedule-6, name: loaded_snapshot, value: '' }
+                            -   id: b-gallery
+                                type: gallery
+                                name: Gallery
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-gallery-1, name: contentId, value: '###XXX to_string(reference("helse_showcase_gallery_content_id")) XXX###' }
+                            -   id: b-matrix-image-bottom
+                                type: matrix_image_bottom
+                                name: 'Teaser block (matrix)'
+                                view: image_bottom
+                                visible: true
+                                attributes:
+                                    - id: a-matrix-1
+                                      name: text_row_1
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><title ezxhtml:level="3">Research</title><para>The first row: text over an image.</para></section>
+                                    - { id: a-matrix-2, name: image_row_1, value: '151' }
+                                    - id: a-matrix-3
+                                      name: text_row_2
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><title ezxhtml:level="3">Care</title><para>The second row, side by side with the first from 40rem.</para></section>
+                                    - { id: a-matrix-4, name: image_row_2, value: '152' }
+                                    - id: a-matrix-5
+                                      name: text_free
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>A centred free-text zone closes the block.</para></section>
+                                    - { id: a-matrix-6, name: link, value: 'https://www.ibexa.co/' }
+                            -   id: b-teaser-text-left-right
+                                type: teaser_text_left_right_image_bottom
+                                name: 'Side by side text and image'
+                                view: teaser
+                                visible: true
+                                attributes:
+                                    - id: a-side-1
+                                      name: text_left
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>The left column of rich text, written in the block itself.</para></section>
+                                    - id: a-side-2
+                                      name: text_right
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>The right column, with <emphasis role="strong">bold</emphasis> text and a <link xlink:href="https://www.ibexa.co/" xlink:show="none">link</link>.</para></section>
+                                    - { id: a-side-3, name: image, value: '153' }
+                                    - { id: a-side-4, name: subtitle, value: 'Side by side' }
+                                    - { id: a-side-5, name: label, value: 'Read our mission' }
+                                    - { id: a-side-6, name: link, value: '/en/about-us/our-mission' }
+                    -   id: z-left
+                        name: 'Left zone'
+                        blocks:
+                            -   id: b-richtext
+                                type: richtext
+                                name: Text
+                                view: default
+                                visible: true
+                                attributes:
+                                    - id: a-richtext-1
+                                      name: content
+                                      value: |
+                                          <?xml version="1.0" encoding="UTF-8"?>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><title ezxhtml:level="2">Rich text</title><para>A text block with a <link xlink:href="https://www.ibexa.co/" xlink:show="none">link</link>, a list and a quote.</para><itemizedlist><listitem><para>First point</para></listitem><listitem><para>Second point</para></listitem></itemizedlist><blockquote><para>Quoted text.</para></blockquote></section>
+                            -   id: b-tag
+                                type: tag
+                                name: Code
+                                view: default
+                                visible: true
+                                attributes:
+                                    - id: a-tag-1
+                                      name: content
+                                      value: |
+                                          php bin/console ibexa:migrations:migrate --file=helse_block_showcase.yaml
+                                          <script>alert('shown as text, never run')</script>
+                            -   id: b-rss
+                                type: rss
+                                name: RSS
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-rss-1, name: url, value: 'https://github.com/ibexa/core/releases.atom' }
+                                    - { id: a-rss-2, name: limit, value: 3 }
+                                    - { id: a-rss-3, name: offset, value: 0 }
+                            -   id: b-collection-two-columns
+                                type: collection
+                                name: 'Collection (two columns)'
+                                view: cards_two_columns
+                                visible: true
+                                attributes:
+                                    - { id: a-collection-two-columns-1, name: locationlist, value: '371,372' }
+                            -   id: b-targeting
+                                type: targeting
+                                name: Targeting
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-targeting-1, name: default_content_id, value: '372' }
+                                    # Visitors in segment 3 (as on the home page) get location 374; everyone else the default content.
+                                    - { id: a-targeting-2, name: content_map, value: '[{"segmentId":3,"locationId":374}]' }
+                            -   id: b-embed
+                                type: embed
+                                name: Embed
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-embed-1, name: contentId, value: '366' }
+                            -   id: b-cta-external-1
+                                type: call_to_action_external
+                                name: 'CTA external (image, text, button)'
+                                view: image_text_button
+                                visible: true
+                                attributes:
+                                    - { id: a-cta-external-1-1, name: image, value: '149' }
+                                    - { id: a-cta-external-1-2, name: title, value: 'Not shown in this view' }
+                                    - { id: a-cta-external-1-3, name: text, value: 'An external call to action: image, text and a button.' }
+                                    - { id: a-cta-external-1-4, name: url, value: 'https://www.ibexa.co/' }
+                                    - { id: a-cta-external-1-5, name: button_text, value: 'Visit ibexa.co' }
+                            -   id: b-cta-external-2
+                                type: call_to_action_external
+                                name: 'CTA external (image, title, text, button)'
+                                view: image_title_text_button
+                                visible: true
+                                attributes:
+                                    - { id: a-cta-external-2-1, name: image, value: '150' }
+                                    - { id: a-cta-external-2-2, name: title, value: 'Scientists at work' }
+                                    - { id: a-cta-external-2-3, name: text, value: 'The same card with a title.' }
+                                    - { id: a-cta-external-2-4, name: url, value: 'https://www.ibexa.co/' }
+                                    - { id: a-cta-external-2-5, name: button_text, value: 'Visit ibexa.co' }
+                            -   id: b-cta-internal-1
+                                type: call_to_action_internal
+                                name: 'CTA internal (image, text, button)'
+                                view: image_text_button
+                                visible: true
+                                attributes:
+                                    - { id: a-cta-internal-1-1, name: image, value: '148' }
+                                    - { id: a-cta-internal-1-2, name: location, value: '360' }
+                                    - { id: a-cta-internal-1-3, name: title, value: 'Not shown in this view' }
+                                    - { id: a-cta-internal-1-4, name: text, value: 'An internal call to action to Our Mission.' }
+                                    - { id: a-cta-internal-1-5, name: button_text, value: 'Our mission' }
+                            -   id: b-cta-internal-2
+                                type: call_to_action_internal
+                                name: 'CTA internal (image, title, text, button)'
+                                view: image_title_text_button
+                                visible: true
+                                attributes:
+                                    - { id: a-cta-internal-2-1, name: image, value: '147' }
+                                    - { id: a-cta-internal-2-2, name: location, value: '366' }
+                                    - { id: a-cta-internal-2-3, name: title, value: 'Message from our CEO' }
+                                    - { id: a-cta-internal-2-4, name: text, value: 'An internal call to action with a title.' }
+                                    - { id: a-cta-internal-2-5, name: button_text, value: 'Read the message' }
+                    -   id: z-right
+                        name: 'Right zone'
+                        blocks:
+                            -   id: b-quick-image
+                                type: quick_image
+                                name: Image
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-quick-image-1, name: image, value: '146' }
+                                    - { id: a-quick-image-2, name: quickstyle, value: 'img-fluid w-100' }
+                            -   id: b-video
+                                type: video
+                                name: Video
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-video-1, name: contentId, value: '###XXX to_string(reference("helse_showcase_video_content_id")) XXX###' }
+                            -   id: b-video-2
+                                type: video_2
+                                name: 'Prototype video'
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-video-2-1, name: thumbnail, value: '148' }
+                                    - { id: a-video-2-2, name: video_source, value: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' }
+                            -   id: b-download
+                                type: download
+                                name: Download
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-download-1, name: location, value: '402' }
+                                    - { id: a-download-2, name: align, value: left }
+                                    - { id: a-download-3, name: button_size, value: regular }
+                                    - { id: a-download-4, name: button_style, value: solid }
+                                    - { id: a-download-5, name: button_color, value: primary }
+                            -   id: b-form
+                                type: form
+                                name: Form
+                                view: default
+                                visible: true
+                                attributes:
+                                    - { id: a-form-1, name: contentId, value: '411' }
+                            -   id: b-seenthis
+                                type: seenthis
+                                name: SeenThis
+                                view: teaser
+                                visible: true
+                                attributes:
+                                    - { id: a-seenthis-1, name: video_id, value: 'v3:A7gofuW1ZGp5kzBDEBmSB' }
+                                    - { id: a-seenthis-2, name: tracker_id, value: '12hmaprzj21j51atcx325kpkmp342hmaprzj52n46taav62r0v4260735rgniab82zbz605ka1ht0asuqb2j61murgc3j3kuuayddxz9rnjbe25tswl5xf3iffej4lg3ggrqwn7h27gmngrr12mg' }
+                                    - { id: a-seenthis-3, name: big_play_button, value: '1' }
+                                    - { id: a-seenthis-4, name: autoplay, value: '0' }
+                                    - { id: a-seenthis-5, name: muted, value: '1' }
+                                    - { id: a-seenthis-6, name: play_button, value: '1' }
+                                    - { id: a-seenthis-7, name: mute_button, value: '1' }
+                                    - { id: a-seenthis-8, name: loop, value: '0' }
+                                    - { id: a-seenthis-9, name: loop_count, value: null }
+                                    - { id: a-seenthis-10, name: include_audio, value: '1' }

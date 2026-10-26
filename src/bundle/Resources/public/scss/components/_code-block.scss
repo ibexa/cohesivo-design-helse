@@ -22,7 +22,10 @@
     padding: var(--space-1) var(--space-3);
     border: 1px solid var(--border);
     border-radius: var(--radius-full);
-    background: none;
+
+    // Headless leaves the button transparent, which puts --muted-foreground on --surface-muted below 4.5:1 (axe);
+    // on the surface colour it keeps its quiet tone and passes. A knowing difference from headless.
+    background-color: var(--surface);
     color: var(--muted-foreground);
     font-size: var(--text-small);
     font-weight: 600;

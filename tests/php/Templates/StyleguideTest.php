@@ -168,6 +168,37 @@ final class StyleguideTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, '<h1'));
     }
 
+    /**
+     * Phase 3: the Page Builder parts that need no content (zone presentations, double headline, code block, a CTA
+     * split card, the carousel shell with static slides) and a link to the block showcase page for the rest.
+     */
+    public function testPageBuilderSectionIsOnThePage(): void
+    {
+        $html = $this->render_page();
+        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-page-builder">(.*?)</section>\s*(?=<section class="styleguide__section")#s', $html, $m));
+        $section = $m[1];
+
+        foreach (['sg-page-builder', 'sg-pb-zones', 'sg-pb-headline', 'sg-code', 'sg-pb-cta', 'sg-pb-carousel'] as $id) {
+            self::assertStringContainsString('id="' . $id . '"', $section, $id);
+        }
+        foreach (['band', 'band-wide', 'full', 'hero', 'muted'] as $presentation) {
+            self::assertStringContainsString('class="landing__zone landing__zone--' . $presentation . '"', $section, $presentation);
+        }
+        // The href is the styleguide's own route with its tail swapped (checked on v6d: /en/forms/helse-block-showcase).
+        self::assertMatchesRegularExpression('#<a class="btn btn--secondary btn--md" href="[^"]*">styleguide\.pageBuilder\.showcase</a>#', $section);
+        // The real block templates, not copies of their markup.
+        self::assertStringContainsString('class="block block--double_line_text', $section);
+        self::assertStringContainsString('class="double-headline__title"', $section);
+        self::assertStringContainsString('class="block block--tag', $section);
+        self::assertStringContainsString('<code id="code-sg-sample">', $section);
+        self::assertStringContainsString('class="cta cta--split"', $section);
+        self::assertStringContainsString('class="btn btn--primary btn--md cta__button" href="#sg-page-builder"', $section);
+        self::assertStringContainsString('data-helse="carousel"', $section);
+        self::assertSame(3, substr_count($section, 'data-carousel-slide'));
+        self::assertSame(3, substr_count($section, 'data-carousel-dot'));
+        self::assertStringContainsString('card--wide', $section);
+    }
+
     public function testNoHexColourIsWrittenInTheTemplate(): void
     {
         $source = (string)file_get_contents(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/styleguide/index.html.twig');

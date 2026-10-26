@@ -110,16 +110,17 @@ final class TextBlocksTest extends TemplateTestCase
             'block_id' => 9,
             'title' => 'News feed',
             'link' => 'https://example.com/feed',
+            // The shape RssBlockListener builds from the ezcFeed items: title, description and links, no date.
             'feeds' => [
-                ['title' => 'Good item', 'links' => ['https://example.com/a'], 'dateModified' => new \DateTimeImmutable('2026-03-04'), 'description' => '<p>Snippet <b>text</b></p>'],
-                ['title' => 'Bad item', 'links' => ['javascript:x'], 'dateModified' => null, 'description' => null],
+                ['title' => 'Good item', 'description' => '<p>Snippet <b>text</b></p>', 'links' => ['https://example.com/a']],
+                ['title' => 'Bad item', 'description' => null, 'links' => ['javascript:x']],
             ],
         ]);
 
         self::assertStringContainsString('block--rss', $html);
         self::assertStringContainsString('News feed', $html);
         self::assertStringContainsString('<a class="rss__link" href="https://example.com/a"', $html);
-        self::assertStringContainsString('2026-03-04', $html);
+        self::assertStringNotContainsString('meta-row', $html);
         self::assertStringContainsString('Snippet text', $html);
         self::assertStringNotContainsString('<b>', $html);
         self::assertStringContainsString('Bad item', $html);

@@ -266,19 +266,68 @@
             </div>
         </div>
     </section>
-    {# ---- Code block: escaped text in <pre><code>; the copy button stays hidden until copy-button.js finds the Clipboard API ---- #}
-    <section class="styleguide__section" aria-labelledby="sg-code">
-        {{ sg.heading('sg-code', 'styleguide.code.title'|trans, 'styleguide.code.intro'|trans) }}
-        <div class="code-block">
-            <div class="code-block__bar">
-                <button type="button" class="code-block__copy" data-helse="copy-button" data-copy-target="sg-code-sample" data-copied-label="{{ 'code.copied'|trans }}" hidden>
-                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'copy', class: 'code-block__icon'} only %}
-                    <span data-copy-label>{{ 'code.copy'|trans }}</span>
-                </button>
+    {# ---- Page Builder: what renders without content. The zone presentations are the classes of layouts/_zone.html.twig
+         (static: a real zone renders its blocks as ESI fragments); the double headline and the code block are the real
+         block templates; the call to action is the split card of blocks/cta_external/_split.html.twig (static: its
+         image is a content item); the carousel is components/carousel.html.twig with sample cards as slides. Every
+         other block needs content and is on the block showcase page (dev data: docs/dev/migrations/helse_block_showcase.yaml,
+         under the Forms folder); its path is built from this page's own route so it keeps the siteaccess prefix. ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-page-builder">
+        {{ sg.heading('sg-page-builder', 'styleguide.pageBuilder.title'|trans, 'styleguide.pageBuilder.intro'|trans) }}
+        <p><a class="btn btn--secondary btn--md" href="{{ path('helse.styleguide')|replace({'_helse/styleguide': 'forms/helse-block-showcase'}) }}">{{ 'styleguide.pageBuilder.showcase'|trans }}</a></p>
+
+        <h3 class="styleguide__subtitle" id="sg-pb-zones">{{ 'styleguide.pageBuilder.zones'|trans }}</h3>
+        <div class="styleguide__bleed">
+            {# Literal keys, so the translation check can see them. #}
+            {% for zone in [
+                {presentation: 'band', container: 'container', label: 'styleguide.pageBuilder.zoneBand'|trans},
+                {presentation: 'band-wide', container: 'container container--wide', label: 'styleguide.pageBuilder.zoneBandWide'|trans},
+                {presentation: 'full', container: 'container container--full', label: 'styleguide.pageBuilder.zoneFull'|trans},
+                {presentation: 'hero', container: 'container', label: 'styleguide.pageBuilder.zoneHero'|trans},
+                {presentation: 'muted', container: 'container', label: 'styleguide.pageBuilder.zoneMuted'|trans},
+            ] %}
+                <div class="landing__zone landing__zone--{{ zone.presentation }}">
+                    <div class="{{ zone.container }}">
+                        <p><code>{{ zone.presentation }}</code> {{ zone.label }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-pb-headline">{{ 'styleguide.pageBuilder.headline'|trans }}</h3>
+        {% include '@ibexadesign/blocks/divider/default.html.twig' with {block_id: 'sg-headline', block_class: '', block_style: '', heading: 'styleguide.pageBuilder.headlineSample'|trans, line: 'styleguide.pageBuilder.lineSample'|trans} only %}
+
+        {# The code block's copy button stays hidden until copy-button.js finds the Clipboard API. #}
+        <h3 class="styleguide__subtitle" id="sg-code">{{ 'styleguide.code.title'|trans }}</h3>
+        <p class="styleguide__intro">{{ 'styleguide.code.intro'|trans }}</p>
+        {% include '@ibexadesign/blocks/tag.html.twig' with {block_id: 'sg-sample', block_class: '', block_style: '', content: 'styleguide.code.sample'|trans} only %}
+
+        <h3 class="styleguide__subtitle" id="sg-pb-cta">{{ 'styleguide.pageBuilder.cta'|trans }}</h3>
+        {% import '@ibexadesign/blocks/cta_external/_split.html.twig' as cta %}
+        <div class="block block--cta_external">
+            <div class="cta cta--split">
+                <div class="cta__media">
+                    {% include '@ibexadesign/components/image.html.twig' with {content: null, field: null, class: 'cta__image'} only %}
+                </div>
+                <div class="cta__body">
+                    <h4 class="cta__title">{{ 'styleguide.pageBuilder.ctaTitle'|trans }}</h4>
+                    <p class="cta__text">{{ 'styleguide.pageBuilder.ctaText'|trans }}</p>
+                    {{ cta.button('#sg-page-builder', 'landing.cta'|trans) }}
+                </div>
             </div>
-            <div class="code-block__scroll" tabindex="0">
-                <pre class="code-block__pre"><code id="sg-code-sample">{{ 'styleguide.code.sample'|trans }}</code></pre>
-            </div>
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-pb-carousel">{{ 'styleguide.pageBuilder.carousel'|trans }}</h3>
+        {% set slides = [] %}
+        {% for card in [
+            {href: '#sg-pb-carousel', eyebrow: 'eyebrow.article'|trans, icon: 'article', title: 'styleguide.cards.sample_title'|trans, snippet: 'styleguide.cards.sample_snippet'|trans, variant: 'wide'},
+            {href: '#sg-pb-carousel', eyebrow: 'eyebrow.news'|trans, icon: 'news', accent: 'accent', title: 'styleguide.cards.sample_news'|trans, snippet: 'styleguide.cards.sample_snippet'|trans, variant: 'wide'},
+            {href: '#sg-pb-carousel', eyebrow: 'eyebrow.article'|trans, icon: 'article', title: 'styleguide.faq.q1'|trans, snippet: 'styleguide.faq.a1'|trans, variant: 'wide'},
+        ] %}
+            {% set slides = slides|merge([include('@ibexadesign/components/card.html.twig', card, with_context = false)]) %}
+        {% endfor %}
+        <div class="block block--carousel">
+            {% include '@ibexadesign/components/carousel.html.twig' with {slides: slides} only %}
         </div>
     </section>
     {# ---- Field renderers: the markup of fields/content_fields.html.twig, as static samples (the blocks need real

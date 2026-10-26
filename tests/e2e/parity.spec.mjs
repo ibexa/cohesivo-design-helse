@@ -25,7 +25,8 @@ const REGIONS = {
  * - `normalise`: the element gets the same text in both apps, so the layout around it lines up even though the
  *   strings differ in length. It is not masked: with identical text, its colour, weight, size and tracking are
  *   still compared. Each selector must match exactly one element in its app, or the test fails.
- * - `hide`: removed from the layout; only for features the other app does not have at all.
+ * - `hide`: removed from the layout; for features the other app does not have at all, and for a part whose design
+ *   belongs to a later phase (removed in both apps, so its height does not shift everything below it).
  */
 // Long enough to wrap on every viewport, so the normalised tagline still exercises its line-height.
 const TAGLINE = 'A digital presence is not enough. Unleash your potential and reveal your true self';
@@ -38,7 +39,10 @@ const KNOWN_DIFFERENCES = {
             // R9: "Built on Ibexa DXP." vs "A headless demo built on Ibexa DXP.".
             { selector: '.footer__bottom > span:last-child', text: BUILT_ON },
         ],
-        hide: [],
+        hide: [
+            // product cards: Phase 4 (the home page's Product collection block keeps its stock commerce template).
+            '.block_product_collection',
+        ],
     },
     headless: {
         normalise: [
@@ -51,6 +55,8 @@ const KNOWN_DIFFERENCES = {
             // A folder description band whose rich text renders nothing: headless keeps the padded, empty band
             // (News); Twig leaves an empty description out (Review Focus 1), so there is nothing to compare.
             'main div.reveal:has(> div > div.prose:empty)',
+            // product cards: Phase 4. Headless block wrappers carry no type class; this one holds the product links.
+            '.landing-page__block:has(a[href*="/products/"])',
         ],
     },
 };

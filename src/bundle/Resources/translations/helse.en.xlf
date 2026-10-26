@@ -1302,6 +1302,70 @@
         <source>seenthis.videoId</source>
         <target>Video ID:</target>
       </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.title" resname="styleguide.pageBuilder.title">
+        <source>styleguide.pageBuilder.title</source>
+        <target>Page Builder</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.intro" resname="styleguide.pageBuilder.intro">
+        <source>styleguide.pageBuilder.intro</source>
+        <target>Zone presentations and the blocks that need no content. The block showcase page shows every other block on real content.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.showcase" resname="styleguide.pageBuilder.showcase">
+        <source>styleguide.pageBuilder.showcase</source>
+        <target>Open the block showcase</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zones" resname="styleguide.pageBuilder.zones">
+        <source>styleguide.pageBuilder.zones</source>
+        <target>Zone presentations</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneBand" resname="styleguide.pageBuilder.zoneBand">
+        <source>styleguide.pageBuilder.zoneBand</source>
+        <target>Contained band, 72rem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneBandWide" resname="styleguide.pageBuilder.zoneBandWide">
+        <source>styleguide.pageBuilder.zoneBandWide</source>
+        <target>Wide band, 84rem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneFull" resname="styleguide.pageBuilder.zoneFull">
+        <source>styleguide.pageBuilder.zoneFull</source>
+        <target>Full width, side gutters kept</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneHero" resname="styleguide.pageBuilder.zoneHero">
+        <source>styleguide.pageBuilder.zoneHero</source>
+        <target>Hero: a tinted ground, its blocks bring their own container</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.zoneMuted" resname="styleguide.pageBuilder.zoneMuted">
+        <source>styleguide.pageBuilder.zoneMuted</source>
+        <target>Contained band on the muted surface</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.headline" resname="styleguide.pageBuilder.headline">
+        <source>styleguide.pageBuilder.headline</source>
+        <target>Double headline</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.headlineSample" resname="styleguide.pageBuilder.headlineSample">
+        <source>styleguide.pageBuilder.headlineSample</source>
+        <target>Care that fits your life</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.lineSample" resname="styleguide.pageBuilder.lineSample">
+        <source>styleguide.pageBuilder.lineSample</source>
+        <target>A short heading under an accent rule, beside a lead paragraph that carries the message.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.cta" resname="styleguide.pageBuilder.cta">
+        <source>styleguide.pageBuilder.cta</source>
+        <target>Call to action</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.ctaTitle" resname="styleguide.pageBuilder.ctaTitle">
+        <source>styleguide.pageBuilder.ctaTitle</source>
+        <target>Book a consultation</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.ctaText" resname="styleguide.pageBuilder.ctaText">
+        <source>styleguide.pageBuilder.ctaText</source>
+        <target>The split card: the image on the left, the copy and a button on the right.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.pageBuilder.carousel" resname="styleguide.pageBuilder.carousel">
+        <source>styleguide.pageBuilder.carousel</source>
+        <target>Carousel</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
