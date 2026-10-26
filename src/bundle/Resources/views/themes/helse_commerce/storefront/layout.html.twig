@@ -1,0 +1,27 @@
+{#
+    Helse's answer to `@ibexadesign/storefront/layout.html.twig`: not a rewrite of the stock storefront chrome but a bridge
+    onto the Helse pagelayout. The storefront names this layout in its content views (`params.page_layout`) and stock
+    pages extend it (quick order, and any storefront page Helse does not rewrite), so they render inside the Helse header
+    and footer with the stock block names filled in:
+    - `content` is the pagelayout's own `content` block;
+    - `stylesheets` is printed inside `header_styles_custom` and `javascripts` inside `footer_scripts_custom`. They are
+      empty here, so a stock page's `{{ parent() }}` adds nothing: the storefront CSS is never loaded, and the three
+      storefront scripts every page needs come from layout/commerce_foot.html.twig (which says why). Only a page's own
+      entries (notice card, checkout, account) are added;
+    - `body_class` is declared, so a stock page calling `parent()` in it still compiles, but printed nowhere: the Helse
+      <body> carries no classes and nothing in Helse styles the stock body classes, which only the storefront CSS used.
+    The meta tags, notification and modal containers live in the pagelayout itself (layout/commerce_head.html.twig,
+    layout/commerce_foot.html.twig), so Helse's own commerce pages get them without this layout.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+
+{% block header_styles_custom %}
+    {{ parent() }}
+    {% block stylesheets %}{% endblock %}
+    {% if false %}{% block body_class %}{% endblock %}{% endif %}
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {% block javascripts %}{% endblock %}
+{% endblock %}

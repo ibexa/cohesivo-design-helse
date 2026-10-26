@@ -67,12 +67,16 @@ final class FallbackLoader implements LoaderInterface
 
     /**
      * Template path (without `.html.twig`) => Helse template path, for a configured path that does not start with
-     * its view type's name. prototype-page configures the `block_teaser_image_wide` view type for images as
-     * `teaser/image/wide.html.twig`, a path that the view type alias cannot reach (and `teaser` aliases to card).
-     * Checked before VIEW_TYPE_ALIASES.
+     * its view type's name or names a template no design has. Checked before VIEW_TYPE_ALIASES; while the target does
+     * not exist the view type alias applies as if the path were not listed.
+     * - prototype-page configures the `block_teaser_image_wide` view type for images as `teaser/image/wide.html.twig`, a
+     *   path that the view type alias cannot reach (and `teaser` aliases to card).
+     * - prototype-design-base's `recommendation.product` view names `recommendation/product_from_catalog.html.twig`,
+     *   which exists in no design (not even Creamy); it is a product card.
      */
     public const array PATH_ALIASES = [
         'teaser/image/wide' => 'embed/image',
+        'recommendation/product_from_catalog' => 'card/product',
     ];
 
     /** First path segment after `@ibexadesign/` => fallback template. */
@@ -150,8 +154,9 @@ final class FallbackLoader implements LoaderInterface
         $path = substr($name, strlen(self::NAMESPACE), -strlen(self::EXTENSION));
         if (isset(self::PATH_ALIASES[$path])) {
             $target = self::NAMESPACE . self::PATH_ALIASES[$path] . self::EXTENSION;
-
-            return $this->designLoader->exists($target) ? $target : null;
+            if ($this->designLoader->exists($target)) {
+                return $target;
+            }
         }
 
         if (!str_contains($path, '/')) {

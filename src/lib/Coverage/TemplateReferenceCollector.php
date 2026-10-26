@@ -21,8 +21,9 @@ use Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry;
  * layouts (global, not siteaccess-aware)
  * and the storefront's siteaccess-aware template settings, plus the field templates, the Helse-owned
  * `content_view_defaults` (the view types no `content_view` rule answers) and every rich text custom tag and style
- * (rendered from their global definitions, see richText()). Templates that are only reached through `include` or
- * `extends` inside other templates are not configuration and are not listed.
+ * (rendered from their global definitions, see richText()), and, with the storefront installed, the templates that
+ * storefront controllers, Twig runtimes and form themes render by name (see storefront()). Templates that are only
+ * reached through `include` or `extends` inside other templates are not configuration and are not listed.
  */
 final class TemplateReferenceCollector
 {
@@ -58,6 +59,48 @@ final class TemplateReferenceCollector
     /** Siteaccess-aware lists of `{template: …}` entries. */
     private const array TEMPLATE_LIST_PARAMETERS = ['product_catalog.assets.templates'];
 
+    private const string STOREFRONT_BUNDLE = 'IbexaStorefrontBundle';
+    private const string SHOPPING_LIST_BUNDLE = 'IbexaShoppingListBundle';
+    private const string SHOPPING_LIST_PREFIX = 'shopping_list/';
+
+    /**
+     * `@ibexadesign/…` templates that the commerce bundles render by name, not through configuration (inventory A §2,
+     * "Controller-hardcoded" and "Form themes"), each a page or partial Helse has to take over:
+     * - controllers: the cart, the six checkout steps, quick order, order list and detail, the remote-PIM product card,
+     *   the image placeholder, the shopping list pages and the address form the country select re-renders;
+     * - Twig runtimes: the order status badge and the discount badge;
+     * - form themes: the storefront's (`form_theme … '@ibexadesign/storefront/form_fields.html.twig'`) and the order
+     *   search form's. The stock quick order page also names `storefront/quick_order_form_fields.html.twig`, which exists
+     *   nowhere (the real file is `cart/component/quick_order/…`), so it is not listed.
+     * Out of scope (Phase 5) and not listed: login, registration, password and user settings pages.
+     * `shopping_list/*` also need the shopping list bundle.
+     */
+    private const array STOREFRONT_TEMPLATES = [
+        'cart/view.html.twig',
+        'checkout/step/select_address.html.twig',
+        'checkout/step/select_shipping.html.twig',
+        'checkout/step/select_billing_address.html.twig',
+        'checkout/step/select_payment_method.html.twig',
+        'checkout/step/summary.html.twig',
+        'checkout/step/complete.html.twig',
+        'storefront/quick_order.html.twig',
+        'storefront/order/list.html.twig',
+        'storefront/order/detail.html.twig',
+        'storefront/product_card.html.twig',
+        'storefront/component/image_placeholder.svg.twig',
+        'address/field_type/content_edit_form/address_country_form.html.twig',
+        'order_management/component/status_badge.html.twig',
+        'component/discount_badge.html.twig',
+        'storefront/form_fields.html.twig',
+        'storefront/order/search_form_fields.html.twig',
+        'shopping_list/list.html.twig',
+        'shopping_list/view.html.twig',
+        'shopping_list/create.html.twig',
+        'shopping_list/update.html.twig',
+        'shopping_list/add.html.twig',
+        'shopping_list/no_default_list.html.twig',
+    ];
+
     public function __construct(
         private readonly ConfigResolverInterface $configResolver,
         private readonly ?BlockDefinitionFactoryInterface $blockDefinitionFactory = null,
@@ -66,6 +109,8 @@ final class TemplateReferenceCollector
         private readonly array $richTextCustomTags = [],
         /** @var array<string, array{template?: mixed}> `ibexa.field_type.richtext.custom_styles`, global */
         private readonly array $richTextCustomStyles = [],
+        /** @var array<string, string> `kernel.bundles` */
+        private readonly array $bundles = [],
     ) {
     }
 
@@ -83,6 +128,7 @@ final class TemplateReferenceCollector
             ...$this->richText(),
             ...$this->blocks(),
             ...$this->layouts(),
+            ...$this->storefront(),
         ];
     }
 
@@ -231,6 +277,25 @@ final class TemplateReferenceCollector
             if (!self::isBackOfficeTemplate($layout->getTemplate())) {
                 yield new TemplateReference($layout->getTemplate(), 'layout.' . $id);
             }
+        }
+    }
+
+    /**
+     * Rows `storefront.<template>`: global, the same for every siteaccess.
+     *
+     * @return iterable<TemplateReference>
+     */
+    private function storefront(): iterable
+    {
+        if (!isset($this->bundles[self::STOREFRONT_BUNDLE])) {
+            return;
+        }
+
+        foreach (self::STOREFRONT_TEMPLATES as $template) {
+            if (str_starts_with($template, self::SHOPPING_LIST_PREFIX) && !isset($this->bundles[self::SHOPPING_LIST_BUNDLE])) {
+                continue;
+            }
+            yield new TemplateReference('@ibexadesign/' . $template, 'storefront.' . $template);
         }
     }
 

@@ -8,6 +8,12 @@
     {% block header_meta %}
         {% include '@ibexadesign/layout/meta.html.twig' %}
     {% endblock %}
+    {# The storefront's meta tags (CSRF token, cart, currency…), which its scripts need. Outside any block, so a child
+       overriding `header_meta` cannot drop them. The file lives in helse_commerce, which is only in the design list
+       with the storefront. #}
+    {% if helse_has_storefront() %}
+        {% include '@ibexadesign/layout/commerce_head.html.twig' %}
+    {% endif %}
     {# Outside any block so a child overriding header_styles can never move the stylesheet above it. #}
     {% include '@ibexadesign/layout/_no_fouc_script.html.twig' %}
     {# .reveal and .page-transition start pre-animation; without JS (no IntersectionObserver) show them as-is.
@@ -64,6 +70,12 @@
 {% block footer_scripts %}
     {{ encore_entry_script_tags('helse-js', null, 'ibexa') }}
 {% endblock %}
+
+{# The storefront's notification and modal containers and its always-on scripts (layout/commerce_foot.html.twig says why
+   its JS is loaded and its CSS is not). Outside any block, like the search overlay. #}
+{% if helse_has_storefront() %}
+    {% include '@ibexadesign/layout/commerce_foot.html.twig' %}
+{% endif %}
 
 {% block footer_scripts_custom %}{% endblock %}
 </body>

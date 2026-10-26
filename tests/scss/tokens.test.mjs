@@ -133,6 +133,16 @@ test('every interface token is defined', () => {
     }
 });
 
+test('the low-stock warning colour is headless amber-500 and the same in dark', () => {
+    for (const [fixture, output] of Object.entries(css)) {
+        assert.match(output, /--warning-500: #f59e0b;/, `${fixture}: --warning-500`);
+        assert.match(output, /--warning: var\(--warning-500\);/, `${fixture}: --warning`);
+        for (const dark of [block(output, DARK_MEDIA), block(output, DARK_ATTR)]) {
+            assert.doesNotMatch(dark, /--warning(-500)?:/, `${fixture}: dark keeps the light warning`);
+        }
+    }
+});
+
 test('headless type scale is copied verbatim', () => {
     assert.match(css.helse, /--text-display: clamp\(2\.75rem, 1\.35rem \+ 6vw, 5\.25rem\);/);
     assert.match(css.helse, /--leading-display: 1\.02;/);

@@ -19,7 +19,15 @@ use RecursiveIteratorIterator;
  */
 final class NoStorefrontReferencesTest extends TestCase
 {
-    private const NEEDLES = '#@ibexadesign/storefront/|@ibexadesign/cart/|ibexa\.cart|ibexa\.checkout|ibexa\.shopping_list#';
+    /**
+     * Storefront templates and routes, storefront Twig functions (they do not exist without the bundle, so the template
+     * would not even compile), the storefront's hook classes and its script entries.
+     */
+    private const NEEDLES = '#@ibexadesign/storefront/|@ibexadesign/cart/|@ibexadesign/checkout/|@ibexadesign/shopping_list/'
+        . '|ibexa\.cart|ibexa\.checkout|ibexa\.shopping_list|ibexa\.storefront\.'
+        . '|ibexa_can_be_added_to_cart|ibexa_storefront_|ibexa_checkout_'
+        . '|ibexa-store-|ibexa-crt-|ibexa-sl-'
+        . "|encore_entry_script_tags\\('ibexa-storefront#";
 
     private const GUARD = '#^\{%-?\s*if\s+[^%]*\bhelse_has_(storefront|wishlist)\(\)#';
 
@@ -56,6 +64,32 @@ final class NoStorefrontReferencesTest extends TestCase
             self::unguardedReferences("{% if helse_has_storefront() %}{% endif %}{% include '@ibexadesign/cart/x.html.twig' %}")
         );
         self::assertSame(['ibexa.checkout'], self::unguardedReferences("{% if other() %}{{ path('ibexa.checkout.init') }}{% endif %}"));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function storefrontOnlyReferences(): iterable
+    {
+        yield 'cart function' => ['{% if ibexa_can_be_added_to_cart(product) %}{% endif %}', 'ibexa_can_be_added_to_cart'];
+        yield 'storefront function' => ['{{ ibexa_storefront_get_active_currency().code }}', 'ibexa_storefront_'];
+        yield 'checkout function' => ['{{ ibexa_checkout_step_label(step) }}', 'ibexa_checkout_'];
+        yield 'store hook class' => ['<div class="ibexa-store-minicart"></div>', 'ibexa-store-'];
+        yield 'cart hook class' => ['<span class="ibexa-crt-minicart__counter">0</span>', 'ibexa-crt-'];
+        yield 'shopping list hook class' => ['<ul class="ibexa-sl-shopping-lists-list"></ul>', 'ibexa-sl-'];
+        yield 'storefront route' => ["{{ path('ibexa.storefront.order.list') }}", 'ibexa.storefront.'];
+        yield 'storefront script entry' => ["{{ encore_entry_script_tags('ibexa-storefront-cart-js', null, 'storefront') }}", "encore_entry_script_tags('ibexa-storefront"];
+        yield 'checkout template' => ["{% include '@ibexadesign/checkout/component/steps.html.twig' %}", '@ibexadesign/checkout/'];
+        yield 'shopping list template' => ["{% include '@ibexadesign/shopping_list/component/x.html.twig' %}", '@ibexadesign/shopping_list/'];
+    }
+
+    /**
+     * @dataProvider storefrontOnlyReferences
+     */
+    public function testCheckerRejectsUnguardedStorefrontOnlyReference(string $source, string $needle): void
+    {
+        self::assertSame([$needle], self::unguardedReferences($source));
+        self::assertSame([], self::unguardedReferences('{% if helse_has_storefront() %}' . $source . '{% endif %}'));
     }
 
     /**

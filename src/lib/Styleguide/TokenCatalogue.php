@@ -35,7 +35,7 @@ final class TokenCatalogue
         'logo-cyan', 'logo-blue', 'logo-wordmark',
     ];
 
-    private const STATE = ['success-500', 'success-100', 'danger-500', 'danger-100'];
+    private const STATE = ['success-500', 'success-100', 'danger-500', 'danger-100', 'warning-500', 'warning'];
 
     private const FONTS = ['font-sans', 'font-serif'];
 

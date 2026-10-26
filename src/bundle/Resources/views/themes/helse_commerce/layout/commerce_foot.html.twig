@@ -1,0 +1,31 @@
+{#
+    The storefront's page-wide hooks and scripts, included by the Helse pagelayout before </body> when the storefront is
+    installed.
+
+    Storefront JS ruling: Helse keeps the storefront's own JavaScript for the cart, mini cart, add to cart, shopping lists
+    and checkout, and keeps the markup hooks it boots from (hook classes, `data-*` templates, element ids; see
+    tests/fixtures/storefront-hooks.json). Reimplementing those against the REST API would be weeks of work for no visible
+    gain. Its CSS is never loaded: `ibexa-storefront-css` styles the stock markup with its own palette and would fight the
+    Helse tokens, so Helse styles every hook and state class itself. `ibexa-storefront-product-list-js` and
+    `ibexa-storefront-product-details-js` are not loaded either: Helse's own modules handle the filters, the gallery and
+    the variant selection.
+
+    The three entries every stock storefront page loads are loaded here, on every page; page-specific entries
+    (checkout, account, notice card) are added by their own pages.
+#}
+{# From the stock layout's `notifications_wrapper`: store.notifications.ts shows the flash messages through this template.
+   Flashes live in the session, so a visitor without one has none; reading `app.flashes` anyway would touch the session
+   and make every anonymous page private (uncacheable), which the stock layout only does on storefront pages. #}
+<div
+    class="ibexa-store-notifications-container"
+    data-notifications="{{ (app.request.hasPreviousSession() ? app.flashes : [])|json_encode() }}"
+    data-template="{{ include('@ibexadesign/storefront/component/notifications/notification.html.twig', {
+        label: '{{ label }}',
+        message: '{{ message }}',
+    })|e('html_attr') }}"
+></div>
+{# From the stock layout's `modals_wrapper`. #}
+<div class="ibexa-store-modal-wrapper"></div>
+{{ encore_entry_script_tags('ibexa-storefront-js', null, 'storefront') }}
+{{ encore_entry_script_tags('ibexa-storefront-cart-js', null, 'storefront') }}
+{{ encore_entry_script_tags('ibexa-storefront-shopping-list-js', null, 'storefront') }}

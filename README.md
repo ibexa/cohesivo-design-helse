@@ -52,9 +52,9 @@ cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml 
 php bin/console cache:clear
 ```
 
-The theme directory `templates/themes/helse_commerce/` must exist in the project when the storefront is installed
-(empty is fine): the `helse` design lists that theme, and Twig refuses a missing directory when the container is
-built, which turns every page into a 500.
+A project needs no `templates/themes/helse_commerce/` directory: the design engine registers an app-level theme
+directory only when it exists. If you delete one from an installed project, delete `var/cache/<env>/` as well:
+`cache:clear` boots the old container, which still lists the directory, and fails.
 
 ## Assign the design
 

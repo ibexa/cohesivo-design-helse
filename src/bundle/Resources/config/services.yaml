@@ -54,6 +54,8 @@ services:
             $layoutDefinitionRegistry: '@?Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry'
             $richTextCustomTags: '@=container.hasParameter("ibexa.field_type.richtext.custom_tags") ? parameter("ibexa.field_type.richtext.custom_tags") : []'
             $richTextCustomStyles: '@=container.hasParameter("ibexa.field_type.richtext.custom_styles") ? parameter("ibexa.field_type.richtext.custom_styles") : []'
+            # The storefront rows exist only when the storefront (and, for shopping lists, the shopping list bundle) is installed.
+            $bundles: '%kernel.bundles%'
 
     # Resolves through the design-engine loader directly, not the Twig chain: the chain ends in FallbackLoader.
     Ibexa\DesignHelse\Command\CheckTemplatesCommand:

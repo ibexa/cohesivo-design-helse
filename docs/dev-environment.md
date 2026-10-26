@@ -287,8 +287,11 @@ the kernel environment is `prod`. Checked on v6d (`APP_ENV=prod`):
   `SyntaxError`, which never reaches the head). `/en/stories/helping-kids-cope-with-anxiety` answered 500 with the
   Helse error page and `helse-styles.css`, so no `EncoreResetSubscriber` was added. The templates were removed after
   the check.
-- `templates/themes/helse_commerce/` must exist (empty is fine): the `helse` design lists it and Twig's filesystem
-  loader refuses a missing directory when the container is built, which turns every page into a Symfony 500.
+- `templates/themes/helse_commerce/` does not have to exist (rechecked in Phase 4 Task 1): the design engine's
+  `TwigThemePass` adds an app-level theme directory only when it exists. Deleting it from an instance whose container
+  was built with it does break the site: `cache:clear` boots that stale container, whose Twig loader still lists the
+  directory, and fails, so every page answers 500. Delete `var/cache/<env>/` instead of running `cache:clear` after
+  removing an app-level theme directory.
 - 403: an anonymous visitor to a forbidden location is redirected to `/en/login` by the firewall, so the 403 page only
   shows for a logged-in user without the policy. It was checked by dispatching `kernel.exception` with an
   `AccessDeniedHttpException` on the prod kernel (status 403, Helse page, `helse-styles`, login link `/en/login`).

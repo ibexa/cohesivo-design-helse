@@ -75,6 +75,8 @@ $constant-light: (
     success-100: #e4f5ec,
     danger-500: #c1443a,
     danger-100: #fbe9e7,
+    // Headless `amber-500` (Tailwind), used in both schemes and only for the low-stock dot: no dark value.
+    warning-500: #f59e0b,
 );
 
 $constant-dark: (

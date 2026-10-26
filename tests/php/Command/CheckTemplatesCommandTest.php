@@ -47,11 +47,11 @@ final class CheckTemplatesCommandTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = []): CommandTester
+    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = [], array $bundles = []): CommandTester
     {
         $designLoader ??= $this->designLoader();
         $command = new CheckTemplatesCommand(
-            new TemplateReferenceCollector(new ArrayConfigResolver($parameters)),
+            new TemplateReferenceCollector(new ArrayConfigResolver($parameters), bundles: $bundles),
             $designLoader,
             $fallbackLoader ?? new FallbackLoader($designLoader),
             'en',
@@ -378,5 +378,34 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('| pagelayout | `@ibexadesign/pagelayout.html.twig` | helse |', $markdown);
         self::assertStringContainsString('| `full/event.html.twig` | absent |', $markdown);
         self::assertStringContainsString('| `pagelayout.html.twig` | present |', $markdown);
+    }
+
+    public function testHelpExplainsTheStorefrontRows(): void
+    {
+        $designLoader = $this->designLoader();
+        $help = (new CheckTemplatesCommand(new TemplateReferenceCollector(new ArrayConfigResolver([])), $designLoader, null, 'en', $this->tmp))->getHelp();
+
+        self::assertStringContainsString('storefront.<template>', $help);
+        self::assertStringContainsString('--only=storefront', $help);
+    }
+
+    public function testStorefrontRowsAreStockUntilHelseShipsThemAndFailOnlyWhenStrict(): void
+    {
+        $storefront = $this->tmp . '/vendor/ibexa/storefront/src/bundle/Resources/views/themes/storefront';
+        mkdir($storefront . '/cart', 0777, true);
+        touch($storefront . '/cart/view.html.twig');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($storefront, 'ibexadesign');
+        $report = $this->tmp . '/report.md';
+
+        $tester = $this->tester(self::event(), $designLoader, bundles: ['IbexaStorefrontBundle' => 'Ibexa\\Bundle\\Storefront\\IbexaStorefrontBundle']);
+        $tester->execute(['--siteaccess' => 'en', '--only' => 'storefront.cart/view', '--report' => $report]);
+
+        self::assertMatchesRegularExpression('/storefront\.cart\/view\.html\.twig[\s|]+@ibexadesign\/cart\/view\.html\.twig[\s|]+stock/', $tester->getDisplay());
+        self::assertSame(0, $tester->getStatusCode());
+        self::assertStringContainsString("## storefront\n", (string)file_get_contents($report));
+
+        $tester = $this->tester(self::event(), $designLoader, bundles: ['IbexaStorefrontBundle' => 'Ibexa\\Bundle\\Storefront\\IbexaStorefrontBundle']);
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--only' => 'storefront.cart/view', '--strict' => true]));
     }
 }

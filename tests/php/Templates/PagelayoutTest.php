@@ -14,13 +14,13 @@ final class PagelayoutTest extends TemplateTestCase
 {
     private const CHILD = 'child.html.twig';
 
-    private function renderChild(string $blocks, array $functions = [], array $context = []): string
+    private function renderChild(string $blocks, array $functions = [], array $context = [], array $templates = []): string
     {
         return $this->render(
             self::CHILD,
             $context,
             $functions,
-            [self::CHILD => "{% extends '@ibexadesign/pagelayout.html.twig' %}" . $blocks]
+            [self::CHILD => "{% extends '@ibexadesign/pagelayout.html.twig' %}" . $blocks] + $templates
         );
     }
 
@@ -210,6 +210,167 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, 'name="description"'));
         self::assertStringContainsString('content="Own text"', $html);
         self::assertStringContainsString('og:title', $html);
+    }
+
+    public function testStorefrontMetaTagsAndFootAreRenderedWhenTheStorefrontIsInstalled(): void
+    {
+        $html = $this->renderChild('', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
+
+        $head = substr($html, 0, (int)strpos($html, '</head>'));
+        self::assertStringContainsString('<meta name="CSRF-Token" content="token-for-@ibexadesign/storefront/csrf_token.html.twig" />', $head);
+        self::assertStringContainsString('<meta name="SiteAccess" content="en" />', $head);
+        self::assertStringContainsString('<meta name="UserId" content="10" />', $head);
+        self::assertStringContainsString('<meta name="CartIdentifier" content="" />', $head);
+        self::assertStringContainsString('<meta name="ActiveCurrencyCode" content="GBP" />', $head);
+        self::assertStringContainsString('<meta name="AnonymousUserId" content="10" />', $head);
+
+        $body = substr($html, (int)strpos($html, '<body'));
+        self::assertMatchesRegularExpression('#<div\s+class="ibexa-store-notifications-container"\s+data-notifications="\{&quot;success&quot;:\[&quot;Saved&quot;\]\}"\s+data-template="&lt;p&gt;#', $body);
+        self::assertStringContainsString('<div class="ibexa-store-modal-wrapper"></div>', $body);
+    }
+
+    public function testFlashesAreNotReadWithoutASession(): void
+    {
+        // Reading the flash bag touches the session, which makes the page private: no session, no flashes to read.
+        $app = new class($this->storefrontContext()['app']->request) {
+            public function __construct(public readonly object $request)
+            {
+            }
+
+            public function getFlashes(): array
+            {
+                throw new \LogicException('app.flashes must not be read without a session');
+            }
+        };
+        $app->request->previousSession = false;
+
+        $html = $this->renderChild('', $this->storefrontStubs(true), ['app' => $app], $this->storefrontTemplates());
+
+        self::assertStringContainsString('data-notifications="[]"', $html);
+    }
+
+    public function testCartIdentifierComesFromTheCartOfTheCartPage(): void
+    {
+        $context = $this->storefrontContext() + ['cart' => new class() {
+            public function getIdentifier(): string
+            {
+                return 'cart-123';
+            }
+        }];
+
+        $html = $this->renderChild('', $this->storefrontStubs(true), $context, $this->storefrontTemplates());
+
+        self::assertStringContainsString('<meta name="CartIdentifier" content="cart-123" />', $html);
+    }
+
+    public function testStorefrontScriptsAreLoadedAndTheStorefrontCssIsNot(): void
+    {
+        $html = $this->renderChild('', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
+
+        foreach (['ibexa-storefront-js', 'ibexa-storefront-cart-js', 'ibexa-storefront-shopping-list-js'] as $entry) {
+            self::assertSame(1, substr_count($html, '<script src="/storefront/' . $entry . '.js"></script>'), $entry);
+        }
+        self::assertStringNotContainsString('ibexa-storefront-css', $html);
+        self::assertStringNotContainsString('ibexa-storefront-product-list-js', $html);
+        self::assertStringNotContainsString('ibexa-storefront-product-details-js', $html);
+        // After Helse's own script, so a page that drops `footer_scripts` still gets them.
+        self::assertGreaterThan(strpos($html, '/ibexa/helse-js.js'), strpos($html, '/storefront/ibexa-storefront-js.js'));
+    }
+
+    public function testNothingFromTheStorefrontWithoutIt(): void
+    {
+        $html = $this->renderChild('', $this->storefrontStubs(false), $this->storefrontContext(), $this->storefrontTemplates());
+
+        self::assertStringNotContainsString('CSRF-Token', $html);
+        self::assertStringNotContainsString('CartIdentifier', $html);
+        self::assertStringNotContainsString('data-notifications', $html);
+        self::assertStringNotContainsString('ibexa-store-', $html);
+        self::assertStringNotContainsString('ibexa-storefront', $html);
+    }
+
+    public function testStorefrontMetaTagsSurviveAChildOverridingHeaderMeta(): void
+    {
+        $html = $this->renderChild('{% block header_meta %}{% endblock %}', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
+
+        self::assertStringContainsString('name="CSRF-Token"', $html);
+        self::assertStringContainsString('data-notifications', $html);
+    }
+
+    /**
+     * A stock storefront page that Helse does not rewrite extends `@ibexadesign/storefront/layout.html.twig`, which Helse
+     * answers with a bridge onto the pagelayout.
+     */
+    public function testStorefrontLayoutBridgesTheStockBlocksOntoThePagelayout(): void
+    {
+        $page = "{% extends '@ibexadesign/storefront/layout.html.twig' %}"
+            . '{% block body_class %}{{ parent() }} stock-body-class{% endblock %}'
+            . '{% block stylesheets %}{{ parent() }}<link href="/stock-page.css">{% endblock %}'
+            . '{% block javascripts %}{{ parent() }}<script src="/stock-page.js"></script>{% endblock %}'
+            . '{% block content %}<p>stock-content</p>{% endblock %}';
+        $html = $this->render('page.html.twig', $this->storefrontContext(), $this->storefrontStubs(true), $this->storefrontTemplates() + ['page.html.twig' => $page]);
+
+        self::assertMatchesRegularExpression('#<main[^>]*>\s*<p>stock-content</p>\s*</main>#', $html);
+        self::assertMatchesRegularExpression('#<link href="/stock-page.css">.*</head>#s', $html);
+        self::assertMatchesRegularExpression('#</main>.*<script src="/stock-page.js"></script>.*</body>#s', $html);
+        self::assertStringNotContainsString('stock-body-class', $html);
+        self::assertStringContainsString('class="site-header', $html);
+        self::assertStringNotContainsString('ibexa-storefront-css', $html);
+    }
+
+    /**
+     * @return array<string, callable>
+     */
+    private function storefrontStubs(bool $installed): array
+    {
+        return [
+            'helse_has_storefront' => static fn (): bool => $installed,
+            // Renders the uncached fragment's template name, so the test sees which template the ESI call asks for.
+            'render_esi' => static fn (array $controller): string => '<meta name="CSRF-Token" content="token-for-' . $controller['params']['template'] . '" />',
+            'ibexa_current_user' => static fn (): object => (object)['userId' => 10],
+            'ibexa_storefront_get_active_currency' => static fn (): object => (object)['code' => 'GBP'],
+            'ibexa_get_anonymous_user_id' => static fn (): int => 10,
+            'encore_entry_script_tags' => static fn (string $entry, ?string $package = null, string $build = '_default'): string => '<script src="/' . $build . '/' . $entry . '.js"></script>',
+            'encore_entry_link_tags' => static fn (string $entry, ?string $package = null, string $build = '_default'): string => '<link rel="stylesheet" href="/' . $build . '/' . $entry . '.css">',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function storefrontContext(): array
+    {
+        $request = new class() {
+            public string $locale = 'en';
+
+            public string $baseUrl = '';
+
+            public string $pathInfo = '/en/';
+
+            public string $uri = 'https://example.test/en/';
+
+            public bool $previousSession = true;
+
+            public function hasPreviousSession(): bool
+            {
+                return $this->previousSession;
+            }
+
+            public function get(string $key): mixed
+            {
+                return $key === 'siteaccess' ? (object)['name' => 'en'] : null;
+            }
+        };
+
+        return ['app' => (object)['request' => $request, 'flashes' => ['success' => ['Saved']]]];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function storefrontTemplates(): array
+    {
+        // The stock notification template (storefront theme), which the unit loader does not have.
+        return ['@ibexadesign/storefront/component/notifications/notification.html.twig' => '<p>{{ label }}: {{ message }}</p>'];
     }
 
     /**

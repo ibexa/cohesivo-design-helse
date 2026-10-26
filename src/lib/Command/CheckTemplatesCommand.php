@@ -142,6 +142,7 @@ final class CheckTemplatesCommand extends Command
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
                 Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
+                With the storefront installed, rows <info>storefront.<template></info> list the templates that storefront controllers, Twig runtimes and form themes render by name (the cart, the checkout steps, order and shopping list pages, the status and discount badges, the storefront form themes); they are <info>stock</info> until Helse ships its own. <info>--only=storefront</info> checks just those.
                 HELP);
     }
 
@@ -460,7 +461,7 @@ final class CheckTemplatesCommand extends Command
             in_array($segments[0], ['pagelayout', 'page_layout'], true) => 'pagelayout',
             str_ends_with($segments[0], '_view') => $segments[0] . '.' . ($segments[1] ?? ''),
             $segments[0] === 'content_view_defaults' => 'content_view_defaults.' . ($segments[1] ?? ''),
-            in_array($segments[0], ['block', 'layout', 'field_templates', 'richtext'], true) => $segments[0],
+            in_array($segments[0], ['block', 'layout', 'field_templates', 'richtext', 'storefront'], true) => $segments[0],
             default => 'settings',
         };
     }

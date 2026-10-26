@@ -1,0 +1,572 @@
+## cart standard/cart/component/add_to_cart/add_to_cart.html.twig 47 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('storefront/component/product_view.html.twig', ['product_code', 'is_product_with_variants', 'is_disabled', 'attr', 'class']), ('storefront/product_card.html.twig', ['product_code', 'is_disabled', 'attr', 'class'])]
+    fns ibexa_can_be_added_to_cart
+    js data-product-code
+## cart standard/cart/component/maincart/maincart.html.twig 39 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('cart/view.html.twig', ['checkout_identifier', 'checkout_step'])]
+    fns 
+    js data-item-template data-net-price-template
+## cart standard/cart/component/maincart/maincart_item.html.twig 41 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+    js data-cart-entry-identifier
+## cart standard/cart/component/minicart/minicart.html.twig 25 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+## cart standard/cart/component/quick_order/quick_order.html.twig 42 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('storefront/quick_order.html.twig', [])]
+    fns form_end form_start form_widget
+## cart standard/cart/component/quick_order/quick_order_form_fields.html.twig 131 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns form_errors form_help form_row form_widget
+## cart standard/cart/component/summary/summary.html.twig 107 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('cart/component/maincart/maincart.html.twig', ['cart', 'cart_identifier', 'attr', 'class'])]
+    fns 
+    js data-net-price-template data-tax-item-label-template data-tax-item-template
+## cart standard/cart/component/summary/summary_item.html.twig 32 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+## cart standard/cart/universals/macros.html.twig 18 lines
+    fns 
+## cart standard/cart/view.html.twig 5 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns 
+## checkout standard/checkout/component/actions.html.twig 26 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('checkout/step/select_address.html.twig', ['label', 'href', 'identifier']), ('checkout/step/select_billing_address.html.twig', ['label', 'href', 'identifier']), ('checkout/step/select_payment_method.html.twig', ['label', 'href']), ('checkout/step/select_shipping.html.twig', ['label', 'href'])]
+    fns form_row ibexa_checkout_step_path
+## checkout standard/checkout/component/billing_address.html.twig 50 lines
+    extends @ibexadesign/checkout/component/block.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('checkout/step/select_address.html.twig', ['billing_address_form', 'select_address_form']), ('checkout/step/select_billing_address.html.twig', ['billing_address_form']), ('checkout/step/select_address.html.twig', ['content_attr', 'class', 'content_row_attr', 'class', 'billing_address_form', 'select_address_form']), ('checkout/step/select_billing_address.html.twig', ['content_attr', 'class', 'content_row_attr', 'class', 'billing_address_form'])]
+    fns form_row ibexa_field_value
+    js data-ibexa-address-selector
+## checkout standard/checkout/component/block.html.twig 10 lines
+    include @ibexadesign/checkout/component/block_header.html.twig
+    fns 
+## checkout standard/checkout/component/block_header.html.twig 8 lines
+    <- with [('checkout/component/block.html.twig', [])]
+    fns 
+## checkout standard/checkout/component/confirmation_block.html.twig 23 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns ibexa_get_product_catalog_root ibexa_url
+## checkout standard/checkout/component/order_summary.html.twig 130 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('checkout/step/summary.html.twig', [])]
+    fns ibexa_checkout_summary_entries ibexa_format_price
+## checkout standard/checkout/component/payment_method.html.twig 11 lines
+    extends @ibexadesign/checkout/component/block.html.twig
+    <- with [('checkout/step/select_payment_method.html.twig', ['step', 'payment_method_form']), ('checkout/step/select_shipping.html.twig', ['step', 'payment_method_form']), ('checkout/step/select_payment_method.html.twig', ['step', 'payment_method_form', 'payment_method_form_options']), ('checkout/step/select_shipping.html.twig', ['step', 'payment_method_form', 'payment_method_form_options'])]
+    fns form_row
+## checkout standard/checkout/component/price_summary.html.twig 140 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns form_widget ibexa_checkout_summary_vat_summaries ibexa_format_price path
+## checkout standard/checkout/component/quick_summary.html.twig 30 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('checkout/step/summary.html.twig', ['label'])]
+    fns path
+## checkout standard/checkout/component/shipping_address.html.twig 11 lines
+    extends @ibexadesign/checkout/component/block.html.twig
+    <- with [('checkout/step/select_address.html.twig', ['shipping_address_form']), ('checkout/step/select_address.html.twig', ['shipping_address_form'])]
+    fns form_row
+## checkout standard/checkout/component/shipping_method.html.twig 11 lines
+    extends @ibexadesign/checkout/component/block.html.twig
+    <- with [('checkout/step/select_shipping.html.twig', ['step', 'shipping_method_form']), ('checkout/step/select_shipping.html.twig', ['step', 'shipping_method_form', 'shipping_method_form_options'])]
+    fns form_row
+## checkout standard/checkout/component/step.html.twig 29 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('checkout/component/steps.html.twig', [])]
+    fns 
+## checkout standard/checkout/component/steps.html.twig 28 lines
+    include @ibexadesign/checkout/component/step.html.twig
+    fns ibexa_checkout_step_label ibexa_checkout_step_number ibexa_checkout_step_path ibexa_checkout_steps
+## checkout standard/checkout/layout.html.twig 36 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns encore_entry_script_tags ibexa_checkout_step_label ibexa_checkout_step_number ibexa_checkout_step_path ibexa_checkout_steps
+## checkout standard/checkout/step/complete.html.twig 7 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    fns 
+## checkout standard/checkout/step/select_address.html.twig 28 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/billing_address.html.twig
+    include @ibexadesign/checkout/component/shipping_address.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start path
+## checkout standard/checkout/step/select_billing_address.html.twig 22 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/billing_address.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start path
+## checkout standard/checkout/step/select_payment_method.html.twig 22 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/payment_method.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start ibexa_checkout_step_path
+## checkout standard/checkout/step/select_shipping.html.twig 27 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/shipping_method.html.twig
+    include @ibexadesign/checkout/component/payment_method.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start ibexa_checkout_step_path
+## checkout standard/checkout/step/summary.html.twig 15 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/order_summary.html.twig
+    include @ibexadesign/checkout/component/price_summary.html.twig
+    fns form_end form_start
+## discounts standard/component/discount_badge.html.twig 5 lines
+    fns 
+## order-management standard/page_builder/blocks/orders.html.twig 72 lines
+    fns ibexa_format_price ibexa_full_datetime ibexa_order_status_label
+## personalization standard/personalization/page_builder/blocks/bestsellers.html.twig 23 lines
+    fns controller render
+## personalization standard/personalization/page_builder/blocks/dynamic_targeting.html.twig 26 lines
+    fns encore_entry_link_tags ibexa_personalization_dynamic_targeting_block_recommendations
+## personalization standard/personalization/page_builder/blocks/last_purchased.html.twig 23 lines
+    fns controller render
+## personalization standard/personalization/page_builder/blocks/last_viewed.html.twig 23 lines
+    fns controller render
+## personalization standard/personalization/page_builder/blocks/pim_block_preview.html.twig 7 lines
+    fns 
+## personalization standard/personalization/page_builder/blocks/recently_added.html.twig 23 lines
+    fns controller render
+## product-catalog standard/full/product.html.twig 30 lines
+    fns ibexa_content_name ibexa_get_product ibexa_render_field path
+## product-catalog standard/product_catalog/field_type/customer_group.html.twig 6 lines
+    fns 
+## product-catalog standard/product_catalog/field_type/product.html.twig 14 lines
+    fns ibexa_format_product_attribute ibexa_get_product
+## product-catalog standard/product_catalog/page_builder/blocks/catalog.html.twig 12 lines
+    fns ibexa_http_cache_tag_relation_ids ibexa_is_pim_local ibexa_render_field
+## product-catalog standard/product_catalog/page_builder/blocks/product_collection.html.twig 12 lines
+    fns ibexa_http_cache_tag_relation_ids ibexa_is_pim_local ibexa_render_field
+## product-catalog standard/product_catalog/page_builder/blocks/product_embed.html.twig 12 lines
+    fns ibexa_http_cache_tag_relation_ids ibexa_is_pim_local ibexa_render_field
+## product-catalog standard/product_catalog/product/attributes/attribute_blocks.html.twig 3 lines
+    fns 
+## product-catalog standard/product_catalog/product/index.html.twig 9 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product.html.twig 3 lines
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product_denied.html.twig 3 lines
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product_inline.html.twig 1 lines
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product_inline_denied.html.twig 3 lines
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product_inline_not_found.html.twig 3 lines
+    fns 
+## product-catalog standard/product_catalog/richtext/embed/product_not_found.html.twig 3 lines
+    fns 
+## shopping-list standard/shopping_list/add.html.twig 47 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns form_end form_start form_widget path
+## shopping-list standard/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig 53 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    include @ibexadesign/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig
+    <- with [('shopping_list/list_products_table.html.twig', ['is_simple', 'product_code', 'attr', 'class']), ('storefront/component/product_view.html.twig', ['is_disabled', 'product_code', 'attr', 'class']), ('storefront/product_card.html.twig', ['product_code', 'attr', 'class'])]
+    fns 
+    js data-product-code data-product-id data-shopping-lists-related-entry-map
+## shopping-list standard/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig 114 lines
+    import @ibexadesign/shopping_list/universals/macros.html.twig
+    fns 
+    js data-initial-items data-initial-selection data-list-item-template data-wishlist-name
+## shopping-list standard/shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig 34 lines
+    import @ibexadesign/shopping_list/universals/macros.html.twig
+    fns 
+    js data-list-item-identifier
+## shopping-list standard/shopping_list/create.html.twig 12 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns form_end form_row form_start
+## shopping-list standard/shopping_list/list.html.twig 128 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns form_end form_errors form_label form_start form_widget path
+## shopping-list standard/shopping_list/universals/macros.html.twig 18 lines
+    fns 
+## shopping-list standard/shopping_list/update.html.twig 12 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns form_end form_row form_start
+## shopping-list standard/shopping_list/view.html.twig 84 lines
+    extends @ibexadesign/pagelayout.html.twig
+    fns form_end form_start form_widget path
+## storefront storefront/address/field_type/content_edit_form/address_country_form.html.twig 3 lines
+    fns 
+## storefront storefront/cart/component/add_to_cart/add_to_cart.html.twig 44 lines
+    extends @IbexaCart/themes/standard/cart/component/add_to_cart/add_to_cart.html.twig
+    <- with [('storefront/component/product_view.html.twig', ['product_code', 'is_product_with_variants', 'is_disabled', 'attr', 'class']), ('storefront/product_card.html.twig', ['product_code', 'is_disabled', 'attr', 'class'])]
+    groups ['storefront-after-add-to-cart', 'storefront-before-add-to-cart']
+    fns ibexa_twig_component_group
+## storefront storefront/cart/component/maincart/maincart.html.twig 106 lines
+    extends @IbexaCart/themes/standard/cart/component/maincart/maincart.html.twig
+    include @ibexadesign/cart/component/summary/summary.html.twig
+    include @ibexadesign/cart/component/maincart/maincart_empty_cart.html.twig
+    include() @ibexadesign/cart/component/maincart/maincart_entry_violation_status.html.twig
+    <- with [('cart/view.html.twig', ['checkout_identifier', 'checkout_step'])]
+    groups ['storefront-after-maincart', 'storefront-before-maincart']
+    fns ibexa_storefront_are_shopping_lists_enabled ibexa_twig_component_group
+    js data-entry-violation-status-template data-max-number-of-entries-message data-products-to-highlight-codes
+## storefront storefront/cart/component/maincart/maincart_empty_cart.html.twig 13 lines
+    fns ibexa_get_product_catalog_root ibexa_url
+## storefront storefront/cart/component/maincart/maincart_entry_violation_status.html.twig 8 lines
+    extends @ibexadesign/storefront/component/product_status/product_status.html.twig
+    <- with [('cart/component/maincart/maincart.html.twig', ['content'])]
+    fns 
+## storefront storefront/cart/component/maincart/maincart_item.html.twig 122 lines
+    extends @IbexaCart/themes/standard/cart/component/maincart/maincart_item.html.twig
+    include @ibexadesign/storefront/component/product_availability/product_availability.html.twig
+    include @ibexadesign/storefront/component/product_availability/product_availability.html.twig
+    fns ibexa_storefront_are_discounts_enabled ibexa_storefront_are_shopping_lists_enabled
+    js data-product-code
+## storefront storefront/cart/component/minicart/minicart.html.twig 27 lines
+    extends @IbexaCart/themes/standard/cart/component/minicart/minicart.html.twig
+    groups ['storefront-after-minicart', 'storefront-before-minicart']
+    fns ibexa_twig_component_group
+## storefront storefront/cart/component/quick_order/quick_order.html.twig 38 lines
+    extends @IbexaCart/themes/standard/cart/component/quick_order/quick_order.html.twig
+    <- with [('storefront/quick_order.html.twig', [])]
+    fns form_widget
+## storefront storefront/cart/component/quick_order/quick_order_form_fields.html.twig 108 lines
+    extends @IbexaCart/themes/standard/cart/component/quick_order/quick_order_form_fields.html.twig
+    fns path
+    js data-info-text
+## storefront storefront/cart/component/summary/summary.html.twig 181 lines
+    extends @IbexaCart/themes/standard/cart/component/summary/summary.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    embed @ibexadesign/storefront/component/discount/discount_info.html.twig
+    include() @ibexadesign/storefront/component/discount/discount_info.html.twig
+    <- with [('cart/component/maincart/maincart.html.twig', ['cart', 'cart_identifier', 'attr', 'class'])]
+    groups ['storefront-after-summary', 'storefront-before-summary']
+    fns ibexa_get_product_catalog_root ibexa_storefront_are_discounts_enabled ibexa_twig_component_group ibexa_url path
+    js data-coupon-badge-template data-discount-info-template data-error-info-coupon-not-found data-error-info-general-error
+## storefront storefront/cart/component/summary/summary_item.html.twig 13 lines
+    extends @IbexaCart/themes/standard/cart/component/summary/summary_item.html.twig
+    fns 
+## storefront storefront/cart/view.html.twig 70 lines
+    extends @ibexadesign/storefront/layout.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/cart/component/maincart/maincart.html.twig
+    fns encore_entry_script_tags
+## storefront storefront/checkout/component/actions.html.twig 20 lines
+    extends @IbexaCheckout/themes/standard/checkout/component/actions.html.twig
+    <- with [('checkout/step/select_address.html.twig', ['label', 'href', 'identifier']), ('checkout/step/select_billing_address.html.twig', ['label', 'href', 'identifier']), ('checkout/step/select_payment_method.html.twig', ['label', 'href']), ('checkout/step/select_shipping.html.twig', ['label', 'href'])]
+    fns 
+## storefront storefront/checkout/component/block.html.twig 17 lines
+    extends @IbexaCheckout/themes/standard/checkout/component/block.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+## storefront storefront/checkout/component/block_header.html.twig 8 lines
+    <- with [('checkout/component/block.html.twig', [])]
+    fns 
+## storefront storefront/checkout/component/confirmation_block.html.twig 32 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns ibexa_get_product_catalog_root ibexa_url path
+## storefront storefront/checkout/component/quick_summary.html.twig 17 lines
+    extends @IbexaCheckout/themes/standard/checkout/component/quick_summary.html.twig
+    <- with [('checkout/step/summary.html.twig', ['label'])]
+    fns 
+## storefront storefront/checkout/component/step.html.twig 27 lines
+    extends @IbexaCheckout/themes/standard/checkout/component/step.html.twig
+    <- with [('checkout/component/steps.html.twig', [])]
+    fns 
+## storefront storefront/checkout/component/steps.html.twig 7 lines
+    extends @IbexaCheckout/themes/standard/checkout/component/steps.html.twig
+    fns 
+## storefront storefront/checkout/layout.html.twig 35 lines
+    extends @IbexaStorefront/themes/storefront/storefront/layout.html.twig
+    include @ibexadesign/checkout/component/steps.html.twig
+    fns encore_entry_script_tags path
+## storefront storefront/checkout/step/complete.html.twig 45 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    embed @ibexadesign/checkout/component/confirmation_block.html.twig
+    fns 
+## storefront storefront/checkout/step/select_address.html.twig 44 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/billing_address.html.twig
+    include @ibexadesign/checkout/component/shipping_address.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start
+## storefront storefront/checkout/step/select_billing_address.html.twig 36 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/billing_address.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start
+## storefront storefront/checkout/step/select_payment_method.html.twig 26 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/checkout/component/payment_method.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start
+## storefront storefront/checkout/step/select_shipping.html.twig 47 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/checkout/component/shipping_method.html.twig
+    include @ibexadesign/checkout/component/payment_method.html.twig
+    include @ibexadesign/checkout/component/actions.html.twig
+    fns form_end form_start
+## storefront storefront/checkout/step/summary.html.twig 195 lines
+    extends @ibexadesign/checkout/layout.html.twig
+    include @ibexadesign/checkout/component/quick_summary.html.twig
+    embed @ibexadesign/checkout/component/order_summary.html.twig
+    embed @ibexadesign/checkout/component/price_summary.html.twig
+    fns form_end form_start ibexa_format_price ibexa_storefront_are_discounts_enabled
+## storefront storefront/ibexa/recommendations/_product_list.html.twig 7 lines
+    include @ibexadesign/storefront/product_card.html.twig
+    fns 
+## storefront storefront/order_management/component/status_badge.html.twig 12 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+## storefront storefront/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig 39 lines
+    extends @IbexaShoppingList/themes/standard/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('shopping_list/list_products_table.html.twig', ['is_simple', 'product_code', 'attr', 'class']), ('storefront/component/product_view.html.twig', ['is_disabled', 'product_code', 'attr', 'class']), ('storefront/product_card.html.twig', ['product_code', 'attr', 'class'])]
+    fns 
+    js data-max-number-of-entries-message
+## storefront storefront/shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig 25 lines
+    embed @ibexadesign/storefront/component/modal/modal.html.twig
+    fns 
+## storefront storefront/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig 51 lines
+    extends @IbexaShoppingList/themes/standard/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig
+    fns 
+    js data-can-create-shopping-list data-can-create-shopping-list-error-message data-default-badge-text data-shopping-list-limit data-shopping-list-limit-error-message
+## storefront storefront/shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig 15 lines
+    extends @IbexaShoppingList/themes/standard/shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig
+    fns 
+## storefront storefront/shopping_list/create.html.twig 36 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    fns form_end form_rest form_row form_start form_widget path
+## storefront storefront/shopping_list/list.html.twig 352 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    include @ibexadesign/shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig
+    include @ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig
+    include @ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig
+    fns form_end form_rest form_row form_start form_widget ibexa_full_datetime path
+    js data-block-click data-delete-shopping-list-identifier
+## storefront storefront/shopping_list/list_products_table.html.twig 267 lines
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    embed @ibexadesign/storefront/component/modal/modal.html.twig
+    include @ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig
+    include @ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig
+    <- with [('shopping_list/update.html.twig', ['entries', 'shopping_list', 'can_edit_shopping_list', 'can_delete_shopping_list', 'wrapper_class', 'table_container_class', 'show_bulk_checkboxes', 'show_bulk_actions', 'show_pagination']), ('shopping_list/view.html.twig', ['wrapper_class', 'table_container_class', 'show_bulk_checkboxes', 'show_bulk_actions', 'show_pagination', 'shopping_lists'])]
+    fns form_end form_rest form_start ibexa_format_price ibexa_full_datetime ibexa_get_products_that_can_be_added_to_cart
+    js data-click data-current-shopping-list-identifier data-modal-id data-product-code data-shopping-list-entry-identifier
+## storefront storefront/shopping_list/no_default_list.html.twig 84 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    fns 
+## storefront storefront/shopping_list/update.html.twig 74 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    include @ibexadesign/storefront/component/notice_card/notice_card.html.twig
+    include @ibexadesign/shopping_list/list_products_table.html.twig
+    fns encore_entry_script_tags form_end form_rest form_start form_widget path
+## storefront storefront/shopping_list/view.html.twig 89 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    include @ibexadesign/shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig
+    include @ibexadesign/shopping_list/list_products_table.html.twig
+    fns form_end form_rest form_start form_widget ibexa_full_datetime path
+## storefront storefront/storefront/account_layout.html.twig 34 lines
+    fns encore_entry_script_tags knp_menu_render
+## storefront storefront/storefront/catalog.html.twig 23 lines
+    include @ibexadesign/storefront/component/product_grid.html.twig
+    include @ibexadesign/storefront/component/product_search_query.html.twig
+    fns encore_entry_script_tags
+## storefront storefront/storefront/category.html.twig 25 lines
+    embed @ibexadesign/storefront/component/product_grid.html.twig
+    fns encore_entry_script_tags ibexa_field_is_empty ibexa_render_field
+## storefront storefront/storefront/component/counter_title/counter_title.html.twig 15 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('shopping_list/list.html.twig', ['header_tag_size', 'title', 'count']), ('shopping_list/list_products_table.html.twig', ['header_tag_size', 'title', 'count', 'attr', 'class']), ('shopping_list/no_default_list.html.twig', ['header_tag_size', 'title', 'count']), ('shopping_list/no_default_list.html.twig', ['header_tag_size', 'title', 'count']), ('shopping_list/view.html.twig', ['header_tag_size', 'title', 'count']), ('storefront/order/detail.html.twig', ['header_tag_size', 'title', 'count']), ('storefront/order/list.html.twig', ['header_tag_size', 'title', 'count'])]
+    fns 
+## storefront storefront/storefront/component/currency_switcher.html.twig 13 lines
+    include @ibexadesign/storefront/component/popup_menu.html.twig
+    fns ibexa_storefront_get_active_currency
+## storefront storefront/storefront/component/discount/discount_badge.html.twig 24 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('storefront/component/discount/discount_info.html.twig', ['attr', 'size']), ('storefront/component/product_view.html.twig', ['size']), ('storefront/product_card.html.twig', ['size', 'attr', 'class'])]
+    fns 
+## storefront storefront/storefront/component/discount/discount_info.html.twig 57 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    embed @ibexadesign/storefront/component/discount/discount_badge.html.twig
+    <- with [('cart/component/summary/summary.html.twig', ['attr', 'class', 'size', 'type']), ('cart/component/summary/summary.html.twig', ['class', 'size', 'badge_content']), ('storefront/component/product_view.html.twig', ['attr', 'class', 'badge_content', 'label_content', 'description_content'])]
+    fns 
+## storefront storefront/storefront/component/discount/discount_price.html.twig 18 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('storefront/component/product_view.html.twig', ['original_price']), ('storefront/product_card.html.twig', ['price', 'original_price'])]
+    fns ibexa_format_price
+## storefront storefront/storefront/component/image_placeholder.svg.twig 7 lines
+    fns 
+## storefront storefront/storefront/component/info_box.html.twig 11 lines
+    <- with [('storefront/component/product_view.html.twig', ['is_wide']), ('storefront/component/product_view.html.twig', [])]
+    fns 
+## storefront storefront/storefront/component/language_switcher.html.twig 13 lines
+    include @ibexadesign/storefront/component/popup_menu.html.twig
+    fns ibexa_storefront_get_language_name_by_code
+## storefront storefront/storefront/component/logo.html.twig 12 lines
+    fns ibexa_path ibexa_storefront_get_logo ibexa_storefront_get_name
+## storefront storefront/storefront/component/modal/modal.html.twig 66 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig', ['title', 'attr', 'class', 'modal_dialog_footer_attr', 'class']), ('shopping_list/list_products_table.html.twig', ['title', 'attr', 'id', 'class', 'is_closable'])]
+    fns 
+## storefront storefront/storefront/component/notice_card/notice_card.html.twig 25 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('cart/view.html.twig', ['type', 'content']), ('cart/view.html.twig', ['type', 'content']), ('cart/view.html.twig', ['type', 'content']), ('cart/view.html.twig', ['type', 'content']), ('cart/view.html.twig', ['type', 'content']), ('checkout/step/select_shipping.html.twig', ['type', 'content']), ('shopping_list/update.html.twig', ['type', 'content', 'attr', 'class'])]
+    fns 
+## storefront storefront/storefront/component/notifications/notification.html.twig 7 lines
+    <- with [('storefront/layout.html.twig', ['label'])]
+    fns 
+## storefront storefront/storefront/component/popup_menu.html.twig 14 lines
+    <- with [('storefront/component/currency_switcher.html.twig', ['menu', 'active_item_label']), ('storefront/component/language_switcher.html.twig', ['menu', 'active_item_label']), ('storefront/component/region_switcher.html.twig', ['menu', 'active_item_label']), ('storefront/component/user_menu.html.twig', ['menu'])]
+    fns knp_menu_render
+## storefront storefront/storefront/component/price/price.html.twig 22 lines
+    <- with [('storefront/component/product_view.html.twig', ['price']), ('storefront/order/list.html.twig', ['type', 'price']), ('storefront/product_card.html.twig', ['price'])]
+    fns ibexa_format_price
+## storefront storefront/storefront/component/product_assets.html.twig 34 lines
+    fns ibexa_field_is_empty ibexa_render_field ibexa_render_product_asset path
+## storefront storefront/storefront/component/product_attributes.html.twig 22 lines
+    fns ibexa_format_product_attribute ibexa_product_catalog_group_attributes
+## storefront storefront/storefront/component/product_availability/product_availability.html.twig 21 lines
+    extends @ibexadesign/storefront/component/product_status/product_status.html.twig
+    <- with [('cart/component/maincart/maincart_item.html.twig', ['is_available']), ('cart/component/maincart/maincart_item.html.twig', ['is_available']), ('storefront/component/product_view.html.twig', ['is_available', 'attr', 'class']), ('storefront/product_card.html.twig', ['is_available'])]
+    fns 
+## storefront storefront/storefront/component/product_grid.html.twig 73 lines
+    include @ibexadesign/storefront/component/product_search_filters.html.twig
+    include @ibexadesign/storefront/component/product_search_sort.html.twig
+    <- with [('storefront/catalog.html.twig', ['title']), ('storefront/category.html.twig', ['title'])]
+    fns controller form_end form_start ibexa_is_pim_local ibexa_render ibexa_storefront_get_product_render_action render
+## storefront storefront/storefront/component/product_search_filters.html.twig 18 lines
+    <- with [('storefront/component/product_grid.html.twig', ['filters'])]
+    fns form_label form_widget
+## storefront storefront/storefront/component/product_search_query.html.twig 5 lines
+    <- with [('storefront/product.html.twig', ['form'])]
+    fns form_widget
+## storefront storefront/storefront/component/product_search_sort.html.twig 5 lines
+    <- with [('storefront/component/product_grid.html.twig', ['form'])]
+    fns form_widget
+## storefront storefront/storefront/component/product_status/product_status.html.twig 14 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+## storefront storefront/storefront/component/product_view.html.twig 165 lines
+    include @ibexadesign/storefront/component/product_assets.html.twig
+    include @ibexadesign/storefront/component/discount/discount_info.html.twig
+    include @ibexadesign/storefront/component/product_availability/product_availability.html.twig
+    include @ibexadesign/storefront/component/price/price.html.twig
+    include @ibexadesign/storefront/component/discount/discount_price.html.twig
+    embed @ibexadesign/storefront/component/discount/discount_badge.html.twig
+    embed @ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig
+    include @ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig
+    embed @ibexadesign/storefront/component/info_box.html.twig
+    embed @ibexadesign/storefront/component/info_box.html.twig
+    include @ibexadesign/storefront/component/product_attributes.html.twig
+    fns form_end form_rest form_start form_widget ibexa_discounts_render_discount_badge ibexa_field_is_empty ibexa_is_product_available ibexa_path ibexa_render_field ibexa_storefront_are_discounts_enabled ibexa_storefront_are_shopping_lists_enabled
+    js data-product-variant-view-link-template
+## storefront storefront/storefront/component/quick_order_menu.html.twig 9 lines
+    fns path
+## storefront storefront/storefront/component/region_switcher.html.twig 13 lines
+    include @ibexadesign/storefront/component/popup_menu.html.twig
+    fns ibexa_storefront_get_active_region
+## storefront storefront/storefront/component/seo.html.twig 11 lines
+    fns ibexa_content_name ibexa_seo
+## storefront storefront/storefront/component/sort_order_select/sort_order_select.html.twig 26 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    fns 
+    js data-original-select-selector
+## storefront storefront/storefront/component/tucked_menu/tucked_menu.html.twig 49 lines
+    import @ibexadesign/cart/universals/macros.html.twig
+    <- with [('shopping_list/list.html.twig', []), ('shopping_list/list.html.twig', []), ('shopping_list/list_products_table.html.twig', []), ('storefront/order/list.html.twig', ['items'])]
+    fns 
+## storefront storefront/storefront/component/user_avatar.html.twig 9 lines
+    <- with [('storefront/component/user_menu.html.twig', [])]
+    fns 
+## storefront storefront/storefront/component/user_menu.html.twig 37 lines
+    embed @ibexadesign/storefront/component/popup_menu.html.twig
+    include @ibexadesign/storefront/component/user_avatar.html.twig
+    fns ibexa_content_name ibexa_storefront_has_login_access ibexa_storefront_has_register_access path
+## storefront storefront/storefront/csrf_token.html.twig 3 lines
+    fns csrf_token ibexa_get_rest_csrf_token_intention
+## storefront storefront/storefront/form_fields.html.twig 177 lines
+    fns form_errors form_help form_label form_row form_widget ibexa_storefront_get_active_currency
+    js data-content-type-identifier data-field-identifier data-form-name data-language-code data-parent-location-id data-show-less data-show-more data-type-name
+## storefront storefront/storefront/knp_menu/account_menu.html.twig 55 lines
+    fns 
+## storefront storefront/storefront/knp_menu/popup_menu.html.twig 56 lines
+    fns 
+## storefront storefront/storefront/layout.html.twig 185 lines
+    include @ibexadesign/storefront/component/seo.html.twig
+    include @ibexadesign/storefront/component/quick_order_menu.html.twig
+    include @ibexadesign/storefront/component/user_menu.html.twig
+    include @ibexadesign/storefront/component/logo.html.twig
+    include @ibexadesign/cart/component/minicart/minicart.html.twig
+    include() @ibexadesign/storefront/component/notifications/notification.html.twig
+    fns controller encore_entry_link_tags encore_entry_script_tags ibexa_current_user ibexa_get_anonymous_user_id ibexa_storefront_are_shopping_lists_enabled ibexa_storefront_get_active_currency ibexa_storefront_get_name path
+    js data-notifications data-template
+## storefront storefront/storefront/macro/address.html.twig 6 lines
+    fns 
+## storefront storefront/storefront/order/detail.html.twig 301 lines
+    from @ibexadesign/storefront/macro/address.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    include() @ibexadesign/storefront/order/detail_item.html.twig
+    fns form_end form_start ibexa_format_price ibexa_order_are_discounts_enabled ibexa_order_render_status_badge ibexa_payment_status_label ibexa_payment_status_primary_color ibexa_payment_status_secondary_color ibexa_shipment_status_label ibexa_shipment_status_primary_color ibexa_shipment_status_secondary_color ibexa_storefront_are_discounts_enabled path
+## storefront storefront/storefront/order/detail_item.html.twig 81 lines
+    fns ibexa_format_price ibexa_is_pim_local ibexa_order_are_discounts_enabled ibexa_path
+## storefront storefront/storefront/order/list.html.twig 181 lines
+    extends @ibexadesign/storefront/account_layout.html.twig
+    include @ibexadesign/storefront/component/counter_title/counter_title.html.twig
+    include @ibexadesign/storefront/component/price/price.html.twig
+    include @ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig
+    fns form_end form_start form_widget ibexa_full_datetime ibexa_order_render_status_badge path
+## storefront storefront/storefront/order/search_form_fields.html.twig 69 lines
+    extends @ibexadesign/storefront/form_fields.html.twig
+    fns form_row form_widget
+## storefront storefront/storefront/product.html.twig 27 lines
+    include @ibexadesign/storefront/component/product_view.html.twig
+    include @ibexadesign/storefront/component/product_search_query.html.twig
+    fns encore_entry_script_tags form_end form_start ibexa_get_product_catalog_root ibexa_path ibexa_storefront_create_inline_product_search_form
+## storefront storefront/storefront/product_assets.html.twig 9 lines
+    fns controller render
+## storefront storefront/storefront/product_card.html.twig 111 lines
+    embed @ibexadesign/storefront/component/discount/discount_badge.html.twig
+    include @ibexadesign/storefront/component/product_availability/product_availability.html.twig
+    include @ibexadesign/storefront/component/price/price.html.twig
+    include @ibexadesign/storefront/component/discount/discount_price.html.twig
+    include @ibexadesign/cart/component/add_to_cart/add_to_cart.html.twig
+    include @ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig
+    <- with [('ibexa/recommendations/_product_list.html.twig', ['content'])]
+    fns ibexa_discounts_render_discount_badge ibexa_get_product ibexa_get_product_price ibexa_is_pim_local ibexa_is_product_available ibexa_path ibexa_render_field ibexa_storefront_are_discounts_enabled ibexa_storefront_are_shopping_lists_enabled path
+## storefront storefront/storefront/quick_order.html.twig 9 lines
+    extends @ibexadesign/storefront/layout.html.twig
+    include @ibexadesign/cart/component/quick_order/quick_order.html.twig
+    fns 
+## storefront storefront/storefront/security/layout.html.twig 41 lines
+    include @ibexadesign/storefront/component/logo.html.twig
+    fns encore_entry_link_tags encore_entry_script_tags
+## storefront storefront/storefront/security/login.html.twig 65 lines
+    extends @ibexadesign/storefront/security/layout.html.twig
+    fns csrf_token ibexa_storefront_has_register_access path
+## storefront storefront/storefront/security/register.html.twig 34 lines
+    extends @ibexadesign/storefront/security/layout.html.twig
+    fns form_end form_start form_widget
+## storefront storefront/storefront/user/change_password.html.twig 11 lines
+    fns form_end form_start form_widget

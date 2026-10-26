@@ -1,0 +1,1327 @@
+{
+    "_source": "ibexa/storefront 6.0.x-dev (f6a907db1dfc)",
+    "address/field_type/content_edit_form/address_country_form.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "cart/component/add_to_cart/add_to_cart.html.twig": {
+        "classes": [
+            "ibexa-crt-add-to-cart",
+            "ibexa-crt-add-to-cart--disabled",
+            "ibexa-crt-add-to-cart__add-to-cart-btn",
+            "ibexa-crt-add-to-cart__quantity-input",
+            "ibexa-store-add-to-cart",
+            "ibexa-store-add-to-cart__add-to-cart-btn",
+            "ibexa-store-add-to-cart__quantity-input",
+            "ibexa-store-add-to-cart__quantity-input-label",
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-input",
+            "ibexa-store-input--number",
+            "ibexa-store-product__add-to-cart--variant"
+        ],
+        "data": [
+            "data-product-code"
+        ],
+        "ids": []
+    },
+    "cart/component/maincart/maincart.html.twig": {
+        "classes": [
+            "ibexa-crt-maincart",
+            "ibexa-crt-maincart__items-container",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-maincart",
+            "ibexa-store-maincart__cart",
+            "ibexa-store-maincart__cart-wrapper",
+            "ibexa-store-maincart__clear-cart-btn",
+            "ibexa-store-maincart__empty-cart-container",
+            "ibexa-store-maincart__header",
+            "ibexa-store-maincart__headline",
+            "ibexa-store-maincart__items-container",
+            "ibexa-store-maincart__items-counter",
+            "ibexa-store-maincart__items-counter-label",
+            "ibexa-store-maincart__items-counter-value",
+            "ibexa-store-maincart__summary",
+            "ibexa-store-maincart__summary-wrapper",
+            "ibexa-store-maincart__summary-wrapper--hidden",
+            "ibexa-store-maincart__wishlist-added-btn-img",
+            "ibexa-store-maincart__wishlist-btn",
+            "ibexa-store-maincart__wishlist-btn-img"
+        ],
+        "data": [
+            "data-entry-violation-status-template",
+            "data-item-template",
+            "data-max-number-of-entries-message",
+            "data-net-price-template",
+            "data-products-to-highlight-codes"
+        ],
+        "ids": []
+    },
+    "cart/component/maincart/maincart_empty_cart.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--outline-light",
+            "ibexa-store-maincart__empty-cart-headline",
+            "ibexa-store-maincart__empty-continue-shopping-link"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "cart/component/maincart/maincart_entry_violation_status.html.twig": {
+        "classes": [
+            "ibexa-store-maincart-item__entry-violation-status"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "cart/component/maincart/maincart_item.html.twig": {
+        "classes": [
+            "ibexa-crt-maincart__item",
+            "ibexa-crt-maincart__quantity-input",
+            "ibexa-crt-maincart__remove-item-btn",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-discount-badge",
+            "ibexa-store-discount-badge--small",
+            "ibexa-store-discount-price",
+            "ibexa-store-input",
+            "ibexa-store-input--number",
+            "ibexa-store-maincart-item",
+            "ibexa-store-maincart-item__availability",
+            "ibexa-store-maincart-item__discount-badge",
+            "ibexa-store-maincart-item__image",
+            "ibexa-store-maincart-item__price-net",
+            "ibexa-store-maincart-item__price-original-net",
+            "ibexa-store-maincart-item__product-code",
+            "ibexa-store-maincart-item__product-code-label",
+            "ibexa-store-maincart-item__product-code-wrapper",
+            "ibexa-store-maincart-item__product-name",
+            "ibexa-store-maincart-item__quantity",
+            "ibexa-store-maincart-item__quantity-input",
+            "ibexa-store-maincart-item__quantity-label",
+            "ibexa-store-maincart-item__quantity-x",
+            "ibexa-store-maincart-item__remove-btn",
+            "ibexa-store-maincart-item__remove-btn-wrapper",
+            "ibexa-store-maincart-item__statuses",
+            "ibexa-store-maincart-item__subtotal-original-price-net",
+            "ibexa-store-maincart-item__subtotal-price-net",
+            "ibexa-store-maincart-item__subtotal-price-net-label",
+            "ibexa-store-maincart-item__subtotal-price-wrapper",
+            "ibexa-store-maincart-item__wishlist-added-btn-img",
+            "ibexa-store-maincart-item__wishlist-btn",
+            "ibexa-store-maincart-item__wishlist-btn-img"
+        ],
+        "data": [
+            "data-cart-entry-identifier",
+            "data-product-code"
+        ],
+        "ids": []
+    },
+    "cart/component/minicart/minicart.html.twig": {
+        "classes": [
+            "ibexa-crt-minicart",
+            "ibexa-crt-minicart__counter",
+            "ibexa-store-minicart",
+            "ibexa-store-minicart__counter",
+            "ibexa-store-minicart__image"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "cart/component/quick_order/quick_order.html.twig": {
+        "classes": [
+            "ibexa-crt-quick-order",
+            "ibexa-crt-quick-order__add-to-cart-btn",
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-quick-order",
+            "ibexa-store-quick-order__add-to-cart-btn",
+            "ibexa-store-quick-order__add-to-cart-btn-wrapper",
+            "ibexa-store-quick-order__content",
+            "ibexa-store-quick-order__form",
+            "ibexa-store-quick-order__header"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "cart/component/quick_order/quick_order_form_fields.html.twig": {
+        "classes": [
+            "ibexa-crt-quick-order__add-entry-btn",
+            "ibexa-crt-quick-order__code-input",
+            "ibexa-crt-quick-order__delete-entry-btn",
+            "ibexa-crt-quick-order__entries",
+            "ibexa-crt-quick-order__entries-wrapper",
+            "ibexa-crt-quick-order__entry",
+            "ibexa-crt-quick-order__file",
+            "ibexa-crt-quick-order__main",
+            "ibexa-crt-quick-order__quantity-input",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-quick-order__add-entry-btn",
+            "ibexa-store-quick-order__code-input",
+            "ibexa-store-quick-order__delete-entry-btn",
+            "ibexa-store-quick-order__delete-entry-btn-cross",
+            "ibexa-store-quick-order__entries",
+            "ibexa-store-quick-order__entries-wrapper",
+            "ibexa-store-quick-order__entry",
+            "ibexa-store-quick-order__entry-errors",
+            "ibexa-store-quick-order__entry-main",
+            "ibexa-store-quick-order__file",
+            "ibexa-store-quick-order__file-add-btn",
+            "ibexa-store-quick-order__file-added-info",
+            "ibexa-store-quick-order__file-added-info--hidden",
+            "ibexa-store-quick-order__file-input-description",
+            "ibexa-store-quick-order__file-template-link",
+            "ibexa-store-quick-order__file-wrapper",
+            "ibexa-store-quick-order__file-wrapper-content",
+            "ibexa-store-quick-order__main",
+            "ibexa-store-quick-order__quantity-input"
+        ],
+        "data": [
+            "data-info-text"
+        ],
+        "ids": []
+    },
+    "cart/component/summary/summary.html.twig": {
+        "classes": [
+            "ibexa-crt-summary",
+            "ibexa-crt-summary__actions",
+            "ibexa-crt-summary__headline",
+            "ibexa-crt-summary__item--subtotal",
+            "ibexa-crt-summary__item--tax",
+            "ibexa-crt-summary__item--total",
+            "ibexa-crt-summary__items",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--outline-light",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--small",
+            "ibexa-store-errors",
+            "ibexa-store-errors__item",
+            "ibexa-store-input",
+            "ibexa-store-maincart-summary",
+            "ibexa-store-maincart-summary-coupon__apply-btn",
+            "ibexa-store-maincart-summary-coupon__coupon",
+            "ibexa-store-maincart-summary-coupon__error",
+            "ibexa-store-maincart-summary-coupon__input",
+            "ibexa-store-maincart-summary-coupon__input-container",
+            "ibexa-store-maincart-summary-coupon__remove-btn",
+            "ibexa-store-maincart-summary__action",
+            "ibexa-store-maincart-summary__action--continue-shopping",
+            "ibexa-store-maincart-summary__action--go-to-checkout",
+            "ibexa-store-maincart-summary__actions",
+            "ibexa-store-maincart-summary__coupons-container",
+            "ibexa-store-maincart-summary__discounts-info",
+            "ibexa-store-maincart-summary__discounts-info-container",
+            "ibexa-store-maincart-summary__discounts-info-toggler",
+            "ibexa-store-maincart-summary__discounts-info-toggler--hidden",
+            "ibexa-store-maincart-summary__discounts-info-toggler-icon",
+            "ibexa-store-maincart-summary__discounts-info-toggler-label",
+            "ibexa-store-maincart-summary__discounts-info-toggler-label--show-less",
+            "ibexa-store-maincart-summary__discounts-info-toggler-label--show-more",
+            "ibexa-store-maincart-summary__headline",
+            "ibexa-store-maincart-summary__item--discount",
+            "ibexa-store-maincart-summary__item--subtotal",
+            "ibexa-store-maincart-summary__item--tax",
+            "ibexa-store-maincart-summary__item--total",
+            "ibexa-store-maincart-summary__items"
+        ],
+        "data": [
+            "data-coupon-badge-template",
+            "data-discount-info-template",
+            "data-error-info-coupon-not-found",
+            "data-error-info-general-error",
+            "data-net-price-template",
+            "data-tax-item-label-template",
+            "data-tax-item-template"
+        ],
+        "ids": []
+    },
+    "cart/component/summary/summary_item.html.twig": {
+        "classes": [
+            "ibexa-crt-summary__item",
+            "ibexa-crt-summary__item-label",
+            "ibexa-crt-summary__item-value",
+            "ibexa-store-maincart-summary__item",
+            "ibexa-store-maincart-summary__item-label",
+            "ibexa-store-maincart-summary__item-value"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "cart/view.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/actions.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-checkout__action",
+            "ibexa-store-checkout__actions",
+            "ibexa-store-checkout__link"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/billing_address.html.twig": {
+        "classes": [],
+        "data": [
+            "data-ibexa-address-selector"
+        ],
+        "ids": []
+    },
+    "checkout/component/block.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-block",
+            "ibexa-store-checkout-block__content"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/block_header.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-block__header",
+            "ibexa-store-checkout-block__header-label",
+            "ibexa-store-checkout-block__header-step"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/confirmation_block.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/order_summary.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/payment_method.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/price_summary.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/quick_summary.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-quick-summary",
+            "ibexa-store-checkout-quick-summary__label",
+            "ibexa-store-checkout-quick-summary__row",
+            "ibexa-store-checkout-quick-summary__row--right",
+            "ibexa-store-checkout__link"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/shipping_address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/shipping_method.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/step.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-step",
+            "ibexa-store-checkout-step--active",
+            "ibexa-store-checkout-step--done",
+            "ibexa-store-checkout-step__label",
+            "ibexa-store-checkout-step__number",
+            "ibexa-store-checkout-steps__separator",
+            "ibexa-store-checkout-steps__separator--done"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/component/steps.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-steps"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/layout.html.twig": {
+        "classes": [
+            "ibexa-store-checkout__link",
+            "ibexa-store-container"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/complete.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--outline-light",
+            "ibexa-store-btn--primary-outline-light",
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content--main",
+            "ibexa-store-checkout__content--summary",
+            "ibexa-store-checkout__content-cta",
+            "ibexa-store-checkout__content-header"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/select_address.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-block__content--dark",
+            "ibexa-store-checkout-block__content-row",
+            "ibexa-store-checkout__addresses-form",
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content-column",
+            "ibexa-store-checkout__content-row",
+            "ibexa-store-checkout__shipping-address"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/select_billing_address.html.twig": {
+        "classes": [
+            "ibexa-store-checkout-block__content--dark",
+            "ibexa-store-checkout-block__content-row",
+            "ibexa-store-checkout__addresses-form",
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content-column",
+            "ibexa-store-checkout__content-row"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/select_payment_method.html.twig": {
+        "classes": [
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content-column",
+            "ibexa-store-checkout__content-row",
+            "ibexa-store-checkout__form-label"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/select_shipping.html.twig": {
+        "classes": [
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content-column",
+            "ibexa-store-checkout__content-row",
+            "ibexa-store-checkout__form-label"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "checkout/step/summary.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-checkout-order-summary",
+            "ibexa-store-checkout-order-summary__data",
+            "ibexa-store-checkout-order-summary__data-column",
+            "ibexa-store-checkout-order-summary__data-label",
+            "ibexa-store-checkout-order-summary__data-row",
+            "ibexa-store-checkout-order-summary__data-value",
+            "ibexa-store-checkout-order-summary__item",
+            "ibexa-store-checkout-order-summary__item-code",
+            "ibexa-store-checkout-order-summary__item-content",
+            "ibexa-store-checkout-order-summary__item-count",
+            "ibexa-store-checkout-order-summary__item-data",
+            "ibexa-store-checkout-order-summary__item-name",
+            "ibexa-store-checkout-order-summary__item-net",
+            "ibexa-store-checkout-order-summary__item-net-current",
+            "ibexa-store-checkout-order-summary__item-net-original",
+            "ibexa-store-checkout-order-summary__item-single-data",
+            "ibexa-store-checkout-order-summary__item-subtotal",
+            "ibexa-store-checkout-order-summary__item-subtotal-net",
+            "ibexa-store-checkout-order-summary__item-summary-data",
+            "ibexa-store-checkout-order-summary__item-thumbnail",
+            "ibexa-store-checkout-order-summary__item-thumbnail-image",
+            "ibexa-store-checkout-order-summary__items",
+            "ibexa-store-checkout-price-summary",
+            "ibexa-store-checkout-price-summary__action-btns",
+            "ibexa-store-checkout-price-summary__action-info",
+            "ibexa-store-checkout-price-summary__content",
+            "ibexa-store-checkout-price-summary__content-row",
+            "ibexa-store-checkout-price-summary__content-row--bold",
+            "ibexa-store-checkout-price-summary__content-row--total",
+            "ibexa-store-checkout-price-summary__content-row-label",
+            "ibexa-store-checkout-price-summary__content-row-value",
+            "ibexa-store-checkout-price-summary__header",
+            "ibexa-store-checkout__content",
+            "ibexa-store-checkout__content--no-background",
+            "ibexa-store-checkout__content-column",
+            "ibexa-store-checkout__content-column--fixed-width",
+            "ibexa-store-checkout__content-row",
+            "ibexa-store-checkout__link",
+            "ibexa-store-discount-price"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "component/discount_badge.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "full/product.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "order_management/component/status_badge.html.twig": {
+        "classes": [
+            "ibexa-store-badge",
+            "ibexa-store-badge--custom-colors"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/bestsellers.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/dynamic_targeting.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/last_purchased.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/last_viewed.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/pim_block_preview.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "personalization/page_builder/blocks/recently_added.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/field_type/product.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/page_builder/blocks/catalog.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/page_builder/blocks/product_collection.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/page_builder/blocks/product_embed.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product_denied.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product_inline.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product_inline_denied.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product_inline_not_found.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "product_catalog/richtext/embed/product_not_found.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/add.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig": {
+        "classes": [
+            "ibexa-sl-add-to-shopping-list",
+            "ibexa-sl-add-to-shopping-list__shopping-lists-list",
+            "ibexa-store-add-to-shopping-list",
+            "ibexa-store-add-to-shopping-list--collapsed",
+            "ibexa-store-add-to-shopping-list--simple",
+            "ibexa-store-add-to-shopping-list__popup",
+            "ibexa-store-add-to-shopping-list__toggler-btn",
+            "ibexa-store-add-to-shopping-list__toggler-btn-icon",
+            "ibexa-store-add-to-shopping-list__toggler-btn-label",
+            "ibexa-store-btn",
+            "ibexa-store-btn--secondary"
+        ],
+        "data": [
+            "data-max-number-of-entries-message",
+            "data-product-code",
+            "data-shopping-lists-related-entry-map"
+        ],
+        "ids": []
+    },
+    "shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-delete-shopping-list-confirmation-modal",
+            "ibexa-store-delete-shopping-list-confirmation-modal__cancel-btn",
+            "ibexa-store-delete-shopping-list-confirmation-modal__confirm-btn",
+            "ibexa-store-delete-shopping-list-confirmation-modal__footer"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig": {
+        "classes": [
+            "ibexa-sl-shopping-lists-list",
+            "ibexa-sl-shopping-lists-list__lists-list",
+            "ibexa-sl-shopping-lists-list__new-list",
+            "ibexa-sl-shopping-lists-list__new-list-btn",
+            "ibexa-sl-shopping-lists-list__new-list-btn-plus",
+            "ibexa-sl-shopping-lists-list__new-list-checkbox",
+            "ibexa-sl-shopping-lists-list__new-list-error",
+            "ibexa-sl-shopping-lists-list__new-list-error--max-characters",
+            "ibexa-sl-shopping-lists-list__new-list-errors",
+            "ibexa-sl-shopping-lists-list__new-list-name-input",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--small",
+            "ibexa-store-input",
+            "ibexa-store-shopping-lists-list",
+            "ibexa-store-shopping-lists-list__confirm-new-list-btn",
+            "ibexa-store-shopping-lists-list__lists-list",
+            "ibexa-store-shopping-lists-list__new-list",
+            "ibexa-store-shopping-lists-list__new-list-btn",
+            "ibexa-store-shopping-lists-list__new-list-btn-plus",
+            "ibexa-store-shopping-lists-list__new-list-checkbox",
+            "ibexa-store-shopping-lists-list__new-list-error",
+            "ibexa-store-shopping-lists-list__new-list-errors",
+            "ibexa-store-shopping-lists-list__new-list-name-input"
+        ],
+        "data": [
+            "data-can-create-shopping-list",
+            "data-can-create-shopping-list-error-message",
+            "data-default-badge-text",
+            "data-initial-items",
+            "data-initial-selection",
+            "data-list-item-template",
+            "data-shopping-list-limit",
+            "data-shopping-list-limit-error-message",
+            "data-wishlist-name"
+        ],
+        "ids": []
+    },
+    "shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig": {
+        "classes": [
+            "ibexa-sl-shopping-lists-list-item",
+            "ibexa-sl-shopping-lists-list-item__checkbox",
+            "ibexa-sl-shopping-lists-list__label",
+            "ibexa-store-choice",
+            "ibexa-store-choice__input",
+            "ibexa-store-choice__label",
+            "ibexa-store-label",
+            "ibexa-store-shopping-lists-list-item",
+            "ibexa-store-shopping-lists-list-item__checkbox",
+            "ibexa-store-shopping-lists-list-item__name"
+        ],
+        "data": [
+            "data-list-item-identifier"
+        ],
+        "ids": []
+    },
+    "shopping_list/create.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-shopping-list-create",
+            "ibexa-store-shopping-list-create__actions",
+            "ibexa-store-shopping-list-create__form",
+            "ibexa-store-shopping-list-create__name-input",
+            "ibexa-store-shopping-list-create__title"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/list.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-pagination",
+            "ibexa-store-select",
+            "ibexa-store-shopping-list-list",
+            "ibexa-store-shopping-list-list__delete-form",
+            "ibexa-store-shopping-list-list__filters",
+            "ibexa-store-shopping-list-list__filters-name",
+            "ibexa-store-shopping-list-list__filters-sort-direction-field",
+            "ibexa-store-shopping-list-list__filters-sort-field",
+            "ibexa-store-shopping-list-list__filters-sort-field-with-direction-field",
+            "ibexa-store-shopping-list-list__filters-top",
+            "ibexa-store-shopping-lists",
+            "ibexa-store-shopping-lists__actions",
+            "ibexa-store-shopping-lists__create-action",
+            "ibexa-store-shopping-lists__default-badge",
+            "ibexa-store-shopping-lists__filters",
+            "ibexa-store-shopping-lists__list",
+            "ibexa-store-shopping-lists__name-with-badge",
+            "ibexa-store-shopping-lists__shopping-list-table-link",
+            "ibexa-store-shopping-lists__shopping-list-table-link--with-badge",
+            "ibexa-store-shopping-lists__table",
+            "ibexa-store-shopping-lists__title",
+            "ibexa-store-table",
+            "ibexa-store-table--primary",
+            "ibexa-store-table__body",
+            "ibexa-store-table__body-cell",
+            "ibexa-store-table__body-cell--actions",
+            "ibexa-store-table__body-row",
+            "ibexa-store-table__body-row--default",
+            "ibexa-store-table__empty-table-action",
+            "ibexa-store-table__empty-table-action-text",
+            "ibexa-store-table__empty-table-body-cell",
+            "ibexa-store-table__empty-table-info-text",
+            "ibexa-store-table__empty-table-info-wrapper",
+            "ibexa-store-table__head",
+            "ibexa-store-table__head-cell",
+            "ibexa-store-table__head-row"
+        ],
+        "data": [
+            "data-block-click",
+            "data-delete-shopping-list-identifier"
+        ],
+        "ids": []
+    },
+    "shopping_list/list_products_table.html.twig": {
+        "classes": [
+            "ibexa-store-add-to-shopping-list-modal",
+            "ibexa-store-add-to-shopping-list-modal__add-to-shopping-list",
+            "ibexa-store-btn",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-btn--trigger",
+            "ibexa-store-pagination",
+            "ibexa-store-shopping-list-products",
+            "ibexa-store-shopping-list-products__actions-wrapper",
+            "ibexa-store-shopping-list-products__header",
+            "ibexa-store-shopping-list-products__header-title",
+            "ibexa-store-shopping-list-products__original-price",
+            "ibexa-store-shopping-list-products__price",
+            "ibexa-store-shopping-list-products__product-code-wrapper",
+            "ibexa-store-shopping-list-products__product-name-wrapper",
+            "ibexa-store-shopping-list-products__product-thumbnail",
+            "ibexa-store-shopping-list-update__add-to-cart-selected-products-btn",
+            "ibexa-store-shopping-list-update__delete-selected-products-btn",
+            "ibexa-store-shopping-list-update__product-bulk-checkbox",
+            "ibexa-store-shopping-list-update__products-bulk-checkbox",
+            "ibexa-store-shopping-list__add-product-to-cart-btn",
+            "ibexa-store-shopping-list__add-to-shopping-list-btn",
+            "ibexa-store-shopping-list__delete-shopping-list-entry-btn",
+            "ibexa-store-table",
+            "ibexa-store-table--secondary",
+            "ibexa-store-table__body",
+            "ibexa-store-table__body-cell",
+            "ibexa-store-table__body-cell--actions",
+            "ibexa-store-table__body-row",
+            "ibexa-store-table__empty-table-action-text",
+            "ibexa-store-table__empty-table-body-cell",
+            "ibexa-store-table__empty-table-info-text",
+            "ibexa-store-table__empty-table-info-wrapper",
+            "ibexa-store-table__head",
+            "ibexa-store-table__head-cell",
+            "ibexa-store-table__head-row"
+        ],
+        "data": [
+            "data-click",
+            "data-current-shopping-list-identifier",
+            "data-modal-id",
+            "data-product-code",
+            "data-shopping-list-entry-identifier"
+        ],
+        "ids": [
+            "shopping_list_selected_entries_add_selected_to_cart"
+        ]
+    },
+    "shopping_list/no_default_list.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-shopping-list-view",
+            "ibexa-store-shopping-list-view__actions",
+            "ibexa-store-shopping-list-view__products",
+            "ibexa-store-shopping-list-view__title",
+            "ibexa-store-table",
+            "ibexa-store-table--secondary",
+            "ibexa-store-table__body",
+            "ibexa-store-table__body-row",
+            "ibexa-store-table__empty-table-action-text",
+            "ibexa-store-table__empty-table-body-cell",
+            "ibexa-store-table__empty-table-info-text",
+            "ibexa-store-table__empty-table-info-wrapper",
+            "ibexa-store-table__head",
+            "ibexa-store-table__head-cell",
+            "ibexa-store-table__head-row"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/update.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-shopping-list-create",
+            "ibexa-store-shopping-list-create__actions",
+            "ibexa-store-shopping-list-create__form",
+            "ibexa-store-shopping-list-create__name-input",
+            "ibexa-store-shopping-list-create__title",
+            "ibexa-store-shopping-list-create__wishlist-edit-notice",
+            "ibexa-store-shopping-list-update"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "shopping_list/view.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--secondary",
+            "ibexa-store-shopping-list-view",
+            "ibexa-store-shopping-list-view__actions",
+            "ibexa-store-shopping-list-view__delete-shopping-list-btn",
+            "ibexa-store-shopping-list-view__info",
+            "ibexa-store-shopping-list-view__title",
+            "ibexa-store-shopping-list-view__updated-date",
+            "ibexa-store-shopping-list-view__updated-label"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/account_layout.html.twig": {
+        "classes": [
+            "ibexa-store-account-menu",
+            "ibexa-store-account-menu__title",
+            "ibexa-store-account-panel",
+            "ibexa-store-account-panel__content",
+            "ibexa-store-account-panel__menu"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/catalog.html.twig": {
+        "classes": [
+            "ibexa-store-search"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/category.html.twig": {
+        "classes": [
+            "ibexa-store-products-list__description"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/counter_title/counter_title.html.twig": {
+        "classes": [
+            "ibexa-store-counter-title",
+            "ibexa-store-counter-title__counter"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/currency_switcher.html.twig": {
+        "classes": [
+            "ibexa-store-currency-switcher"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/discount/discount_badge.html.twig": {
+        "classes": [
+            "ibexa-store-discount-badge",
+            "ibexa-store-discount-badge--medium",
+            "ibexa-store-discount-badge--small"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/discount/discount_info.html.twig": {
+        "classes": [
+            "ibexa-store-discount-info",
+            "ibexa-store-discount-info--coupon",
+            "ibexa-store-discount-info--small",
+            "ibexa-store-discount-info__action",
+            "ibexa-store-discount-info__badge",
+            "ibexa-store-discount-info__description",
+            "ibexa-store-discount-info__label",
+            "ibexa-store-discount-info__value"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/discount/discount_price.html.twig": {
+        "classes": [
+            "ibexa-store-discount-price"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/image_placeholder.svg.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/info_box.html.twig": {
+        "classes": [
+            "ibexa-store-info-box",
+            "ibexa-store-info-box__content",
+            "ibexa-store-info-box__content--wide",
+            "ibexa-store-info-box__content-wrapper"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/modal/modal.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--small",
+            "ibexa-store-modal",
+            "ibexa-store-modal--closable",
+            "ibexa-store-modal-dialog",
+            "ibexa-store-modal-dialog__body",
+            "ibexa-store-modal-dialog__close-btn",
+            "ibexa-store-modal-dialog__content",
+            "ibexa-store-modal-dialog__footer",
+            "ibexa-store-modal-dialog__header",
+            "ibexa-store-modal-dialog__title"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/notice_card/notice_card.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-notice-card",
+            "ibexa-store-notice-card--success",
+            "ibexa-store-notice-card--warning",
+            "ibexa-store-notice-card__actions",
+            "ibexa-store-notice-card__close-btn",
+            "ibexa-store-notice-card__close-cross",
+            "ibexa-store-notice-card__content"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/notifications/notification.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--small",
+            "ibexa-store-notification",
+            "ibexa-store-notification__close-btn",
+            "ibexa-store-notification__content",
+            "ibexa-store-notification__label",
+            "ibexa-store-notification__message"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/popup_menu.html.twig": {
+        "classes": [
+            "ibexa-store-popup-menu",
+            "ibexa-store-popup-menu--collapsed",
+            "ibexa-store-popup-menu__icon",
+            "ibexa-store-popup-menu__label",
+            "ibexa-store-popup-menu__toggler"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/price/price.html.twig": {
+        "classes": [
+            "ibexa-store-price",
+            "ibexa-store-price__price"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_assets.html.twig": {
+        "classes": [
+            "ibexa-store-product-slider",
+            "ibexa-store-product-slider__control",
+            "ibexa-store-product-slider__control--next",
+            "ibexa-store-product-slider__control--prev",
+            "ibexa-store-product-slider__controls-wrapper",
+            "ibexa-store-product-slider__image-preview",
+            "ibexa-store-product-slider__image-wrapper",
+            "ibexa-store-product-slider__preview-wrapper",
+            "ibexa-store-product-slider__thumbnail",
+            "ibexa-store-product-slider__thumbnail--active",
+            "ibexa-store-product-slider__thumbnails",
+            "ibexa-store-product-slider__thumbnails-wrapper",
+            "ibexa-store-product__slider-wrapper"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_attributes.html.twig": {
+        "classes": [
+            "ibexa-store-attributes",
+            "ibexa-store-attributes__group-name",
+            "ibexa-store-attributes__item",
+            "ibexa-store-attributes__item-color-preview",
+            "ibexa-store-attributes__item-name",
+            "ibexa-store-attributes__item-value",
+            "ibexa-store-product__info-title"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_availability/product_availability.html.twig": {
+        "classes": [
+            "ibexa-store-product-availability",
+            "ibexa-store-product-availability--in",
+            "ibexa-store-product-availability--out"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_grid.html.twig": {
+        "classes": [
+            "ibexa-store-form",
+            "ibexa-store-pagination",
+            "ibexa-store-products-list",
+            "ibexa-store-products-list__actions",
+            "ibexa-store-products-list__aside",
+            "ibexa-store-products-list__content",
+            "ibexa-store-products-list__description",
+            "ibexa-store-products-list__products",
+            "ibexa-store-products-list__results-title",
+            "ibexa-store-products-list__sorting",
+            "ibexa-store-products-list__title"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_search_filters.html.twig": {
+        "classes": [
+            "ibexa-store-filter",
+            "ibexa-store-filter__label",
+            "ibexa-store-filter__toggler",
+            "ibexa-store-filter__widget",
+            "ibexa-store-filters"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_search_query.html.twig": {
+        "classes": [
+            "ibexa-store-form"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_search_sort.html.twig": {
+        "classes": [
+            "ibexa-store-form"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_status/product_status.html.twig": {
+        "classes": [
+            "ibexa-store-product-status"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/product_view.html.twig": {
+        "classes": [
+            "ibexa-store-add-to-cart__variant-selector",
+            "ibexa-store-product",
+            "ibexa-store-product__actions-wrapper",
+            "ibexa-store-product__add-to-cart",
+            "ibexa-store-product__add-to-cart-form",
+            "ibexa-store-product__add-to-shopping-list",
+            "ibexa-store-product__availability",
+            "ibexa-store-product__card",
+            "ibexa-store-product__code",
+            "ibexa-store-product__discount-info",
+            "ibexa-store-product__discount-price-info",
+            "ibexa-store-product__info-title",
+            "ibexa-store-product__info-wrapper",
+            "ibexa-store-product__name",
+            "ibexa-store-product__prices-info"
+        ],
+        "data": [
+            "data-product-variant-view-link-template"
+        ],
+        "ids": []
+    },
+    "storefront/component/region_switcher.html.twig": {
+        "classes": [
+            "ibexa-store-region-switcher"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/tucked_menu/tucked_menu.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-tucked-menu",
+            "ibexa-store-tucked-menu__btn",
+            "ibexa-store-tucked-menu__dots",
+            "ibexa-store-tucked-menu__popup-menu",
+            "ibexa-store-tucked-menu__popup-menu--hidden",
+            "ibexa-store-tucked-menu__popup-menu-item",
+            "ibexa-store-tucked-menu__popup-menu-item--disabled",
+            "ibexa-store-tucked-menu__popup-menu-item-content"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/user_avatar.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "storefront/component/user_menu.html.twig": {
+        "classes": [
+            "ibexa-store-user-menu",
+            "ibexa-store-user-menu__login-link",
+            "ibexa-store-user-menu__not-logged",
+            "ibexa-store-user-menu__register-link",
+            "ibexa-store-user-menu__user-avatar",
+            "ibexa-store-user-menu__user-name"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/csrf_token.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "storefront/form_fields.html.twig": {
+        "classes": [
+            "ibexa-store-address",
+            "ibexa-store-address__fields-wrapper",
+            "ibexa-store-btn",
+            "ibexa-store-btn--ghost",
+            "ibexa-store-btn--primary",
+            "ibexa-store-btn--small",
+            "ibexa-store-choice",
+            "ibexa-store-choice--hidden",
+            "ibexa-store-choice--more",
+            "ibexa-store-choice__input",
+            "ibexa-store-choice__label",
+            "ibexa-store-errors",
+            "ibexa-store-errors__item",
+            "ibexa-store-filter__more-btn",
+            "ibexa-store-input",
+            "ibexa-store-input--number",
+            "ibexa-store-input--search",
+            "ibexa-store-label",
+            "ibexa-store-price-filter",
+            "ibexa-store-price-filter__currency",
+            "ibexa-store-price-filter__currency-container",
+            "ibexa-store-price-filter__separator",
+            "ibexa-store-price-filter__wrapper",
+            "ibexa-store-select"
+        ],
+        "data": [
+            "data-content-type-identifier",
+            "data-field-identifier",
+            "data-form-name",
+            "data-language-code",
+            "data-parent-location-id",
+            "data-show-less",
+            "data-show-more",
+            "data-type-name"
+        ],
+        "ids": []
+    },
+    "storefront/knp_menu/account_menu.html.twig": {
+        "classes": [
+            "ibexa-store-account-menu__link",
+            "ibexa-store-account-menu__list",
+            "ibexa-store-account-menu__list-item"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/knp_menu/popup_menu.html.twig": {
+        "classes": [
+            "ibexa-store-popup-menu__link",
+            "ibexa-store-popup-menu__list"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/macro/address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "storefront/order/detail.html.twig": {
+        "classes": [
+            "ibexa-store-badge",
+            "ibexa-store-badge--custom-colors",
+            "ibexa-store-btn",
+            "ibexa-store-btn--outline-light",
+            "ibexa-store-btn--primary",
+            "ibexa-store-order-detail",
+            "ibexa-store-order-detail__back",
+            "ibexa-store-order-detail__btn-wrapper",
+            "ibexa-store-order-detail__cancel",
+            "ibexa-store-order-detail__detail",
+            "ibexa-store-order-detail__detail-label",
+            "ibexa-store-order-detail__detail-value",
+            "ibexa-store-order-detail__details",
+            "ibexa-store-order-detail__details-title",
+            "ibexa-store-order-detail__header",
+            "ibexa-store-order-detail__items",
+            "ibexa-store-order-detail__items-table",
+            "ibexa-store-order-detail__order-status",
+            "ibexa-store-order-detail__price-detail",
+            "ibexa-store-order-detail__price-detail-label",
+            "ibexa-store-order-detail__price-detail-value",
+            "ibexa-store-order-detail__price-details",
+            "ibexa-store-order-detail__price-details-title",
+            "ibexa-store-order-detail__price-total",
+            "ibexa-store-order-detail__reorder",
+            "ibexa-store-order-detail__title",
+            "ibexa-store-table",
+            "ibexa-store-table--secondary",
+            "ibexa-store-table__body",
+            "ibexa-store-table__body-row",
+            "ibexa-store-table__head",
+            "ibexa-store-table__head-cell",
+            "ibexa-store-table__head-row"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/order/detail_item.html.twig": {
+        "classes": [
+            "ibexa-store-order-detail__product-link",
+            "ibexa-store-order-detail__product-list-product-name-wrapper",
+            "ibexa-store-table__body-cell"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/order/list.html.twig": {
+        "classes": [
+            "ibexa-store-order-list",
+            "ibexa-store-order-list__filters",
+            "ibexa-store-order-list__filters-form",
+            "ibexa-store-order-list__identifier-link",
+            "ibexa-store-order-list__order-status",
+            "ibexa-store-pagination",
+            "ibexa-store-table",
+            "ibexa-store-table--primary",
+            "ibexa-store-table__body",
+            "ibexa-store-table__body-cell",
+            "ibexa-store-table__body-cell--actions",
+            "ibexa-store-table__body-row",
+            "ibexa-store-table__empty-table-action-text",
+            "ibexa-store-table__empty-table-body-cell",
+            "ibexa-store-table__empty-table-info-text",
+            "ibexa-store-table__empty-table-info-wrapper",
+            "ibexa-store-table__head",
+            "ibexa-store-table__head-cell",
+            "ibexa-store-table__head-row"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/order/search_form_fields.html.twig": {
+        "classes": [
+            "ibexa-store-input",
+            "ibexa-store-order-list__filters-created-at",
+            "ibexa-store-order-list__filters-created-at-max",
+            "ibexa-store-order-list__filters-created-at-min",
+            "ibexa-store-order-list__filters-created-at-wrapper",
+            "ibexa-store-order-list__filters-query",
+            "ibexa-store-order-list__filters-sort-clause",
+            "ibexa-store-order-list__filters-status",
+            "ibexa-store-order-list__filters-submit"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/product.html.twig": {
+        "classes": [
+            "ibexa-store-search"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/product_assets.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "storefront/product_card.html.twig": {
+        "classes": [
+            "ibexa-store-btn",
+            "ibexa-store-btn--outline-light",
+            "ibexa-store-product-card",
+            "ibexa-store-product-card__actions",
+            "ibexa-store-product-card__add-to-cart",
+            "ibexa-store-product-card__add-to-shopping-list",
+            "ibexa-store-product-card__code",
+            "ibexa-store-product-card__description",
+            "ibexa-store-product-card__details",
+            "ibexa-store-product-card__discount-badge",
+            "ibexa-store-product-card__footer",
+            "ibexa-store-product-card__image",
+            "ibexa-store-product-card__image-wrapper",
+            "ibexa-store-product-card__link",
+            "ibexa-store-product-card__name",
+            "ibexa-store-product-card__prices",
+            "ibexa-store-product-card__view-details"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "storefront/quick_order.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    }
+}

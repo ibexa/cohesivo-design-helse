@@ -45,6 +45,9 @@ $_constants: map.merge(raw.$constant-light, (primary-foreground: derived.hex(der
     }
 
     --border-strong: var(--ink-200);
+
+    // Not remapped in _dark.scss: headless paints the low-stock dot amber-500 in both schemes.
+    --warning: var(--warning-500);
     --primary: var(--brand-500);
     --primary-hover: var(--brand-700);
     --accent: var(--accent-500);

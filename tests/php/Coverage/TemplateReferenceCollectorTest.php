@@ -195,4 +195,50 @@ final class TemplateReferenceCollectorTest extends TestCase
             'layout.homepage' => '@ibexadesign/layouts/homepage.html.twig',
         ], self::bySource($collector->collect('en')));
     }
+
+    public function testCollectsTheTemplatesStorefrontControllersAndFormThemesRenderByName(): void
+    {
+        $collector = new TemplateReferenceCollector(new ArrayConfigResolver([]), bundles: [
+            'IbexaStorefrontBundle' => 'Ibexa\\Bundle\\Storefront\\IbexaStorefrontBundle',
+            'IbexaShoppingListBundle' => 'Ibexa\\Bundle\\ShoppingList\\IbexaShoppingListBundle',
+        ]);
+
+        $references = self::bySource($collector->collect('en'));
+
+        self::assertSame('@ibexadesign/cart/view.html.twig', $references['storefront.cart/view.html.twig'] ?? null);
+        self::assertSame('@ibexadesign/checkout/step/summary.html.twig', $references['storefront.checkout/step/summary.html.twig'] ?? null);
+        self::assertSame('@ibexadesign/storefront/form_fields.html.twig', $references['storefront.storefront/form_fields.html.twig'] ?? null);
+        self::assertSame('@ibexadesign/component/discount_badge.html.twig', $references['storefront.component/discount_badge.html.twig'] ?? null);
+        self::assertSame('@ibexadesign/shopping_list/no_default_list.html.twig', $references['storefront.shopping_list/no_default_list.html.twig'] ?? null);
+        foreach ($references as $source => $template) {
+            self::assertSame('storefront.' . substr($template, strlen('@ibexadesign/')), $source);
+        }
+        // Out of scope (Phase 5) or not a real template: the stock quick order form theme name points at nothing.
+        self::assertArrayNotHasKey('storefront.storefront/quick_order_form_fields.html.twig', $references);
+    }
+
+    public function testShoppingListTemplatesNeedTheShoppingListBundle(): void
+    {
+        $collector = new TemplateReferenceCollector(new ArrayConfigResolver([]), bundles: ['IbexaStorefrontBundle' => 'Ibexa\\Bundle\\Storefront\\IbexaStorefrontBundle']);
+
+        $sources = array_keys(self::bySource($collector->collect('en')));
+
+        self::assertContains('storefront.cart/view.html.twig', $sources);
+        self::assertSame([], array_values(array_filter($sources, static fn (string $source): bool => str_starts_with($source, 'storefront.shopping_list/'))));
+    }
+
+    public function testNoStorefrontRowsWithoutTheStorefront(): void
+    {
+        $content = ['content_view' => ['full' => ['article' => ['template' => '@ibexadesign/full/article.html.twig']]]];
+
+        self::assertSame(
+            ['content_view.full.article' => '@ibexadesign/full/article.html.twig'],
+            self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver($content), bundles: [
+                'IbexaCoreBundle' => 'Ibexa\\Bundle\\Core\\IbexaCoreBundle',
+                // Helse's shopping list pages are storefront pages (helse_commerce): nothing without the storefront.
+                'IbexaShoppingListBundle' => 'Ibexa\\Bundle\\ShoppingList\\IbexaShoppingListBundle',
+            ]))->collect('en')),
+        );
+        self::assertSame([], (new TemplateReferenceCollector(new ArrayConfigResolver([])))->collect('en'));
+    }
 }
