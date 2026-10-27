@@ -15,7 +15,7 @@
             {%- set cards = [] -%}
             {% for l in locations %}
                 {%- set card -%}
-                    {% include '@ibexadesign/components/content_card.html.twig' with {content: l.content, location: l, variant: 'default'} only %}
+                    {% include '@ibexadesign/components/content_card.html.twig' with {content: l.content, location: l, variant: 'default', mode: 'resolved'} only %}
                 {%- endset -%}
                 {%- set cards = cards|merge([card]) -%}
             {% endfor %}

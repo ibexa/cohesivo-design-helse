@@ -34,8 +34,10 @@ final class EmbedTest extends TemplateTestCase
      */
     public static function cardEmbeds(): iterable
     {
-        foreach (['article' => 'eyebrow.article', 'blog_post' => 'eyebrow.blog', 'news' => 'eyebrow.news', 'person' => 'eyebrow.team',
-            'job_post' => 'eyebrow.careers', 'store' => 'eyebrow.store', 'folder' => 'Folder', 'qualifio_campaign' => 'Qualifio campaign', 'default' => 'Event'] as $template => $eyebrow) {
+        // The embed card is in resolved mode: the eyebrow is `sectionEyebrow.<identifier>`, which the identity translator
+        // leaves as the key, so the humanised identifier shows.
+        foreach (['article' => 'Article', 'blog_post' => 'Blog post', 'news' => 'News', 'person' => 'Person',
+            'job_post' => 'Job post', 'store' => 'Store', 'folder' => 'Folder', 'qualifio_campaign' => 'Qualifio campaign', 'default' => 'Event'] as $template => $eyebrow) {
             yield $template => [$template, $eyebrow];
         }
     }

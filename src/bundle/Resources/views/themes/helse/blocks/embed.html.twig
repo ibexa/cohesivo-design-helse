@@ -8,6 +8,6 @@
     {%- set embedded = helse_content_from_id(contentId ?? null) -%}
     {% if embedded is not null %}
         {{ ibexa_http_cache_tag_relation_ids(embedded.id) }}
-        {% include '@ibexadesign/components/content_card.html.twig' with {content: embedded, variant: 'wide'} only %}
+        {% include '@ibexadesign/components/content_card.html.twig' with {content: embedded, variant: 'wide', mode: 'resolved'} only %}
     {% endif %}
 {% endblock %}

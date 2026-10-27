@@ -12,6 +12,8 @@
       e-mail (not a link: the card is) with a mail glyph below it, as in headless PersonCard. It replaces `meta`
       there; a rail card keeps the one-line `meta`;
     - footer_cta: label of a non-interactive pill (the card is already the link);
+    - footer_note: muted text in the footer's place for a card that points nowhere (headless "Unavailable"): no pill,
+      the card is dimmed (`card--unavailable`) and does not lift;
     - tags: labels, capped at 3 (2 on rail); hover_lift (default true): the card owns its hover shadow.
    The whole card is one link: the title's <a>, stretched over the card in CSS, so the accessible name is the title
    and there is never a nested interactive element. #}
@@ -23,13 +25,15 @@
 {% set link = href|default(null) %}
 {% set lines = meta|default([])|filter(line => line is not null and line|trim != '') %}
 {% set cta = footer_cta|default(null) %}
+{% set note = footer_note|default(null) %}
 {% set person = contact|default(null) %}
 {% set role = (person.role|default('') ~ '')|trim %}
 {% set email = (person.email|default('') ~ '')|trim %}
 {% set modifiers = [
     kind != 'default' ? 'card--' ~ kind : null,
     'card--accent-' ~ tone,
-    (hover_lift ?? true) ? 'card--lift' : null,
+    note ? 'card--unavailable' : null,
+    (hover_lift ?? true) and not note ? 'card--lift' : null,
 ]|filter(m => m) %}
 <article class="card {{ modifiers|join(' ') }}">
     {% if face %}
@@ -55,9 +59,10 @@
         {% include '@ibexadesign/components/tag_list.html.twig' with {tags: tags|default([]), max: is_rail ? 2 : 3, class: 'card__tags'} only %}
         {% if is_rail %}
             {# One footer line on a rail card: the meta and the call-to-action share it instead of stacking. #}
-            {% if lines is not empty or cta %}
+            {% if lines is not empty or cta or note %}
                 <div class="card__footer-line">
                     {% if lines is not empty %}<span class="card__meta">{{ lines|join(' · ') }}</span>{% endif %}
+                    {% if note %}<span class="card__unavailable">{{ note }}</span>{% endif %}
                     {% if cta %}<span class="card-cta card-cta--sm">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span>{% endif %}
                 </div>
             {% endif %}
@@ -72,6 +77,9 @@
         {% else %}
             {% if lines is not empty %}
                 <div class="card__meta">{{ lines|join(' · ') }}</div>
+            {% endif %}
+            {% if note %}
+                <div class="card__footer{{ lines is empty ? ' card__footer--alone' }}"><span class="card__unavailable">{{ note }}</span></div>
             {% endif %}
             {% if cta %}
                 <div class="card__footer{{ lines is empty ? ' card__footer--alone' }}"><span class="card-cta">{{ cta }}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'card-cta__arrow'} only %}</span></div>

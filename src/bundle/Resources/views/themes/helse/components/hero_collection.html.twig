@@ -35,7 +35,7 @@
             {% if entries|length > 1 %}
                 <div class="hero-collection__rail">
                     {% for entry in entries|slice(1) %}
-                        {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'rail'} only %}
+                        {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'rail', mode: 'resolved'} only %}
                     {% endfor %}
                 </div>
             {% endif %}

@@ -5,7 +5,7 @@
 {% for entry in items|default([]) %}
     {% if entry.content|default(null) %}
         {%- set card -%}
-            {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'default'} only %}
+            {% include '@ibexadesign/components/content_card.html.twig' with {content: entry.content, location: entry.location|default(null), variant: 'default', mode: 'resolved'} only %}
         {%- endset -%}
         {%- set cards = cards|merge([card]) -%}
     {% endif %}

@@ -363,6 +363,18 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 }
 
+// A card that points nowhere (resolved content with no page): dimmed, no pill, a muted word in its place.
+.card--unavailable {
+    opacity: 0.6;
+}
+
+.card__unavailable {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+}
+
 // ---- Call-to-action pill (never a link: the card already is one) ----
 
 .card-cta {

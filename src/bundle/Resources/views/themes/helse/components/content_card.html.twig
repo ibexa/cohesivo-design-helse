@@ -3,7 +3,10 @@
    `variant` (default for card/, rail for line/ and widget/).
    Params: content; location (optional, an embed may have none); kind: article | blog_post | news | person |
    job_post | store | pdf | author | default (eyebrow = the content type name, first image, first text as snippet);
-   variant: default | wide | rail; unlinked (default false): the card gets no link of its own, for a caller that
+   variant: default | wide | rail; mode: kind (default) | resolved. `resolved` is headless ResolvedContentCard, for the
+   Page Builder blocks: the content name as the title, `sectionEyebrow.<identifier>` as the eyebrow, the first text as
+   snippet, only a date as meta, an avatar for a person, and an Explore pill (or "unavailable", with no link, when the
+   content has no location); `kind` is ignored there. unlinked (default false): the card gets no link of its own, for a caller that
    wraps the whole card in its link (an embed with an editor link), since links cannot nest.
    Every field a content type may lack is probed with ibexa_has_field() before it is read, and an empty value leaves
    its part out, so a bare item (name only) renders a title-only card and never an empty wrapper or an exception. #}
@@ -97,6 +100,7 @@
 {%- endmacro %}
 
 {% set item = content %}
+{% set resolved = mode|default('kind') == 'resolved' %}
 {% set item_location = location|default(null) %}
 {% set shape = variant|default('default') %}
 {# A caller that has no view mapping (a block listing locations) passes no kind: the content type picks it, as the
@@ -120,7 +124,27 @@
 {% set cta = null %}
 {% set contact = null %}
 
-{% if kind == 'article' %}
+{% if resolved %}
+    {% set identifier = item.contentType.identifier|default('') %}
+    {% set eyebrow_key = 'sectionEyebrow.' ~ identifier %}
+    {% set eyebrow_label = eyebrow_key|trans %}
+    {% set words = identifier|replace({'_': ' ', '-': ' '})|trim %}
+    {% set eyebrow = eyebrow_label != eyebrow_key ? eyebrow_label : ((words|first|upper) ~ (words|slice(1)))|trim %}
+    {% set eyebrow = eyebrow != '' ? eyebrow : item.contentType.name|default('') %}
+    {% set accent = {article: 'brand', blog: 'accent', blog_post: 'accent', news: 'ink', person: 'brand', job_post: 'accent', store: 'brand', pdf: 'ink', form: 'accent'}[identifier]|default('ink') %}
+    {% set icon = {article: 'article', blog: 'blog', blog_post: 'blog', news: 'news', person: 'person', job_post: 'job', store: 'store', pdf: 'pdf', form: 'mail'}[identifier]|default('default') %}
+    {% set avatar_mode = identifier == 'person' %}
+    {% set snippet = read.first_snippet(item, 200) ~ '' %}
+    {# The date: the well-known fields first, then the first date or datetime field the type has. #}
+    {% set when = '' %}
+    {% for date_id in ['date', 'publish_date', 'posted_on'] %}
+        {% if when == '' %}{% set when = read.date(item, date_id) ~ '' %}{% endif %}
+    {% endfor %}
+    {% for field in item.fieldsByLanguage|default([])|filter(f => f.fieldTypeIdentifier in ['ibexa_date', 'ibexa_datetime']) %}
+        {% if when == '' %}{% set when = read.date(item, field.fieldDefIdentifier) ~ '' %}{% endif %}
+    {% endfor %}
+    {% set meta = [when] %}
+{% elseif kind == 'article' %}
     {% set by = read.author(item, 'author') ~ '' %}
     {% set title = (read.text(item, 'title') ~ '') ?: name %}
     {% set eyebrow = 'eyebrow.article'|trans %}
@@ -202,6 +226,8 @@
 {% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
 {% set tag_labels = tag_entries|map(entry => (entry.names[tags_language]|default(entry.name|default('')) ~ '')|trim)|filter(label => label != '') %}
 
+{# Resolved mode tells a target with no page (no location: "unavailable") from a card whose link the caller supplies. #}
+{% set has_target = href is not null %}
 {% if unlinked|default(false) %}{% set href = null %}{% endif %}
 
 {# A captured block is real safe markup (the raw filter only affects the output it sits in), which is what lets the
@@ -219,7 +245,8 @@
     icon: eyebrow != '' ? icon : null,
     snippet: snippet != '' ? snippet_markup : null,
     meta: meta|filter(line => line != ''),
-    footer_cta: cta,
+    footer_cta: resolved and has_target ? 'landing.explore'|trans : cta,
+    footer_note: resolved and not has_target ? 'landing.unavailable'|trans : null,
     contact: contact,
     tags: tag_labels,
 } only %}

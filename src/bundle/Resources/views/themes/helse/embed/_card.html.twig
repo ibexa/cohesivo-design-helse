@@ -9,6 +9,6 @@
     {%- if link_href -%}
         <a class="embed__link" href="{{ link_href }}"{{ helpers.link_attrs(linkParameters) }}>
     {%- endif -%}
-    {% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location, kind: kind, variant: 'wide', unlinked: link_href != ''} only %}
+    {% include '@ibexadesign/components/content_card.html.twig' with {content: content, location: location, kind: kind, variant: 'wide', mode: 'resolved', unlinked: link_href != ''} only %}
     {%- if link_href %}</a>{% endif -%}
 </div>

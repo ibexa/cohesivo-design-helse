@@ -12,7 +12,7 @@
         {%- set off = ['', '0', 'false', 'no'] -%}
         {%- set slides = [] -%}
         {% for l in locations %}
-            {%- set slides = slides|merge([include('@ibexadesign/components/content_card.html.twig', {content: l.content, location: l, variant: 'wide'}, with_context = false)]) -%}
+            {%- set slides = slides|merge([include('@ibexadesign/components/content_card.html.twig', {content: l.content, location: l, variant: 'wide', mode: 'resolved'}, with_context = false)]) -%}
         {% endfor %}
         {{ ibexa_http_cache_tag_relation_location_ids(locations|map(l => l.id)) }}
         {% include '@ibexadesign/components/carousel.html.twig' with {
