@@ -8,12 +8,13 @@
 #}
 {% extends no_layout|default(false) ? view_base_layout : page_layout|default('@ibexadesign/pagelayout.html.twig') %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% form_theme search_form '@ibexadesign/storefront/form_fields.html.twig' %}
 
 {% block breadcrumbs %}
     {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
-        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
         {label: 'products.breadcrumb'|trans, href: ''},
     ]} only %}
 {% endblock %}

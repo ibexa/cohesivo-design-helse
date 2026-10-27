@@ -469,4 +469,20 @@ final class CartTest extends TemplateTestCase
         self::assertStringContainsString('cart.quickOrder.title', $html);
         self::assertStringNotContainsString('>Code<', $html, 'no humanised form label');
     }
+
+    public function testTheHomeCrumbsFallBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $noRoot = [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ];
+        $layout = ['@ibexadesign/pagelayout.html.twig' => '<nav>{% block breadcrumbs %}{% endblock %}</nav>' . self::LAYOUT];
+        [$entries, $summary] = $this->cart(1);
+        $cart = $this->render(self::VIEW, ['cart' => $entries, 'app' => self::app([], '/en/cart')], $this->functions($summary, $noRoot), $layout);
+        $quickOrder = $this->render(self::QUICK_ORDER_PAGE, ['form' => self::quickOrderForm(), 'app' => self::app([], '/en/quick-order')], $this->functions(null, $noRoot), $layout);
+
+        foreach ([$cart, $quickOrder] as $html) {
+            self::assertMatchesRegularExpression('#<a class="breadcrumbs__link" href="/en/">nav\\.home</a>#', $html);
+        }
+    }
 }

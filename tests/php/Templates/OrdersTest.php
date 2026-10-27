@@ -569,4 +569,18 @@ final class OrdersTest extends TemplateTestCase
         self::assertStringContainsString('cart.discount', $html);
         self::assertStringContainsString('−£5.00', $html);
     }
+
+    public function testTheAccountHomeCrumbFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $html = $this->page(self::LIST, [
+            'orders' => new Pagerfanta(new ArrayAdapter([])),
+            'search_form' => self::searchForm(),
+            'can_be_reordered_map' => [],
+        ], true, [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        self::assertMatchesRegularExpression('#<a class="breadcrumbs__link" href="/en/">nav\\.home</a>#', $html);
+    }
 }

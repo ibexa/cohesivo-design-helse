@@ -34,12 +34,13 @@ use Twig\TwigFunction;
  *
  * Globals (overridable through `$context`):
  *  - app: `app.request.locale` = 'en', `app.request.uri` = 'https://example.test/en/listing'
- *  - ibexa: `ibexa.rootLocation` = object with id 2; `ibexa.configResolver` = {@see self::configResolver()} with no
- *    parameters (tests override the whole `ibexa` global through `$context`)
+ *  - ibexa: `ibexa.configResolver` = {@see self::configResolver()} with no parameters (tests override the whole
+ *    `ibexa` global through `$context`). There is no `ibexa.rootLocation`: the themes read `helse_root_location()`
  *
  * Stubs (all HTML-safe, each overridable through `$functions`):
  *  - path/url/ibexa_url/ibexa_path: return the route name, `?` and the sorted params as a query string;
- *    given an object instead of a route name (a Location), they return `/location/<id>`
+ *    given an object instead of a route name (a Location), or a `location` object param (the URL alias route),
+ *    they return `/location/<id>`
  *  - ibexa_content_name: returns the `name` property of the given object (the `name` option of a {@see FakeContent})
  *  - content fields, read from a {@see FakeContent}:
  *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field the field itself;
@@ -61,7 +62,8 @@ use Twig\TwigFunction;
  *  - helse_block_style: the real {@see PageBuilderExtension}
  *  - is_granted: false (an anonymous visitor)
  *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
- *    helse_project_information: no e-mail, no legal links; any other `helse_*`: ''
+ *    helse_project_information: no e-mail, no legal links; helse_root_location: an object with id 2 (tests pass
+ *    `static fn () => null` for a visitor who cannot read the site root); any other `helse_*`: ''
  */
 abstract class TemplateTestCase extends TestCase
 {
@@ -109,11 +111,13 @@ abstract class TemplateTestCase extends TestCase
         // Real, not stubbed: block templates must be tested against the actual style allow-list.
         $twig->addExtension(new PageBuilderExtension());
         $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing', 'uri' => 'https://example.test/en/listing']]);
-        $twig->addGlobal('ibexa', (object)['rootLocation' => (object)['id' => 2], 'configResolver' => self::configResolver()]);
+        $twig->addGlobal('ibexa', (object)['configResolver' => self::configResolver()]);
 
-        $route = static fn (string|object $name = '', array $params = []): string => is_object($name)
-            ? '/location/' . $name->id
-            : $name . '?' . http_build_query($params);
+        $route = static fn (string|object $name = '', array $params = []): string => match (true) {
+            is_object($name) => '/location/' . $name->id,
+            is_object($params['location'] ?? null) => '/location/' . $params['location']->id,
+            default => $name . '?' . http_build_query($params),
+        };
         $image = static function (object $content, string $identifier, string $alias = 'original'): object {
             self::field($content, $identifier);
 
@@ -142,6 +146,7 @@ abstract class TemplateTestCase extends TestCase
             'helse_logo_source' => static fn (): string => 'svg',
             'helse_siteaccess_path' => static fn (string $path): string => $path,
             'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],
+            'helse_root_location' => static fn (): object => (object)['id' => 2],
             'ibexa_render_field' => static fn (object $content, string $identifier, array $params = []): string => self::field($content, $identifier)?->html
                 ?? '<field:' . $identifier . '>',
             'ibexa_field' => static fn (object $content, string $identifier): ?object => self::field($content, $identifier),

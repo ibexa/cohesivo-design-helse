@@ -1,9 +1,18 @@
 {# Small helpers shared by the content views. Import with
    `{% import '@ibexadesign/components/_macros.html.twig' as helpers %}`.
-   safe_href() and file_size() print raw text on purpose, like the readers in components/content_card: the caller
+   home_href(), safe_href() and file_size() print raw text on purpose, like the readers in components/content_card: the caller
    casts the result to a plain string (`~ ''`), and Twig then escapes it once where it is printed. link_attrs()
    prints finished, escaped attribute markup and is printed as is. #}
 {% trans_default_domain 'helse' %}
+
+{# The site home URL: the siteaccess root's URL alias, or the siteaccess home path ('/' behind the siteaccess prefix,
+   `/en/`) when there is no root location. Never ''. Raw like the readers below.
+   The route gets the Location object, not `ibexa_path(root)`: that passes only the location id, and the URL alias
+   router then loads the location again as the current user, which throws for a visitor who cannot read the root. #}
+{% macro home_href() -%}
+    {%- set root = helse_root_location() -%}
+    {{- (root ? path('ibexa.url.alias', {location: root}) : helse_siteaccess_path('/'))|raw -}}
+{%- endmacro %}
 
 {# The trimmed URL when it is safe in an href, else ''. Editor-typed URLs (embed links, URL fields, custom tag
    attributes) are allow-listed rather than deny-listed: http(s), mail, phone, site-relative (`/`, `#`, `?`) or a

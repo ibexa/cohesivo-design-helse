@@ -17,6 +17,7 @@
 #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% macro render_notice_messages(messages) %}
     {% for message in messages -%}
@@ -26,7 +27,7 @@
 
 {% block breadcrumbs %}
     {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
-        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
         {label: 'cart.title'|trans, href: ''},
     ]} only %}
 {% endblock %}

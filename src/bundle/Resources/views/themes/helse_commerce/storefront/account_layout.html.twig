@@ -13,10 +13,11 @@
 #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% block breadcrumbs %}
     {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
-        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
         {label: 'account.myAccount'|trans, href: ''},
     ]} only %}
 {% endblock %}

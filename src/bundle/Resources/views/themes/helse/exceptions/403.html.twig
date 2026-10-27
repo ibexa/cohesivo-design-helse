@@ -2,6 +2,7 @@
    Ibexa login route, where the visitor can switch to an account that may see the page. #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set page_title = 'forbidden.heading'|trans %}
 
 {% block header_meta %}
@@ -15,7 +16,7 @@
         eyebrow: 'forbidden.eyebrow'|trans,
         heading: 'forbidden.heading'|trans,
         message: 'forbidden.message'|trans,
-        primary: {href: ibexa_path(ibexa.rootLocation), label: 'forbidden.home'|trans},
+        primary: {href: helpers.home_href() ~ '', label: 'forbidden.home'|trans},
         secondary: {href: path('login'), label: 'forbidden.login'|trans},
         tone: 'brand',
     } only %}

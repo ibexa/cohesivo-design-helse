@@ -2,6 +2,7 @@
    `page_title` is the pagelayout's title hook for pages that have no content. #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set page_title = 'notFound.heading'|trans %}
 
 {% block header_meta %}
@@ -15,7 +16,7 @@
         eyebrow: 'notFound.eyebrow'|trans,
         heading: 'notFound.heading'|trans,
         message: 'notFound.message'|trans,
-        primary: {href: ibexa_path(ibexa.rootLocation), label: 'notFound.home'|trans},
+        primary: {href: helpers.home_href() ~ '', label: 'notFound.home'|trans},
         secondary: {href: path('base.search'), label: 'notFound.search'|trans},
         tone: 'brand',
     } only %}

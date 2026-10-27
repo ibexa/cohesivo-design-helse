@@ -2,6 +2,7 @@
    with no variables. "Try again" is a plain GET of the same URL, so it works without JavaScript. #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set page_title = 'error.generic.heading'|trans %}
 
 {% block header_meta %}
@@ -16,7 +17,7 @@
         heading: 'error.generic.heading'|trans,
         message: 'error.generic.message'|trans,
         primary: {href: app.request.uri, label: 'error.retry'|trans},
-        secondary: {href: ibexa_path(ibexa.rootLocation), label: 'error.home'|trans},
+        secondary: {href: helpers.home_href() ~ '', label: 'error.home'|trans},
         tone: 'danger',
     } only %}
 {% endblock %}

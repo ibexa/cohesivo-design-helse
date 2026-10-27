@@ -7,6 +7,7 @@
    is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 
 {% block content %}
     {{ parent() }}
@@ -17,7 +18,7 @@
         {% else %}
             <div class="container landing__empty">
                 <p class="landing__lead">{{ 'landing.emptyLead'|trans }}</p>
-                <a class="btn btn--md btn--secondary" href="{{ ibexa_path(ibexa.rootLocation) }}">{{ 'landing.explore'|trans }}</a>
+                <a class="btn btn--md btn--secondary" href="{{ helpers.home_href() ~ '' }}">{{ 'landing.explore'|trans }}</a>
             </div>
         {% endif %}
     </article>

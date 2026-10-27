@@ -183,14 +183,15 @@ final class CatalogTest extends TemplateTestCase
 
     /**
      * @param array<string, mixed> $context
+     * @param array<string, callable> $functions
      */
-    private function page(string $template, array $context, string $uri = '/en/product-catalog'): string
+    private function page(string $template, array $context, string $uri = '/en/product-catalog', array $functions = []): string
     {
         return $this->render($template, $context + [
             'no_layout' => true,
             'view_base_layout' => self::BASE,
             'app' => (object)['request' => Request::create($uri)],
-        ], self::functions(), [self::BASE => '{% block breadcrumbs %}{% endblock %}{% block content %}{% endblock %}']);
+        ], $functions + self::functions(), [self::BASE => '{% block breadcrumbs %}{% endblock %}{% block content %}{% endblock %}']);
     }
 
     private function catalog(Pagerfanta $products, FormView $form, string $uri = '/en/product-catalog'): string
@@ -415,5 +416,15 @@ final class CatalogTest extends TemplateTestCase
         self::assertStringContainsString('data-parent-location-id="42"', $html);
         self::assertStringContainsString('class="ibexa-store-address"', $html);
         self::assertStringContainsString('content_edit[fieldsData][billing_address][value][street]', $html);
+    }
+
+    public function testTheHomeCrumbFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $html = $this->page(self::CATALOG, ['products' => self::products(['SOAP1']), 'search_form' => self::form(), 'content' => null, 'location' => null], '/en/product-catalog', [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        self::assertMatchesRegularExpression('#<a class="breadcrumbs__link" href="/en/">nav\\.home</a>#', $html);
     }
 }

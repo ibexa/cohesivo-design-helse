@@ -279,4 +279,17 @@ final class ListingViewsTest extends TemplateTestCase
         self::assertStringNotContainsString('<html', $html);
         self::assertStringContainsString('listing-header', $html);
     }
+
+    public function testLandingPageExploreLinkFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $content = FakeContent::create('landing_page', ['page' => ['type' => 'ibexa_landing_page', 'empty' => true]], ['name' => 'Spring campaign']);
+        $html = $this->render(self::VIEWS . 'landing_page.html.twig', ['content' => $content, 'location' => (object)['id' => 5]], [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+            'prototype_render_breadcrumbs' => static fn (): string => '',
+        ]);
+
+        self::assertMatchesRegularExpression('#<a class="btn btn--md btn--secondary" href="/en/">landing\\.explore</a>#', $html);
+        self::assertDoesNotMatchRegularExpression('#href=""#', $html);
+    }
 }

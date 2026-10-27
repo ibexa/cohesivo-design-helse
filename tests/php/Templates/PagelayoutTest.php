@@ -146,8 +146,8 @@ final class PagelayoutTest extends TemplateTestCase
 
     public function testTitleFallsBackToRootLocationNameBeforeTheKey(): void
     {
-        $html = $this->render('@ibexadesign/layout/meta.html.twig', [
-            'ibexa' => (object)['rootLocation' => (object)['id' => 2, 'contentInfo' => (object)['name' => 'Root Name']], 'configResolver' => self::configResolver()],
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', [], [
+            'helse_root_location' => static fn (): object => (object)['id' => 2, 'contentInfo' => (object)['name' => 'Root Name']],
         ]);
 
         self::assertStringContainsString('<title>Root Name</title>', $html);
@@ -391,5 +391,38 @@ final class PagelayoutTest extends TemplateTestCase
             'prototype_project_information_param_exists' => static fn (string $k): bool => isset($info[$k]),
             'prototype_project_information_param' => static fn (string $k): string => $info[$k],
         ];
+    }
+
+    /**
+     * A visitor who may not read the site root (a storefront customer) gets no root location: the page still renders,
+     * the home links go to the siteaccess home, the title falls back to the key, and no link is left without a target.
+     */
+    public function testChromeRendersWithoutARootLocation(): void
+    {
+        $calls = [];
+        $html = $this->renderChild('{% block content %}{{ parent() }}<p>hello-content</p>{% endblock %}', [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ] + [
+            'prototype_render_breadcrumbs' => static function (object $location) use (&$calls): string {
+                $calls[] = $location->id;
+
+                return '<nav class="crumbs-stub"></nav>';
+            },
+        ], ['location' => (object)['id' => 55]]);
+
+        self::assertStringContainsString('hello-content', $html);
+        self::assertMatchesRegularExpression('#<a href="/en/"[^>]*class="site-header__home"#', $html);
+        self::assertMatchesRegularExpression('#<a href="/en/"[^>]*class="footer__home"#', $html);
+        self::assertStringContainsString('<title>meta.site_name_fallback</title>', $html);
+        self::assertSame([55], $calls, 'every location gets its trail when there is no root to compare with');
+        self::assertDoesNotMatchRegularExpression('#href=""#', $html);
+    }
+
+    public function testTitleSkipsTheRootNameWithoutARootLocation(): void
+    {
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', [], ['helse_root_location' => static fn (): ?object => null]);
+
+        self::assertStringContainsString('<title>meta.site_name_fallback</title>', $html);
     }
 }

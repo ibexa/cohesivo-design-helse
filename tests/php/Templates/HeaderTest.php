@@ -284,4 +284,15 @@ final class HeaderTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#theme-toggle__icon--moon">\s*<svg#', $html);
         self::assertStringContainsString('M20.2 14.4', $html);
     }
+
+    public function testHomeLinkFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $html = $this->render('@ibexadesign/layout/header.html.twig', [], [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        self::assertMatchesRegularExpression('#<a href="/en/"[^>]*aria-label="nav.logoHome"#', $html);
+        self::assertDoesNotMatchRegularExpression('#href=""#', $html);
+    }
 }

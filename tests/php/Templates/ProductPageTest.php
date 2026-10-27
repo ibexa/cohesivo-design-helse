@@ -678,4 +678,14 @@ final class ProductPageTest extends TemplateTestCase
 
         self::assertSame('', trim($html));
     }
+
+    public function testTheHomeCrumbFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $html = $this->page([], [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        self::assertMatchesRegularExpression('#<a class="breadcrumbs__link" href="/en/">nav\\.home</a>#', $html);
+    }
 }

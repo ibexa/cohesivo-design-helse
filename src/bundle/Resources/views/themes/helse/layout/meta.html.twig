@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {# Site name: company from Project information, else the siteaccess root's content name, else a translated key. #}
-{% set root_info = ibexa.rootLocation.contentInfo ?? null %}
+{% set root_info = helse_root_location().contentInfo ?? null %}
 {% set company = prototype_project_information_param_exists('company') ? prototype_project_information_param('company') : '' %}
 {% set site_name = company ?: (root_info is not null ? ibexa_content_name(root_info) : '') %}
 {% set site_name = site_name ?: 'meta.site_name_fallback'|trans %}

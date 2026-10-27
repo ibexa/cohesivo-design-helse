@@ -34,7 +34,6 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
     private static function context(array $social = []): array
     {
         return ['ibexa' => (object)[
-            'rootLocation' => (object)['id' => 2],
             'configResolver' => self::configResolver(['project_information.socialLinks' => $social]),
         ]];
     }
@@ -202,5 +201,29 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         $html = $this->render('@ibexadesign/pagelayout.html.twig', [], self::projectInformation([]));
 
         self::assertStringContainsString('<footer class="footer"', $html);
+    }
+
+    public function testFooterHomeLinkFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
+    {
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), self::projectInformation([]) + [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        self::assertMatchesRegularExpression('#<a href="/en/" aria-label="nav.logoHome" class="footer__home">#', $html);
+    }
+
+    public function testPagelayoutRendersBreadcrumbsEverywhereWithoutARootLocation(): void
+    {
+        $functions = [
+            'prototype_render_breadcrumbs' => static fn (): string => '<nav class="crumbs-stub"></nav>',
+        ] + [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ];
+        $templates = ['child.html.twig' => "{% extends '@ibexadesign/pagelayout.html.twig' %}"];
+
+        self::assertStringContainsString('crumbs-stub', $this->render('child.html.twig', ['location' => (object)['id' => 2]], $functions, $templates));
+        self::assertStringNotContainsString('crumbs-stub', $this->render('child.html.twig', [], $functions, $templates));
     }
 }

@@ -2,8 +2,9 @@
    the site tree, so the location trail would not reach it. Products is left out when there is no catalog root.
    Params: name (the product name). #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set catalog_root = ibexa_get_product_catalog_root() %}
-{% set items = [{label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)}] %}
+{% set items = [{label: 'nav.home'|trans, href: helpers.home_href() ~ ''}] %}
 {% if catalog_root %}
     {% set items = items|merge([{label: 'products.breadcrumb'|trans, href: ibexa_path(catalog_root)}]) %}
 {% endif %}

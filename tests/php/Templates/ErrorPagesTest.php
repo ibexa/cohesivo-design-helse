@@ -100,4 +100,21 @@ final class ErrorPagesTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, 'class="btn btn--'));
         self::assertStringContainsString('error-page--brand', $html, 'brand is the default tone');
     }
+
+    /**
+     * The 403 page is what a visitor who cannot read a page sees, so it must not need the site root either.
+     *
+     * @dataProvider pages
+     */
+    public function testHomeButtonFallsBackToTheSiteaccessHomeWithoutARootLocation(string $template, string $code, string $keyPrefix): void
+    {
+        $html = $this->render('@ibexadesign/exceptions/' . $template . '.html.twig', [], [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_siteaccess_path' => static fn (string $path): string => '/en' . $path,
+        ]);
+
+        $key = $template === 'general' ? 'error.home' : $keyPrefix . '.home';
+        self::assertMatchesRegularExpression('#<a class="btn btn--(primary|secondary) btn--lg" href="/en/">' . preg_quote($key, '#') . '</a>#', $html);
+        self::assertDoesNotMatchRegularExpression('#href=""#', $html);
+    }
 }

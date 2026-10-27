@@ -11,6 +11,7 @@
      a bare maxLocationDepth would make MenuController drop the parent filter and query by depth across the repository.
    Escape-to-close is a progressive enhancement (modules/mobile-nav.js); without JS the labels still open and close it. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {# Rendered once, used in the bar (desktop) and in the slide-over footer (mobile). #}
 {% set language_switcher = prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'})|default('')|trim %}
 {% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
@@ -21,7 +22,7 @@
             {% include '@ibexadesign/components/logo.html.twig' %}
         {% else %}
             {# The label contains the visible wordmark (WCAG 2.5.3 Label in Name); a bare "Home" would not. #}
-            <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.logoHome'|trans }}" class="site-header__home">
+            <a href="{{ helpers.home_href() ~ '' }}" aria-label="{{ 'nav.logoHome'|trans }}" class="site-header__home">
                 {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full'} only %}
             </a>
         {% endif %}

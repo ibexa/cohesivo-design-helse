@@ -14,6 +14,7 @@
      vendor's brand and a frozen year (same rationale as headless).
    - Menu columns reuse prototype-base's MenuController like the header, so editors manage them in the tree. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
 {# Display order matches headless: LinkedIn, Instagram, Facebook, X. `twitter` is the prototype-base key for X.
    A network is rendered only when its link is configured; no placeholder URLs. #}
@@ -55,7 +56,7 @@
     <div class="container footer__inner">
         <div class="footer__top">
             <div class="footer__brand">
-                <a href="{{ ibexa_path(ibexa.rootLocation) }}" aria-label="{{ 'nav.logoHome'|trans }}" class="footer__home">
+                <a href="{{ helpers.home_href() ~ '' }}" aria-label="{{ 'nav.logoHome'|trans }}" class="footer__home">
                     {% include '@ibexadesign/components/logo.html.twig' with {variant: 'full', tone: 'on_dark'} only %}
                 </a>
                 <p class="footer__tagline">{{ 'footer.tagline'|trans }}</p>
