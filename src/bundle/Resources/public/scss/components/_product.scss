@@ -242,7 +242,9 @@ $_lg: 64rem;
 .product-specs__sub {
     max-width: 24rem;
     margin-top: var(--space-4);
-    color: var(--muted-foreground);
+
+    // On the --surface-muted band, --muted-foreground is 4.4:1 for Helse.
+    color: var(--muted-foreground-on-muted);
     font-size: var(--text-body);
 }
 

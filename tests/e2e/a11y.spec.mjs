@@ -8,6 +8,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { pages, twigOnlyPages, twigUrl } from './pages.mjs';
 import { freeze, openThemedPage } from './support/browser.mjs';
+import {
+    PRODUCT,
+    buyer,
+    customer,
+    guestAddsTheProduct,
+    guestStartsTheCheckout,
+    hasLogin,
+    missingLogin,
+    signInBuyer,
+    signInCustomer,
+} from './support/storefront.mjs';
 import { restoreVariables, swapVariables } from './support/v6d-variables.mjs';
 
 const byId = (id) => pages.find((page) => page.id === id);
@@ -24,6 +35,56 @@ const TARGETS = [
     // The ⌘K overlay is Helse's own endpoint and works anonymously; opened over the styleguide with a query, so the
     // dialog, its input and the result list are all audited.
     { id: 'styleguide-overlay', path: '/en/_helse/styleguide', overlay: 'helse' },
+    // Phase 4: the storefront. `prepare` runs after the page loaded and may navigate (sign in, fill a cart); `skip`
+    // names a missing login.
+    { id: 'products', path: byId('products').twigPath },
+    { id: 'product', path: byId('product').twigPath },
+    {
+        id: 'product-lightbox',
+        path: byId('product-variants').twigPath,
+        prepare: async (page) => {
+            await page.locator('.product-gallery__main').first().click();
+            await expect(page.locator('dialog[data-helse="product-gallery-dialog"]')).toHaveAttribute('open', '');
+        },
+    },
+    {
+        id: 'cart-one-item',
+        path: '/en/cart',
+        prepare: async (page) => {
+            await guestAddsTheProduct(page);
+            await page.goto(`${twigUrl}/en/cart`);
+            await expect(page.locator('.ibexa-crt-maincart__item')).toHaveCount(1);
+        },
+    },
+    {
+        id: 'checkout-address',
+        path: `/en${PRODUCT.path}`,
+        prepare: async (page) => {
+            await guestAddsTheProduct(page);
+            await guestStartsTheCheckout(page);
+        },
+    },
+    {
+        id: 'wish-list',
+        path: '/site/user/shopping-list',
+        skip: hasLogin(customer) ? null : missingLogin('HELSE_E2E_CUSTOMER'),
+        prepare: async (page) => {
+            await signInCustomer(page);
+            await page.goto(`${twigUrl}/site/user/shopping-list`);
+        },
+    },
+    {
+        id: 'order-list',
+        path: '/en/user/order',
+        skip: hasLogin(buyer) ? null : missingLogin('HELSE_E2E_BUYER'),
+        prepare: async (page) => {
+            await signInBuyer(page);
+            await page.goto(`${twigUrl}/en/user/order`);
+            await expect(page.locator('.order-table__identifier').first()).toBeVisible();
+        },
+    },
+    // The styleguide's Commerce section alone, so a violation there is named by its own target.
+    { id: 'styleguide-commerce', path: '/en/_helse/styleguide', include: 'section[aria-labelledby="sg-commerce"]' },
 ];
 const VIEWPORT = { width: 1440, height: 900 };
 const TEAL_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'teal-variables.scss');
@@ -38,6 +99,9 @@ async function audit(browser, target, theme) {
         expect(response?.status()).toBe(target.status);
     } else {
         expect(response?.status()).toBeLessThan(400);
+    }
+    if (target.prepare) {
+        await target.prepare(page);
     }
     // Scroll-reveal content starts transparent until IntersectionObserver fires; axe would measure contrast
     // against a half-faded element, so animations are frozen in their end state first.
@@ -54,7 +118,11 @@ async function audit(browser, target, theme) {
     }
     // The Seenthis player is a third-party script (video.seenthis.se) that builds its own unlabeled controls inside
     // the frame Helse gives it; the Helse placeholder around it is still audited.
-    const results = await new AxeBuilder({ page }).exclude('.seenthis__frame').analyze();
+    const builder = new AxeBuilder({ page }).exclude('.seenthis__frame');
+    if (target.include) {
+        builder.include(target.include);
+    }
+    const results = await builder.analyze();
     await context.close();
 
     const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

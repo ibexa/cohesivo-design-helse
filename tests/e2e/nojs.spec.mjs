@@ -100,3 +100,45 @@ test('reveal content is visible without JavaScript', async ({ page }) => {
     expect(hidden).toBe(0);
     await expect(page.locator('.listing-grid .card').first()).toBeVisible();
 });
+
+// Phase 4: the storefront pages without JavaScript.
+test('the catalog filters are a GET form: ticking a type and pressing Apply filters the list', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/product-catalog`);
+    const before = (await page.locator('.catalog-toolbar__count').textContent()).trim();
+    await page.locator('label.filter-pill', { has: page.locator('input[value="vitamins"]') }).click();
+    await expect(page.locator('input[value="vitamins"]')).toBeChecked();
+
+    await Promise.all([page.waitForNavigation(), page.locator('[data-helse-filter-submit]').click()]);
+    const url = new URL(page.url());
+    expect(url.searchParams.getAll('product_list[filters][product_type][]')).toEqual(['vitamins']);
+    await expect(page.locator('input[value="vitamins"]')).toBeChecked();
+    await expect(page.locator('.catalog-toolbar__count')).not.toHaveText(before);
+});
+
+test('a variant option is a link that reloads the page with its own price', async ({ page }) => {
+    const base = `${twigUrl}/en/product-catalog/40-plus-multi-vitamins-for-men`;
+    await page.goto(base);
+    const price = page.locator('.price--page .price__amount').first();
+    const options = page.locator('.variant-selector__option');
+    expect(await options.count()).toBeGreaterThanOrEqual(2);
+
+    const target = options.and(page.locator('[aria-checked="false"]')).first();
+    const href = await target.getAttribute('href');
+    const before = (await price.textContent()).trim();
+    await Promise.all([page.waitForNavigation(), target.click()]);
+    expect(page.url()).toBe(new URL(href, base).href);
+    await expect(page.locator('.variant-selector__option[aria-current="true"]')).toHaveAttribute('href', href);
+    await expect(price).not.toHaveText(before);
+});
+
+test('the product page shows its main image', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/product-catalog/luminous-face-cream`);
+    const image = page.locator('.product-gallery__main img, .product-media img').first();
+    await expect(image).toBeVisible();
+    expect(await image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+});
+
+test('the saved list page says it needs JavaScript', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/_helse/list`);
+    await expect(page.locator('.saved-list__nojs')).toBeVisible();
+});

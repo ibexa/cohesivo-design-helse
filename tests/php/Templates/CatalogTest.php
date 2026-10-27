@@ -216,7 +216,8 @@ final class CatalogTest extends TemplateTestCase
 
         self::assertMatchesRegularExpression('/<p class="listing-header__eyebrow">products\.eyebrow<\/p>/', $html);
         self::assertMatchesRegularExpression('/<h1 class="[^"]*\bibexa-store-products-list__title\b[^"]*">products\.h1<\/h1>/', $html);
-        self::assertStringContainsString('products.lead', $html);
+        // The lead is sized and muted by `.prose.prose-lead`, as every listing lead (Phase 4 Task 14 parity fix).
+        self::assertStringContainsString('<div class="prose prose-lead listing-header__lead ibexa-store-products-list__description"><p>products.lead</p></div>', $html);
         self::assertStringContainsString('class="listing-header__rule"', $html);
     }
 
@@ -354,7 +355,7 @@ final class CatalogTest extends TemplateTestCase
         $html = $this->page(self::CATEGORY, ['category' => $category, 'products' => self::products(['VIT1', 'VIT2']), 'search_form' => self::form(), 'content' => null, 'location' => null]);
 
         self::assertMatchesRegularExpression('/<h1 class="[^"]*\bibexa-store-products-list__title\b[^"]*">Vitamins<\/h1>/', $html);
-        self::assertMatchesRegularExpression('/class="[^"]*\bibexa-store-products-list__description\b[^"]*">\s*<p>All our vitamins\.<\/p>/', $html);
+        self::assertMatchesRegularExpression('/<div class="prose prose-lead listing-header__lead [^"]*\bibexa-store-products-list__description\b[^"]*">\s*<p>All our vitamins\.<\/p>/', $html);
         self::assertSame(2, substr_count($html, 'class="product-card '));
         self::assertStringContainsString('count.products[%count%=2]', $html);
         self::assertStringNotContainsString('products.lead', $html);

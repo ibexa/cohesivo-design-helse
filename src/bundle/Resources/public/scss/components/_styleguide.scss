@@ -136,6 +136,11 @@ $_sm: 40rem;
         max-width: 32rem;
     }
 
+    // A cart line at the cart column's width.
+    &__cart {
+        max-width: 48rem;
+    }
+
     // The live overlay floats over a dimmed page; the static panel sits on the same dimmed backdrop.
     &__overlay-stage {
         display: flex;

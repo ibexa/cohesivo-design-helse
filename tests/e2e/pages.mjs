@@ -11,20 +11,16 @@
 // `maxRatio` raises a region's diff threshold for one page only; every raise names its cause next to it.
 // `status` is the HTTP status both apps are expected to answer with (default: below 400).
 // `skip` keeps a page in the list but skips its parity (and a11y) check, with the reason as the skip message.
-//
-// Not compared:
-// - products listing (`/en/products`): on Twig the products folder redirects to the storefront's
-//   `/en/product-catalog`, which uses the storefront layout, not the Helse pagelayout, until Phase 4.
 export const pages = [
     {
         id: 'home',
         twigPath: '/en/',
         headlessPath: '/en',
         regions: ['header', 'footer', 'main'],
-        // The Product collection block is compared (Phase 4 Task 6). Besides it, the block cards (hero rail, two-column collection) use Helse's content-type card mapping (short name, byline
+        // The block cards (hero rail, two-column collection) use Helse's content-type card mapping (short name, byline
         // or store address in the meta line), where headless ResolvedContentCard shows the full name, the date and an
-        // "Explore" button, so the cards differ in text and height and the bands below shift by a few lines.
-        // Measured 0.125-0.133 (390) and 0.143-0.148 (1440).
+        // "Explore" button, so the cards differ in text and height and the bands below shift by a few lines. The
+        // Product collection block is compared since Phase 4 Task 6. Measured 0.106-0.144 (Task 6).
         maxRatio: { main: 0.16 },
     },
     {
@@ -119,6 +115,42 @@ export const pages = [
         skip:
             'upstream-blocked: prototype-base SearchController inherits the AdminUi performAccessCheck() ' +
             '(IS_AUTHENTICATED_REMEMBERED), so anonymous base.search redirects to /en/login (docs/dev-environment.md)',
+    },
+    // Phase 4: the catalog and two product pages. On Twig the products folder (`/en/products`) redirects to the
+    // storefront catalog, `/en/product-catalog`; headless product pages are keyed by product code.
+    // The price, add to cart, the sort and currency controls and the saved-list toggles are hidden in parity.spec.mjs.
+    {
+        id: 'products',
+        twigPath: '/en/product-catalog',
+        headlessPath: '/en/products',
+        regions: ['header', 'footer', 'main'],
+        // Not the same cards: the storefront lists 10 per page in its default search order (stock
+        // `product_list_limit`, no name sort), headless 12 by name, so from the first card on, each slot shows another
+        // product. The headless filter shell also has a Category group and a price slider with bounds, which the stock
+        // filter config and the stock variables do not give Twig (Task 8). Measured 0.147-0.224 (1440) and 0.465-0.672
+        // (390, one card per row: 10 against 12 cards).
+        maxRatio: { main: 0.7 },
+    },
+    {
+        id: 'product',
+        twigPath: '/en/product-catalog/luminous-face-cream',
+        headlessPath: '/en/products/CRM437615348',
+        regions: ['header', 'footer', 'main'],
+        // At 390 only: the headless specification table has `min-w-[24rem]` and scrolls sideways, so its rows wrap
+        // less than the Twig table, which fits the column (rows taller on Twig), and everything below shifts. The
+        // headless thumbnail items are also 9px taller (an inline button's line box). Measured 0.040-0.058 (390),
+        // 0.014-0.017 (1440).
+        maxRatio: { main: 0.07 },
+    },
+    {
+        id: 'product-variants',
+        twigPath: '/en/product-catalog/40-plus-multi-vitamins-for-men',
+        headlessPath: '/en/products/VIT13649130',
+        regions: ['header', 'footer', 'main'],
+        // As `product` (the specification table is 19px taller on Twig at 390, the thumbnails 9px shorter), plus the
+        // related cards' "From" prices: headless takes the variants' EUR price, Twig the GBP one of the `en`
+        // siteaccess. Measured 0.058-0.076 (390), 0.017-0.021 (1440).
+        maxRatio: { main: 0.09 },
     },
     {
         id: 'not-found',

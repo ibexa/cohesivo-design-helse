@@ -22,6 +22,20 @@
     </div>
 {% endmacro %}
 
+{# The quantity stepper of the add to cart component and the cart line, without the stock hook classes. #}
+{% macro stepper(id, value) %}
+    <div class="quantity-stepper">
+        <button type="button" class="quantity-stepper__button" aria-label="{{ 'cart.decrease'|trans({}, 'helse') }}">
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'minus'} only %}
+        </button>
+        <input class="quantity-stepper__input" id="{{ id }}" name="{{ id }}" type="number" min="1" inputmode="numeric" value="{{ value }}">
+        <label class="sr-only" for="{{ id }}">{{ 'cart.quantity'|trans({}, 'helse') }}</label>
+        <button type="button" class="quantity-stepper__button" aria-label="{{ 'cart.increase'|trans({}, 'helse') }}">
+            {% include '@ibexadesign/components/icon.html.twig' with {name: 'plus'} only %}
+        </button>
+    </div>
+{% endmacro %}
+
 {% block header_meta %}
     {{ parent() }}
     <meta name="robots" content="noindex, nofollow">
@@ -522,6 +536,217 @@
                 tone: 'brand',
                 heading_tag: 'h2',
             } only %}
+        </div>
+    </section>
+
+    {# ---- Commerce: the product parts from the controller's `product_samples` (ProductSummary objects with string
+         prices and no content, one per state), through the real helse/ components. The storefront-only parts (filter
+         shell, quantity stepper, cart line, checkout steps, status badges) are static copies of the Helse markup of
+         their helse_commerce templates, without the stock JS hook classes: this theme renders on installs without
+         the storefront, and nothing here is wired to a script. Every link is `#`. ---- #}
+    <section class="styleguide__section" aria-labelledby="sg-commerce">
+        {{ sg.heading('sg-commerce', 'styleguide.commerce.title'|trans, 'styleguide.commerce.intro'|trans) }}
+        {% set samples = product_samples|default({}) %}
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-cards">{{ 'styleguide.commerce.cards'|trans }}</h3>
+        {% set product_cards = [] %}
+        {% for summary in samples %}
+            {% set product_cards = product_cards|merge([include('@ibexadesign/components/product_card.html.twig', {summary: summary, href: '#'}, false)]) %}
+        {% endfor %}
+        {% include '@ibexadesign/components/listing_grid.html.twig' with {items: product_cards, reveal: false} only %}
+        {% if samples.discounted is defined %}
+            <div class="styleguide__stack styleguide__cards">
+                {% include '@ibexadesign/components/product_card.html.twig' with {summary: samples.discounted, href: '#', variant: 'wide'} only %}
+                <div class="styleguide__rail">
+                    {% include '@ibexadesign/components/product_card.html.twig' with {summary: samples.low, href: '#', variant: 'rail'} only %}
+                </div>
+            </div>
+        {% endif %}
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-availability">{{ 'styleguide.commerce.availability'|trans }}</h3>
+        <div class="styleguide__row">
+            {% include '@ibexadesign/components/availability_badge.html.twig' with {state: 'in'} only %}
+            {% include '@ibexadesign/components/availability_badge.html.twig' with {state: 'low', stock: 4} only %}
+            {% include '@ibexadesign/components/availability_badge.html.twig' with {state: 'out'} only %}
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-prices">{{ 'styleguide.commerce.prices'|trans }}</h3>
+        {% if samples.discounted is defined %}
+            <div class="styleguide__stack">
+                <div class="styleguide__row">
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: samples.in_stock.price, size: 'card'} only %}
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: samples.variants.price, is_from: true, size: 'card'} only %}
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: samples.discounted.price, original_price: samples.discounted.originalPrice, size: 'card'} only %}
+                </div>
+                <div class="styleguide__row">
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: samples.in_stock.price, size: 'page'} only %}
+                    {% include '@ibexadesign/components/product_price.html.twig' with {price: samples.discounted.price, original_price: samples.discounted.originalPrice, size: 'page'} only %}
+                </div>
+            </div>
+        {% endif %}
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-variants">{{ 'styleguide.commerce.variants'|trans }}</h3>
+        {# A VariantSet in plain hashes: the selector only reads the name, each option's code and label, and the
+           selected code. #}
+        {% set variant_options = [{code: 'SG-VAR-30', label: '30'}, {code: 'SG-VAR-60', label: '60'}, {code: 'SG-VAR-90', label: '90'}] %}
+        {% include '@ibexadesign/components/variant_selector.html.twig' with {
+            set: {name: 'styleguide.commerce.variantName'|trans, options: variant_options, selected: variant_options[1]},
+            base_href: '#',
+        } only %}
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-filters">{{ 'styleguide.commerce.filters'|trans }}</h3>
+        <div class="styleguide__stack">
+            {% for collapsed in [false, true] %}
+                {% set prefix = 'sg-filter-' ~ (collapsed ? 'collapsed' : 'expanded') %}
+                <div{% if collapsed %} class="catalog-filters--collapsed"{% endif %}>
+                    <section class="filter-shell" aria-label="{{ 'filter.heading'|trans }}">
+                        <div class="filter-shell__header">
+                            <button type="button" class="filter-shell__toggle" aria-expanded="{{ collapsed ? 'false' : 'true' }}" aria-controls="{{ prefix }}-content">
+                                {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'filter-shell__chevron'} only %}
+                                {{ 'filter.heading'|trans }}
+                            </button>
+                            <span class="filter-shell__badge">{{ 'filter.activeBadge'|trans({'%count%': 1}) }}</span>
+                        </div>
+                        <div class="filter-shell__fold">
+                            <div id="{{ prefix }}-content" class="filter-shell__content">
+                                <div class="filter-shell__inner">
+                                    <div class="filter-groups">
+                                        <fieldset class="filter-group filter-group--product-type">
+                                            <legend class="filter-group__label">{{ 'filter.typeLabel'|trans }}</legend>
+                                            <div class="filter-pills">
+                                                {% for type in [{value: 'vitamins', label: 'producttype.vitamins'|trans, checked: true}, {value: 'skin_care_product', label: 'producttype.skin_care_product'|trans, checked: false}, {value: 'coaching', label: 'producttype.coaching'|trans, checked: false}] %}
+                                                    <label class="filter-pill{{ type.checked ? ' filter-pill--active' }}" for="{{ prefix }}-type-{{ loop.index }}">
+                                                        <input type="checkbox" id="{{ prefix }}-type-{{ loop.index }}" name="{{ prefix }}-type[]" value="{{ type.value }}" class="helse-form__checkbox filter-pill__input"{{ type.checked ? ' checked' }}>
+                                                        <span class="filter-pill__text">{{ type.label }}</span></label>
+                                                {% endfor %}
+                                            </div>
+                                        </fieldset>
+                                        <fieldset class="filter-group filter-group--product-availability">
+                                            <legend class="filter-group__label">{{ 'filter.availabilityLabel'|trans }}</legend>
+                                            <div class="filter-pills">
+                                                {% for state in ['filter.all'|trans, 'product.inStock'|trans, 'product.outOfStock'|trans] %}
+                                                    <label class="filter-pill{{ loop.first ? ' filter-pill--active' }}" for="{{ prefix }}-availability-{{ loop.index }}">
+                                                        <input type="radio" id="{{ prefix }}-availability-{{ loop.index }}" name="{{ prefix }}-availability" value="{{ loop.index }}" class="helse-form__checkbox filter-pill__input"{{ loop.first ? ' checked' }}>
+                                                        <span class="filter-pill__text">{{ state }}</span></label>
+                                                {% endfor %}
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                    <div class="filter-shell__footer">
+                                        <span class="filter-shell__active">{{ 'filter.active'|trans }}</span>
+                                        <a class="filter-shell__clear" href="#">{{ 'filter.clear'|trans }}</a>
+                                        <button type="button" class="btn btn--primary btn--md filter-shell__submit">{{ 'filter.apply'|trans }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-quantity">{{ 'styleguide.commerce.quantity'|trans }}</h3>
+        <div class="styleguide__row">
+            <div class="add-to-cart">
+                {{ sg.stepper('sg-quantity', 1) }}
+                <button type="button" class="btn btn--primary btn--md add-to-cart__button">
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                    {{ 'cart.addToCart'|trans }}
+                </button>
+            </div>
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-cart-line">{{ 'styleguide.commerce.cartLine'|trans }}</h3>
+        {% if samples.in_stock is defined %}
+            {% set line = samples.in_stock %}
+            <div class="styleguide__cart" role="list">
+                <div class="cart-line" role="listitem">
+                    <div class="cart-line__media">
+                        {% include '@ibexadesign/components/image.html.twig' with {content: null, field: null, class: 'cart-line__image'} only %}
+                    </div>
+                    <div class="cart-line__body">
+                        <a class="cart-line__name" href="#">{{ line.name }}</a>
+                        <p class="cart-line__code">
+                            <span class="cart-line__code-label">{{ 'cart.code'|trans }}</span>
+                            <span>{{ line.code }}</span>
+                        </p>
+                        <div class="cart-line__statuses">
+                            {% include '@ibexadesign/components/availability_badge.html.twig' with {state: line.availability} only %}
+                        </div>
+                    </div>
+                    <div class="cart-line__figures">
+                        <div class="cart-line__quantity">
+                            {{ sg.stepper('sg-cart-quantity', 1) }}
+                            <span class="cart-line__times" aria-hidden="true">×</span>
+                            <span class="cart-line__price">{{ line.price }}</span>
+                        </div>
+                        <p class="cart-line__subtotal">
+                            <span class="cart-line__subtotal-label">{{ 'cart.subtotal'|trans }}</span>
+                            <span class="cart-line__subtotal-prices"><span class="cart-line__subtotal-value">{{ line.price }}</span></span>
+                        </p>
+                    </div>
+                    <div class="cart-line__actions">
+                        <button type="button" class="icon-button cart-line__action cart-line__remove" aria-label="{{ 'cart.removeItem'|trans({'%name%': line.name}) }}" title="{{ 'cart.removeItem'|trans({'%name%': line.name}) }}">
+                            {% include '@ibexadesign/components/icon.html.twig' with {name: 'trash'} only %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-checkout-steps">{{ 'styleguide.commerce.checkoutSteps'|trans }}</h3>
+        {# The workflow's visible steps on the stock checkout, with the third one current. #}
+        {% set checkout_steps = ['checkout.step.select_address'|trans, 'checkout.step.select_shipping'|trans, 'checkout.step.summary'|trans, 'checkout.step.complete'|trans] %}
+        <nav class="checkout-steps" aria-label="{{ 'checkout.stepsLabel'|trans }}">
+            <p class="checkout-steps__current">
+                <span class="checkout-steps__count">{{ 'checkout.stepOf'|trans({'%number%': 3, '%total%': checkout_steps|length}) }}</span>
+                <span class="checkout-steps__current-label">{{ checkout_steps[2] }}</span>
+            </p>
+            <ol class="checkout-steps__list">
+                {% for label in checkout_steps %}
+                    {% set done = loop.index < 3 %}
+                    {% set active = loop.index == 3 %}
+                    <li class="checkout-step{{ done ? ' checkout-step--done' }}{{ active ? ' checkout-step--active' }}">
+                        <span class="checkout-step__separator" aria-hidden="true"></span>
+                        {% set body %}
+                            <span class="checkout-step__number" aria-hidden="true">
+                                {%- if done -%}{%- include '@ibexadesign/components/icon.html.twig' with {name: 'check'} only -%}{%- else -%}{{- loop.index -}}{%- endif -%}
+                            </span>
+                            <span class="checkout-step__label">{{ label }}</span>
+                        {% endset %}
+                        {% if done %}
+                            <a class="checkout-step__body" href="#">{{ body }}</a>
+                        {% else %}
+                            <span class="checkout-step__body"{% if active %} aria-current="step"{% endif %}>{{ body }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </nav>
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-status">{{ 'styleguide.commerce.status'|trans }}</h3>
+        {# The tones of order-management's status badge: pending and processing accent, completed success, cancelled
+           danger, any other place neutral. #}
+        <div class="styleguide__row">
+            {% for badge in [
+                {tone: 'accent', label: 'order.status.pending'|trans},
+                {tone: 'accent', label: 'order.status.processing'|trans},
+                {tone: 'success', label: 'order.status.completed'|trans},
+                {tone: 'danger', label: 'order.status.cancelled'|trans},
+                {tone: 'neutral', label: 'styleguide.commerce.statusOther'|trans},
+            ] %}
+                <span class="status-badge status-badge--{{ badge.tone }}">{{ badge.label }}</span>
+            {% endfor %}
+        </div>
+
+        <h3 class="styleguide__subtitle" id="sg-commerce-saved-list">{{ 'styleguide.commerce.savedList'|trans }}</h3>
+        {# The empty state of the saved list page (saved_list/index.html.twig), shown, not hidden. #}
+        <div class="empty-state saved-list__empty">
+            <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+            <p class="empty-state__heading">{{ 'savedList.empty'|trans }}</p>
+            <div class="saved-list__empty-action">
+                <a class="btn btn--primary btn--md" href="#">{{ 'savedList.emptyCta'|trans }}</a>
+            </div>
         </div>
     </section>
 </div>

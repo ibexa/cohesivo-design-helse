@@ -44,9 +44,10 @@
                     <h1 class="listing-header__title ibexa-store-products-list__title">{{ title }}</h1>
                     {% block description %}
                         {% if description|default(null) %}
-                            <div class="prose-lead listing-header__lead ibexa-store-products-list__description">{{ description }}</div>
+                            <div class="prose prose-lead listing-header__lead ibexa-store-products-list__description"><p>{{ description }}</p></div>
                         {% elseif lead|default(null) %}
-                            <p class="prose-lead listing-header__lead ibexa-store-products-list__description">{{ lead }}</p>
+                            {# `.prose-lead` sizes and mutes the lead only on `.prose`, as helpers.prose() renders a listing lead. #}
+                            <div class="prose prose-lead listing-header__lead ibexa-store-products-list__description"><p>{{ lead }}</p></div>
                         {% endif %}
                     {% endblock %}
                     <div class="listing-header__rule" aria-hidden="true"></div>

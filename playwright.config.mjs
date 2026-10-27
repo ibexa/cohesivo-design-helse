@@ -27,6 +27,9 @@ export default defineConfig({
         { name: 'parity', testMatch: 'parity.spec.mjs' },
         { name: 'smoke', testMatch: 'smoke.spec.mjs' },
         { name: 'nojs', testMatch: 'nojs.spec.mjs' },
+        // Storefront flows that write to the instance (carts, a checkout, the customer's wish list): one at a time,
+        // so two flows never share a cart or a wish list. Logged-in tests read their logins from the environment.
+        { name: 'commerce', testMatch: 'commerce.spec.mjs', workers: 1, fullyParallel: false },
         { name: 'a11y', testMatch: 'a11y.spec.mjs', grepInvert: /@teal/ },
         // Rebuilds the Twig site's CSS with another palette, which would break the parity run if both overlapped, so
         // it waits for every other project. Run it alone with `--project=a11y-teal --no-deps`.
@@ -34,7 +37,7 @@ export default defineConfig({
             name: 'a11y-teal',
             testMatch: 'a11y.spec.mjs',
             grep: /@teal/,
-            dependencies: ['parity', 'smoke', 'nojs', 'a11y'],
+            dependencies: ['parity', 'smoke', 'nojs', 'a11y', 'commerce'],
         },
     ],
 });

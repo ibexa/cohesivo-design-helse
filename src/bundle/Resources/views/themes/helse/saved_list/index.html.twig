@@ -38,7 +38,7 @@
                 <div class="listing-header__inner">
                     {% if not shared %}<p class="listing-header__eyebrow">{{ 'savedList.eyebrow'|trans }}</p>{% endif %}
                     <h1 class="listing-header__title">{{ (shared ? 'savedList.sharedTitle' : 'savedList.h1')|trans }}</h1>
-                    <p class="prose-lead listing-header__lead">{{ (shared ? 'savedList.sharedLead' : 'savedList.lead')|trans }}</p>
+                    <div class="prose prose-lead listing-header__lead"><p>{{ (shared ? 'savedList.sharedLead' : 'savedList.lead')|trans }}</p></div>
                     <div class="listing-header__rule" aria-hidden="true"></div>
                 </div>
             </div>

@@ -8,45 +8,45 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | status | count |
 | --- | ---: |
-| helse | 131 |
-| stock | 23 |
-| bundle | 3 |
+| helse | 176 |
+| stock | 10 |
+| bundle | 2 |
 | library | 10 |
 | alias | 47 |
-| missing | 10 |
+| missing | 2 |
 
 ## block
 
 | source | template | status |
 | --- | --- | --- |
 | block.banner.default | `@ibexadesign/blocks/banner.html.twig` | helse |
-| block.bestsellers.default | `@ibexadesign/personalization/page_builder/blocks/bestsellers.html.twig` | stock |
+| block.bestsellers.default | `@ibexadesign/personalization/page_builder/blocks/bestsellers.html.twig` | helse |
 | block.call_to_action_external.image_text_button | `@ibexadesign/blocks/cta_external/image_text_button.html.twig` | helse |
 | block.call_to_action_external.image_title_text_button | `@ibexadesign/blocks/cta_external/image_title_text_button.html.twig` | helse |
 | block.call_to_action_external.image_title_text_button_overlay | `@ibexadesign/blocks/cta_external/wallpaper_image_with_cta.html.twig` | helse |
 | block.call_to_action_internal.image_text_button | `@ibexadesign/blocks/cta_internal/image_text_button.html.twig` | helse |
 | block.call_to_action_internal.image_title_text_button | `@ibexadesign/blocks/cta_internal/image_title_text_button.html.twig` | helse |
 | block.carousel.default | `@ibexadesign/blocks/carousel/default.html.twig` | helse |
-| block.catalog.default | `@ibexadesign/product_catalog/page_builder/blocks/catalog.html.twig` | stock |
+| block.catalog.default | `@ibexadesign/product_catalog/page_builder/blocks/catalog.html.twig` | helse |
 | block.collection.cards_two_columns | `@ibexadesign/blocks/collection/cards_two_columns.html.twig` | helse |
 | block.collection.default | `@ibexadesign/blocks/collection/default.html.twig` | helse |
 | block.contentlist.default | `@ibexadesign/blocks/contentlist.html.twig` | helse |
 | block.double_line_text.default | `@ibexadesign/blocks/divider/default.html.twig` | helse |
 | block.download.default | `@ibexadesign/blocks/download/default.html.twig` | helse |
-| block.dynamic_targeting.default | `@ibexadesign/personalization/page_builder/blocks/dynamic_targeting.html.twig` | stock |
+| block.dynamic_targeting.default | `@ibexadesign/personalization/page_builder/blocks/dynamic_targeting.html.twig` | helse |
 | block.embed.default | `@ibexadesign/blocks/embed.html.twig` | helse |
 | block.form.default | `@ibexadesign/blocks/form.html.twig` | helse |
 | block.gallery.default | `@ibexadesign/blocks/gallery.html.twig` | helse |
-| block.last_purchased.default | `@ibexadesign/personalization/page_builder/blocks/last_purchased.html.twig` | stock |
-| block.last_viewed.default | `@ibexadesign/personalization/page_builder/blocks/last_viewed.html.twig` | stock |
+| block.last_purchased.default | `@ibexadesign/personalization/page_builder/blocks/last_purchased.html.twig` | helse |
+| block.last_viewed.default | `@ibexadesign/personalization/page_builder/blocks/last_viewed.html.twig` | helse |
 | block.matrix_image_bottom.image_bottom | `@ibexadesign/blocks/matrix/matrix_text_top_image_bottom.html.twig` | helse |
 | block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | stock |
-| block.personalized.default | `@IbexaPersonalization/blocks/personalized.html.twig` | bundle |
-| block.product_collection.default | `@ibexadesign/product_catalog/page_builder/blocks/product_collection.html.twig` | stock |
-| block.product_embed.default | `@ibexadesign/product_catalog/page_builder/blocks/product_embed.html.twig` | stock |
+| block.personalized.default | `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig` | helse |
+| block.product_collection.default | `@ibexadesign/product_catalog/page_builder/blocks/product_collection.html.twig` | helse |
+| block.product_embed.default | `@ibexadesign/product_catalog/page_builder/blocks/product_embed.html.twig` | helse |
 | block.qualifio.default | `@ibexadesign/blocks/qualifio/default.html.twig` | helse |
 | block.quick_image.default | `@ibexadesign/blocks/image/quick_image.html.twig` | helse |
-| block.recently_added.default | `@ibexadesign/personalization/page_builder/blocks/recently_added.html.twig` | stock |
+| block.recently_added.default | `@ibexadesign/personalization/page_builder/blocks/recently_added.html.twig` | helse |
 | block.richtext.default | `@ibexadesign/blocks/richtext.html.twig` | helse |
 | block.rss.default | `@ibexadesign/blocks/rss.html.twig` | helse |
 | block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | stock |
@@ -91,8 +91,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.card.pdf | `@ibexadesign/card/pdf.html.twig` | helse |
 | content_view.card.person | `@ibexadesign/card/person.html.twig` | helse |
 | content_view.card.pressrelease | `@ibexadesign/card/pressrelease.html.twig` | helse |
-| content_view.card.product | `@ibexadesign/card/product.html.twig` | missing |
-| content_view.card.product_storefront | `@ibexadesign/card/product.html.twig` | missing |
+| content_view.card.product | `@ibexadesign/card/product.html.twig` | helse |
+| content_view.card.product_storefront | `@ibexadesign/card/product.html.twig` | helse |
 | content_view.card.store | `@ibexadesign/card/store.html.twig` | helse |
 
 ## content_view.card_dark
@@ -101,7 +101,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | --- | --- | --- |
 | content_view.card_dark.article | `@ibexadesign/card_dark/article.html.twig` | alias (`@ibexadesign/card/article.html.twig`) |
 | content_view.card_dark.blog_post | `@ibexadesign/card_dark/blog_post.html.twig` | alias (`@ibexadesign/card/blog_post.html.twig`) |
-| content_view.card_dark.product | `@ibexadesign/card_dark/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.card_dark.product | `@ibexadesign/card_dark/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.card_tall
 
@@ -109,7 +109,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | --- | --- | --- |
 | content_view.card_tall.article | `@ibexadesign/card_tall/article.html.twig` | alias (`@ibexadesign/card/article.html.twig`) |
 | content_view.card_tall.blog_post | `@ibexadesign/card_tall/blog_post.html.twig` | alias (`@ibexadesign/card/blog_post.html.twig`) |
-| content_view.card_tall.product | `@ibexadesign/card_tall/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.card_tall.product | `@ibexadesign/card_tall/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.carousel
 
@@ -120,9 +120,9 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.carousel.default | `@ibexadesign/carousel/default.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.carousel.form | `@ibexadesign/carousel/form.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.carousel.image | `@ibexadesign/carousel/image.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
-| content_view.carousel.product | `@ibexadesign/carousel/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.carousel.product | `@ibexadesign/carousel/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 | content_view.carousel.product_folder | `@ibexadesign/carousel/product_folder.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
-| content_view.carousel.product_storefront | `@ibexadesign/carousel/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.carousel.product_storefront | `@ibexadesign/carousel/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.collection
 
@@ -145,8 +145,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.embed.news | `@ibexadesign/embed/news.html.twig` | helse |
 | content_view.embed.pdf | `@ibexadesign/embed/pdf.html.twig` | helse |
 | content_view.embed.person | `@ibexadesign/embed/person.html.twig` | helse |
-| content_view.embed.product | `@ibexadesign/embed/product.html.twig` | missing |
-| content_view.embed.product_storefront | `@ibexadesign/embed/product.html.twig` | missing |
+| content_view.embed.product | `@ibexadesign/embed/product.html.twig` | helse |
+| content_view.embed.product_storefront | `@ibexadesign/embed/product.html.twig` | helse |
 | content_view.embed.qualifio_campaign | `@ibexadesign/embed/qualifio_campaign.html.twig` | helse |
 | content_view.embed.store | `@ibexadesign/embed/store.html.twig` | helse |
 
@@ -172,8 +172,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.full.blog | `@ibexadesign/full/blog_folder.html.twig` | helse |
 | content_view.full.blog_post | `@ibexadesign/full/blog_post.html.twig` | helse |
 | content_view.full.careers_folder | `@ibexadesign/full/careers.html.twig` | helse |
-| content_view.full.catalog | `@ibexadesign/storefront/catalog.html.twig` | stock |
-| content_view.full.catalog.page_layout | `@ibexadesign/storefront/layout.html.twig` | stock |
+| content_view.full.catalog | `@ibexadesign/storefront/catalog.html.twig` | helse |
+| content_view.full.catalog.page_layout | `@ibexadesign/storefront/layout.html.twig` | helse |
 | content_view.full.faq | `@ibexadesign/full/faq.html.twig` | helse |
 | content_view.full.folder | `@ibexadesign/full/folder.html.twig` | helse |
 | content_view.full.form | `@ibexadesign/full/form.html.twig` | helse |
@@ -183,8 +183,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.full.leadership_folder | `@ibexadesign/full/leadership.html.twig` | helse |
 | content_view.full.news | `@ibexadesign/full/news.html.twig` | helse |
 | content_view.full.person | `@ibexadesign/full/person.html.twig` | helse |
-| content_view.full.product | `@ibexadesign/full/product.html.twig` | stock |
-| content_view.full.product_storefront | `@ibexadesign/full/product.html.twig` | stock |
+| content_view.full.product | `@ibexadesign/full/product.html.twig` | helse |
+| content_view.full.product_storefront | `@ibexadesign/full/product.html.twig` | helse |
 | content_view.full.qualifio_campaign | `@ibexadesign/full/qualifio_campaign.html.twig` | helse |
 | content_view.full.store | `@ibexadesign/full/store.html.twig` | helse |
 | content_view.full.stores_folder | `@ibexadesign/full/stores.html.twig` | helse |
@@ -206,8 +206,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.line.news | `@ibexadesign/line/news.html.twig` | helse |
 | content_view.line.pdf | `@ibexadesign/line/pdf.html.twig` | helse |
 | content_view.line.person | `@ibexadesign/line/person.html.twig` | helse |
-| content_view.line.product | `@ibexadesign/line/product.html.twig` | missing |
-| content_view.line.product_storefront | `@ibexadesign/line/product.html.twig` | missing |
+| content_view.line.product | `@ibexadesign/line/product.html.twig` | helse |
+| content_view.line.product_storefront | `@ibexadesign/line/product.html.twig` | helse |
 | content_view.line.qualifio_campaign | `@ibexadesign/line/qualifio_campaign.html.twig` | helse |
 | content_view.line.store | `@ibexadesign/line/store.html.twig` | helse |
 
@@ -215,21 +215,21 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| content_view.portal_widget.product | `@ibexadesign/portal_widget/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.portal_widget.product | `@ibexadesign/portal_widget/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.postcard
 
 | source | template | status |
 | --- | --- | --- |
 | content_view.postcard.default | `@ibexadesign/postcard/content.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
-| content_view.postcard.product | `@ibexadesign/postcard/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.postcard.product | `@ibexadesign/postcard/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.recommendation
 
 | source | template | status |
 | --- | --- | --- |
 | content_view.recommendation.blog_post | `@ibexadesign/recommendation/blog_post.html.twig` | alias (`@ibexadesign/card/blog_post.html.twig`) |
-| content_view.recommendation.product | `@ibexadesign/recommendation/product_from_catalog.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.recommendation.product | `@ibexadesign/recommendation/product_from_catalog.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.reference
 
@@ -244,7 +244,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.side_by_side.article | `@ibexadesign/side_by_side/article.html.twig` | alias (`@ibexadesign/card/article.html.twig`) |
 | content_view.side_by_side.form | `@ibexadesign/side_by_side/form.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.side_by_side.image | `@ibexadesign/side_by_side/image.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
-| content_view.side_by_side.product | `@ibexadesign/side_by_side/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.side_by_side.product | `@ibexadesign/side_by_side/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.swiper
 
@@ -272,8 +272,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.targeting.default | `@ibexadesign/targeting/default.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.targeting.form | `@ibexadesign/targeting/form.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.targeting.news | `@ibexadesign/targeting/news.html.twig` | alias (`@ibexadesign/card/news.html.twig`) |
-| content_view.targeting.product | `@ibexadesign/targeting/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
-| content_view.targeting.product_storefront | `@ibexadesign/targeting/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.targeting.product | `@ibexadesign/targeting/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
+| content_view.targeting.product_storefront | `@ibexadesign/targeting/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 | content_view.targeting.qualifio_campaign | `@ibexadesign/targeting/qualifio_campaign.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
 | content_view.targeting.store | `@ibexadesign/targeting/store.html.twig` | alias (`@ibexadesign/card/store.html.twig`) |
 
@@ -282,7 +282,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | source | template | status |
 | --- | --- | --- |
 | content_view.teaser.default | `@ibexa/teaser/default.html.twig` | library |
-| content_view.teaser.product | `@ibexadesign/teaser/product.html.twig` | alias (`@ibexadesign/card/default.html.twig`) |
+| content_view.teaser.product | `@ibexadesign/teaser/product.html.twig` | alias (`@ibexadesign/card/product.html.twig`) |
 
 ## content_view.widget
 
@@ -298,8 +298,8 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.widget.job_post | `@ibexadesign/widget/job_post.html.twig` | helse |
 | content_view.widget.news | `@ibexadesign/widget/news.html.twig` | helse |
 | content_view.widget.person | `@ibexadesign/widget/person.html.twig` | helse |
-| content_view.widget.product | `@ibexadesign/widget/product.html.twig` | missing |
-| content_view.widget.product_storefront | `@ibexadesign/widget/product.html.twig` | missing |
+| content_view.widget.product | `@ibexadesign/widget/product.html.twig` | helse |
+| content_view.widget.product_storefront | `@ibexadesign/widget/product.html.twig` | helse |
 
 ## content_view_defaults.asset_image
 
@@ -358,7 +358,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | field_templates.2 | `@ibexadesign/fields/ibexa_form_field.html.twig` | helse |
 | field_templates.3 | `@IbexaFieldTypePage/fields/ibexa_landing_page.html.twig` | library |
 | field_templates.4 | `@ibexadesign/ibexa/taxonomy/fieldtypes.html.twig` | stock |
-| field_templates.5 | `@ibexadesign/product_catalog/field_type/product.html.twig` | stock |
+| field_templates.5 | `@ibexadesign/product_catalog/field_type/product.html.twig` | helse |
 | field_templates.6 | `@ibexadesign/product_catalog/field_type/customer_group.html.twig` | stock |
 | field_templates.7 | `@ibexadesign/measurement/field_type/content_fields.html.twig` | stock |
 | field_templates.8 | `@ibexadesign/ibexa/seo/field_type/content_fields.html.twig` | stock |
@@ -419,6 +419,34 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | user_registration.templates.form | `@ibexadesign/security/register.html.twig` | missing |
 | user_settings.templates.list | `@IbexaUser/user_settings/list.html.twig` | bundle |
 
+## storefront
+
+| source | template | status |
+| --- | --- | --- |
+| storefront.address/field_type/content_edit_form/address_country_form.html.twig | `@ibexadesign/address/field_type/content_edit_form/address_country_form.html.twig` | helse |
+| storefront.cart/view.html.twig | `@ibexadesign/cart/view.html.twig` | helse |
+| storefront.checkout/step/complete.html.twig | `@ibexadesign/checkout/step/complete.html.twig` | helse |
+| storefront.checkout/step/select_address.html.twig | `@ibexadesign/checkout/step/select_address.html.twig` | helse |
+| storefront.checkout/step/select_billing_address.html.twig | `@ibexadesign/checkout/step/select_billing_address.html.twig` | helse |
+| storefront.checkout/step/select_payment_method.html.twig | `@ibexadesign/checkout/step/select_payment_method.html.twig` | helse |
+| storefront.checkout/step/select_shipping.html.twig | `@ibexadesign/checkout/step/select_shipping.html.twig` | helse |
+| storefront.checkout/step/summary.html.twig | `@ibexadesign/checkout/step/summary.html.twig` | helse |
+| storefront.component/discount_badge.html.twig | `@ibexadesign/component/discount_badge.html.twig` | helse |
+| storefront.order_management/component/status_badge.html.twig | `@ibexadesign/order_management/component/status_badge.html.twig` | helse |
+| storefront.shopping_list/add.html.twig | `@ibexadesign/shopping_list/add.html.twig` | helse |
+| storefront.shopping_list/create.html.twig | `@ibexadesign/shopping_list/create.html.twig` | helse |
+| storefront.shopping_list/list.html.twig | `@ibexadesign/shopping_list/list.html.twig` | helse |
+| storefront.shopping_list/no_default_list.html.twig | `@ibexadesign/shopping_list/no_default_list.html.twig` | helse |
+| storefront.shopping_list/update.html.twig | `@ibexadesign/shopping_list/update.html.twig` | helse |
+| storefront.shopping_list/view.html.twig | `@ibexadesign/shopping_list/view.html.twig` | helse |
+| storefront.storefront/component/image_placeholder.svg.twig | `@ibexadesign/storefront/component/image_placeholder.svg.twig` | helse |
+| storefront.storefront/form_fields.html.twig | `@ibexadesign/storefront/form_fields.html.twig` | helse |
+| storefront.storefront/order/detail.html.twig | `@ibexadesign/storefront/order/detail.html.twig` | helse |
+| storefront.storefront/order/list.html.twig | `@ibexadesign/storefront/order/list.html.twig` | helse |
+| storefront.storefront/order/search_form_fields.html.twig | `@ibexadesign/storefront/order/search_form_fields.html.twig` | helse |
+| storefront.storefront/product_card.html.twig | `@ibexadesign/storefront/product_card.html.twig` | helse |
+| storefront.storefront/quick_order.html.twig | `@ibexadesign/storefront/quick_order.html.twig` | helse |
+
 ## Creamy theme inventory
 
 Every template path of the Creamy theme(s), relative to the theme root, and whether a Helse theme has the same path.
@@ -427,20 +455,20 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 
 | template | status | helse theme |
 | --- | --- | --- |
-| `card/product.html.twig` | absent |  |
-| `cart/component/add_to_cart/add_to_cart.html.twig` | absent |  |
+| `card/product.html.twig` | present | helse |
+| `cart/component/add_to_cart/add_to_cart.html.twig` | present | helse_commerce |
 | `cart/component/inline_cart.html.twig` | absent |  |
-| `cart/view.html.twig` | absent |  |
-| `checkout/component/order_summary.html.twig` | absent |  |
-| `checkout/layout.html.twig` | absent |  |
-| `checkout/step/complete.html.twig` | absent |  |
-| `checkout/step/select_address.html.twig` | absent |  |
-| `checkout/step/select_billing_address.html.twig` | absent |  |
-| `checkout/step/select_payment_method.html.twig` | absent |  |
-| `checkout/step/select_shipping.html.twig` | absent |  |
-| `checkout/step/summary.html.twig` | absent |  |
-| `embed/product.html.twig` | absent |  |
-| `full/product.html.twig` | absent |  |
+| `cart/view.html.twig` | present | helse_commerce |
+| `checkout/component/order_summary.html.twig` | present | helse_commerce |
+| `checkout/layout.html.twig` | present | helse_commerce |
+| `checkout/step/complete.html.twig` | present | helse_commerce |
+| `checkout/step/select_address.html.twig` | present | helse_commerce |
+| `checkout/step/select_billing_address.html.twig` | present | helse_commerce |
+| `checkout/step/select_payment_method.html.twig` | present | helse_commerce |
+| `checkout/step/select_shipping.html.twig` | present | helse_commerce |
+| `checkout/step/summary.html.twig` | present | helse_commerce |
+| `embed/product.html.twig` | present | helse |
+| `full/product.html.twig` | present | helse |
 | `layout/header_scripts.html.twig` | absent |  |
 | `layout/header_styles.html.twig` | absent |  |
 | `layout/meta.html.twig` | present | helse |
@@ -448,17 +476,17 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `navigation/mobile_top.html.twig` | present | helse |
 | `navigation/top.html.twig` | present | helse |
 | `pagelayout.html.twig` | present | helse |
-| `storefront/account_layout.html.twig` | absent |  |
-| `storefront/catalog.html.twig` | absent |  |
-| `storefront/component/price/price.html.twig` | absent |  |
-| `storefront/component/product_availability/product_availability.html.twig` | absent |  |
-| `storefront/component/product_grid.html.twig` | absent |  |
-| `storefront/component/product_search_filters.html.twig` | absent |  |
-| `storefront/component/product_search_sort.html.twig` | absent |  |
+| `storefront/account_layout.html.twig` | present | helse_commerce |
+| `storefront/catalog.html.twig` | present | helse_commerce |
+| `storefront/component/price/price.html.twig` | present | helse_commerce |
+| `storefront/component/product_availability/product_availability.html.twig` | present | helse_commerce |
+| `storefront/component/product_grid.html.twig` | present | helse_commerce |
+| `storefront/component/product_search_filters.html.twig` | present | helse_commerce |
+| `storefront/component/product_search_sort.html.twig` | present | helse_commerce |
 | `storefront/component/quick_order_menu.html.twig` | absent |  |
-| `storefront/form_fields.html.twig` | absent |  |
-| `storefront/order/detail.html.twig` | absent |  |
-| `storefront/quick_order.html.twig` | absent |  |
+| `storefront/form_fields.html.twig` | present | helse_commerce |
+| `storefront/order/detail.html.twig` | present | helse_commerce |
+| `storefront/quick_order.html.twig` | present | helse_commerce |
 | `ui/sale_countdown.html.twig` | absent |  |
 
 ### creamy
@@ -483,7 +511,7 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `card/job_post.html.twig` | present | helse |
 | `card/news.html.twig` | present | helse |
 | `card/pdf.html.twig` | present | helse |
-| `card/product.html.twig` | absent |  |
+| `card/product.html.twig` | present | helse |
 | `card/store.html.twig` | present | helse |
 | `carousel/article.html.twig` | absent |  |
 | `carousel/blog_post.html.twig` | absent |  |
@@ -504,7 +532,7 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `embed/form.html.twig` | present | helse |
 | `embed/image.html.twig` | present | helse |
 | `embed/news.html.twig` | present | helse |
-| `embed/product.html.twig` | absent |  |
+| `embed/product.html.twig` | present | helse |
 | `embed/qualifio_campaign.html.twig` | present | helse |
 | `embed/store.html.twig` | present | helse |
 | `exceptions/403.html.twig` | present | helse |
@@ -542,7 +570,7 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `full/leadership.html.twig` | present | helse |
 | `full/news.html.twig` | present | helse |
 | `full/person.html.twig` | present | helse |
-| `full/product.html.twig` | absent |  |
+| `full/product.html.twig` | present | helse |
 | `full/qualifio_campaign.html.twig` | present | helse |
 | `full/store.html.twig` | present | helse |
 | `full/stores.html.twig` | present | helse |
@@ -563,7 +591,7 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `layout/meta.html.twig` | present | helse |
 | `layout/navigation.html.twig` | absent |  |
 | `line/blog_post.html.twig` | present | helse |
-| `line/product.html.twig` | absent |  |
+| `line/product.html.twig` | present | helse |
 | `line/qualifio_campaign.html.twig` | present | helse |
 | `macros/attributes.html.twig` | absent |  |
 | `navigation/mobile_sub.html.twig` | present | helse |
@@ -572,8 +600,8 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `navigation/top.html.twig` | present | helse |
 | `pagelayout.html.twig` | present | helse |
 | `product_catalog/assets_preview.html.twig` | absent |  |
-| `product_catalog/page_builder/blocks/catalog.html.twig` | absent |  |
-| `product_catalog/page_builder/blocks/product_collection.html.twig` | absent |  |
+| `product_catalog/page_builder/blocks/catalog.html.twig` | present | helse |
+| `product_catalog/page_builder/blocks/product_collection.html.twig` | present | helse |
 | `security/_security_layout.html.twig` | absent |  |
 | `security/change_password.html.twig` | absent |  |
 | `security/change_password_success.html.twig` | absent |  |
@@ -608,91 +636,91 @@ Every template path of the Storefront theme(s), relative to the theme root, and 
 
 | template | status | helse theme |
 | --- | --- | --- |
-| `address/field_type/content_edit_form/address_country_form.html.twig` | absent |  |
-| `cart/component/add_to_cart/add_to_cart.html.twig` | absent |  |
-| `cart/component/maincart/maincart.html.twig` | absent |  |
-| `cart/component/maincart/maincart_empty_cart.html.twig` | absent |  |
-| `cart/component/maincart/maincart_entry_violation_status.html.twig` | absent |  |
-| `cart/component/maincart/maincart_item.html.twig` | absent |  |
-| `cart/component/minicart/minicart.html.twig` | absent |  |
-| `cart/component/quick_order/quick_order.html.twig` | absent |  |
-| `cart/component/quick_order/quick_order_form_fields.html.twig` | absent |  |
-| `cart/component/summary/summary.html.twig` | absent |  |
-| `cart/component/summary/summary_item.html.twig` | absent |  |
-| `cart/view.html.twig` | absent |  |
-| `checkout/component/actions.html.twig` | absent |  |
-| `checkout/component/block.html.twig` | absent |  |
-| `checkout/component/block_header.html.twig` | absent |  |
-| `checkout/component/confirmation_block.html.twig` | absent |  |
-| `checkout/component/quick_summary.html.twig` | absent |  |
-| `checkout/component/step.html.twig` | absent |  |
-| `checkout/component/steps.html.twig` | absent |  |
-| `checkout/layout.html.twig` | absent |  |
-| `checkout/step/complete.html.twig` | absent |  |
-| `checkout/step/select_address.html.twig` | absent |  |
-| `checkout/step/select_billing_address.html.twig` | absent |  |
-| `checkout/step/select_payment_method.html.twig` | absent |  |
-| `checkout/step/select_shipping.html.twig` | absent |  |
-| `checkout/step/summary.html.twig` | absent |  |
+| `address/field_type/content_edit_form/address_country_form.html.twig` | present | helse_commerce |
+| `cart/component/add_to_cart/add_to_cart.html.twig` | present | helse_commerce |
+| `cart/component/maincart/maincart.html.twig` | present | helse_commerce |
+| `cart/component/maincart/maincart_empty_cart.html.twig` | present | helse_commerce |
+| `cart/component/maincart/maincart_entry_violation_status.html.twig` | present | helse_commerce |
+| `cart/component/maincart/maincart_item.html.twig` | present | helse_commerce |
+| `cart/component/minicart/minicart.html.twig` | present | helse_commerce |
+| `cart/component/quick_order/quick_order.html.twig` | present | helse_commerce |
+| `cart/component/quick_order/quick_order_form_fields.html.twig` | present | helse_commerce |
+| `cart/component/summary/summary.html.twig` | present | helse_commerce |
+| `cart/component/summary/summary_item.html.twig` | present | helse_commerce |
+| `cart/view.html.twig` | present | helse_commerce |
+| `checkout/component/actions.html.twig` | present | helse_commerce |
+| `checkout/component/block.html.twig` | present | helse_commerce |
+| `checkout/component/block_header.html.twig` | present | helse_commerce |
+| `checkout/component/confirmation_block.html.twig` | present | helse_commerce |
+| `checkout/component/quick_summary.html.twig` | present | helse_commerce |
+| `checkout/component/step.html.twig` | present | helse_commerce |
+| `checkout/component/steps.html.twig` | present | helse_commerce |
+| `checkout/layout.html.twig` | present | helse_commerce |
+| `checkout/step/complete.html.twig` | present | helse_commerce |
+| `checkout/step/select_address.html.twig` | present | helse_commerce |
+| `checkout/step/select_billing_address.html.twig` | present | helse_commerce |
+| `checkout/step/select_payment_method.html.twig` | present | helse_commerce |
+| `checkout/step/select_shipping.html.twig` | present | helse_commerce |
+| `checkout/step/summary.html.twig` | present | helse_commerce |
 | `ibexa/recommendations/_product_list.html.twig` | absent |  |
-| `order_management/component/status_badge.html.twig` | absent |  |
-| `shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig` | absent |  |
-| `shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig` | absent |  |
-| `shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig` | absent |  |
-| `shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig` | absent |  |
-| `shopping_list/create.html.twig` | absent |  |
-| `shopping_list/list.html.twig` | absent |  |
-| `shopping_list/list_products_table.html.twig` | absent |  |
-| `shopping_list/no_default_list.html.twig` | absent |  |
-| `shopping_list/update.html.twig` | absent |  |
-| `shopping_list/view.html.twig` | absent |  |
-| `storefront/account_layout.html.twig` | absent |  |
-| `storefront/catalog.html.twig` | absent |  |
-| `storefront/category.html.twig` | absent |  |
-| `storefront/component/counter_title/counter_title.html.twig` | absent |  |
-| `storefront/component/currency_switcher.html.twig` | absent |  |
-| `storefront/component/discount/discount_badge.html.twig` | absent |  |
-| `storefront/component/discount/discount_info.html.twig` | absent |  |
-| `storefront/component/discount/discount_price.html.twig` | absent |  |
-| `storefront/component/image_placeholder.svg.twig` | absent |  |
-| `storefront/component/info_box.html.twig` | absent |  |
+| `order_management/component/status_badge.html.twig` | present | helse_commerce |
+| `shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig` | present | helse_commerce |
+| `shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig` | present | helse_commerce |
+| `shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig` | present | helse_commerce |
+| `shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig` | present | helse_commerce |
+| `shopping_list/create.html.twig` | present | helse_commerce |
+| `shopping_list/list.html.twig` | present | helse_commerce |
+| `shopping_list/list_products_table.html.twig` | present | helse_commerce |
+| `shopping_list/no_default_list.html.twig` | present | helse_commerce |
+| `shopping_list/update.html.twig` | present | helse_commerce |
+| `shopping_list/view.html.twig` | present | helse_commerce |
+| `storefront/account_layout.html.twig` | present | helse_commerce |
+| `storefront/catalog.html.twig` | present | helse_commerce |
+| `storefront/category.html.twig` | present | helse_commerce |
+| `storefront/component/counter_title/counter_title.html.twig` | present | helse_commerce |
+| `storefront/component/currency_switcher.html.twig` | present | helse_commerce |
+| `storefront/component/discount/discount_badge.html.twig` | present | helse_commerce |
+| `storefront/component/discount/discount_info.html.twig` | present | helse_commerce |
+| `storefront/component/discount/discount_price.html.twig` | present | helse_commerce |
+| `storefront/component/image_placeholder.svg.twig` | present | helse_commerce |
+| `storefront/component/info_box.html.twig` | present | helse_commerce |
 | `storefront/component/language_switcher.html.twig` | absent |  |
 | `storefront/component/logo.html.twig` | absent |  |
-| `storefront/component/modal/modal.html.twig` | absent |  |
-| `storefront/component/notice_card/notice_card.html.twig` | absent |  |
-| `storefront/component/notifications/notification.html.twig` | absent |  |
-| `storefront/component/popup_menu.html.twig` | absent |  |
-| `storefront/component/price/price.html.twig` | absent |  |
-| `storefront/component/product_assets.html.twig` | absent |  |
-| `storefront/component/product_attributes.html.twig` | absent |  |
-| `storefront/component/product_availability/product_availability.html.twig` | absent |  |
-| `storefront/component/product_grid.html.twig` | absent |  |
-| `storefront/component/product_search_filters.html.twig` | absent |  |
-| `storefront/component/product_search_query.html.twig` | absent |  |
-| `storefront/component/product_search_sort.html.twig` | absent |  |
-| `storefront/component/product_status/product_status.html.twig` | absent |  |
-| `storefront/component/product_view.html.twig` | absent |  |
+| `storefront/component/modal/modal.html.twig` | present | helse_commerce |
+| `storefront/component/notice_card/notice_card.html.twig` | present | helse_commerce |
+| `storefront/component/notifications/notification.html.twig` | present | helse_commerce |
+| `storefront/component/popup_menu.html.twig` | present | helse_commerce |
+| `storefront/component/price/price.html.twig` | present | helse_commerce |
+| `storefront/component/product_assets.html.twig` | present | helse_commerce |
+| `storefront/component/product_attributes.html.twig` | present | helse_commerce |
+| `storefront/component/product_availability/product_availability.html.twig` | present | helse_commerce |
+| `storefront/component/product_grid.html.twig` | present | helse_commerce |
+| `storefront/component/product_search_filters.html.twig` | present | helse_commerce |
+| `storefront/component/product_search_query.html.twig` | present | helse_commerce |
+| `storefront/component/product_search_sort.html.twig` | present | helse_commerce |
+| `storefront/component/product_status/product_status.html.twig` | present | helse_commerce |
+| `storefront/component/product_view.html.twig` | present | helse_commerce |
 | `storefront/component/quick_order_menu.html.twig` | absent |  |
-| `storefront/component/region_switcher.html.twig` | absent |  |
+| `storefront/component/region_switcher.html.twig` | present | helse_commerce |
 | `storefront/component/seo.html.twig` | absent |  |
 | `storefront/component/sort_order_select/sort_order_select.html.twig` | absent |  |
-| `storefront/component/tucked_menu/tucked_menu.html.twig` | absent |  |
-| `storefront/component/user_avatar.html.twig` | absent |  |
-| `storefront/component/user_menu.html.twig` | absent |  |
-| `storefront/csrf_token.html.twig` | absent |  |
-| `storefront/form_fields.html.twig` | absent |  |
-| `storefront/knp_menu/account_menu.html.twig` | absent |  |
-| `storefront/knp_menu/popup_menu.html.twig` | absent |  |
-| `storefront/layout.html.twig` | absent |  |
-| `storefront/macro/address.html.twig` | absent |  |
-| `storefront/order/detail.html.twig` | absent |  |
-| `storefront/order/detail_item.html.twig` | absent |  |
-| `storefront/order/list.html.twig` | absent |  |
-| `storefront/order/search_form_fields.html.twig` | absent |  |
-| `storefront/product.html.twig` | absent |  |
-| `storefront/product_assets.html.twig` | absent |  |
-| `storefront/product_card.html.twig` | absent |  |
-| `storefront/quick_order.html.twig` | absent |  |
+| `storefront/component/tucked_menu/tucked_menu.html.twig` | present | helse_commerce |
+| `storefront/component/user_avatar.html.twig` | present | helse_commerce |
+| `storefront/component/user_menu.html.twig` | present | helse_commerce |
+| `storefront/csrf_token.html.twig` | present | helse_commerce |
+| `storefront/form_fields.html.twig` | present | helse_commerce |
+| `storefront/knp_menu/account_menu.html.twig` | present | helse_commerce |
+| `storefront/knp_menu/popup_menu.html.twig` | present | helse_commerce |
+| `storefront/layout.html.twig` | present | helse_commerce |
+| `storefront/macro/address.html.twig` | present | helse_commerce |
+| `storefront/order/detail.html.twig` | present | helse_commerce |
+| `storefront/order/detail_item.html.twig` | present | helse_commerce |
+| `storefront/order/list.html.twig` | present | helse_commerce |
+| `storefront/order/search_form_fields.html.twig` | present | helse_commerce |
+| `storefront/product.html.twig` | present | helse_commerce |
+| `storefront/product_assets.html.twig` | present | helse_commerce |
+| `storefront/product_card.html.twig` | present | helse_commerce |
+| `storefront/quick_order.html.twig` | present | helse_commerce |
 | `storefront/security/layout.html.twig` | absent |  |
 | `storefront/security/login.html.twig` | absent |  |
 | `storefront/security/register.html.twig` | absent |  |

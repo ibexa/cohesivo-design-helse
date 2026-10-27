@@ -16,10 +16,10 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | 1 | Foundation: design list, tokens, fonts, page layout, header, footer, navigation, breadcrumbs, logo, theme toggle, language switcher, fallback templates, styleguide, translations, quality gates | done |
 | 2 | Content views: full, line, card, widget and embed views for every demo content type, field renderers, rich text (embeds, custom tags and styles), FAQ, Form Builder forms, search page and ⌘K overlay, error pages, reveal motion | done |
 | 3 | Page Builder: every layout, every non-commerce block view, the block-only view types (drawn with card and embed views), code copy button, carousel | done |
-| 4 | Storefront (`helse_commerce`) | coming |
+| 4 | Catalog and storefront: product views, the product page (gallery, variants, availability, price), product cards, the catalog with filters, the commerce and personalization blocks, header cart and wish list, cart and quick order, checkout, order history and detail, shopping lists, and the saved list for installs without the wish list bundle | done |
 | 5 | Settings views and polish | coming |
 
-Until Phases 4-5 ship, views without a Helse template render a styled placeholder (see [Fallback loader](#fallback-loader)). `docs/coverage-matrix.md` lists what is still open.
+Until Phase 5 ships, views without a Helse template (login, registration, user settings, the corporate portal) render a styled placeholder (see [Fallback loader](#fallback-loader)). `docs/coverage-matrix.md` lists what is still open.
 
 ## Requirements
 
@@ -107,13 +107,21 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
   `default` view of the nine blocks ibexa/fieldtype-page and ibexa/form-builder ship (`banner`, `contentlist`, `embed`,
   `gallery`, `richtext`, `rss`, `tag`, `video`, `form`) and the `default` layout point at
   `@ibexadesign/blocks/<type>.html.twig` and `@ibexadesign/layouts/default.html.twig`, instead of unstyled `@Ibexa...`
-  templates. Only the template is replaced; name, attributes and priority keep the bundle's values. The file loads
+  templates. Since Phase 4 it also repoints the `personalized` block of ibexa/personalization, whose stock view names a
+  bundle path (`@IbexaPersonalization/blocks/personalized.html.twig`) that the design engine cannot override, at
+  `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig`. Only the template is replaced; name, attributes and priority keep the bundle's values. The file loads
   before `prototype_page_*.yaml` (alphabetical), which sets none of these ten keys, so it is not overwritten; a key
   a project redefines in a later file wins. If a prototype-page release does start defining one, move that repoint
   into the bundle extension's `prepend()`.
 
 Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
 templates they name are Helse's.
+
+`config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
+suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
+list) and `helse.saved_list_products` (`/<siteaccess>/_helse/saved-list/products`, the cards and rows the page loads).
+They serve the localStorage wish list that product cards use when the wish list bundle (`ibexa/shopping-list`) is not
+installed; with it, cards use the native wish list and the routes stay unused.
 
 ## Build the assets
 
@@ -237,7 +245,7 @@ php bin/console helse:check:templates --siteaccess=en \
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page) and a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel). Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront). Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -263,8 +271,22 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   the back-office base controller, whose access check requires a logged-in user. The overlay's suggestions work
   anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
   `docs/dev-environment.md`).
-- Product views, and the commerce Page Builder blocks (product collection, catalog, product embed, personalization),
-  keep the styled fallback or their stock templates until Phase 4.
+- The catalog listing (`/<siteaccess>/product-catalog`) is the storefront's: its controller and filter form come from
+  `ibexa/storefront`. An Experience install without the storefront has product views, cards and the commerce blocks,
+  but no catalog page (Phase 5).
+- Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
+  anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
+  anonymous visitor; the route itself should require a login (an upstream fix).
+- Add to cart needs JavaScript: the storefront's cart script posts to REST. Without it the product page, the catalog
+  filters (a GET form), the variant links and the cart page work, but the add to cart button does nothing.
+- Storefront pages, and every Helse page when the storefront is installed, carry the stock storefront meta tags, with
+  the CSRF token rendered through an ESI fragment. Without an ESI-capable cache in front, that fragment renders inline
+  and starts a session, so pages answer `Cache-Control: private`, as stock storefront pages do. Behind Varnish/Fastly
+  or Symfony's HttpCache with ESI they stay public.
+- On the prototype data, storefront customers (`users/customers/*`) may log in only on the `site` siteaccess, and
+  `/site/login` renders the styled fallback, since the login page is Phase 5.
+- With the Legacy search engine, a catalog price filter answers 500 (product-catalog has no Legacy handler for the
+  `BasePrice` criterion; the stock templates do the same). Solr and Elasticsearch are not affected.
 - Page Builder blocks are ESI fragments. The `user` (profile) block's response is made private
   (`PrivateUserBlockSubscriber`), but where `render_esi` falls back to an inline render (no ESI-capable cache in
   front), the page's own cache headers apply to the whole page; put such a page behind Varnish/Fastly or Symfony's
@@ -283,7 +305,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess for errors and for Phase 2 content views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link and reveal content, and runs axe accessibility checks on content pages, the contact form, the 404 page and the styleguide with the search overlay open (also on the generator's default teal palette). It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess for errors and for Phase 2 content views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image and saved list notice, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, and the catalog, product, cart, checkout, wish list and order pages (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

@@ -11,6 +11,7 @@ namespace Ibexa\Tests\DesignHelse\Templates;
 use Ibexa\DesignHelse\Controller\StyleguideController;
 use Ibexa\DesignHelse\Styleguide\TokenCatalogue;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -31,7 +32,13 @@ final class StyleguideTest extends TemplateTestCase
             'shadows' => TokenCatalogue::shadows(),
             'space' => TokenCatalogue::space(),
             'icons' => TokenCatalogue::icons(),
+            'product_samples' => self::controller()->productSamples(),
         ]);
+    }
+
+    private static function controller(?Environment $twig = null): StyleguideController
+    {
+        return new StyleguideController($twig ?? new Environment(new ArrayLoader()), new IdentityTranslator());
     }
 
     public function testEveryColourTokenHasASwatch(): void
@@ -199,6 +206,92 @@ final class StyleguideTest extends TemplateTestCase
         self::assertStringContainsString('card--wide', $section);
     }
 
+    /**
+     * Phase 4: the Commerce section, from sample ProductSummary objects (no content, no storefront): a card per
+     * product state in the three card variants, the availability badges, both price sizes, a static variant selector,
+     * the filter shell expanded and collapsed, the quantity stepper, a cart line, the checkout steps, the order status
+     * tones and the saved list's empty state.
+     */
+    public function testCommerceSectionIsOnThePage(): void
+    {
+        $html = $this->render_page();
+        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-commerce">(.*)</section>\s*</div>#s', $html, $m));
+        $section = $m[1];
+
+        foreach (['sg-commerce', 'sg-commerce-cards', 'sg-commerce-availability', 'sg-commerce-prices', 'sg-commerce-variants', 'sg-commerce-filters', 'sg-commerce-quantity', 'sg-commerce-cart-line', 'sg-commerce-checkout-steps', 'sg-commerce-status', 'sg-commerce-saved-list'] as $id) {
+            self::assertStringContainsString('id="' . $id . '"', $section, $id);
+        }
+
+        // Seven states in the grid, plus a wide and a rail card.
+        self::assertSame(9, substr_count($section, '<div class="product-card product-card--'));
+        self::assertStringContainsString('product-card--wide', $section);
+        self::assertStringContainsString('product-card--rail', $section);
+        self::assertSame(9, substr_count($section, '<a class="card__link" href="#">'), 'every card title links to #');
+        foreach (['inStock', 'low', 'out', 'noImage', 'noPrice', 'variants', 'discounted'] as $state) {
+            self::assertStringContainsString('styleguide.commerce.sample.' . $state, $section, $state);
+        }
+        // The no-price card has no price row and no badge, never an empty one.
+        self::assertSame(1, preg_match('#<a class="card__link" href="\#">styleguide\.commerce\.sample\.noPrice</a></h3>\s*</div>#', $section));
+        self::assertStringContainsString('product.fromPrice', $section);
+        self::assertStringContainsString('product.variantOptions', $section);
+        self::assertStringContainsString('class="price__original"', $section);
+        self::assertStringNotContainsString('<img', $section, 'no content, so every image slot is the placeholder');
+        self::assertStringNotContainsString('ibexa-store-', $section, 'no storefront hook class');
+        self::assertStringNotContainsString('ibexa-crt-', $section, 'no cart hook class');
+
+        foreach (['in', 'low', 'out'] as $state) {
+            self::assertStringContainsString('availability-badge availability-badge--' . $state, $section, $state);
+        }
+        self::assertStringContainsString('class="price price--card"', $section);
+        self::assertStringContainsString('class="price price--page"', $section);
+
+        self::assertStringContainsString('<fieldset class="variant-selector"', $section);
+        self::assertSame(3, substr_count($section, 'role="radio"'));
+        self::assertStringContainsString('href="#?variant=SG-VAR-60" role="radio" aria-checked="true" aria-current="true"', $section);
+
+        self::assertSame(2, substr_count($section, '<section class="filter-shell"'));
+        self::assertSame(1, substr_count($section, 'class="catalog-filters--collapsed"'));
+        self::assertStringContainsString('aria-expanded="true" aria-controls="sg-filter-expanded-content"', $section);
+        self::assertStringContainsString('aria-expanded="false" aria-controls="sg-filter-collapsed-content"', $section);
+        self::assertStringContainsString('filter-pill filter-pill--active', $section);
+
+        self::assertGreaterThanOrEqual(2, substr_count($section, '<div class="quantity-stepper">'));
+        self::assertStringContainsString('class="cart-line" role="listitem"', $section);
+        self::assertStringContainsString('cart.removeItem', $section);
+
+        self::assertStringContainsString('<nav class="checkout-steps"', $section);
+        self::assertSame(4, substr_count($section, '<li class="checkout-step'));
+        self::assertSame(2, substr_count($section, 'checkout-step checkout-step--done'));
+        self::assertStringContainsString('aria-current="step"', $section);
+
+        foreach (['accent', 'success', 'danger', 'neutral'] as $tone) {
+            self::assertStringContainsString('status-badge status-badge--' . $tone, $section, $tone);
+        }
+        self::assertStringContainsString('savedList.empty', $section);
+        self::assertStringContainsString('savedList.emptyCta', $section);
+    }
+
+    public function testProductSamplesCoverEveryState(): void
+    {
+        $samples = self::controller()->productSamples();
+
+        self::assertSame(['in_stock', 'low', 'out', 'no_image', 'no_price', 'variants', 'discounted'], array_keys($samples));
+        foreach ($samples as $summary) {
+            self::assertNull($summary->content);
+            self::assertNull($summary->image);
+        }
+        self::assertSame('in', $samples['in_stock']->availability);
+        self::assertSame(['low', 4], [$samples['low']->availability, $samples['low']->stock]);
+        self::assertSame('out', $samples['out']->availability);
+        self::assertNull($samples['no_price']->price);
+        self::assertNull($samples['no_price']->availability);
+        self::assertTrue($samples['variants']->isFromPrice);
+        self::assertGreaterThan(0, $samples['variants']->variantCount);
+        self::assertNotNull($samples['discounted']->originalPrice);
+        // Formatted in PHP, never a bare number.
+        self::assertMatchesRegularExpression('/€|EUR/', (string)$samples['in_stock']->price);
+    }
+
     public function testNoHexColourIsWrittenInTheTemplate(): void
     {
         $source = (string)file_get_contents(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/styleguide/index.html.twig');
@@ -209,7 +302,7 @@ final class StyleguideTest extends TemplateTestCase
     public function testControllerRendersTheStyleguideTemplate(): void
     {
         $twig = new Environment(new ArrayLoader(['@ibexadesign/styleguide/index.html.twig' => '{{ scales|length }}-{{ icons|length }}']));
-        $response = (new StyleguideController($twig))();
+        $response = self::controller($twig)();
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('3-40', $response->getContent());

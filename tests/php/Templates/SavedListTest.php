@@ -51,7 +51,7 @@ final class SavedListTest extends TemplateTestCase
     {
         $html = $this->page();
 
-        self::assertMatchesRegularExpression('#<p class="listing-header__eyebrow">savedList.eyebrow</p>\s*<h1 class="listing-header__title">savedList.h1</h1>\s*<p class="prose-lead listing-header__lead">savedList.lead</p>#', $html);
+        self::assertMatchesRegularExpression('#<p class="listing-header__eyebrow">savedList.eyebrow</p>\s*<h1 class="listing-header__title">savedList.h1</h1>\s*<div class="prose prose-lead listing-header__lead"><p>savedList.lead</p></div>#', $html);
         self::assertStringContainsString('<title>savedList.metaTitle · meta.site_name_fallback</title>', $html);
     }
 
@@ -111,7 +111,7 @@ final class SavedListTest extends TemplateTestCase
         $html = $this->page(true, ['X', 'Y']);
 
         self::assertMatchesRegularExpression('#data-helse="saved-list" data-mode="shared" data-products-url="[^"]*" data-count-label="count.savedItems" data-items="X,Y"#', $html);
-        self::assertMatchesRegularExpression('#<h1 class="listing-header__title">savedList.sharedTitle</h1>\s*<p class="prose-lead listing-header__lead">savedList.sharedLead</p>#', $html);
+        self::assertMatchesRegularExpression('#<h1 class="listing-header__title">savedList.sharedTitle</h1>\s*<div class="prose prose-lead listing-header__lead"><p>savedList.sharedLead</p></div>#', $html);
         self::assertStringNotContainsString('savedList.eyebrow', $html);
         self::assertMatchesRegularExpression('#<button type="button" class="btn btn--primary btn--md" data-saved-list-merge>savedList.saveToMyList</button>#', $html);
         self::assertMatchesRegularExpression('#<span class="saved-list__merged" data-saved-list-merged hidden>.*savedList.saved</span>#s', $html);

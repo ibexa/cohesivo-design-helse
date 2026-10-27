@@ -121,10 +121,11 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         font-size: var(--text-body);
         line-height: var(--leading-body);
 
+        // --primary-text is checked against the page background, not the highlight fill (3.2:1 there for Helse).
         .account-menu__item--current & {
             background-color: var(--surface-highlight);
             box-shadow: none;
-            color: var(--primary-text);
+            color: var(--foreground);
             font-weight: 600;
         }
     }

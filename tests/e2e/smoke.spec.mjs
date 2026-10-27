@@ -10,7 +10,7 @@ const CONCURRENCY = 4;
 const ERROR_MARKERS = ['Twig\\Error', 'An exception occurred'];
 // Not part of the site: back office, auth endpoints, REST and Symfony internals. Checkout is skipped because
 // `GET /checkout/init/...` creates a checkout for the visitor's cart on every request; a crawler must not write
-// data, and the storefront flow gets its own checks with the commerce phase.
+// data, and commerce.spec.mjs walks the checkout instead.
 const SKIP = [
     /^\/admin(\/|$)/,
     /\/logout$/,
@@ -19,6 +19,10 @@ const SKIP = [
     /^\/adminsearch/,
     /^\/([a-z]{2}\/)?checkout(\/|$)/,
 ];
+
+// The storefront catalog of each siteaccess with a storefront: no menu on v6d links to it, and the product pages are
+// reached from its cards.
+const CATALOGS = ['/en/product-catalog', '/fr/product-catalog', '/de/product-catalog'];
 
 const origin = new URL(twigUrl).origin;
 const SWITCHER = /<nav[^>]*class="language-switcher"[^>]*>[\s\S]*?<\/nav>/g;
@@ -90,14 +94,15 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
     expect(switcher, 'language switcher on the home page').not.toBeNull();
     const seeds = sameOriginLinks(switcher[1], `${twigUrl}/`);
     expect(seeds.length).toBeGreaterThan(0);
-    // Pages no menu links to (the block showcase sits outside the site root) are crawled from directly, first.
-    const direct = twigOnlyPages.map((entry) => new URL(entry.twigPath, `${twigUrl}/`).href);
+    // Pages no menu links to (the block showcase sits outside the site root, the catalogs) are crawled from directly,
+    // first.
+    const direct = [...twigOnlyPages.map((entry) => entry.twigPath), ...CATALOGS].map((p) => new URL(p, `${twigUrl}/`).href);
 
     const queue = [...direct, ...seeds];
     const seen = new Set(queue);
     // First page that linked to each URL, so a failure names the template that produced the link.
     const referrer = new Map([
-        ...direct.map((url) => [url, 'pages.mjs twigOnlyPages']),
+        ...direct.map((url) => [url, 'smoke.spec.mjs direct start (twigOnlyPages, CATALOGS)']),
         ...seeds.map((seed) => [seed, `${twigUrl}/ (language switcher)`]),
     ]);
     const failures = [];
@@ -167,18 +172,21 @@ test('an unknown path is an intentional 404 with the Helse layout', async ({ req
     expect(body).toMatch(/helse-styles[^"]*\.css/);
 });
 
-test('the fallback check flags content views, layouts and blocks and accepts only commerce markers', () => {
+test('the fallback check flags content views, layouts and blocks, product views included', () => {
     const page = (name) => `<header data-fallback-template="@ibexadesign/x.html.twig"></header><main><div data-fallback-template="${name}"></div></main>`;
     for (const name of [
         '@ibexadesign/card/article.html.twig',
         '@ibexadesign/blocks/collection/default.html.twig',
         '@ibexadesign/layouts/homepage.html.twig',
         '@ibexadesign/card_tall/article.html.twig',
+        // Phase 4 ships the product views, so a product marker is no longer exempt.
+        '@ibexadesign/card/product.html.twig',
+        '@ibexadesign/carousel/product_storefront.html.twig',
     ]) {
         expect(unexpectedFallbacks(page(name))).toEqual([name]);
     }
-    expect(unexpectedFallbacks(page('@ibexadesign/card/product.html.twig'))).toEqual([]);
-    expect(unexpectedFallbacks(page('@ibexadesign/carousel/product_storefront.html.twig'))).toEqual([]);
+    // Markers in the chrome are not content views.
+    expect(unexpectedFallbacks('<header data-fallback-template="@ibexadesign/x.html.twig"></header><main></main>')).toEqual([]);
 });
 
 test('a 404 linked outside a language switcher fails even when it was fetched before that link was seen', () => {

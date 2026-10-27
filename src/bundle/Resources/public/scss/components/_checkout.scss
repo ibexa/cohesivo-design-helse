@@ -162,6 +162,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     background-color: var(--border-strong);
 }
 
+// The stock template marks the separator of a done step; the styleguide sample has only the step class.
+.checkout-step--done .checkout-step__separator,
 .ibexa-store-checkout-steps__separator--done {
     background-color: var(--primary);
 }

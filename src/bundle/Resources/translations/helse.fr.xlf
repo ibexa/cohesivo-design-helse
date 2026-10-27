@@ -1230,6 +1230,90 @@
         <source>styleguide.error.intro</source>
         <target>Le corps des pages d’erreur 404, 403 et serveur.</target>
       </trans-unit>
+      <trans-unit id="styleguide.commerce.title" resname="styleguide.commerce.title">
+        <source>styleguide.commerce.title</source>
+        <target>Commerce</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.intro" resname="styleguide.commerce.intro">
+        <source>styleguide.commerce.intro</source>
+        <target>Cartes produit, prix, stock et éléments de la boutique, présentés avec des produits d’exemple : aucun contenu produit n’est nécessaire.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.cards" resname="styleguide.commerce.cards">
+        <source>styleguide.commerce.cards</source>
+        <target>Cartes produit</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.availability" resname="styleguide.commerce.availability">
+        <source>styleguide.commerce.availability</source>
+        <target>Disponibilité</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.prices" resname="styleguide.commerce.prices">
+        <source>styleguide.commerce.prices</source>
+        <target>Prix</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.variants" resname="styleguide.commerce.variants">
+        <source>styleguide.commerce.variants</source>
+        <target>Sélecteur de variante</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.variantName" resname="styleguide.commerce.variantName">
+        <source>styleguide.commerce.variantName</source>
+        <target>Quantité</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.filters" resname="styleguide.commerce.filters">
+        <source>styleguide.commerce.filters</source>
+        <target>Filtres du catalogue, ouverts et repliés</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.quantity" resname="styleguide.commerce.quantity">
+        <source>styleguide.commerce.quantity</source>
+        <target>Quantité et ajout au panier</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.cartLine" resname="styleguide.commerce.cartLine">
+        <source>styleguide.commerce.cartLine</source>
+        <target>Ligne de panier</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.checkoutSteps" resname="styleguide.commerce.checkoutSteps">
+        <source>styleguide.commerce.checkoutSteps</source>
+        <target>Étapes de la commande</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.status" resname="styleguide.commerce.status">
+        <source>styleguide.commerce.status</source>
+        <target>Statut de la commande</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.statusOther" resname="styleguide.commerce.statusOther">
+        <source>styleguide.commerce.statusOther</source>
+        <target>En attente</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.savedList" resname="styleguide.commerce.savedList">
+        <source>styleguide.commerce.savedList</source>
+        <target>Liste enregistrée, vide</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.inStock" resname="styleguide.commerce.sample.inStock">
+        <source>styleguide.commerce.sample.inStock</source>
+        <target>Gel nettoyant doux</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.low" resname="styleguide.commerce.sample.low">
+        <source>styleguide.commerce.sample.low</source>
+        <target>Gouttes de vitamine D3</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.out" resname="styleguide.commerce.sample.out">
+        <source>styleguide.commerce.sample.out</source>
+        <target>Capsules d’oméga-3</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.noImage" resname="styleguide.commerce.sample.noImage">
+        <source>styleguide.commerce.sample.noImage</source>
+        <target>Sérum de nuit hydratant</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.noPrice" resname="styleguide.commerce.sample.noPrice">
+        <source>styleguide.commerce.sample.noPrice</source>
+        <target>Séance de coaching bien-être</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.variants" resname="styleguide.commerce.sample.variants">
+        <source>styleguide.commerce.sample.variants</source>
+        <target>Multivitamines quotidiennes</target>
+      </trans-unit>
+      <trans-unit id="styleguide.commerce.sample.discounted" resname="styleguide.commerce.sample.discounted">
+        <source>styleguide.commerce.sample.discounted</source>
+        <target>Crème réparatrice pour les mains</target>
+      </trans-unit>
       <trans-unit id="code.copy" resname="code.copy">
         <source>code.copy</source>
         <target>Copier</target>

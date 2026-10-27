@@ -89,8 +89,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     text-align: center;
 }
 
+// Headless's ink-400 is 2.4:1 on the page background; --muted-foreground is the lightest token that passes AA.
 .pagination__total {
-    color: var(--ink-400);
+    color: var(--muted-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

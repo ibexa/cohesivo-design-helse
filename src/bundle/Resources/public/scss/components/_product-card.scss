@@ -43,7 +43,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     padding: var(--space-0-5) var(--space-2);
     border-radius: var(--radius-full);
     background-color: var(--surface-highlight);
-    color: var(--muted-foreground);
+
+    // Headless's muted text is 4.0:1 on the highlight fill; full foreground, as the filter shell's badge on the same fill.
+    color: var(--foreground);
     font-size: var(--text-eyebrow);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);

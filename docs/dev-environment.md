@@ -177,14 +177,15 @@ DATABASE_URL="mysql://root:local@127.0.0.1:3306/v6d?serverVersion=mariadb-10.11.
 
 ## End-to-end checks (Playwright)
 
-`tests/e2e/` holds four specs, run against the live Twig site and the headless Next.js app:
+`tests/e2e/` holds five specs, run against the live Twig site and the headless Next.js app:
 
 | Spec | What it checks |
 |------|----------------|
 | `parity.spec.mjs` | Header (`banner`), footer (`contentinfo`) and page body (`main`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above 0.02 (chrome) or 0.03 (`main`), or a page's own `maxRatio`, whose cause is written next to it. Images go to `tests/e2e/output/` (git-ignored). |
-| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs, starting with the Twig-only pages of `pages.mjs` (the block showcase) and then each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or a `data-fallback-template` marker inside `<main>` that is not a commerce one (product views, Phase 4; `fallbackExemptions` in `pages.mjs`). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
-| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible. |
-| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page, the block showcase and the styleguide with the ⌘K overlay open on a query, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below). |
+| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs, starting with the Twig-only pages of `pages.mjs` (the block showcase) and the `en`, `fr` and `de` catalogs (`/<sa>/product-catalog`), then each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or any `data-fallback-template` marker inside `<main>` (`fallbackExemptions` in `pages.mjs` is empty since Phase 4). Checkout URLs are not crawled (a `GET /checkout/init/…` writes a checkout). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
+| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible; a catalog type filter submits with the Apply button and the URL carries it; a variant option is a link that reloads the page with the variant's price; the product page shows its main image; `/en/_helse/list` shows its `<noscript>` notice. |
+| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page, the block showcase, the styleguide with the ⌘K overlay open on a query, the catalog, a product page, a product's gallery lightbox, the cart with one line, the checkout address step, the wish list (signed-in customer, `site`), the order list (signed-in buyer) and the styleguide's Commerce section, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below); the signed-in targets are skipped without their logins. |
+| `commerce.spec.mjs` | The storefront flows on Helse markup, one at a time (project `commerce`, 1 worker): a guest adds `SOAP287859` from its page and the mini cart shows 1; in the cart, +1 changes the line subtotal and removing the line shows the empty state; a guest goes through the checkout (address, standard shipping, bank transfer) to the summary without paying; `HELSE_E2E_BUYER` sees at least one order and opens it (HTTP 200, lines visible); `HELSE_E2E_CUSTOMER` saves the product to the wish list on `site` and removes it. The last two are skipped with a message when their logins are not set. |
 
 Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
 
@@ -192,6 +193,18 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
 
 - `HELSE_TWIG_URL`: the Twig site, default `http://127.0.0.1:8000`.
 - `HELSE_HEADLESS_URL`: the headless app, default `http://localhost:5173`.
+- `HELSE_E2E_BUYER`, `HELSE_E2E_BUYER_PASSWORD`: a corporate member who owns seeded orders (on v6d `tom.wells`, also
+  `robin.burrows` or `emily.yates`; `liam.bradley` has none). Signs in on `en` through the login form.
+- `HELSE_E2E_CUSTOMER`, `HELSE_E2E_CUSTOMER_PASSWORD`: a storefront customer (`users/customers/*`, e.g.
+  `brandon.smith`). The customer role may log in only on the `site` siteaccess (every `en` page is a 403 for it, and
+  `/site/` itself too, as the role cannot read the root), so the customer checks run on `/site/…`. `/site/login` renders
+  the Helse "not designed yet" page (the login page is Phase 5), so the tests post the stock login fields to
+  `/site/login_check` (the CSRF check is the stateless same-origin one).
+- The demo passwords are never written to this repository. They are set by the vendor migrations named in
+  `docs/dev/phase-4-inventory.md` (Part C §3): customers in
+  `vendor/ibexa/prototype-content-structure/src/bundle/Resources/migrations/user_management/users/<login>.yaml`, corporate
+  members in `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml`. Export
+  them in your shell for the run only.
 - `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance
@@ -212,26 +225,45 @@ headless paths are the same except home (`/en/` and `/en`) and:
 
 | id | Twig | Headless | Note |
 |----|------|----------|------|
-| home | `/en/` | `/en` | the body is a landing page; its Product collection block is hidden in both apps (product cards: Phase 4) and `main` allows 0.16 (block cards, see `pages.mjs`) |
+| home | `/en/` | `/en` | the body is a landing page, its Product collection block compared since Phase 4; `main` allows 0.16 (block cards, see `pages.mjs`) |
+| products | `/en/product-catalog` | `/en/products` | the storefront catalog; `/en/products` (the folder) redirects to it on Twig; `main` allows 0.7 (other products in each slot: 10 per page in the stock order against 12 by name) |
+| product | `/en/product-catalog/luminous-face-cream` | `/en/products/CRM437615348` | headless keys product pages by code |
+| product-variants | `/en/product-catalog/40-plus-multi-vitamins-for-men` | `/en/products/VIT13649130` | a base product with variants and a 4-image gallery |
 | person | `/en/about-us/our-teams/theodore-olson` | same | headless also answers `/our-team/…`; Twig redirects that alias |
 | form | `/en/forms/contact-us` | `/en/-/l/412` | skipped: the forms folder (location 55) is outside the headless site root, so headless answers 404 |
 | search | `/en/search?search[query]=helse` | `/en/search?q=helse` | skipped: prototype-base redirects anonymous visitors to `/en/login` (below) |
 | not-found | `/en/does-not-exist` | same | both answer 404 |
 
-Not compared: the products listing (Twig `/en/products` redirects to the storefront's `/en/product-catalog`,
-storefront layout until Phase 4).
-
 Not compared either: the block showcase (`/en/forms/helse-block-showcase`), which headless has no counterpart for;
 smoke and a11y check it.
 
-Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the home page's Product collection block is
-hidden in both apps (`.block_product_collection` in Twig, the block holding the product links in headless) until
-Phase 4 designs product cards, so its height cannot shift the rest of the page; the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; the headless-only saved-products header link is hidden in headless, and so is a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
+Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the storefront's header actions (wish list,
+account, mini cart) on Twig and the saved-products link in headless are hidden, as the storefront cart and account
+have no headless counterpart; on product pages the price is hidden in both apps (GBP on the Twig `en` siteaccess,
+EUR in headless), and so are Twig's add to cart, the catalog's sort and currency controls, headless's saved-list
+toggles (open to anonymous visitors there; on Twig with the wish list bundle the Save pill shows only to a signed-in
+customer) and its "Available in our stores" line; the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; and a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
+
+### Commerce flows and seeding a cart
+
+`commerce.spec.mjs` writes to the instance as a visitor would: each guest test leaves an anonymous cart behind (stock
+behaviour: `GET /cart` creates one), the checkout test leaves a checkout in its closed session (checkout state lives in
+the PHP session, there is no checkout table) and never pays, and the customer test creates the customer's default
+wish list on the first save (empty again at the end; the storefront cannot delete a default list through REST). To
+look at a filled cart by hand, open a product page as a guest and press Add to cart (or `POST
+/api/ibexa/v2/cart/<identifier>/entry` with the cart identifier from the page's `CartIdentifier` meta tag); the cart
+lives in that browser session. Clear old anonymous carts in the back office or leave them: they do not affect the checks.
+
+Pages answer `Cache-Control: private` on v6d once the storefront is installed: the pagelayout renders the stock
+`CSRF-Token` meta tag through the uncached ESI fragment, and without an ESI-capable cache in front Symfony renders it
+inline, which starts a session (stock storefront pages behave the same; behind Varnish or HttpCache with ESI the
+page stays public). The e2e checks do not depend on page caching.
 
 ### Running
 
 ```bash
 HELSE_V6D_DIR=<ibexa-dir> npm run test:e2e   # all projects; the teal a11y run goes last
+npx playwright test --project=commerce                     # the storefront flows only
 npm run test:parity                                        # parity only
 npx playwright test --project=a11y-teal --no-deps          # teal run alone
 ```

@@ -13,7 +13,7 @@ with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
 
 | Theme | Directory | Role |
 |---|---|---|
-| `helse_commerce` | `helse_commerce/` | Overrides for storefront templates. Empty in Phase 1; storefront views arrive in Phase 4 |
+| `helse_commerce` | `helse_commerce/` | Full rewrites of the stock storefront templates (Phase 4), see [Storefront](#storefront-helse_commerce) |
 | `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, the content views (`full/`, `line/`, `card/`, `widget/`, `embed/`, `embed_inline/`), `fields/`, `field_type/` and `ibexa_richtext/` (field renderers, rich text), `form/` and `form_builder/` (Form Builder), `exceptions/` (error pages), `styleguide/`, `_fallback/` |
 | `storefront` | (ibexa/storefront) | Stock storefront templates, inherited |
 | `standard` | (ibexa/core) | Ibexa's default templates, last resort |
@@ -90,6 +90,59 @@ copies; `helse:check:templates` reports them as `alias`:
 
 `content_view.teaser.default` in prototype-design-creamy points at `@ibexa/teaser/default.html.twig`, a path outside the
 design namespace that resolves nowhere; it is a known upstream defect (reported `library`), not a Helse gap.
+
+## Storefront (`helse_commerce`)
+
+**Theme placement.** A template goes in `helse_commerce/` only when it cannot render without `ibexa/storefront`;
+everything an Experience install also shows lives in `helse/`.
+
+| `helse/` (renders with or without the storefront) | `helse_commerce/` (storefront installed) |
+|---|---|
+| the product views (`{full,card,line,embed,widget}/product.html.twig`), `components/product_*.html.twig` (card, price, availability badge, gallery, hero, variant selector, save control), `product_catalog/page_builder/blocks/*`, `personalization/page_builder/blocks/*`, `product_catalog/richtext/embed/*`, the saved list (`saved_list/`) | `storefront/**` (catalog, category, product page bridge, account layout, orders, form theme, components), `cart/**`, `checkout/**`, `shopping_list/**`, `order_management/**`, `address/field_type/content_edit_form/address_country_form.html.twig`, and `layout/header_actions.html.twig` (mini cart, wish list and account links) |
+
+In `helse/`, anything that exists only with the storefront (its routes, its Twig functions, an
+`@ibexadesign/{storefront,cart,checkout,shopping_list}/…` include, an `ibexa-store-*` / `ibexa-crt-*` / `ibexa-sl-*`
+class) sits inside `{% if helse_has_storefront() %}` or `{% if helse_has_wishlist() %}`. Twig resolves functions when it
+compiles a template, so an unguarded call breaks every product page of an Experience install; `NoStorefrontReferencesTest`
+fails on one. Without the wish list bundle, product cards show the saved-list toggle (localStorage, `helse.saved_list`).
+
+Product data reaches templates through `ProductExtension` (`helse_product`, `helse_product_summary`,
+`helse_product_variants`, …): a `ProductSummary` with prices already formatted in the active currency, the availability
+state and the image, so templates never do price arithmetic and the styleguide can render cards from plain sample data.
+
+**Hook contract.** The storefront's own JavaScript (cart, mini cart, add to cart, coupon, shopping lists, checkout) boots
+from the stock markup: hook classes (`ibexa-store-*`, `ibexa-crt-*`, `ibexa-sl-*`, `ibexa-checkout*`), `data-*`
+attributes and element ids. Every Helse rewrite keeps all of them, next to its own BEM classes, and Helse SCSS styles
+every state class the scripts toggle (`--hidden`, `--collapsed`, `--open`, `--highlight`, `--active`, `--disabled`,
+`--in`/`--out`), because the storefront CSS is never loaded. `data-*` item templates (cart lines, notifications,
+shopping-list rows) are rendered by Twig, so their text comes from `helse` keys.
+`tests/fixtures/storefront-hooks.json` lists the hooks of every stock template in scope, and
+`StorefrontHookContractTest` checks each shipped rewrite (and the templates it includes, embeds or extends) against it.
+After a storefront upgrade, regenerate the fixture from an install and review the diff:
+
+```bash
+php tests/tools/storefront-hooks.php <ibexa-dir>    # writes tests/fixtures/storefront-hooks.json
+vendor/bin/phpunit tests/php/Templates/StorefrontHookContractTest.php
+```
+
+A stock template the fixture gains and Helse does not ship yet goes in the test's `PENDING` list (empty since Phase 4).
+
+**Storefront JavaScript (ruling).** Storefront pages run the storefront's own scripts from its Encore build
+(`encore_entry_script_tags('<entry>', null, 'storefront')`): `ibexa-storefront-js`, `ibexa-storefront-cart-js` and
+`ibexa-storefront-shopping-list-js` on every page when the storefront is installed (`layout/commerce_foot.html.twig`),
+and `ibexa-storefront-checkout-js`, `ibexa-storefront-account-js` and `ibexa-storefront-notice-card-js` only on their own
+pages. `ibexa-storefront-css`, `ibexa-storefront-product-list-js` and `ibexa-storefront-product-details-js` are never
+loaded: Helse's own modules replace the catalog filters (`catalog-filters.js`), the gallery (`product-gallery.js`) and
+variant selection (links to `?variant=`). Reimplementing the cart, shopping list and checkout scripts against REST
+would have been weeks of work for no visible gain.
+
+**Page layout.** Commerce pages extend `@ibexadesign/pagelayout.html.twig`, directly or through Helse's
+`storefront/layout.html.twig`, `storefront/account_layout.html.twig` and `checkout/layout.html.twig`. Helse's
+`storefront/layout.html.twig` bridges the stock block names (`content`, `stylesheets`, `javascripts`, `body_class`)
+onto the pagelayout's, so a stock storefront page Helse does not rewrite still renders in Helse chrome. The pagelayout
+`<head>` carries the stock storefront meta tags (`CSRF-Token` through the uncached ESI fragment, `SiteAccess`,
+`UserId`, `CartIdentifier`, `ActiveCurrencyCode`, `AnonymousUserId`); nothing else user-specific is printed into
+cacheable HTML (the mini cart count is a literal `0` that the cart script fills).
 
 ## Remote-ID folder views
 

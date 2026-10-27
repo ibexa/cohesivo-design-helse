@@ -39,7 +39,17 @@ const KNOWN_DIFFERENCES = {
             // R9: "Built on Ibexa DXP." vs "A headless demo built on Ibexa DXP.".
             { selector: '.footer__bottom > span:last-child', text: BUILT_ON },
         ],
-        hide: [],
+        hide: [
+            // Storefront cart and account have no headless counterpart (the wish list, account and mini cart links).
+            '[data-helse="header-actions"]',
+            // The product page price: v6d's `en` siteaccess shows GBP, headless EUR (Phase 4 Task 1), so the amount
+            // and its width differ by currency, not design. Hidden in both apps.
+            '.product-hero__price',
+            // Add to cart: the storefront's; headless has no cart (its place shows "Available in our stores").
+            '.product-hero__actions',
+            // Sort and currency switcher: storefront form controls headless's catalog does not have.
+            '.catalog-toolbar__controls',
+        ],
     },
     headless: {
         normalise: [
@@ -47,14 +57,26 @@ const KNOWN_DIFFERENCES = {
             { selector: 'footer .mt-8 > span:last-child', text: BUILT_ON },
         ],
         hide: [
-            // Saved-products link: a headless-only feature; Twig gets its header actions in the commerce phase.
+            // Storefront cart and account have no headless counterpart: the saved-products link sits where Twig's
+            // header actions are, so both are hidden.
             'header a[href$="/list"]',
+            // The saved-list toggles on product cards and the product page: headless's localStorage list is open to
+            // anonymous visitors; on Twig with the wish list bundle the Save pill shows only to a signed-in customer.
+            'main button[aria-pressed]',
+            // See the Twig rules: the product page price (EUR here, GBP on Twig) and the line in place of add to cart.
+            'main p.text-h2.text-brand-600',
+            'main p:has(> a[href$="/about-us/stores"])',
             // A folder description band whose rich text renders nothing: headless keeps the padded, empty band
             // (News); Twig leaves an empty description out (Review Focus 1), so there is nothing to compare.
             'main div.reveal:has(> div > div.prose:empty)',
         ],
     },
 };
+
+// Third-party frames, kept in the layout but not painted in either app: the OpenStreetMap embed of a store loads its
+// tiles and controls at the network's pace, so the same frame was captured blank in one app and half drawn in the
+// other (store 390 dark: 0.032 against 0.018 light, Phase 4 Task 14).
+const UNPAINTED = ['iframe[src*="openstreetmap.org"]'];
 
 /**
  * Lazy images load as they scroll into view and push the footer down; a footer located before that happens is
@@ -96,6 +118,7 @@ async function capture(browser, { app, url, viewport, theme, regions, status }) 
     // After settle(): the headless app hydrates and mounts client components (the saved-list link among them)
     // after `load`, which would undo DOM edits made earlier. Hiding is a stylesheet rule for the same reason.
     await settle(page);
+    await page.addStyleTag({ content: `${UNPAINTED.join(', ')} { visibility: hidden !important; }` });
     const known = KNOWN_DIFFERENCES[app];
     if (known.hide.length > 0) {
         await page.addStyleTag({ content: `${known.hide.join(', ')} { display: none !important; }` });

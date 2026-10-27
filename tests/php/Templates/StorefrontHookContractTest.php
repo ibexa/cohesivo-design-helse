@@ -30,7 +30,8 @@ final class StorefrontHookContractTest extends TestCase
     private const array HELSE_THEMES = ['helse_commerce', 'helse'];
 
     /**
-     * Fixture templates Helse does not ship yet. Tasks 3-12 remove the names they rewrite; Task 14 asserts it is empty.
+     * Fixture templates Helse does not ship yet. Tasks 3-12 removed the names they rewrote; it is empty since Phase 4
+     * (testEveryFixtureTemplateIsShipped). A later fixture regeneration that adds a stock template lists it here.
      */
     private const array PENDING = [];
 
@@ -96,6 +97,12 @@ final class StorefrontHookContractTest extends TestCase
         sort($pending);
 
         self::assertSame($unshipped, $pending, 'PENDING must list exactly the fixture templates Helse does not ship yet.');
+    }
+
+    /** Phase 4 ships a Helse rewrite of every stock storefront template in the fixture. */
+    public function testEveryFixtureTemplateIsShipped(): void
+    {
+        self::assertSame([], self::PENDING);
     }
 
     public function testFixtureHasTheMaincartHooks(): void
