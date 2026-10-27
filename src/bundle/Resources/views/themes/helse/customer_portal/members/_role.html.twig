@@ -1,0 +1,10 @@
+{#
+    The one place that words a member's role (the stock role identifiers: "Company admin", "Company buyer"). The label is
+    the Helse key `portal.role.<identifier, lower case, spaces as underscores>`; a role of a project's own (no key) is
+    its identifier, humanised. Used by both tables here and, through _role_choice_theme.html.twig, by every role select.
+#}
+{% macro label(identifier) %}
+    {%- set key = 'portal.role.' ~ (identifier|lower|replace({' ': '_'})) -%}
+    {%- set text = key|trans({}, 'helse') -%}
+    {{- text == key ? identifier|replace({'_': ' '})|capitalize : text -}}
+{% endmacro %}

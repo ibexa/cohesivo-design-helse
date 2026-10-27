@@ -37,6 +37,9 @@ final class PortalMembersTest extends TemplateTestCase
 {
     private const string MEMBERS = '@ibexadesign/customer_portal/members/members.html.twig';
     private const string CREATE = '@ibexadesign/corporate_account/member/create/create_member.html.twig';
+    /** The stock role identifiers (label => id), and a role of a project's own. */
+    public const array ROLES = ['Company admin' => '20', 'Company buyer' => '21', 'Auditor' => '22'];
+
     private const string EDIT = '@ibexadesign/corporate_account/member/edit/edit_member.html.twig';
 
     protected function configureTwig(Environment $twig): void
@@ -58,7 +61,12 @@ final class PortalMembersTest extends TemplateTestCase
         return new class() implements TranslatorInterface {
             public function trans(?string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
             {
-                $text = $id === 'portal.member.deactivate.question' ? 'Deactivate %username%?' : (string)$id;
+                $text = match ($id) {
+                    'portal.member.deactivate.question' => 'Deactivate %username%?',
+                    'portal.role.company_admin' => 'Administrator',
+                    'portal.role.company_buyer' => 'Buyer',
+                    default => (string)$id,
+                };
 
                 return strtr($text, $parameters);
             }
@@ -133,9 +141,9 @@ final class PortalMembersTest extends TemplateTestCase
     private static function people(): array
     {
         return [
-            self::member(10, 'Anna Admin', 'anna@example.test', 'company_admin', true),
-            self::member(11, 'Bob Buyer', 'bob@example.test', 'company_buyer', true),
-            self::member(12, 'Cleo Closed', 'cleo@example.test', 'company_buyer', false),
+            self::member(10, 'Anna Admin', 'anna@example.test', 'Company admin', true),
+            self::member(11, 'Bob Buyer', 'bob@example.test', 'Company buyer', true),
+            self::member(12, 'Cleo Closed', 'cleo@example.test', 'Company buyer', false),
         ];
     }
 
@@ -158,7 +166,7 @@ final class PortalMembersTest extends TemplateTestCase
 
             public function getRole(): object
             {
-                return (object)['identifier' => 'company_buyer'];
+                return (object)['identifier' => 'Company buyer'];
             }
 
             public function createdAt(): \DateTimeImmutable
@@ -188,7 +196,7 @@ final class PortalMembersTest extends TemplateTestCase
             ->add('user', HiddenType::class)
             ->add('company', HiddenType::class);
         $role = $factory->createNamedBuilder('member_role_change', FormType::class, null, ['action' => '/corporate/customer-portal/members/change_role'])
-            ->add('new_role', ChoiceType::class, ['choices' => ['Admin' => 'company_admin', 'Buyer' => 'company_buyer']])
+            ->add('new_role', ChoiceType::class, ['choices' => self::ROLES])
             ->add($member)
             ->add('change', SubmitType::class)
             ->getForm();
@@ -258,11 +266,16 @@ final class PortalMembersTest extends TemplateTestCase
 
     public function testABuyerSeesTheMembersButNoControls(): void
     {
-        $html = $this->members(false);
+        // Even given an invitation, a buyer gets no invitations section: it is the inviter's.
+        $html = $this->members(false, null, [self::invitation('abc123', 'secret-invite@example.test', false)]);
+        self::assertStringNotContainsString('secret-invite@example.test', $html);
+        self::assertStringNotContainsString('portal.invitations.invite', $html);
+        self::assertStringNotContainsString('<h2 class="portal-section__title" id="members-invitations"', $html);
 
         self::assertStringContainsString('Anna Admin', $html);
         self::assertStringContainsString('bob@example.test', $html);
-        self::assertStringContainsString('Company buyer', $html);
+        self::assertStringContainsString('>Buyer</td>', $html);
+        self::assertStringNotContainsString('company_buyer', $html);
         self::assertSame(3, substr_count($html, 'class="table__row'));
         foreach (['ibexa-ca-user-status-change-btn', 'ibexa-ca-user-change-role-btn', 'ibexa-ca-user-role-change-modal', 'ibexa-ca-user-status-change-confirmation-modal', 'customer_portal.edit_member', 'member_role_change', 'invite_members', 'ibexa-ca-invite-members', 'members-invitations', 'ibexa_user_invitation'] as $absent) {
             self::assertStringNotContainsString($absent, $html, $absent);
@@ -334,7 +347,7 @@ final class PortalMembersTest extends TemplateTestCase
     {
         $html = $this->members(true, []);
 
-        self::assertStringContainsString('portal.members.empty', $html);
+        self::assertStringContainsString('portal.members.noMembers', $html);
         self::assertStringNotContainsString('<th scope="col"', $html);
     }
 
@@ -427,7 +440,7 @@ final class PortalMembersTest extends TemplateTestCase
         $fields = $builder->create('fieldsData', FormType::class);
         $fields->add('first_name', TextType::class, ['label' => 'First name']);
         $builder->add($fields);
-        $builder->add('role', ChoiceType::class, ['choices' => ['Admin' => 'company_admin', 'Buyer' => 'company_buyer']]);
+        $builder->add('role', ChoiceType::class, ['choices' => self::ROLES]);
         $builder->add($save, SubmitType::class);
         $builder->add('cancel', SubmitType::class);
 
@@ -451,7 +464,7 @@ final class PortalMembersTest extends TemplateTestCase
     {
         $html = $this->render(self::EDIT, self::app() + [
             'form' => self::editForm('member_edit', 'update'),
-            'member' => self::member(11, 'Bob Buyer', 'bob@example.test', 'company_buyer', true),
+            'member' => self::member(11, 'Bob Buyer', 'bob@example.test', 'Company buyer', true),
             'content_type' => (object)['name' => 'Member'],
         ], self::functions());
 
@@ -460,17 +473,70 @@ final class PortalMembersTest extends TemplateTestCase
         self::assertStringNotContainsString('name="member_edit[cancel]"', $html);
         self::assertMatchesRegularExpression('#<label[^>]*for="member_edit_role"[^>]*>portal\.member\.role#', $html);
     }
-}
 
-/**
- * The entry of the stock invitation collection: an e-mail and a role.
- */
-final class InvitationEntryType extends \Symfony\Component\Form\AbstractType
-{
-    public function buildForm(\Symfony\Component\Form\FormBuilderInterface $builder, array $options): void
+    // Role words
+
+    public function testRolesAreWordedByOneHelperInBothTablesAndEverySelect(): void
     {
-        $builder
-            ->add('email', EmailType::class)
-            ->add('role', ChoiceType::class, ['choices' => ['Admin' => 'company_admin', 'Buyer' => 'company_buyer']]);
+        $html = $this->members(true, [
+            ...self::people(),
+            self::member(13, 'Dora Custom', 'dora@example.test', 'Auditor', true),
+        ], [self::invitation('abc123', 'new@example.test', false)]);
+
+        // Tables: the Helse words, a project's own role by its identifier.
+        self::assertStringContainsString('>Administrator</td>', $html);
+        self::assertStringContainsString('>Buyer</td>', $html);
+        self::assertStringContainsString('>Auditor</td>', $html);
+        self::assertStringNotContainsString('Company admin', $html);
+        self::assertStringNotContainsString('Company buyer', $html);
+        // The role dialog and the invite entry: the stock name, id and values, the same words.
+        foreach (['member_role_change_new_role' => 'member_role_change[new_role]', 'invite_members_invitations_0_role' => 'invite_members[invitations][0][role]'] as $id => $name) {
+            self::assertMatchesRegularExpression('#<select id="' . preg_quote($id, '#') . '" name="' . preg_quote($name, '#') . '"[^>]*>\s*<option value=""[^>]*>field\.select</option>\s*<option value="20">Administrator</option>\s*<option value="21">Buyer</option>\s*<option value="22">Auditor</option>\s*</select>#', $html, $id);
+        }
+    }
+
+    public function testTheSelectsOfCreateAndEditMemberUseTheSameWords(): void
+    {
+        foreach ([[self::CREATE, 'member_create', 'create'], [self::EDIT, 'member_edit', 'update']] as [$template, $name, $save]) {
+            $html = $this->render($template, self::app() + [
+                'form' => self::editForm($name, $save),
+                'member' => self::member(11, 'Bob Buyer', 'bob@example.test', 'Company buyer', true),
+                'content_type' => (object)['name' => 'Member'],
+            ], self::functions());
+
+            self::assertMatchesRegularExpression('#<select id="' . $name . '_role" name="' . $name . '\[role\]"[^>]*>.*<option value="20">Administrator</option>\s*<option value="21">Buyer</option>\s*<option value="22">Auditor</option>#s', $html, $name);
+            self::assertStringNotContainsString('Company admin', $html);
+        }
+    }
+
+    // Empty states and the search label
+
+    public function testAnEmptySearchResultAsksForAnotherName(): void
+    {
+        $view = self::view(true, []);
+        $form = Forms::createFormFactoryBuilder()->getFormFactory()->createNamedBuilder('member_search', FormType::class, ['query' => 'zzz'], ['method' => 'GET'])
+            ->add('query', TextType::class, ['required' => false])->getForm();
+        $view['members_search_form'] = $form->createView();
+        $html = $this->render(self::MEMBERS, $view, self::functions());
+
+        self::assertStringContainsString('portal.members.empty', $html);
+        self::assertStringContainsString('portal.members.emptyText', $html);
+        self::assertStringNotContainsString('portal.members.noMembers', $html);
+    }
+
+    public function testACompanyWithoutMembersDoesNotAskForAnotherName(): void
+    {
+        $html = $this->members(true, []);
+
+        self::assertStringContainsString('portal.members.noMembers', $html);
+        self::assertStringNotContainsString('portal.members.emptyText', $html);
+    }
+
+    public function testTheSearchFieldHasAVisuallyHiddenLabel(): void
+    {
+        $html = $this->members(false);
+
+        self::assertMatchesRegularExpression('#<label for="members-search" class="sr-only">portal\.members\.searchLabel</label>#', $html);
+        self::assertStringContainsString('id="members-search"', $html);
     }
 }

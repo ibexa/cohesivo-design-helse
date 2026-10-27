@@ -1,0 +1,17 @@
+{#
+    Form theme for the stock role selects (`MemberRoleChoiceType`: the options' label is the role identifier, their value
+    its id). It draws the same select as the Helse form theme, with the role words of _role.html.twig as option labels;
+    the field's name, id and the option values stay the stock ones. Applied to a role field only:
+    `{% form_theme form.role '@ibexadesign/customer_portal/members/_role_choice_theme.html.twig' %}`.
+#}
+
+{%- block choice_widget_collapsed -%}
+    {%- import '@ibexadesign/customer_portal/members/_role.html.twig' as roles -%}
+    {%- set attr = attr|merge({class: ('helse-form__input helse-form__input--select ' ~ attr.class|default(''))|trim}) -%}
+    <select {{ block('widget_attributes') }}>
+        <option value=""{% if value is empty %} selected="selected"{% endif %}>{{ 'field.select'|trans({}, 'helse') }}</option>
+        {%- for choice in choices -%}
+            <option value="{{ choice.value }}"{% if choice is selectedchoice(value) %} selected="selected"{% endif %}>{{ roles.label(choice.label) }}</option>
+        {%- endfor -%}
+    </select>
+{%- endblock choice_widget_collapsed -%}

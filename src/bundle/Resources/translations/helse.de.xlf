@@ -3074,6 +3074,18 @@
         <source>portal.invitations.reinvite</source>
         <target>Erneut einladen</target>
       </trans-unit>
+      <trans-unit id="portal.role.company_admin" resname="portal.role.company_admin">
+        <source>portal.role.company_admin</source>
+        <target>Firmenadministrator</target>
+      </trans-unit>
+      <trans-unit id="portal.role.company_buyer" resname="portal.role.company_buyer">
+        <source>portal.role.company_buyer</source>
+        <target>Firmeneinkäufer</target>
+      </trans-unit>
+      <trans-unit id="portal.members.noMembers" resname="portal.members.noMembers">
+        <source>portal.members.noMembers</source>
+        <target>Ihr Unternehmen hat noch keine Mitglieder.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

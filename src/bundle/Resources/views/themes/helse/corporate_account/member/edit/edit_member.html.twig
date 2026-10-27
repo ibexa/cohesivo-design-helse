@@ -10,6 +10,7 @@
 {% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}
 
 {% block edit_fields %}
+    {% form_theme form.role '@ibexadesign/customer_portal/members/_role_choice_theme.html.twig' %}
     {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes) %}
         {% if child.vars.name == 'role' %}
             {{ form_row(child, {label: 'portal.member.role'|trans({}, 'helse'), translation_domain: false}) }}

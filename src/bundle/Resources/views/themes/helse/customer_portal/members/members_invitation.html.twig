@@ -12,6 +12,7 @@
 #}
 {% trans_default_domain 'helse' %}
 {% form_theme invitation_form '@ibexadesign/form/form_theme.html.twig' %}
+{% import '@ibexadesign/customer_portal/members/_role.html.twig' as roles %}
 <div class="portal-card ibexa-ca-invite-members">
     <h3 class="portal-members__subtitle">{{ 'portal.invitations.invite'|trans }}</h3>
     <p class="portal-members__lead">{{ 'portal.invitations.lead'|trans }}</p>
@@ -20,7 +21,8 @@
         {% for entry in invitation_form.invitations %}
             <div class="portal-members__entry">
                 {{ form_row(entry.email, {label: 'portal.invitations.email'|trans, translation_domain: false, attr: {class: 'ibexa-ca-invite-members__entry-email', autocomplete: 'email'}}) }}
-                {{ form_row(entry.role, {label: 'portal.invitations.role'|trans, translation_domain: false}) }}
+                {% form_theme entry.role '@ibexadesign/customer_portal/members/_role_choice_theme.html.twig' %}
+            {{ form_row(entry.role, {label: 'portal.invitations.role'|trans, translation_domain: false}) }}
             </div>
         {% endfor %}
         {% if invitation_form.siteAccess is defined %}
@@ -32,8 +34,7 @@
     {{ form_end(invitation_form) }}
 </div>
 
-{% set pending = invitations|slice(0) %}
-{% if pending is empty %}
+{% if invitations is empty %}
     {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.invitations.empty'|trans, body: 'portal.invitations.emptyText'|trans} only %}
 {% else %}
     <table class="table ibexa-ca-invitation-table">
@@ -47,11 +48,11 @@
             </tr>
         </thead>
         <tbody class="table__body">
-            {% for invitation in pending %}
+            {% for invitation in invitations %}
                 {% set expired = ibexa_is_invitation_expired(invitation) %}
                 <tr class="table__row">
                     <td class="table__cell table__cell--title" data-label="{{ 'auth.email'|trans }}">{{ invitation.getEmail() }}</td>
-                    <td class="table__cell" data-label="{{ 'portal.member.role'|trans }}">{{ invitation.getRole().identifier|replace({'_': ' '})|capitalize }}</td>
+                    <td class="table__cell" data-label="{{ 'portal.member.role'|trans }}">{{ roles.label(invitation.getRole().identifier) }}</td>
                     <td class="table__cell" data-label="{{ 'portal.invitations.date'|trans }}">{{ invitation.createdAt()|ibexa_short_date }}</td>
                     <td class="table__cell" data-label="{{ 'portal.member.status'|trans }}">
                         {% if expired %}

@@ -10,6 +10,8 @@
 {% trans_default_domain 'helse' %}
 {% form_theme members_search_form '@ibexadesign/form/form_theme.html.twig' %}
 {% form_theme change_role_form '@ibexadesign/form/form_theme.html.twig' %}
+{% form_theme change_role_form.new_role '@ibexadesign/customer_portal/members/_role_choice_theme.html.twig' %}
+{% import '@ibexadesign/customer_portal/members/_role.html.twig' as roles %}
 {% set current_user_id = app.user.APIUser.id %}
 {% set can_edit_any = false %}
 {% set can_role_any = false %}
@@ -19,12 +21,18 @@
 {% endfor %}
 
 {{ form_start(members_search_form, {attr: {class: 'portal-search', role: 'search'}}) }}
+    <label for="members-search" class="sr-only">{{ 'portal.members.searchLabel'|trans }}</label>
     {{ form_widget(members_search_form.query, {id: 'members-search', attr: {placeholder: 'portal.members.searchPlaceholder'|trans, 'aria-label': 'portal.members.searchLabel'|trans}}) }}
     <button type="submit" class="btn btn--secondary btn--md">{{ 'order.search'|trans }}</button>
 {{ form_end(members_search_form, {render_rest: false}) }}
 
 {% if members.getNbResults == 0 %}
-    {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.members.empty'|trans, body: 'portal.members.emptyText'|trans} only %}
+    {# A search that finds nobody asks for another name; a company without members just has none. #}
+    {% if members_search_form.query.vars.value is empty %}
+        {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.members.noMembers'|trans} only %}
+    {% else %}
+        {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.members.empty'|trans, body: 'portal.members.emptyText'|trans} only %}
+    {% endif %}
 {% else %}
     <table class="table members-table">
         <thead class="table__head">
@@ -45,7 +53,7 @@
                 <tr class="table__row">
                     <td class="table__cell table__cell--title" data-label="{{ 'portal.member.name'|trans }}">{{ row.name }}</td>
                     <td class="table__cell" data-label="{{ 'auth.email'|trans }}">{{ user.email }}</td>
-                    <td class="table__cell" data-label="{{ 'portal.member.role'|trans }}">{{ row.getRole().identifier|replace({'_': ' '})|capitalize }}</td>
+                    <td class="table__cell" data-label="{{ 'portal.member.role'|trans }}">{{ roles.label(row.getRole().identifier) }}</td>
                     <td class="table__cell" data-label="{{ 'portal.member.status'|trans }}">
                         {% if user.enabled %}
                             <span class="status-badge status-badge--success">{{ 'portal.member.status.active'|trans }}</span>

@@ -3074,6 +3074,18 @@
         <source>portal.invitations.reinvite</source>
         <target>Opnieuw uitnodigen</target>
       </trans-unit>
+      <trans-unit id="portal.role.company_admin" resname="portal.role.company_admin">
+        <source>portal.role.company_admin</source>
+        <target>Bedrijfsbeheerder</target>
+      </trans-unit>
+      <trans-unit id="portal.role.company_buyer" resname="portal.role.company_buyer">
+        <source>portal.role.company_buyer</source>
+        <target>Bedrijfsinkoper</target>
+      </trans-unit>
+      <trans-unit id="portal.members.noMembers" resname="portal.members.noMembers">
+        <source>portal.members.noMembers</source>
+        <target>Uw bedrijf heeft nog geen leden.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
