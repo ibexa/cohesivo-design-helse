@@ -18,8 +18,11 @@
 // - Invitations: `.ibexa-ca-invitation-table__copy-link-btn` (`data-link`, `data-copied-label`) copies the link (hidden
 //   without the Clipboard API); `…__resend-btn` / `…__reinvite-btn` (`data-invite-hash`) post the stock resend and
 //   reinvite forms.
-// - Address book: `.ibexa-ca-bulk-delete__delete-btn` is enabled while a `.ibexa-ca-bulk-delete__checkbox` is checked;
-//   choosing an `updateDefaultShippingAddress` radio posts the stock default-address form.
+// - Address book: `.ibexa-ca-bulk-delete__delete-btn` is enabled while a `.ibexa-ca-bulk-delete__checkbox` is checked.
+//   The default shipping address needs no script: each address card has its own "Set as default" button posting the
+//   stock `company_update_default_shipping_address` form (`#company_update_default_shipping_address_address` holds that
+//   address), so the stock `updateDefaultShippingAddress` radios are not used.
+// - Names: a dialog without `aria-labelledby` is labelled by its `.portal-dialog__title` (given an id when it has none).
 
 const BOUND = 'data-helse-bound';
 const FEEDBACK_MS = 2000;
@@ -35,6 +38,25 @@ const open = (dialog) => {
     if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal();
     }
+};
+
+let titleCount = 0;
+
+const labelDialogs = (root) => {
+    const dialogs = root.tagName === 'DIALOG' ? [root] : [...root.querySelectorAll('dialog')];
+
+    dialogs.filter((dialog) => !dialog.hasAttribute('aria-labelledby')).forEach((dialog) => {
+        const title = dialog.querySelector('.portal-dialog__title');
+
+        if (!title) {
+            return;
+        }
+        if (!title.id) {
+            titleCount += 1;
+            title.id = `portal-dialog-title-${titleCount}`;
+        }
+        dialog.setAttribute('aria-labelledby', title.id);
+    });
 };
 
 const bindStatus = (root, doc) => {
@@ -148,7 +170,7 @@ const bindInvitations = (root, doc, win) => {
     });
 };
 
-const bindAddressBook = (root, doc) => {
+const bindBulkDelete = (root, doc) => {
     fresh(root, '.ibexa-ca-bulk-delete__delete-btn').forEach((button) => {
         const boxes = [...doc.querySelectorAll('.ibexa-ca-bulk-delete__checkbox')];
         const update = () => {
@@ -159,18 +181,6 @@ const bindAddressBook = (root, doc) => {
         update();
     });
 
-    fresh(root, 'input[name="updateDefaultShippingAddress"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-            const form = doc.querySelector('form[name="company_update_default_shipping_address"]');
-            const field = doc.getElementById('company_update_default_shipping_address_address');
-
-            if (!form || !field) {
-                return;
-            }
-            field.value = radio.value;
-            form.submit();
-        });
-    });
 };
 
 export const init = (root = document) => {
@@ -181,5 +191,6 @@ export const init = (root = document) => {
     bindRole(root, doc);
     bindDialogs(root, doc);
     bindInvitations(root, doc, win);
-    bindAddressBook(root, doc);
+    bindBulkDelete(root, doc);
+    labelDialogs(root);
 };

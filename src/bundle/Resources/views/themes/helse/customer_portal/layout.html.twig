@@ -7,13 +7,13 @@
     - `breadcrumbs`, `context_menu` and `header` (the stock page title), then `content`, in a container inside <main>
       (`helse_main`, the pagelayout's block for what <main> holds);
     - `title` becomes the page title before the site name (layout/meta.html.twig's `page_title`);
-    - `stylesheets` is printed inside `header_styles_custom` and `javascripts` inside `footer_scripts_custom`. They are
-      empty here, so a stock page's `{{ parent() }}` adds nothing: the stock layout's portal CSS, corporate-account,
-      admin-ui tabs and portal user-menu scripts are never loaded (they need admin-ui globals Helse does not load:
-      docs/dev/phase-5-inventory.md, "Task 8 decision"). Helse's own portal scripts are part of `helse-js`
-      (modules/portal-actions.js);
-    - `body_class` is declared, so a stock page calling `parent()` in it still compiles, but printed nowhere (only the
-      stock portal CSS styles it).
+    - `stylesheets`, `javascripts` and `body_class` are declared, so a stock page filling them (and calling `parent()`)
+      still compiles, but printed nowhere. A stock page's entries are all banned on Helse pages: the stock layout's
+      portal CSS, corporate-account, admin-ui tabs and portal user-menu scripts, and the pages' own
+      (`ibexa-corporate-account-css` on contact, `ibexa-admin-ui-edit-base-js` on the registration,
+      `ibexa-admin-ui-change-user-password-js` on change password). They need admin-ui globals and styles Helse does
+      not load (docs/dev/phase-5-inventory.md, "Task 8 decision"). Helse's own portal scripts are part of `helse-js`
+      (modules/portal-actions.js), so a Helse portal page adds no entry either;
     The stock `header_row`, `user_menu_container`, `main_container`, `side_column` and `content_column` blocks are not
     declared: the Helse header and layout_with_menu's menu column replace them, and no stock page fills them.
 #}
@@ -24,15 +24,10 @@
    is not escaped again. #}
 {% set page_title %}{{ block('title')|striptags|trim|raw }}{% endset %}
 
+{# Declared so a stock page's blocks (and their `parent()` calls) compile, but printed nowhere. #}
 {% block header_styles_custom %}
     {{ parent() }}
-    {% block stylesheets %}{% endblock %}
-    {% if false %}{% block body_class %}{% endblock %}{% block title %}{% endblock %}{% endif %}
-{% endblock %}
-
-{% block footer_scripts_custom %}
-    {{ parent() }}
-    {% block javascripts %}{% endblock %}
+    {% if false %}{% block stylesheets %}{% endblock %}{% block javascripts %}{% endblock %}{% block body_class %}{% endblock %}{% block title %}{% endblock %}{% endif %}
 {% endblock %}
 
 {% block helse_main %}

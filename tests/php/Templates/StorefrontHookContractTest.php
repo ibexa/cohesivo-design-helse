@@ -63,4 +63,23 @@ final class StorefrontHookContractTest extends HookContractTestCase
         self::assertSame([], self::followed("{% extends '@ibexadesign/components/card.html.twig' %}"), 'extends to a non-fixture template');
         self::assertSame([], self::followed("{# {% include '@ibexadesign/components/icon.html.twig' %} #}"));
     }
+
+    // The walk's own rules, tested once here (they are HookContractTestCase's, shared with PortalHookContractTest).
+
+    public function testHookMatchesWholeTokensOutsideComments(): void
+    {
+        self::assertFalse(self::hasHook('<div class="ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
+        self::assertFalse(self::hasHook('<div data-item-template="x"></div>', 'data-item'));
+        self::assertFalse(self::hasHook('{# keeps ibexa-crt-maincart #}<div></div>', 'ibexa-crt-maincart'));
+        self::assertTrue(self::hasHook('<div class="ibexa-crt-maincart ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
+        self::assertTrue(self::hasHook("{% set attr = {class: 'x ibexa-store-maincart'} %}", 'ibexa-store-maincart'));
+        self::assertTrue(self::hasHook('<div data-item-template="x"></div>', 'data-item-template'));
+    }
+
+    public function testTextFollowsShippedReferencesOnly(): void
+    {
+        $source = "{% include '@ibexadesign/components/icon.html.twig' %}{% include '@ibexadesign/not/shipped.html.twig' %}";
+
+        self::assertSame(['components/icon.html.twig'], self::references($source));
+    }
 }

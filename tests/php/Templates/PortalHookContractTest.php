@@ -96,11 +96,45 @@ final class PortalHookContractTest extends HookContractTestCase
     public function testFixturePinsScriptHooksOnly(): void
     {
         foreach (self::fixture() as $name => $hooks) {
+            self::assertSame(['classes', 'data', 'ids', 'names', 'forms'], array_keys($hooks), $name);
             foreach ($hooks['data'] as $data) {
                 self::assertDoesNotMatchRegularExpression('/^data-(bs-|tooltip-|click$)/', $data, $name);
             }
             self::assertNotContains('ibexa-ca-login__actions-headline', $hooks['classes'], $name);
         }
+    }
+
+    /**
+     * The stock forms the scripts address are pinned by name and by the ids Symfony renders for them; the address book's
+     * default-address radios are not (Helse posts the stock form from a per-card button instead, no script needed).
+     */
+    public function testFixturePinsTheStockFormsTheScriptsAddress(): void
+    {
+        $fixture = self::fixture();
+        $members = $fixture['customer_portal/members/members.html.twig'];
+        $addresses = $fixture['customer_portal/address_book/address_book.html.twig'];
+
+        self::assertSame(['ibexa_user_invitation_reinvite-form', 'ibexa_user_invitation_resend-form'], $members['names']);
+        foreach (['member_role_change_member_user', 'member_role_change_member_company', 'member_role_change_new_role', 'ibexa_user_invitation_resend-form', 'ibexa_user_invitation_reinvite-form'] as $id) {
+            self::assertContains($id, $members['ids']);
+        }
+        self::assertSame(['ibexa_user_invitation_reinvite-form' => 'invitation_reinvite_form', 'ibexa_user_invitation_resend-form' => 'invitation_resend_form', 'member_role_change' => 'change_role_form'], $members['forms']);
+        self::assertSame(['company_update_default_shipping_address'], $addresses['names']);
+        self::assertSame(['company_update_default_shipping_address_address'], $addresses['ids']);
+        self::assertSame(['company_update_default_shipping_address' => 'default_shipping_form'], $addresses['forms']);
+        self::assertNotContains('updateDefaultShippingAddress', $addresses['names']);
+    }
+
+    public function testAFormRenderedHookIsKeptByRenderingTheStockForm(): void
+    {
+        $forms = ['member_role_change' => 'change_role_form'];
+
+        self::assertTrue(self::rendersOwningForm('{{ form_start(change_role_form) }}', 'ids', 'member_role_change_new_role', $forms));
+        self::assertTrue(self::rendersOwningForm("{% include 'x' with {form: change_role_form} %}", 'names', 'member_role_change', $forms));
+        self::assertFalse(self::rendersOwningForm('{{ form_start(other_form) }}', 'ids', 'member_role_change_new_role', $forms));
+        self::assertFalse(self::rendersOwningForm('{{ form_start(change_role_form) }}', 'ids', 'member_role_changer', $forms));
+        self::assertFalse(self::rendersOwningForm('{{ form_start(change_role_form) }}', 'classes', 'member_role_change', $forms));
+        self::assertFalse(self::rendersOwningForm('{# change_role_form #}', 'ids', 'member_role_change_new_role', $forms));
     }
 
     public function testThePortalFrameIsChrome(): void

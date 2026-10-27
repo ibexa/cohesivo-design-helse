@@ -25,15 +25,31 @@ declare(strict_types=1);
  * `corporate_account/common/members_table`, and a Helse rewrite may put them in a partial of its own. The admin-ui
  * templates (`ui/**`, `content/**`) are not followed: their markup is admin-ui widgets Helse replaces.
  *
- * Collected per template, and kept only when corporate-account's own JavaScript (`Resources/public/js/**`) names it, so
- * the contract is the scripts' hooks and not the stock styling classes (`ibexa-ca-login__actions-headline` styles the
- * stock card; no script reads it):
- * - classes: `ibexa-ca-…` tokens in `class="…"` attributes, in the value of a `class:` or `…_class:` hash key (`extra_class: 'ibexa-ca-invite-members'`) and in
- *   `{% set …class… = … %}`, kept when the token appears in the scripts;
+ * Collected per page, and kept only when corporate-account's own JavaScript (`Resources/public/js/**`) reads it, so the
+ * contract is the scripts' hooks and not the stock styling classes (`ibexa-ca-login__actions-headline` styles the stock
+ * card; no script reads it):
+ * - classes: `ibexa-ca-…` tokens in `class="…"` attributes, in the value of a `class:` or `…_class:` hash key
+ *   (`extra_class: 'ibexa-ca-invite-members'`) and in `{% set …class… = … %}`, kept when the token appears in the scripts;
  * - data: `data-*` attribute names, in markup and as hash keys, kept when the scripts name the attribute or read it
  *   through `dataset` (`data-status-change-type` as `statusChangeType`). This leaves out the admin-ui options
  *   (`data-bs-*`, `data-tooltip-*`, `data-click`), which serve scripts Helse does not load;
- * - ids: literal `id="…"` values (no Twig inside), kept when the scripts select `#<id>`.
+ * - names: literal `name="…"` attribute values the scripts select (`[name="…"]`), and the names of the stock Symfony forms
+ *   the page renders (STOCK_FORMS) when the scripts select `form[name="…"]`;
+ * - ids: literal `id="…"` values (no Twig inside) the scripts select (`#<id>`), and the ids Symfony renders for the stock
+ *   forms the page renders (`<form name>` or `<form name>_<field path>`) that the scripts select
+ *   (`#member_role_change_new_role`, `#company_update_default_shipping_address_address`);
+ * - forms: `<form name>` => the stock template variable that renders it, for every stock form of STOCK_FORMS the page
+ *   renders. PortalHookContractTest accepts a form-rendered name or id when the rewrite renders that variable (Symfony
+ *   derives the form's name and its fields' ids from the form, so rendering the stock form renders them), or the
+ *   literal attribute.
+ *
+ * Not pinned:
+ * - SUPERSEDED: stock hooks Helse deliberately replaces by a no-JS equivalent (the address book's
+ *   `updateDefaultShippingAddress` radios: Helse posts the stock default-address form from a per-card "Set as default"
+ *   button instead, which needs no script);
+ * - the hooks only Helse's own portal-actions.js reads (`[data-helse="portal-dialog-open"]`, `[data-helse="portal-dialog-close"]`,
+ *   `.portal-dialog__title`, `.portal-dialog__form`, the status dialog's `data-title-*`, `data-question-*`, `data-note-*`, the copy button's
+ *   `data-copied-label` and `[data-copy-label]`): they are pinned by tests/js/portal-actions.test.mjs only.
  */
 
 const TOKEN = '/(?<![\w-])ibexa-ca-[\w-]*/';
@@ -68,6 +84,20 @@ const ADMIN_PAGES = [
     'corporate_account/shipping_address/create/create_shipping_address.html.twig',
     'corporate_account/shipping_address/edit/edit_shipping_address.html.twig',
 ];
+
+/**
+ * The stock Symfony forms the portal pages render and the scripts address: form name => the stock template variable
+ * (corporate-account's templates and portal controllers).
+ */
+const STOCK_FORMS = [
+    'member_role_change' => 'change_role_form',
+    'ibexa_user_invitation_resend-form' => 'invitation_resend_form',
+    'ibexa_user_invitation_reinvite-form' => 'invitation_reinvite_form',
+    'company_update_default_shipping_address' => 'default_shipping_form',
+];
+
+/** Stock hooks Helse replaces by a no-JS equivalent (see the header): kind => values. */
+const SUPERSEDED = ['names' => ['updateDefaultShippingAddress']];
 
 /** Prefixes of the stock templates whose hooks a page inherits through include, embed or extends. */
 const FOLLOWED = ['customer_portal/', 'corporate_account/', 'common/'];
@@ -202,11 +232,13 @@ function hooks(string $source): array
     $dataNames = array_filter([...$data[1], ...$data[2]], static fn (string $name): bool => $name !== '');
 
     preg_match_all('/(?<![\w-])id="([^"{}]+)"/', $source, $ids);
+    preg_match_all('/(?<![\w-])name="([^"{}]+)"/', $source, $names);
 
     return [
         'classes' => array_keys($classes),
         'data' => array_values(array_unique($dataNames)),
         'ids' => array_values(array_unique($ids[1])),
+        'names' => array_values(array_unique($names[1])),
     ];
 }
 
@@ -299,6 +331,18 @@ function datasetKeys(string $scripts): array
 }
 
 /**
+ * The ids the scripts select: `'#member_role_change_new_role'`, `` `#${…}` `` aside.
+ *
+ * @return list<string>
+ */
+function selectedIds(string $scripts): array
+{
+    preg_match_all('/[\'"`]#([A-Za-z_][\w-]*)/', $scripts, $ids);
+
+    return array_values(array_unique($ids[1]));
+}
+
+/**
  * Whether the scripts use the hook: a class token, a `data-*` name (literally or as its `dataset` key) or an id.
  */
 function scriptsUse(string $scripts, string $kind, string $hook): bool
@@ -308,7 +352,8 @@ function scriptsUse(string $scripts, string $kind, string $hook): bool
     return match ($kind) {
         'classes' => $whole($hook),
         'data' => $whole($hook) || in_array(lcfirst(str_replace(' ', '', ucwords(str_replace('-', ' ', substr($hook, 5))))), datasetKeys($scripts), true),
-        'ids' => $whole('#' . $hook),
+        'ids' => in_array($hook, selectedIds($scripts), true),
+        'names' => str_contains($scripts, '[name="' . $hook . '"]'),
     };
 }
 
@@ -357,23 +402,48 @@ foreach (ADMIN_PAGES as $name) {
 
 $fixture = [];
 foreach (array_keys($pages) as $name) {
-    $merged = ['classes' => [], 'data' => [], 'ids' => []];
+    $merged = ['classes' => [], 'data' => [], 'ids' => [], 'names' => []];
     $files = walk($roots, $name);
     if ($files === []) {
         fwrite(STDERR, sprintf("%s resolves to no stock file\n", $name));
         exit(1);
     }
+    $text = '';
     foreach ($files as $source) {
+        $text .= preg_replace('/\{#.*?#\}/s', '', (string)file_get_contents($source)) . "\n";
         foreach (hooks((string)file_get_contents($source)) as $kind => $values) {
             $merged[$kind] = [...$merged[$kind], ...$values];
         }
     }
     foreach ($merged as $kind => $values) {
-        $values = array_values(array_filter(array_unique($values), static fn (string $hook): bool => scriptsUse($scripts, $kind, $hook)));
+        $values = array_filter(array_unique($values), static fn (string $hook): bool => scriptsUse($scripts, $kind, $hook)
+            && !in_array($hook, SUPERSEDED[$kind] ?? [], true));
+        $merged[$kind] = $values;
+    }
+
+    // The stock forms the page renders: their name, and the ids of their fields, when the scripts select them.
+    $forms = [];
+    foreach (STOCK_FORMS as $form => $variable) {
+        if (preg_match('/(?<![\w-])' . preg_quote($variable, '/') . '(?![\w-])/', $text) !== 1) {
+            continue;
+        }
+        $forms[$form] = $variable;
+        if (str_contains($scripts, 'form[name="' . $form . '"]')) {
+            $merged['names'][] = $form;
+        }
+        foreach (selectedIds($scripts) as $id) {
+            if ($id === $form || str_starts_with($id, $form . '_')) {
+                $merged['ids'][] = $id;
+            }
+        }
+    }
+    foreach ($merged as $kind => $values) {
+        $values = array_values(array_unique($values));
         sort($values);
         $merged[$kind] = $values;
     }
-    $fixture[$name] = $merged;
+    ksort($forms);
+    $fixture[$name] = $merged + ['forms' => $forms];
 }
 ksort($fixture);
 

@@ -55,7 +55,7 @@ abstract class HookContractTestCase extends TestCase
     }
 
     /**
-     * @return array<string, array{classes: list<string>, data: list<string>, ids: list<string>}>
+     * @return array<string, array<string, mixed>>
      */
     protected static function fixture(): array
     {
@@ -66,7 +66,7 @@ abstract class HookContractTestCase extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, array{classes: list<string>, data: list<string>, ids: list<string>}}>
+     * @return iterable<string, array{string, array<string, mixed>}>
      */
     public static function fixtureEntries(): iterable
     {
@@ -78,7 +78,7 @@ abstract class HookContractTestCase extends TestCase
     /**
      * @dataProvider fixtureEntries
      *
-     * @param array{classes: list<string>, data: list<string>, ids: list<string>} $hooks
+     * @param array<string, mixed> $hooks
      */
     public function testShippedRewriteKeepsStockHooks(string $name, array $hooks): void
     {
@@ -87,16 +87,38 @@ abstract class HookContractTestCase extends TestCase
         }
 
         $text = self::text($name);
+        $forms = $hooks['forms'] ?? [];
         $missing = [];
-        foreach ($hooks as $kind => $values) {
+        foreach (array_diff_key($hooks, ['forms' => true]) as $kind => $values) {
             foreach ($values as $value) {
-                if (!self::hasHook($text, $value)) {
+                if (!self::hasHook($text, $value) && !self::rendersOwningForm($text, $kind, $value, $forms)) {
                     $missing[] = $kind . ': ' . $value;
                 }
             }
         }
 
         self::assertSame([], $missing, sprintf('The Helse %s drops stock JS hooks.', $name));
+    }
+
+    /**
+     * A form name, or an id Symfony renders for a form (`<form name>` or `<form name>_<field path>`), is kept when the
+     * rewrite renders the stock form variable that produces it (`forms`: form name => variable): Symfony derives both
+     * from the form, so rendering the stock form (form_start … form_end renders the rest) renders them.
+     *
+     * @param array<string, string> $forms
+     */
+    protected static function rendersOwningForm(string $text, string $kind, string $value, array $forms): bool
+    {
+        if (!in_array($kind, ['names', 'ids'], true)) {
+            return false;
+        }
+        foreach ($forms as $form => $variable) {
+            if (($value === $form || ($kind === 'ids' && str_starts_with($value, $form . '_'))) && self::hasHook($text, $variable)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function testPendingIsExactlyTheUnshippedSet(): void
@@ -110,23 +132,6 @@ abstract class HookContractTestCase extends TestCase
         sort($pending);
 
         self::assertSame($unshipped, $pending, 'PENDING must list exactly the fixture templates Helse does not ship yet.');
-    }
-
-    public function testHookMatchesWholeTokensOutsideComments(): void
-    {
-        self::assertFalse(self::hasHook('<div class="ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
-        self::assertFalse(self::hasHook('<div data-item-template="x"></div>', 'data-item'));
-        self::assertFalse(self::hasHook('{# keeps ibexa-crt-maincart #}<div></div>', 'ibexa-crt-maincart'));
-        self::assertTrue(self::hasHook('<div class="ibexa-crt-maincart ibexa-crt-maincart__items-container"></div>', 'ibexa-crt-maincart'));
-        self::assertTrue(self::hasHook("{% set attr = {class: 'x ibexa-store-maincart'} %}", 'ibexa-store-maincart'));
-        self::assertTrue(self::hasHook('<div data-item-template="x"></div>', 'data-item-template'));
-    }
-
-    public function testTextFollowsShippedReferencesOnly(): void
-    {
-        $source = "{% include '@ibexadesign/components/icon.html.twig' %}{% include '@ibexadesign/not/shipped.html.twig' %}";
-
-        self::assertSame(['components/icon.html.twig'], self::references($source));
     }
 
     protected static function shippedFile(string $name): ?string
@@ -178,7 +183,7 @@ abstract class HookContractTestCase extends TestCase
      *
      * @return list<string>
      */
-    private static function references(string $source): array
+    protected static function references(string $source): array
     {
         return array_values(array_filter(self::followed($source), static fn (string $name): bool => self::shippedFile($name) !== null));
     }

@@ -251,8 +251,8 @@ final class PortalChromeTest extends TemplateTestCase
             {% block context_menu %}<div class="probe-context"></div>{% endblock %}
             {% block header %}<h1 class="probe-title">My profile</h1>{% endblock %}
             {% block content %}<div class="ibexa-ca-my-profile">profile</div>{% endblock %}
-            {% block javascripts %}{{ parent() }}{{ encore_entry_script_tags('ibexa-admin-ui-change-user-password-js', null, 'ibexa') }}{% endblock %}
-            {% block stylesheets %}{{ parent() }}{{ encore_entry_link_tags('ibexa-customer-portal-css', null, 'ibexa') }}{% endblock %}
+            {% block javascripts %}{{ parent() }}{{ encore_entry_script_tags('ibexa-admin-ui-change-user-password-js', null, 'ibexa') }}{{ encore_entry_script_tags('ibexa-admin-ui-edit-base-js', null, 'ibexa') }}{% endblock %}
+            {% block stylesheets %}{{ parent() }}{{ encore_entry_link_tags('ibexa-customer-portal-css', null, 'ibexa') }}{{ encore_entry_link_tags('ibexa-corporate-account-css', null, 'ibexa') }}{% endblock %}
             TWIG;
         $html = $this->render('page.html.twig', [], self::portal(['encore_entry_link_tags' => $spy, 'encore_entry_script_tags' => $spy]), ['page.html.twig' => $page]);
 
@@ -266,17 +266,15 @@ final class PortalChromeTest extends TemplateTestCase
         // body_class is declared for parent() calls but printed nowhere (no stock CSS styles it).
         self::assertStringNotContainsString('probe-body', $html);
 
-        self::assertContains('helse-styles', $encore);
-        self::assertContains('helse-js', $encore);
-        // A stock page's own parent() adds no portal entry (the stock layout's admin-ui and portal entries are dropped).
-        foreach (['ibexa-customer-portal-js', 'ibexa-corporate-account-common-js', 'ibexa-admin-ui-tabs-js'] as $entry) {
-            self::assertNotContains($entry, $encore);
-        }
+        // Only Helse's own entries: the stock layout's portal and admin-ui entries (parent()) and the page's own banned ones
+        // (`ibexa-customer-portal-css` here; contact adds `ibexa-corporate-account-css`, registration
+        // `ibexa-admin-ui-edit-base-js`, change password `ibexa-admin-ui-change-user-password-js`) are all swallowed.
+        self::assertSame(['helse-styles', 'helse-js'], $encore);
     }
 
     /**
-     * Helse's own frame requests no admin-ui or portal stock entry: Helse's pages (layout, layout_with_menu,
-     * edit_layout) leave `javascripts` and `stylesheets` empty.
+     * Helse's own frame requests no admin-ui or portal stock entry: the bridge prints neither `javascripts` nor
+     * `stylesheets`, so a page's only entries are Helse's.
      */
     public function testTheFrameRequestsNoAdminUiOrPortalCssEntry(): void
     {

@@ -3,42 +3,58 @@
     "corporate_account/member/create/create_member.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "corporate_account/member/edit/edit_member.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "corporate_account/shipping_address/create/create_shipping_address.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "corporate_account/shipping_address/edit/edit_shipping_address.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/change_password/index.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/forgot_password/confirmation_page.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/forgot_password/index.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/forgot_password/index_with_login.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/login/index.html.twig": {
         "classes": [
@@ -47,32 +63,44 @@
             "ibexa-ca-login__input--password"
         ],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/register/index.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/register/register_confirmation.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/reset_password/confirmation_page.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/reset_password/index.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/account/reset_password/invalid_link_page.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/address_book/address_book.html.twig": {
         "classes": [
@@ -80,37 +108,57 @@
             "ibexa-ca-bulk-delete__delete-btn"
         ],
         "data": [],
-        "ids": []
+        "ids": [
+            "company_update_default_shipping_address_address"
+        ],
+        "names": [
+            "company_update_default_shipping_address"
+        ],
+        "forms": {
+            "company_update_default_shipping_address": "default_shipping_form"
+        }
     },
     "customer_portal/contact/contact.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/dashboard/dashboard.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/edit/billing_address.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/edit/shipping_address.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/full/landing_page.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/members/members.html.twig": {
         "classes": [
@@ -139,56 +187,91 @@
             "data-user-id",
             "data-username"
         ],
-        "ids": []
+        "ids": [
+            "ibexa_user_invitation_reinvite-form",
+            "ibexa_user_invitation_resend-form",
+            "member_role_change_member_company",
+            "member_role_change_member_user",
+            "member_role_change_new_role"
+        ],
+        "names": [
+            "ibexa_user_invitation_reinvite-form",
+            "ibexa_user_invitation_resend-form"
+        ],
+        "forms": {
+            "ibexa_user_invitation_reinvite-form": "invitation_reinvite_form",
+            "ibexa_user_invitation_resend-form": "invitation_resend_form",
+            "member_role_change": "change_role_form"
+        }
     },
     "customer_portal/orders/past_orders.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/orders/pending_orders.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/page_builder/blocks/no_sales_rep_context.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/page_builder/blocks/sales_rep.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/pending_orders.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/profile/my_profile.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/profile/my_profile_edit.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/registration/registration.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/registration/registration_confirmation.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     },
     "customer_portal/registration/registration_wait.html.twig": {
         "classes": [],
         "data": [],
-        "ids": []
+        "ids": [],
+        "names": [],
+        "forms": []
     }
 }

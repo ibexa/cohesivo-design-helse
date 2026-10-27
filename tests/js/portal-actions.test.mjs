@@ -171,9 +171,10 @@ test('bulk delete is enabled only while a row is checked', () => {
     assert.ok(button.disabled);
 });
 
-test('choosing a default shipping address posts the stock form', () => {
+test('the default address needs no script: a radio change posts nothing', () => {
+    // The address book posts the stock default-address form from a per-card "Set as default" button, without JS.
     const win = makeDom(`<input type="radio" name="updateDefaultShippingAddress" value="31">
-        <form name="company_update_default_shipping_address" method="post"><input type="hidden" id="company_update_default_shipping_address_address"></form>`);
+        <form name="company_update_default_shipping_address" method="post"><input type="hidden" id="company_update_default_shipping_address_address" value="31"><button type="submit">Set as default</button></form>`);
     init(win.document);
     const doc = win.document;
     const form = doc.querySelector('form[name="company_update_default_shipping_address"]');
@@ -183,8 +184,19 @@ test('choosing a default shipping address posts the stock form', () => {
     radio.checked = true;
     radio.dispatchEvent(new win.Event('change', { bubbles: true }));
 
-    assert.equal(doc.getElementById('company_update_default_shipping_address_address').value, '31');
-    assert.equal(form.submit.mock.callCount(), 1);
+    assert.equal(form.submit.mock.callCount(), 0);
+});
+
+test('a dialog without a name is labelled by its title', () => {
+    const win = makeDom(STATUS_BUTTONS + STATUS_DIALOG + '<button type="button" data-helse="portal-dialog-open" aria-controls="named">Open</button><dialog id="named" aria-labelledby="own"><h2 id="own">Own</h2><h2 class="portal-dialog__title">Other</h2></dialog>');
+    init(win.document);
+    const doc = win.document;
+    const dialog = doc.getElementById('status');
+    const title = dialog.querySelector('.portal-dialog__title');
+
+    assert.ok(title.id);
+    assert.equal(dialog.getAttribute('aria-labelledby'), title.id);
+    assert.equal(doc.getElementById('named').getAttribute('aria-labelledby'), 'own', 'an existing name is kept');
 });
 
 test('init is idempotent', () => {

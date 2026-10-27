@@ -152,9 +152,9 @@ cacheable HTML (the mini cart count is a literal `0` that the cart script fills)
 **Frame.** Every portal page extends `customer_portal/layout_with_menu.html.twig`, which extends
 `customer_portal/layout.html.twig`, which extends the pagelayout. `customer_portal/layout.html.twig` is a bridge, as
 `storefront/layout.html.twig` is: it prints the stock block names (`breadcrumbs`, `context_menu`, `header`, `content`)
-inside <main> through the pagelayout's `helse_main` block, maps `title` onto the page title and `stylesheets` /
-`javascripts` onto the pagelayout's custom blocks (empty, so a stock page's `parent()` loads none of the stock portal
-or admin-ui entries), so a stock portal page Helse does not rewrite renders in the Helse chrome with the Helse menu.
+inside <main> through the pagelayout's `helse_main` block and maps `title` onto the page title. `stylesheets`,
+`javascripts` and `body_class` are declared but printed nowhere, so no stock portal page loads a portal, corporate-account
+or admin-ui entry (its own or the stock layout's), so a stock portal page Helse does not rewrite renders in the Helse chrome with the Helse menu.
 Helse's own portal pages fill `portal_title` (the h1), `portal_actions` and `portal_content`; edit pages extend
 `customer_portal/edit_layout.html.twig` (`form`, `title`, `close_href`, optional `submit_name`). The menu
 (`customer_portal.menu.main`, `customer_portal/menu.html.twig`) prints corporate-account's labels in their own domain.
