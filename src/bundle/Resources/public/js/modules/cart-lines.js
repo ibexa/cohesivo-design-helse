@@ -3,9 +3,9 @@
 // removal and the summary. This module only adds what the stock markup did not need:
 // - each line the script inserts gets its product link (the script's REST data has no product URL; the page prints the
 //   code and URL pairs in `data-product-urls`) and its Helse quantity stepper (modules/quantity-stepper.js);
-// - the lines printed for a visitor without JavaScript (`[data-helse="cart-static-lines"]`) are removed the first time
-//   the script renders the cart (`ibexa-cart:cart-data-changed` on <body>), in the same event, so the cart never shows
-//   both or neither;
+// - the lines printed for a visitor without JavaScript (`[data-helse="cart-static-lines"]`) are removed as soon as the
+//   script renders the cart: when its first line is inserted, or on its first `ibexa-cart:cart-data-changed` on <body>
+//   (an emptied cart inserts no line), whichever comes first, so the cart never shows both lists for long, or neither;
 // - `data-enhanced` on the cart shows the controls that need the script (clear cart).
 
 import { init as initQuantityStepper } from './quantity-stepper.js';
@@ -45,23 +45,26 @@ const bind = (cart) => {
     const { MutationObserver } = doc.defaultView;
     const items = cart.querySelector(ITEMS);
     const urls = productUrls(cart);
+    const removeStaticLines = () => cart.querySelector('[data-helse="cart-static-lines"]')?.remove();
 
     cart.dataset.enhanced = 'true';
 
     if (items) {
+        if (items.children.length > 0) {
+            removeStaticLines();
+        }
         [...items.children].forEach((line) => enhanceLine(line, urls));
         new MutationObserver((records) => {
             records.forEach((record) => record.addedNodes.forEach((node) => {
                 if (node.nodeType === 1) {
+                    removeStaticLines();
                     enhanceLine(node, urls);
                 }
             }));
         }).observe(items, { childList: true });
     }
 
-    doc.body.addEventListener('ibexa-cart:cart-data-changed', () => {
-        cart.querySelector('[data-helse="cart-static-lines"]')?.remove();
-    }, { once: true });
+    doc.body.addEventListener('ibexa-cart:cart-data-changed', removeStaticLines, { once: true });
 };
 
 export const init = (root = document) => {

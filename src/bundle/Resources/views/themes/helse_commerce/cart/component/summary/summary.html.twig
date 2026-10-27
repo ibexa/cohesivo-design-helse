@@ -3,7 +3,7 @@
     rate and the total, then the promo code (with discounts) and the "Go to checkout" and "Continue shopping" links.
 
     Variables are the stock ones: cart, cart_identifier, checkout_identifier, checkout_step, attr (its class is added).
-    Helse adds `summary`, the cart summary maincart.html.twig already has (default: helse_cart_summary(cart)).
+    Helse adds `summary`, the cart totals maincart.html.twig already has (default: helse_cart_summary(cart)).
 
     The figures are printed from that summary (net subtotal, VAT per rate, gross total, each through
     `ibexa_format_price`); without one they are left empty. The storefront cart script (`StorefrontSummary`) rewrites
@@ -61,7 +61,7 @@
             <div class="cart-summary__items ibexa-crt-summary__items ibexa-store-maincart-summary__items">
                 {% include summary_item_path with {
                     label: 'cart.subtotal'|trans,
-                    value: summary and summary.getTotalPrice() ? 'cart.netPrice'|trans({'%price%': summary.getTotalPrice().getMoney()|ibexa_format_price}) : '',
+                    value: summary and summary.subtotal ? 'cart.netPrice'|trans({'%price%': summary.subtotal|ibexa_format_price}) : '',
                     item_attr: {class: 'cart-summary__row--subtotal ibexa-crt-summary__item--subtotal ibexa-store-maincart-summary__item--subtotal'},
                 } only %}
                 {% include summary_item_path with {
@@ -75,16 +75,16 @@
                         item_attr: {class: 'cart-summary__row--discount ibexa-store-maincart-summary__item--discount'},
                     } only %}
                 {% endif %}
-                {% for vat in summary ? summary.getVatCategorySummary() : [] %}
+                {% for vat in summary ? summary.vat : [] %}
                     {% include summary_item_path with {
-                        label: 'cart.tax'|trans({'%percentage%': vat.getVatCategory().getVatValue()}),
-                        value: vat.getSubtotal().getMoney()|ibexa_format_price,
+                        label: 'cart.tax'|trans({'%percentage%': vat.rate}),
+                        value: vat.amount|ibexa_format_price,
                         item_attr: {class: 'cart-summary__row--tax ibexa-crt-summary__item--tax ibexa-store-maincart-summary__item--tax'},
                     } only %}
                 {% endfor %}
                 {% include summary_item_path with {
                     label: 'cart.total'|trans,
-                    value: summary and summary.getTotalPriceInclVat() ? summary.getTotalPriceInclVat().getMoney()|ibexa_format_price : '',
+                    value: summary and summary.total ? summary.total|ibexa_format_price : '',
                     item_attr: {class: 'cart-summary__row--total ibexa-crt-summary__item--total ibexa-store-maincart-summary__item--total'},
                 } only %}
             </div>

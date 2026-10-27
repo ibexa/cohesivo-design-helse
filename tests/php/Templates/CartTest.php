@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Templates;
 
+use Ibexa\Tests\DesignHelse\Twig\CartDoubles;
+use Ibexa\Tests\DesignHelse\Twig\CartValue;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 use Symfony\Bridge\Twig\Extension\FormExtension;
 use Symfony\Bridge\Twig\Form\TwigRendererEngine;
@@ -51,6 +53,8 @@ use Twig\TwigFilter;
  */
 final class CartTest extends TemplateTestCase
 {
+    use CartDoubles;
+
     private const string VIEW = '@ibexadesign/cart/view.html.twig';
     private const string MAINCART = '@ibexadesign/cart/component/maincart/maincart.html.twig';
     private const string ITEM = '@ibexadesign/cart/component/maincart/maincart_item.html.twig';
@@ -109,50 +113,12 @@ final class CartTest extends TemplateTestCase
         };
     }
 
-    private static function money(string $formatted): object
-    {
-        return new CartValue(['money' => (object)['formatted' => $formatted]]);
-    }
-
-    private static function product(string $code, string $name): object
-    {
-        return new CartProduct([
-            'code' => $code,
-            'name' => $name,
-            'variant' => false,
-            'thumbnail' => new CartValue(['resource' => '/thumb/' . $code . '.jpg']),
-            'content' => (object)['id' => 100, 'name' => $name],
-        ]);
-    }
-
     /**
-     * @return array{object, object} the cart and its summary
+     * @return array{CartValue, CartValue} the cart and its summary, with 0 to 2 entries
      */
-    private static function cart(int $entries): array
+    private function cart(int $entries): array
     {
-        $cartEntries = [];
-        $summaryEntries = [];
-        foreach (array_slice([['SOAP287859', 'Luminous Face Cream', 2], ['VIT13649130', 'Multi Vitamins', 1]], 0, $entries) as $i => [$code, $name, $quantity]) {
-            $entry = new CartValue(['identifier' => 'entry-' . $i, 'quantity' => $quantity, 'product' => self::product($code, $name)]);
-            $cartEntries[] = $entry;
-            $summaryEntries[] = new CartValue([
-                'identifier' => $entry->identifier,
-                'quantity' => $quantity,
-                'product' => $entry->product,
-                'price' => self::money('€1' . $i . '.00'),
-                'subtotalPrice' => self::money('€2' . $i . '.00'),
-            ]);
-        }
-
-        $cart = new CartValue(['identifier' => 'cart-1', 'entries' => $cartEntries]);
-        $summary = new CartValue([
-            'entries' => $summaryEntries,
-            'totalPrice' => self::money('€40.00'),
-            'totalPriceInclVat' => self::money('€49.20'),
-            'vatCategorySummary' => $entries > 0 ? [new CartValue(['subtotal' => self::money('€9.20'), 'vatCategory' => new CartValue(['vatValue' => 23.0])])] : [],
-        ]);
-
-        return [$cart, $summary];
+        return $this->cartWith(array_slice([['SOAP287859', 'Luminous Face Cream', 2], ['VIT13649130', 'Multi Vitamins', 1]], 0, $entries));
     }
 
     /**
@@ -182,14 +148,18 @@ final class CartTest extends TemplateTestCase
      *
      * @return array<string, callable>
      */
-    private static function functions(?object $summary, array $functions = []): array
+    private function functions(?object $summary, array $functions = []): array
     {
+        // The real cart functions over the doubles: no summary is a factory that fails. VIT13649130 is out of stock.
+        $extension = $this->cartExtension(static fn (object $cart): object => $summary ?? throw new \RuntimeException('no summary'), ['VIT13649130']);
+
         return $functions + [
+            // Wrapped: Twig would take a first-class callable of the extension's method for the extension's own.
+            'helse_cart_summary' => static fn (?object $cart): ?object => $extension->summary($cart),
+            'helse_cart_lines' => static fn (?object $cart, ?object $summary = null): array => $extension->lines($cart, $summary),
             'helse_has_storefront' => static fn (): bool => true,
             'helse_has_wishlist' => static fn (): bool => true,
-            'helse_cart_summary' => static fn (?object $cart): ?object => $summary,
             'ibexa_storefront_are_discounts_enabled' => static fn (): bool => true,
-            'ibexa_is_product_available' => static fn (object $product): bool => $product->getCode() !== 'VIT13649130',
             'ibexa_get_product_catalog_root' => static fn (): object => (object)['id' => 60],
             // Compiled into the storefront form theme's price filter, which the quick order page never renders.
             'ibexa_storefront_get_active_currency' => static fn (): ?object => null,
@@ -202,9 +172,9 @@ final class CartTest extends TemplateTestCase
      */
     private function view(int $entries, array $flashes = [], string $uri = '/en/cart', array $functions = []): string
     {
-        [$cart, $summary] = self::cart($entries);
+        [$cart, $summary] = $this->cart($entries);
 
-        return $this->render(self::VIEW, ['cart' => $cart, 'app' => self::app($flashes, $uri)], self::functions($summary, $functions), [
+        return $this->render(self::VIEW, ['cart' => $cart, 'app' => self::app($flashes, $uri)], $this->functions($summary, $functions), [
             '@ibexadesign/pagelayout.html.twig' => self::LAYOUT,
         ]);
     }
@@ -252,8 +222,8 @@ final class CartTest extends TemplateTestCase
 
     public function testTheItemTemplateHasNoWishListButtonWithoutTheWishList(): void
     {
-        [$cart, $summary] = self::cart(1);
-        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], self::functions($summary, [
+        [$cart, $summary] = $this->cart(1);
+        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], $this->functions($summary, [
             'helse_has_wishlist' => static fn (): bool => false,
         ]));
 
@@ -284,23 +254,49 @@ final class CartTest extends TemplateTestCase
 
     public function testAVariantLinksToItsBaseProductWithTheVariantSelected(): void
     {
-        [$cart, $summary] = self::cart(1);
-        $variant = new CartValue(['code' => 'VIT1-2', 'name' => 'Vitamins 60', 'variant' => true, 'thumbnail' => null, 'baseProduct' => new CartProduct(['content' => (object)['id' => 200]])]);
+        [$cart, $summary] = $this->cart(1);
+        $variant = $this->variant('VIT1-2', 'Vitamins 60', 200);
         $cart->entries[0]->product = $variant;
         $summary->entries[0]->product = $variant;
-        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], self::functions($summary));
+        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], $this->functions($summary));
 
         self::assertStringContainsString('href="/location/200?variant=VIT1-2"', $html);
     }
 
     public function testWithoutASummaryTheLinesShowWithoutPrices(): void
     {
-        [$cart] = self::cart(1);
-        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], self::functions(null));
+        [$cart] = $this->cart(1);
+        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], $this->functions(null));
 
         self::assertStringContainsString('Luminous Face Cream', $html);
         self::assertStringNotContainsString('€', $html);
         self::assertStringNotContainsString('cart.netPrice[%price%=]', $html);
+    }
+
+    public function testAProductThatIsGoneLeavesItsLineOutInsteadOfFailingThePage(): void
+    {
+        [$cart, $summary] = $this->cart(1);
+        $cart->entries[] = self::goneEntry('entry-gone');
+        $summary->entries[] = self::goneEntry('entry-gone');
+        $html = $this->render(self::VIEW, ['cart' => $cart, 'app' => self::app()], $this->functions($summary), [
+            '@ibexadesign/pagelayout.html.twig' => self::LAYOUT,
+        ]);
+
+        preg_match('#<ol class="cart__static-lines".*?</ol>#s', $html, $static);
+        self::assertSame(1, substr_count($static[0], '<li class="cart-line'));
+        self::assertStringContainsString('Luminous Face Cream', $static[0]);
+        self::assertStringNotContainsString('€', $html, 'a summary that cannot be read is left to the cart script');
+        self::assertStringContainsString('data-product-urls="[[&quot;SOAP287859&quot;,&quot;\\/location\\/100&quot;]]"', $html);
+        self::assertMatchesRegularExpression('#<span class="[^"]*\bibexa-store-maincart__items-counter-value\b[^"]*">2</span>#', $html, 'the counter is the cart\'s, as the script\'s');
+    }
+
+    public function testAProductThatIsGoneWithoutASummaryIsLeftOutToo(): void
+    {
+        [$cart] = $this->cart(1);
+        $cart->entries[] = self::goneEntry('entry-gone');
+        $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], $this->functions(null));
+
+        self::assertSame(1, substr_count($html, '<li class="cart-line'));
     }
 
     public function testAnEmptyCartShowsTheEmptyStateAndHidesTheSummary(): void
@@ -397,8 +393,8 @@ final class CartTest extends TemplateTestCase
 
     public function testTheTaxItemTemplateIsTranslated(): void
     {
-        [$cart, $summary] = self::cart(1);
-        $html = $this->render(self::SUMMARY, ['cart' => $cart, 'cart_identifier' => 'cart-1', 'checkout_identifier' => null, 'checkout_step' => null], self::functions($summary));
+        [$cart, $summary] = $this->cart(1);
+        $html = $this->render(self::SUMMARY, ['cart' => $cart, 'cart_identifier' => 'cart-1', 'checkout_identifier' => null, 'checkout_step' => null], $this->functions($summary));
 
         self::assertMatchesRegularExpression('/\bdata-tax-item-template="[^"]*\{\{ label \}\}[^"]*\{\{ value \}\}/', $html);
         self::assertStringContainsString('data-tax-item-label-template="cart.tax[%percentage%={{ percentage }}]"', $html);
@@ -407,7 +403,7 @@ final class CartTest extends TemplateTestCase
 
     public function testTheItemTemplateIsAlsoRenderedAlone(): void
     {
-        $html = $this->render(self::ITEM, ['is_template' => true], self::functions(null));
+        $html = $this->render(self::ITEM, ['is_template' => true], $this->functions(null));
 
         self::assertStringContainsString('ibexa-crt-maincart__remove-item-btn', $html);
     }
@@ -456,7 +452,7 @@ final class CartTest extends TemplateTestCase
 
     public function testTheQuickOrderPageRendersTheFormWithItsHooks(): void
     {
-        $html = $this->render(self::QUICK_ORDER_PAGE, ['form' => self::quickOrderForm(), 'app' => self::app([], '/en/quick-order')], self::functions(null), [
+        $html = $this->render(self::QUICK_ORDER_PAGE, ['form' => self::quickOrderForm(), 'app' => self::app([], '/en/quick-order')], $this->functions(null), [
             '@ibexadesign/pagelayout.html.twig' => self::LAYOUT,
         ]);
 
@@ -472,39 +468,5 @@ final class CartTest extends TemplateTestCase
         self::assertStringContainsString('cart.quickOrder.codeLabel', $html);
         self::assertStringContainsString('cart.quickOrder.title', $html);
         self::assertStringNotContainsString('>Code<', $html, 'no humanised form label');
-    }
-}
-
-/**
- * A cart, entry, product or price double: `getX()` / `isX()` read property `x`, as the cart bundle's value objects
- * expose their data through getters only.
- */
-class CartValue extends \stdClass
-{
-    /** @param array<string, mixed> $properties */
-    public function __construct(array $properties)
-    {
-        foreach ($properties as $name => $value) {
-            $this->{$name} = $value;
-        }
-    }
-
-    /** @param list<mixed> $arguments */
-    public function __call(string $method, array $arguments): mixed
-    {
-        if (preg_match('/^(get|is)([A-Z]\w*)$/', $method, $match) !== 1) {
-            throw new \BadMethodCallException($method);
-        }
-
-        return $this->{lcfirst($match[2])};
-    }
-}
-
-/** A content-based product double: it has a real getContent(), which the cart tests for. */
-final class CartProduct extends CartValue
-{
-    public function getContent(): object
-    {
-        return $this->content;
     }
 }

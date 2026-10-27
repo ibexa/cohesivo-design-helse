@@ -9,30 +9,49 @@ declare(strict_types=1);
 namespace Ibexa\DesignHelse\Twig;
 
 use Closure;
+use Ibexa\Contracts\ProductCatalog\ProductAvailabilityServiceInterface;
+use Ibexa\Contracts\ProductCatalog\Values\ContentAwareProductInterface;
+use Ibexa\Contracts\ProductCatalog\Values\ProductInterface;
+use Ibexa\Contracts\ProductCatalog\Values\ProductVariantInterface;
+use Ibexa\DesignHelse\Commerce\CartLine;
+use Ibexa\DesignHelse\Commerce\CartTotals;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * The cart page's server-side figures: `helse_cart_summary(cart)` is the cart bundle's own cart summary, the object
- * behind the REST cart summary the storefront cart script reads (line prices and subtotals, the subtotal, the VAT lines
- * and the total). The cart page prints it, so its lines and totals show before the script loads, and without
- * JavaScript; the script then replaces them. Templates format its Money with `ibexa_format_price` and never add up
- * prices themselves.
+ * The cart page's server-side data, so its lines and totals show before the storefront cart script loads, and without
+ * JavaScript; the script then replaces them.
+ *
+ * - `helse_cart_summary(cart)` reads the cart bundle's own cart summary, the object behind the REST cart summary the
+ *   cart script reads, into a {@see CartTotals} (the subtotal, the VAT lines and the total; the VAT lines come from a
+ *   generator, which a template could not traverse again). Templates format its Money with `ibexa_format_price` and
+ *   never add up prices themselves.
+ * - `helse_cart_lines(cart, summary)` is what a line shows ({@see CartLine}): code, name, product URL, availability,
+ *   image and, from the summary, the unit price and subtotal.
+ *
+ * A cart can hold a product that has since been deleted or unpublished: product-catalog gives the entry a lazy product
+ * that throws on first use. Nothing here lets that reach a template. Every value a template reads is resolved inside a
+ * try: a summary that cannot be built or read gives null (the page then leaves the figures to the script), and a line
+ * whose product does not resolve is left out (the script shows the cart's own account of it).
  *
  * Registered only when ibexa/cart is installed (`services_cart.yaml`), which is why the summary factory comes in as a
- * closure and the cart is not typed: this package does not depend on the cart bundle. A summary that cannot be built
- * (a product without a price in the cart's currency, a lost product, a line whose unit price does not resolve) gives
- * null: the page then leaves the figures to the script instead of failing.
+ * closure and the cart is not typed: this package does not depend on the cart bundle.
  */
 final class CartExtension extends AbstractExtension
 {
     /**
      * @param \Closure(object): object $summaryFactory `CartSummaryFactory::createCartSummary()` of the cart bundle
+     * @param \Closure(ProductInterface): list<\Ibexa\Contracts\Core\Repository\Values\Content\Content> $images
+     *        the product's gallery images ({@see ProductExtension::images()})
      */
     public function __construct(
         private readonly Closure $summaryFactory,
+        private readonly ProductAvailabilityServiceInterface $availabilityService,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly Closure $images,
         private readonly ?LoggerInterface $logger = null,
     ) {
     }
@@ -41,10 +60,11 @@ final class CartExtension extends AbstractExtension
     {
         return [
             new TwigFunction('helse_cart_summary', $this->summary(...)),
+            new TwigFunction('helse_cart_lines', $this->lines(...)),
         ];
     }
 
-    public function summary(?object $cart): ?object
+    public function summary(?object $cart): ?CartTotals
     {
         if ($cart === null) {
             return null;
@@ -52,13 +72,23 @@ final class CartExtension extends AbstractExtension
 
         try {
             $summary = ($this->summaryFactory)($cart);
-            // A line's unit price is a lazy proxy that throws when its product or price is gone: it is resolved here,
-            // where that is caught, and not first in a template.
-            foreach ($summary->getEntries() as $entry) {
+            // Prices are lazy: everything the templates read is resolved here, where a failure is caught.
+            $entries = $summary->getEntries();
+            foreach ($entries as $entry) {
                 $entry->getPrice()->getMoney();
+                $entry->getSubtotalPrice()->getMoney();
+            }
+            $vat = [];
+            foreach ($summary->getVatCategorySummary() as $category) {
+                $vat[] = ['rate' => $category->getVatCategory()->getVatValue(), 'amount' => $category->getSubtotal()->getMoney()];
             }
 
-            return $summary;
+            return new CartTotals(
+                entries: $entries,
+                subtotal: $summary->getTotalPrice()?->getMoney(),
+                total: $summary->getTotalPriceInclVat()?->getMoney(),
+                vat: $vat,
+            );
         } catch (Throwable $exception) {
             $this->logger?->warning('Helse: the cart summary could not be built, the cart page leaves it to the cart script.', [
                 'exception' => $exception,
@@ -66,5 +96,67 @@ final class CartExtension extends AbstractExtension
 
             return null;
         }
+    }
+
+    /**
+     * The lines of the summary when there is one, else of the cart (without prices). A line whose product, price or
+     * URL does not resolve is left out.
+     *
+     * @return list<CartLine>
+     */
+    public function lines(?object $cart, ?CartTotals $summary = null): array
+    {
+        if ($cart === null && $summary === null) {
+            return [];
+        }
+
+        try {
+            $entries = $summary !== null ? $summary->entries : $cart->getEntries();
+        } catch (Throwable $exception) {
+            $this->logger?->warning('Helse: the cart entries could not be read.', ['exception' => $exception]);
+
+            return [];
+        }
+
+        $lines = [];
+        foreach ($entries as $entry) {
+            try {
+                $lines[] = $this->line($entry, $summary !== null);
+            } catch (Throwable $exception) {
+                $this->logger?->warning('Helse: a cart line is left out of the cart page, its product does not resolve.', [
+                    'exception' => $exception,
+                ]);
+            }
+        }
+
+        return $lines;
+    }
+
+    private function line(object $entry, bool $withPrices): CartLine
+    {
+        /** @var \Ibexa\Contracts\ProductCatalog\Values\ProductInterface $product */
+        $product = $entry->getProduct();
+        $code = $product->getCode();
+        $base = $product instanceof ProductVariantInterface ? $product->getBaseProduct() : $product;
+        $url = null;
+        if ($base instanceof ContentAwareProductInterface) {
+            $url = $this->urlGenerator->generate('ibexa.url.alias', ['contentId' => $base->getContent()->getId()]);
+            if ($product !== $base) {
+                $url .= '?variant=' . rawurlencode($code);
+            }
+        }
+
+        return new CartLine(
+            identifier: $entry->getIdentifier(),
+            code: $code,
+            name: $product->getName(),
+            quantity: $entry->getQuantity(),
+            isAvailable: $this->availabilityService->hasAvailability($product)
+                && $this->availabilityService->getAvailability($product)->getComputedAvailability(),
+            url: $url,
+            image: ($this->images)($product)[0] ?? null,
+            price: $withPrices ? $entry->getPrice()->getMoney() : null,
+            subtotal: $withPrices ? $entry->getSubtotalPrice()->getMoney() : null,
+        );
     }
 }

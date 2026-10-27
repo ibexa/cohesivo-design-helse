@@ -11,6 +11,7 @@ namespace Ibexa\Tests\DesignHelse\Bundle\DependencyInjection;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
 use Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle;
 use Ibexa\DesignHelse\Twig\CartExtension;
+use Ibexa\DesignHelse\Twig\ProductExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Config\Resource\ResourceInterface;
@@ -87,6 +88,8 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertSame(['Closure', 'fromCallable'], $factory->getFactory());
         self::assertSame('Ibexa\\Cart\\Factory\\CartSummaryFactory', (string)$factory->getArgument(0)[0]);
         self::assertSame('createCartSummary', $factory->getArgument(0)[1]);
+        $images = $with->getDefinition((string)$with->getDefinition(CartExtension::class)->getArgument('$images'));
+        self::assertSame([ProductExtension::class, 'images'], [(string)$images->getArgument(0)[0], $images->getArgument(0)[1]]);
     }
 
     public function testDesignListWithStorefront(): void

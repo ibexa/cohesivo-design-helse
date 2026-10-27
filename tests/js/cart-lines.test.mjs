@@ -84,6 +84,27 @@ test('the static lines go when the cart script first renders the cart', () => {
     assert.equal(doc.querySelector('[data-helse="cart-static-lines"]'), null);
 });
 
+test('the static lines go as soon as the cart script inserts its first line, even without a cart event', async () => {
+    const { doc, items } = setup();
+
+    items.insertAdjacentHTML('beforeend', line('SOAP1'));
+    await flush();
+
+    assert.equal(doc.querySelector('[data-helse="cart-static-lines"]'), null);
+    assert.equal(items.querySelectorAll('.ibexa-crt-maincart__item').length, 1);
+});
+
+test('lines the cart script inserted before init also replace the static lines', () => {
+    const win = makeDom(MARKUP);
+    const doc = win.document;
+
+    doc.querySelector('.ibexa-crt-maincart__items-container').insertAdjacentHTML('beforeend', line('SOAP1'));
+    init(doc);
+
+    assert.equal(doc.querySelector('[data-helse="cart-static-lines"]'), null);
+    assert.equal(doc.querySelector('[data-helse="cart-line-link"]').getAttribute('href'), '/en/product-catalog/cream');
+});
+
 test('init twice binds once', async () => {
     const { doc, items } = setup();
     const changes = [];
