@@ -1,0 +1,10 @@
+{#
+    Editing the company's billing address (`ibexa.corporate_account.customer_portal.edit_billing_address`): the stock
+    content form (`fieldsData`, `publish`; also `company` and `content_type`) in the portal edit card
+    (customer_portal/edit_layout). Save is the stock `publish` button the controller needs to see clicked; Cancel goes
+    back to the address book.
+#}
+{% set title = 'address.billingEditTitle'|trans({}, 'helse') %}
+{% set close_href = close_href|default(path('ibexa.corporate_account.customer_portal.address_book')) %}
+{% set submit_name = 'publish' %}
+{% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}

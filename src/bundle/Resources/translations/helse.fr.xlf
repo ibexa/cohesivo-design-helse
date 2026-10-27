@@ -3086,6 +3086,86 @@
         <source>portal.members.noMembers</source>
         <target>Votre entreprise n'a pas encore de membres.</target>
       </trans-unit>
+      <trans-unit id="address.book.title" resname="address.book.title">
+        <source>address.book.title</source>
+        <target>Carnet d'adresses</target>
+      </trans-unit>
+      <trans-unit id="address.shipping.title" resname="address.shipping.title">
+        <source>address.shipping.title</source>
+        <target>Adresses de livraison</target>
+      </trans-unit>
+      <trans-unit id="address.default" resname="address.default">
+        <source>address.default</source>
+        <target>Par défaut</target>
+      </trans-unit>
+      <trans-unit id="address.setDefault" resname="address.setDefault">
+        <source>address.setDefault</source>
+        <target>Définir par défaut</target>
+      </trans-unit>
+      <trans-unit id="address.add" resname="address.add">
+        <source>address.add</source>
+        <target>Ajouter une adresse</target>
+      </trans-unit>
+      <trans-unit id="address.delete" resname="address.delete">
+        <source>address.delete</source>
+        <target>Supprimer</target>
+      </trans-unit>
+      <trans-unit id="address.deleteSelected" resname="address.deleteSelected">
+        <source>address.deleteSelected</source>
+        <target>Supprimer la sélection</target>
+      </trans-unit>
+      <trans-unit id="address.select" resname="address.select">
+        <source>address.select</source>
+        <target>Sélectionner %name%</target>
+      </trans-unit>
+      <trans-unit id="address.empty" resname="address.empty">
+        <source>address.empty</source>
+        <target>Aucune adresse de livraison pour l'instant</target>
+      </trans-unit>
+      <trans-unit id="address.emptyText" resname="address.emptyText">
+        <source>address.emptyText</source>
+        <target>Ajoutez la première adresse où livrer vos commandes.</target>
+      </trans-unit>
+      <trans-unit id="address.createTitle" resname="address.createTitle">
+        <source>address.createTitle</source>
+        <target>Ajouter une adresse de livraison</target>
+      </trans-unit>
+      <trans-unit id="address.editTitle" resname="address.editTitle">
+        <source>address.editTitle</source>
+        <target>Modifier l'adresse de livraison</target>
+      </trans-unit>
+      <trans-unit id="address.billingEditTitle" resname="address.billingEditTitle">
+        <source>address.billingEditTitle</source>
+        <target>Modifier l'adresse de facturation</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.lead" resname="portal.apply.lead">
+        <source>portal.apply.lead</source>
+        <target>Parlez-nous de votre entreprise. Nous examinons chaque demande et vous écrivons dès qu'elle est approuvée.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.submit" resname="portal.apply.submit">
+        <source>portal.apply.submit</source>
+        <target>Envoyer la demande</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.title" resname="portal.apply.done.title">
+        <source>portal.apply.done.title</source>
+        <target>Merci pour votre demande</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.lead" resname="portal.apply.done.lead">
+        <source>portal.apply.done.lead</source>
+        <target>Votre demande a été envoyée et sera examinée. Nous vous préviendrons dès qu'elle sera approuvée.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.next" resname="portal.apply.done.next">
+        <source>portal.apply.done.next</source>
+        <target>Une fois approuvée, vous pourrez configurer votre compte et votre équipe.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.title" resname="portal.apply.wait.title">
+        <source>portal.apply.wait.title</source>
+        <target>Les demandes sont suspendues</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.lead" resname="portal.apply.wait.lead">
+        <source>portal.apply.wait.lead</source>
+        <target>Par mesure de sécurité, les demandes sont suspendues pendant quelques minutes. Veuillez réessayer plus tard.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

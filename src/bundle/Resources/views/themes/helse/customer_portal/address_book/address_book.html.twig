@@ -1,0 +1,99 @@
+{#
+    The address book of the portal (`ibexa.corporate_account.customer_portal.address_book`). Variables of AddressBookView:
+    `company`, `billing_address` (the address value, or null), `address_list` (a Pagerfanta of the shipping addresses),
+    `delete_address_form` (`address_book_items`, one entry per address of the page, in the same order) and
+    `default_shipping_form`.
+    - A card for the billing address with "Edit", then a grid of shipping address cards. Each card has "Set as default"
+      (not on the default one, which wears the `address.default` badge), "Edit" and "Delete".
+    - "Set as default" is a submit button of the stock `company_update_default_shipping_address` form, which sits above the
+      grid: the button carries the form's `address` field (name and value) through its `form` attribute, so the address of the
+      card wins over the hidden one (`#company_update_default_shipping_address_address`). It works without a script.
+    - "Delete" is the stock `delete_address_form` posted for that one address. The cards also carry the stock bulk-delete
+      hooks: a checkbox each (`form` points at the bulk form) and "Delete selected" (`.ibexa-ca-bulk-delete__delete-btn`,
+      enabled by js/modules/portal-actions.js while a box is checked).
+    - A company without shipping addresses gets an empty state; the "Add address" button is always there.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'address.book.title'|trans }}{% endblock %}
+
+{% block portal_actions %}
+    {% if address_list.getNbResults > 0 %}
+        <button type="submit" form="address-bulk-delete" class="btn btn--secondary btn--md ibexa-ca-bulk-delete__delete-btn" disabled>{{ 'address.deleteSelected'|trans }}</button>
+    {% endif %}
+    <a href="{{ path('ibexa.corporate_account.customer_portal.create_address') }}" class="btn btn--primary btn--md">{{ 'address.add'|trans }}</a>
+{% endblock %}
+
+{% block portal_content %}
+    {% set delete_action = path('ibexa.corporate_account.customer_portal.address_book_items.delete') %}
+    {% set token = delete_address_form._token %}
+    <div class="portal-sections portal-sections--wide">
+        <section aria-labelledby="address-billing">
+            <h2 class="portal-section__title" id="address-billing">{{ 'checkout.billingAddress'|trans }}</h2>
+            <div class="portal-card address-billing">
+                <div class="address-billing__body">
+                    {% include '@ibexadesign/customer_portal/_billing_address.html.twig' with {address: billing_address|default(null)} only %}
+                </div>
+                <a href="{{ path('ibexa.corporate_account.customer_portal.edit_billing_address') }}" class="btn btn--secondary btn--sm">{{ 'checkout.edit'|trans }}</a>
+            </div>
+        </section>
+
+        <section aria-labelledby="address-shipping">
+            <h2 class="portal-section__title" id="address-shipping">{{ 'address.shipping.title'|trans }}</h2>
+            {% if address_list.getNbResults == 0 %}
+                {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'address.empty'|trans, body: 'address.emptyText'|trans} only %}
+            {% else %}
+                {# The two stock forms hold no cards: the cards' controls reach them through the `form` attribute. #}
+                {{ form_start(default_shipping_form, {action: path('ibexa.corporate_account.customer_portal.update_default_shipping_address'), attr: {id: 'default-shipping-form'}}) }}
+                    {{ form_widget(default_shipping_form.company) }}
+                    {{ form_widget(default_shipping_form.address) }}
+                {{ form_end(default_shipping_form) }}
+                {{ form_start(delete_address_form, {action: delete_action, attr: {class: 'ibexa-ca-bulk-delete', id: 'address-bulk-delete'}}) }}
+                    {{ form_widget(token) }}
+                {{ form_end(delete_address_form, {render_rest: false}) }}
+
+                {% set rows = address_list.getCurrentPageResults() %}
+                <div class="address-grid">
+                    {% for key, item in delete_address_form.address_book_items %}
+                        {% set row = rows[key] %}
+                        {% set address = ibexa_field_value(row.getContent(), 'address') %}
+                        {% set title = address.name|default('') != '' ? address.name : address.fields.street|default('') %}
+                        {% set is_default = company.getDefaultAddressId() == row.id %}
+                        <article class="portal-card address-card{{ is_default ? ' address-card--default' }}">
+                            <header class="address-card__head">
+                                <h3 class="address-card__title">{{ title }}</h3>
+                                {% if is_default %}<span class="status-badge status-badge--accent">{{ 'address.default'|trans }}</span>{% endif %}
+                                <label class="address-card__select">
+                                    <input type="checkbox" form="address-bulk-delete" name="{{ item.vars.full_name }}" value="{{ item.vars.value }}" class="ibexa-ca-bulk-delete__checkbox">
+                                    <span class="sr-only">{{ 'address.select'|trans({'%name%': title}) }}</span>
+                                </label>
+                            </header>
+                            {% include '@ibexadesign/customer_portal/_billing_address.html.twig' with {address, with_name: false, plain: true} only %}
+                            <dl class="address-card__details">
+                                <dt>{{ 'address.email'|trans }}</dt>
+                                <dd>{{ ibexa_field_value(row.getContent(), 'email') }}</dd>
+                                <dt>{{ 'address.phone'|trans }}</dt>
+                                <dd>{{ ibexa_field_value(row.getContent(), 'phone') }}</dd>
+                            </dl>
+                            <div class="address-card__actions">
+                                {% if not is_default %}
+                                    <button type="submit" form="default-shipping-form" name="{{ default_shipping_form.address.vars.full_name }}" value="{{ row.id }}" class="btn btn--secondary btn--sm">{{ 'address.setDefault'|trans }}</button>
+                                {% endif %}
+                                <a href="{{ path('ibexa.corporate_account.customer_portal.edit_address', {shippingAddressId: row.id}) }}" class="btn btn--ghost btn--sm">{{ 'checkout.edit'|trans }}</a>
+                                <form method="post" action="{{ delete_action }}" class="address-card__delete">
+                                    <input type="hidden" name="{{ item.vars.full_name }}" value="{{ item.vars.value }}">
+                                    <input type="hidden" name="{{ token.vars.full_name }}" value="{{ token.vars.value }}">
+                                    <button type="submit" class="btn btn--ghost btn--sm">{{ 'address.delete'|trans }}</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% if address_list.haveToPaginate %}
+                    {% include '@ibexadesign/ui/pagination.html.twig' with {pager: address_list} %}
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

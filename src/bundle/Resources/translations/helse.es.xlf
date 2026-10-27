@@ -3086,6 +3086,86 @@
         <source>portal.members.noMembers</source>
         <target>Tu empresa aún no tiene miembros.</target>
       </trans-unit>
+      <trans-unit id="address.book.title" resname="address.book.title">
+        <source>address.book.title</source>
+        <target>Libreta de direcciones</target>
+      </trans-unit>
+      <trans-unit id="address.shipping.title" resname="address.shipping.title">
+        <source>address.shipping.title</source>
+        <target>Direcciones de envío</target>
+      </trans-unit>
+      <trans-unit id="address.default" resname="address.default">
+        <source>address.default</source>
+        <target>Predeterminada</target>
+      </trans-unit>
+      <trans-unit id="address.setDefault" resname="address.setDefault">
+        <source>address.setDefault</source>
+        <target>Establecer como predeterminada</target>
+      </trans-unit>
+      <trans-unit id="address.add" resname="address.add">
+        <source>address.add</source>
+        <target>Añadir dirección</target>
+      </trans-unit>
+      <trans-unit id="address.delete" resname="address.delete">
+        <source>address.delete</source>
+        <target>Eliminar</target>
+      </trans-unit>
+      <trans-unit id="address.deleteSelected" resname="address.deleteSelected">
+        <source>address.deleteSelected</source>
+        <target>Eliminar selección</target>
+      </trans-unit>
+      <trans-unit id="address.select" resname="address.select">
+        <source>address.select</source>
+        <target>Seleccionar %name%</target>
+      </trans-unit>
+      <trans-unit id="address.empty" resname="address.empty">
+        <source>address.empty</source>
+        <target>Aún no hay direcciones de envío</target>
+      </trans-unit>
+      <trans-unit id="address.emptyText" resname="address.emptyText">
+        <source>address.emptyText</source>
+        <target>Añada la primera dirección a la que enviar sus pedidos.</target>
+      </trans-unit>
+      <trans-unit id="address.createTitle" resname="address.createTitle">
+        <source>address.createTitle</source>
+        <target>Añadir una dirección de envío</target>
+      </trans-unit>
+      <trans-unit id="address.editTitle" resname="address.editTitle">
+        <source>address.editTitle</source>
+        <target>Editar dirección de envío</target>
+      </trans-unit>
+      <trans-unit id="address.billingEditTitle" resname="address.billingEditTitle">
+        <source>address.billingEditTitle</source>
+        <target>Editar dirección de facturación</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.lead" resname="portal.apply.lead">
+        <source>portal.apply.lead</source>
+        <target>Cuéntenos sobre su empresa. Revisamos cada solicitud y le escribiremos cuando sea aprobada.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.submit" resname="portal.apply.submit">
+        <source>portal.apply.submit</source>
+        <target>Enviar solicitud</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.title" resname="portal.apply.done.title">
+        <source>portal.apply.done.title</source>
+        <target>Gracias por su solicitud</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.lead" resname="portal.apply.done.lead">
+        <source>portal.apply.done.lead</source>
+        <target>Su solicitud se ha enviado y será revisada. Le avisaremos cuando sea aprobada.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.next" resname="portal.apply.done.next">
+        <source>portal.apply.done.next</source>
+        <target>Una vez aprobada, podrá configurar su cuenta y su equipo.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.title" resname="portal.apply.wait.title">
+        <source>portal.apply.wait.title</source>
+        <target>Las solicitudes están en pausa</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.lead" resname="portal.apply.wait.lead">
+        <source>portal.apply.wait.lead</source>
+        <target>Como medida de seguridad, las solicitudes están en pausa durante unos minutos. Inténtelo de nuevo más tarde.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

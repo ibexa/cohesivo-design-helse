@@ -1,0 +1,10 @@
+{#
+    The answer after a business-account application (`ibexa.corporate_account.customer_portal.corporate_account.register.confirmation`):
+    thanks, and what happens next, in the wide auth card.
+#}
+{% extends '@ibexadesign/customer_portal/registration/registration_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block auth_title %}{{ 'portal.apply.done.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'portal.apply.done.lead'|trans }}{% endblock %}
+{% block auth_body %}<p>{{ 'portal.apply.done.next'|trans }}</p>{% endblock %}

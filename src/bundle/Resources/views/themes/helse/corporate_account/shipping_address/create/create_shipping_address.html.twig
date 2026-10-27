@@ -1,0 +1,8 @@
+{#
+    Adding a shipping address (`ibexa.corporate_account.customer_portal.create_address`): the stock content form
+    (`fieldsData`, `publish`) in the portal edit card (customer_portal/edit_layout). Save is the stock `publish` button.
+#}
+{% set title = 'address.createTitle'|trans({}, 'helse') %}
+{% set close_href = close_href|default(path('ibexa.corporate_account.customer_portal.address_book')) %}
+{% set submit_name = 'publish' %}
+{% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}

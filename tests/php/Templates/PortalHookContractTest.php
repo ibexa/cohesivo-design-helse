@@ -21,16 +21,6 @@ final class PortalHookContractTest extends HookContractTestCase
      * Fixture pages Helse does not ship yet. Tasks 9-12 remove the names they rewrite; Task 12 leaves it empty.
      */
     private const array PENDING = [
-        // Organization (addresses) and the business application
-        'customer_portal/address_book/address_book.html.twig',
-        'customer_portal/edit/billing_address.html.twig',
-        'customer_portal/edit/shipping_address.html.twig',
-        'corporate_account/shipping_address/create/create_shipping_address.html.twig',
-        'corporate_account/shipping_address/edit/edit_shipping_address.html.twig',
-        'customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig',
-        'customer_portal/registration/registration.html.twig',
-        'customer_portal/registration/registration_confirmation.html.twig',
-        'customer_portal/registration/registration_wait.html.twig',
         // Orders
         'customer_portal/orders/past_orders.html.twig',
         'customer_portal/orders/pending_orders.html.twig',

@@ -1,7 +1,8 @@
 {# The card every sign-in, registration and password page sits in (_auth.scss).
-   `title`, `lead` (optional), `error` (optional, a translated message), `body` and `footer` (optional, rendered HTML).
+   `title`, `lead` (optional), `error` (optional, a translated message), `body` and `footer` (optional, rendered HTML),
+   `modifier` (optional: `wide` is the 40rem card of the business application).
    The error is a `role="alert"` line above the form. #}
-<section class="auth-card" aria-labelledby="auth-card-title">
+<section class="auth-card{{ modifier|default('') ? ' auth-card--' ~ modifier }}" aria-labelledby="auth-card-title">
     <h1 class="auth-card__title" id="auth-card-title">{{ title }}</h1>
     {% if lead|default('')|trim %}
         <p class="auth-card__lead">{{ lead }}</p>

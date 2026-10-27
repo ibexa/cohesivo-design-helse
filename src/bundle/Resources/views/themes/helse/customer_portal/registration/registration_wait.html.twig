@@ -1,0 +1,9 @@
+{#
+    The answer to too many applications in a short time (`…corporate_account.register.wait`): the application is paused
+    for a few minutes, in the wide auth card.
+#}
+{% extends '@ibexadesign/customer_portal/registration/registration_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block auth_title %}{{ 'portal.apply.wait.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'portal.apply.wait.lead'|trans }}{% endblock %}

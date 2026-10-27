@@ -11,7 +11,8 @@
       `portal.save`. A form without buttons gets a plain submit button.
     - The form's other buttons (`cancel`, the content-forms draft buttons) are marked rendered and not drawn: Cancel is
       a link to `close_href`, which goes where the stock cancel button redirected.
-    - `edit_fields` draws the fields (every child but the buttons, by default); `edit_buttons` the actions. A page
+    - `edit_fields` draws the fields (every child but the buttons and a content form's `workflow` and
+      `date_based_publisher`, by default; the first is marked rendered, the second still posts its hidden timestamp); `edit_buttons` the actions. A page
       overrides either; `form_end` draws what is left (the CSRF token).
 #}
 {% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
@@ -30,11 +31,13 @@
     {% for button in buttons|filter(button => button.vars.name != save_name) %}
         {% do button.setRendered() %}
     {% endfor %}
+    {# The content form's workflow sub-form (a transition, a reviewer, a comment) is back-office machinery: never drawn. #}
+    {% if form.workflow is defined %}{% do form.workflow.setRendered() %}{% endif %}
     <div class="portal-card portal-edit">
         {{ form_start(form, {attr: {class: 'helse-form portal-edit__form'}}) }}
             {{ form_errors(form) }}
             {% block edit_fields %}
-                {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes) %}
+                {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes and child.vars.name not in ['workflow', 'date_based_publisher']) %}
                     {{ form_row(child) }}
                 {% endfor %}
             {% endblock %}

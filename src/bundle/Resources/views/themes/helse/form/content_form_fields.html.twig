@@ -114,8 +114,10 @@
             {{- form_row(form.country, {label: 'address.country'|trans, translation_domain: false, attr: {class: 'ibexa-store-select'}}) -}}
             {%- if content_form_value.parentGroups is defined -%}
                 {%- set parent_location_id = (content_form_value.parentGroups|first).versionInfo.contentInfo.mainLocationId -%}
-            {%- elseif content_form_value.locationStructs is defined -%}
-                {%- set parent_location_id = (content_form_value.locationStructs|first).parentLocationId -%}
+            {# A create form's data (ContentCreateData) keeps its Locations in a private property that its ValueObject parent
+               reports as set, so Twig's property lookup would throw: ask the getter. #}
+            {%- elseif content_form_value.getLocationStructs is defined -%}
+                {%- set parent_location_id = (content_form_value.getLocationStructs()|first).parentLocationId -%}
             {%- else -%}
                 {%- set parent_location_id = null -%}
             {%- endif -%}

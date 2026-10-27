@@ -1,7 +1,8 @@
 {#
     The page frame of every sign-in, registration and password page: the Helse pagelayout (full-width header, footer),
     no breadcrumbs, `noindex`, and `components/auth_card` in a centred column. A page fills the blocks:
-    `auth_title` (the h1, also the page title), `auth_lead`, `auth_body` (the form) and `auth_footer` (links).
+    `auth_title` (the h1, also the page title), `auth_lead`, `auth_body` (the form) and `auth_footer` (links);
+    `auth_card_modifier` names a card variant (`wide`).
     The blocks hold rendered text, passed to the card unescaped (escaping it again would turn an apostrophe into
     `&amp;#039;`). A page with an error sets `auth_error` (a translated message) at the top level of its template.
 #}
@@ -28,6 +29,7 @@
             {% include '@ibexadesign/components/auth_card.html.twig' with {
                 title: auth_title_html,
                 lead: auth_lead_html,
+                modifier: block('auth_card_modifier')|trim,
                 error: auth_error|default(null),
                 body: block('auth_body'),
                 footer: block('auth_footer'),
@@ -36,6 +38,7 @@
     </div>
 {% endblock %}
 
+{% block auth_card_modifier %}{% endblock %}
 {% block auth_title %}{% endblock %}
 {% block auth_lead %}{% endblock %}
 {% block auth_body %}{% endblock %}

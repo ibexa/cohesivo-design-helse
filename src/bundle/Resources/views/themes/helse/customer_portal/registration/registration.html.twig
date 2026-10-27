@@ -1,0 +1,44 @@
+{#
+    The business-account application (`ibexa.corporate_account.customer_portal.corporate_account.register`). Variables of
+    CorporateAccountApplicationCreateView: `form` (the content form: `fieldsData`, `publish`, `publishAndEdit`),
+    `grouped_fields` (group name => field identifiers), `is_submitted`, `content_type`, `parent_location`, `language`.
+    - Each group is a fieldset whose legend is the group's name (content, as the content type names it), its fields drawn by
+      the Helse content-form theme (the address with its country-dependent fields, as in the registration).
+    - The stock Register button is `publish`: the controller needs it clicked. `publishAndEdit` is not drawn.
+    - `is_submitted` shows the confirmation instead of the form.
+    - With the storefront the address script is loaded (it reloads the address fields when the country changes).
+#}
+{% extends '@ibexadesign/customer_portal/registration/registration_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme form '@ibexadesign/form/content_form_fields.html.twig' %}
+
+{% block auth_title %}{{ (is_submitted|default(false) ? 'portal.apply.done.title' : 'auth.applyBusiness')|trans }}{% endblock %}
+{% block auth_lead %}{{ (is_submitted|default(false) ? 'portal.apply.done.lead' : 'portal.apply.lead')|trans }}{% endblock %}
+
+{% block auth_body %}
+    {% if is_submitted|default(false) %}
+        <p>{{ 'portal.apply.done.next'|trans }}</p>
+    {% else %}
+        {{ form_start(form, {attr: {class: 'helse-form auth-form'}}) }}
+            {{ form_errors(form) }}
+            {% for group, identifiers in grouped_fields %}
+                <fieldset class="helse-form__field helse-form__field--group application-group">
+                    <legend class="helse-form__label">{{ group|humanize }}</legend>
+                    {% for identifier in identifiers %}
+                        {{ form_row(form.fieldsData[identifier]) }}
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+            {% if form.publishAndEdit is defined %}{% do form.publishAndEdit.setRendered() %}{% endif %}
+            {{ form_row(form.publish, {label: 'portal.apply.submit'|trans, translation_domain: false}) }}
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {% if helse_has_storefront() %}
+        {{ encore_entry_script_tags('ibexa-storefront-security-js', null, 'storefront') }}
+    {% endif %}
+{% endblock %}

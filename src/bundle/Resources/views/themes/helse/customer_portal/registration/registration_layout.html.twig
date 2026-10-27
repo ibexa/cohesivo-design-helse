@@ -1,0 +1,8 @@
+{#
+    The frame of the business-account application and its two answers: the auth page (user/auth_layout: full-width
+    header, no breadcrumbs, `noindex`) with the wide, 40rem card. The portal menu is not drawn: the applicant is not a
+    member yet.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+
+{# helse:raw-ok #}{% block auth_card_modifier %}wide{% endblock %}

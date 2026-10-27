@@ -2,13 +2,16 @@
     A company's billing address in a portal card (the dashboard and the contact page). `address`: the address value
     (`name`, `country`, `fields`), or null. With the storefront the lines are drawn as the checkout draws an address
     (its `format_address` macro); without it, as plain lines. An empty address is a notice, never a blank.
+    `with_name` (default true): false leaves the name line out, for a card that has the name as its title.
+    `plain` (default false): true draws the plain lines even with the storefront, whose macro also prints the e-mail
+    and phone, which a card shows on its own.
 #}
 {% trans_default_domain 'helse' %}
 {% if address|default(null) is empty %}
     <p class="portal-note">{{ 'portal.noBillingAddress'|trans }}</p>
 {% else %}
-    {% if address.name|default('') != '' %}<p class="portal-company__line">{{ address.name }}</p>{% endif %}
-    {% if helse_has_storefront() %}
+    {% if (with_name is defined ? with_name : true) and address.name|default('') != '' %}<p class="portal-company__line">{{ address.name }}</p>{% endif %}
+    {% if helse_has_storefront() and not plain|default(false) %}
         {% from '@ibexadesign/storefront/macro/address.html.twig' import format_address %}
         {{ format_address(address) }}
     {% else %}

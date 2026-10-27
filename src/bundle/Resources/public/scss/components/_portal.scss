@@ -499,3 +499,103 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         min-width: 0;
     }
 }
+
+// Address book: the billing card, then a grid of shipping address cards (from 40rem two across, from 80rem three).
+.portal-sections--wide {
+    max-width: none;
+}
+
+.address-billing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.address-billing__body {
+    min-width: 0;
+}
+
+.address-grid {
+    display: grid;
+    gap: var(--space-4);
+
+    @media (width >= $_sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (width >= 80rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.address-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.address-card--default {
+    border-color: var(--accent);
+}
+
+.address-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.address-card__title {
+    flex: 1 1 auto;
+    margin: 0;
+    min-width: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-h4);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+    overflow-wrap: anywhere;
+}
+
+.address-card__select {
+    display: inline-flex;
+    cursor: pointer;
+
+    input {
+        width: 1.25rem;
+        height: 1.25rem;
+        accent-color: var(--accent);
+    }
+}
+
+.address-card__details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    dt {
+        color: var(--muted-foreground);
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.address-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+}
+
+.address-card__delete {
+    display: contents;
+}

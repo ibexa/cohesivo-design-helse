@@ -146,3 +146,12 @@ $_card: 28rem;
         margin-block: 0 var(--space-3);
     }
 }
+
+// The business-account application: a wider card for its fieldsets (user/auth_layout `auth_card_modifier`).
+.auth-card--wide {
+    max-width: 40rem;
+}
+
+.application-group {
+    margin-block: var(--space-6) 0;
+}

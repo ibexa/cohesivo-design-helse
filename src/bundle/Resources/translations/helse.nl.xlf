@@ -3086,6 +3086,86 @@
         <source>portal.members.noMembers</source>
         <target>Uw bedrijf heeft nog geen leden.</target>
       </trans-unit>
+      <trans-unit id="address.book.title" resname="address.book.title">
+        <source>address.book.title</source>
+        <target>Adresboek</target>
+      </trans-unit>
+      <trans-unit id="address.shipping.title" resname="address.shipping.title">
+        <source>address.shipping.title</source>
+        <target>Bezorgadressen</target>
+      </trans-unit>
+      <trans-unit id="address.default" resname="address.default">
+        <source>address.default</source>
+        <target>Standaard</target>
+      </trans-unit>
+      <trans-unit id="address.setDefault" resname="address.setDefault">
+        <source>address.setDefault</source>
+        <target>Als standaard instellen</target>
+      </trans-unit>
+      <trans-unit id="address.add" resname="address.add">
+        <source>address.add</source>
+        <target>Adres toevoegen</target>
+      </trans-unit>
+      <trans-unit id="address.delete" resname="address.delete">
+        <source>address.delete</source>
+        <target>Verwijderen</target>
+      </trans-unit>
+      <trans-unit id="address.deleteSelected" resname="address.deleteSelected">
+        <source>address.deleteSelected</source>
+        <target>Selectie verwijderen</target>
+      </trans-unit>
+      <trans-unit id="address.select" resname="address.select">
+        <source>address.select</source>
+        <target>%name% selecteren</target>
+      </trans-unit>
+      <trans-unit id="address.empty" resname="address.empty">
+        <source>address.empty</source>
+        <target>Nog geen bezorgadressen</target>
+      </trans-unit>
+      <trans-unit id="address.emptyText" resname="address.emptyText">
+        <source>address.emptyText</source>
+        <target>Voeg het eerste adres toe waar uw bestellingen naartoe kunnen.</target>
+      </trans-unit>
+      <trans-unit id="address.createTitle" resname="address.createTitle">
+        <source>address.createTitle</source>
+        <target>Een bezorgadres toevoegen</target>
+      </trans-unit>
+      <trans-unit id="address.editTitle" resname="address.editTitle">
+        <source>address.editTitle</source>
+        <target>Bezorgadres bewerken</target>
+      </trans-unit>
+      <trans-unit id="address.billingEditTitle" resname="address.billingEditTitle">
+        <source>address.billingEditTitle</source>
+        <target>Factuuradres bewerken</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.lead" resname="portal.apply.lead">
+        <source>portal.apply.lead</source>
+        <target>Vertel ons over uw bedrijf. Wij beoordelen elke aanvraag en schrijven u zodra die is goedgekeurd.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.submit" resname="portal.apply.submit">
+        <source>portal.apply.submit</source>
+        <target>Aanvraag versturen</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.title" resname="portal.apply.done.title">
+        <source>portal.apply.done.title</source>
+        <target>Bedankt voor uw aanvraag</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.lead" resname="portal.apply.done.lead">
+        <source>portal.apply.done.lead</source>
+        <target>Uw aanvraag is verstuurd en wordt beoordeeld. We laten u weten wanneer die is goedgekeurd.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.next" resname="portal.apply.done.next">
+        <source>portal.apply.done.next</source>
+        <target>Zodra die is goedgekeurd, kunt u uw account en uw team inrichten.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.title" resname="portal.apply.wait.title">
+        <source>portal.apply.wait.title</source>
+        <target>Aanvragen zijn gepauzeerd</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.lead" resname="portal.apply.wait.lead">
+        <source>portal.apply.wait.lead</source>
+        <target>Uit veiligheidsoverwegingen zijn aanvragen enkele minuten gepauzeerd. Probeer het later opnieuw.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

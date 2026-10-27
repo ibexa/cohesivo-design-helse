@@ -3086,6 +3086,86 @@
         <source>portal.members.noMembers</source>
         <target>Ditt företag har inga medlemmar ännu.</target>
       </trans-unit>
+      <trans-unit id="address.book.title" resname="address.book.title">
+        <source>address.book.title</source>
+        <target>Adressbok</target>
+      </trans-unit>
+      <trans-unit id="address.shipping.title" resname="address.shipping.title">
+        <source>address.shipping.title</source>
+        <target>Leveransadresser</target>
+      </trans-unit>
+      <trans-unit id="address.default" resname="address.default">
+        <source>address.default</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="address.setDefault" resname="address.setDefault">
+        <source>address.setDefault</source>
+        <target>Ange som standard</target>
+      </trans-unit>
+      <trans-unit id="address.add" resname="address.add">
+        <source>address.add</source>
+        <target>Lägg till adress</target>
+      </trans-unit>
+      <trans-unit id="address.delete" resname="address.delete">
+        <source>address.delete</source>
+        <target>Ta bort</target>
+      </trans-unit>
+      <trans-unit id="address.deleteSelected" resname="address.deleteSelected">
+        <source>address.deleteSelected</source>
+        <target>Ta bort valda</target>
+      </trans-unit>
+      <trans-unit id="address.select" resname="address.select">
+        <source>address.select</source>
+        <target>Välj %name%</target>
+      </trans-unit>
+      <trans-unit id="address.empty" resname="address.empty">
+        <source>address.empty</source>
+        <target>Inga leveransadresser än</target>
+      </trans-unit>
+      <trans-unit id="address.emptyText" resname="address.emptyText">
+        <source>address.emptyText</source>
+        <target>Lägg till den första adressen dina beställningar kan skickas till.</target>
+      </trans-unit>
+      <trans-unit id="address.createTitle" resname="address.createTitle">
+        <source>address.createTitle</source>
+        <target>Lägg till en leveransadress</target>
+      </trans-unit>
+      <trans-unit id="address.editTitle" resname="address.editTitle">
+        <source>address.editTitle</source>
+        <target>Redigera leveransadress</target>
+      </trans-unit>
+      <trans-unit id="address.billingEditTitle" resname="address.billingEditTitle">
+        <source>address.billingEditTitle</source>
+        <target>Redigera faktureringsadress</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.lead" resname="portal.apply.lead">
+        <source>portal.apply.lead</source>
+        <target>Berätta om ditt företag. Vi granskar varje ansökan och skriver till dig när den har godkänts.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.submit" resname="portal.apply.submit">
+        <source>portal.apply.submit</source>
+        <target>Skicka ansökan</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.title" resname="portal.apply.done.title">
+        <source>portal.apply.done.title</source>
+        <target>Tack för din ansökan</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.lead" resname="portal.apply.done.lead">
+        <source>portal.apply.done.lead</source>
+        <target>Din ansökan har skickats och granskas. Vi meddelar dig när den har godkänts.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.done.next" resname="portal.apply.done.next">
+        <source>portal.apply.done.next</source>
+        <target>När den har godkänts kan du ställa in ditt konto och ditt team.</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.title" resname="portal.apply.wait.title">
+        <source>portal.apply.wait.title</source>
+        <target>Ansökningar är pausade</target>
+      </trans-unit>
+      <trans-unit id="portal.apply.wait.lead" resname="portal.apply.wait.lead">
+        <source>portal.apply.wait.lead</source>
+        <target>Av säkerhetsskäl är ansökningar pausade i några minuter. Försök igen senare.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
