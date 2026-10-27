@@ -3166,6 +3166,22 @@
         <source>portal.apply.wait.lead</source>
         <target>Ze względów bezpieczeństwa wnioski są wstrzymane na kilka minut. Spróbuj ponownie później.</target>
       </trans-unit>
+      <trans-unit id="portal.orders.pastTitle" resname="portal.orders.pastTitle">
+        <source>portal.orders.pastTitle</source>
+        <target>Poprzednie zamówienia</target>
+      </trans-unit>
+      <trans-unit id="portal.orders.pendingTitle" resname="portal.orders.pendingTitle">
+        <source>portal.orders.pendingTitle</source>
+        <target>Oczekujące zamówienia</target>
+      </trans-unit>
+      <trans-unit id="order.identifier" resname="order.identifier">
+        <source>order.identifier</source>
+        <target>ID zamówienia</target>
+      </trans-unit>
+      <trans-unit id="order.updated" resname="order.updated">
+        <source>order.updated</source>
+        <target>Zaktualizowano</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

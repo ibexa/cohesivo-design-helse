@@ -1,0 +1,56 @@
+{#
+    The portal's order list, past or pending (corporate-account's OrdersController: `orders`, a Pagerfanta of
+    OrderInterface, and `company`). The two pages differ by their title only, so they extend this one and fill
+    `portal_title`.
+    - a table of the order's identifier (a link to the storefront order detail), date, status pill and total, which
+      becomes stacked cards below 48rem (components/_table.scss), the status as the Phase 4 order pill
+      (order_management/component/status_badge);
+    - or the empty state, never an empty table head;
+    - the Phase 2 pagination, keeping the query.
+    It lives in `helse_commerce` because the detail link is a storefront route.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_content %}
+    <div class="portal-orders">
+        {% if orders.getNbResults() > 0 %}
+            <table class="table order-table">
+                <thead class="table__head">
+                    <tr>
+                        <th scope="col" class="table__head-cell">{{ 'order.number'|trans }}</th>
+                        <th scope="col" class="table__head-cell">{{ 'order.date'|trans }}</th>
+                        <th scope="col" class="table__head-cell">{{ 'order.statusLabel'|trans }}</th>
+                        <th scope="col" class="table__head-cell table__head-cell--end">{{ 'cart.total'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody class="table__body">
+                    {% for order in orders %}
+                        {% set state = order.getState() %}
+                        <tr class="table__row">
+                            <td class="table__cell table__cell--title" data-label="{{ 'order.number'|trans }}">
+                                <a class="order-table__identifier" href="{{ path('ibexa.storefront.order.detail', {orderIdentifier: order.getId()}) }}">{{ order.getId() }}</a>
+                            </td>
+                            <td class="table__cell" data-label="{{ 'order.date'|trans }}">
+                                <time datetime="{{ order.getDate()|date('c') }}">{{ order.getDate()|ibexa_short_datetime }}</time>
+                            </td>
+                            <td class="table__cell" data-label="{{ 'order.statusLabel'|trans }}">
+                                {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {
+                                    status: state,
+                                    label: state in ['pending', 'processing', 'completed', 'cancelled'] ? ('order.status.' ~ state)|trans : state|ibexa_corporate_account_render_order_status,
+                                } only -%}
+                            </td>
+                            <td class="table__cell table__cell--end" data-label="{{ 'cart.total'|trans }}">{{ order.getTotal()|ibexa_format_price }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if orders.haveToPaginate() %}
+                {% set kept = app.request.query is defined ? app.request.query.all()|filter((value, key) => key != 'page') : {} %}
+                {% include '@ibexadesign/components/pagination.html.twig' with {pager: orders, route_params: kept} only %}
+            {% endif %}
+        {% else %}
+            {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'order.empty'|trans, body: 'order.emptyText'|trans} only %}
+        {% endif %}
+    </div>
+{% endblock %}

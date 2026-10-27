@@ -3166,6 +3166,22 @@
         <source>portal.apply.wait.lead</source>
         <target>Uit veiligheidsoverwegingen zijn aanvragen enkele minuten gepauzeerd. Probeer het later opnieuw.</target>
       </trans-unit>
+      <trans-unit id="portal.orders.pastTitle" resname="portal.orders.pastTitle">
+        <source>portal.orders.pastTitle</source>
+        <target>Eerdere bestellingen</target>
+      </trans-unit>
+      <trans-unit id="portal.orders.pendingTitle" resname="portal.orders.pendingTitle">
+        <source>portal.orders.pendingTitle</source>
+        <target>Openstaande bestellingen</target>
+      </trans-unit>
+      <trans-unit id="order.identifier" resname="order.identifier">
+        <source>order.identifier</source>
+        <target>Bestel-ID</target>
+      </trans-unit>
+      <trans-unit id="order.updated" resname="order.updated">
+        <source>order.updated</source>
+        <target>Bijgewerkt</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -3166,6 +3166,22 @@
         <source>portal.apply.wait.lead</source>
         <target>Par mesure de sécurité, les demandes sont suspendues pendant quelques minutes. Veuillez réessayer plus tard.</target>
       </trans-unit>
+      <trans-unit id="portal.orders.pastTitle" resname="portal.orders.pastTitle">
+        <source>portal.orders.pastTitle</source>
+        <target>Commandes passées</target>
+      </trans-unit>
+      <trans-unit id="portal.orders.pendingTitle" resname="portal.orders.pendingTitle">
+        <source>portal.orders.pendingTitle</source>
+        <target>Commandes en attente</target>
+      </trans-unit>
+      <trans-unit id="order.identifier" resname="order.identifier">
+        <source>order.identifier</source>
+        <target>ID de commande</target>
+      </trans-unit>
+      <trans-unit id="order.updated" resname="order.updated">
+        <source>order.updated</source>
+        <target>Mis à jour</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -3166,6 +3166,22 @@
         <source>portal.apply.wait.lead</source>
         <target>Av säkerhetsskäl är ansökningar pausade i några minuter. Försök igen senare.</target>
       </trans-unit>
+      <trans-unit id="portal.orders.pastTitle" resname="portal.orders.pastTitle">
+        <source>portal.orders.pastTitle</source>
+        <target>Tidigare ordrar</target>
+      </trans-unit>
+      <trans-unit id="portal.orders.pendingTitle" resname="portal.orders.pendingTitle">
+        <source>portal.orders.pendingTitle</source>
+        <target>Väntande ordrar</target>
+      </trans-unit>
+      <trans-unit id="order.identifier" resname="order.identifier">
+        <source>order.identifier</source>
+        <target>Order-ID</target>
+      </trans-unit>
+      <trans-unit id="order.updated" resname="order.updated">
+        <source>order.updated</source>
+        <target>Uppdaterad</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

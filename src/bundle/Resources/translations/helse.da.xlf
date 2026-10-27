@@ -3166,6 +3166,22 @@
         <source>portal.apply.wait.lead</source>
         <target>Af sikkerhedshensyn er ansøgninger sat på pause i nogle minutter. Prøv igen senere.</target>
       </trans-unit>
+      <trans-unit id="portal.orders.pastTitle" resname="portal.orders.pastTitle">
+        <source>portal.orders.pastTitle</source>
+        <target>Tidligere ordrer</target>
+      </trans-unit>
+      <trans-unit id="portal.orders.pendingTitle" resname="portal.orders.pendingTitle">
+        <source>portal.orders.pendingTitle</source>
+        <target>Afventende ordrer</target>
+      </trans-unit>
+      <trans-unit id="order.identifier" resname="order.identifier">
+        <source>order.identifier</source>
+        <target>Ordre-ID</target>
+      </trans-unit>
+      <trans-unit id="order.updated" resname="order.updated">
+        <source>order.updated</source>
+        <target>Opdateret</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

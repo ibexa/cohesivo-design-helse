@@ -1,0 +1,58 @@
+{#
+    The Page Builder `orders` block (order-management's, `standard` theme): `orders`, a Pagerfanta of orders, and
+    `columns`, the stock column identifiers (id, identifier, company_name, user_name, unique_items, status, total_value,
+    created_at, modified_at). Columns of another name are skipped. A table in the block wrapper, stacked cards below
+    48rem, the status as the Phase 4 order pill; no orders is the empty state.
+    It lives in `helse_commerce` because the orders only exist with the order-management bundle.
+#}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'orders' %}
+
+{% block block_content %}
+    {% set headings = {
+        id: 'order.number',
+        identifier: 'order.identifier',
+        company_name: 'checkout.company',
+        user_name: 'address.name',
+        unique_items: 'order.items',
+        status: 'order.statusLabel',
+        total_value: 'cart.total',
+        created_at: 'order.date',
+        modified_at: 'order.updated',
+    } %}
+    {% set shown = columns|default([])|filter(column => headings[column] is defined) %}
+    {% if orders|default([]) is not empty and shown is not empty %}
+        <table class="table order-table">
+            <thead class="table__head">
+                <tr>
+                    {% for column in shown %}
+                        <th scope="col" class="table__head-cell{{ column == 'total_value' ? ' table__head-cell--end' }}">{{ headings[column]|trans }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="table__body">
+                {% for order in orders %}
+                    <tr class="table__row">
+                        {% for column in shown %}
+                            <td class="table__cell{{ column == 'total_value' ? ' table__cell--end' }}" data-label="{{ headings[column]|trans }}">
+                                {%- if column == 'id' %}{{ order.getId() }}
+                                {%- elseif column == 'identifier' %}{{ order.getIdentifier() }}
+                                {%- elseif column == 'company_name' %}{{ order.getCompany().getName() }}
+                                {%- elseif column == 'user_name' %}{{ order.getUser().getName() }}
+                                {%- elseif column == 'unique_items' %}{{ order.getItems()|length }}
+                                {%- elseif column == 'status' %}{% include '@ibexadesign/order_management/component/status_badge.html.twig' with {order: order} only %}
+                                {%- elseif column == 'total_value' %}{{ order.getValue().getTotalGross()|ibexa_format_price }}
+                                {%- elseif column == 'created_at' %}{{ order.getCreatedAt()|ibexa_full_datetime }}
+                                {%- elseif column == 'modified_at' %}{{ order.getModifiedAt()|ibexa_full_datetime }}
+                                {%- endif -%}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'order.empty'|trans, body: 'order.emptyText'|trans} only %}
+    {% endif %}
+{% endblock %}
