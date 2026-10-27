@@ -73,9 +73,10 @@ $_success-circle: 4rem; // `size-16`
 // ---- Form ----
 
 // `flex flex-col gap-5`. Symfony nests the rows in the root form's wrapper and Form Builder's `fields` group; both lay
-// out like the form itself.
+// out like the form itself, and so does the storefront's address field (name, country, the wrapper of the country's fields).
 .helse-form,
-.helse-form__group {
+.helse-form__group,
+.ibexa-store-address {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -90,6 +91,12 @@ $_success-circle: 4rem; // `size-16`
     margin: 0;
     padding: 0;
     border: 0;
+}
+
+// A group of inputs under one legend (the account and the address of the content-form theme): the rows keep the form's
+// gap instead of the label-to-input one.
+.helse-form__field--group {
+    gap: var(--space-5);
 }
 
 // A single checkbox sits before its label (`flex items-start gap-2.5`); help and error take their own line.

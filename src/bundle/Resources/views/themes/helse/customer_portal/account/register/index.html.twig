@@ -1,0 +1,9 @@
+{#
+    The portal's registration (`user_registration.templates.form` of the `corporate` group), also the page behind an
+    invitation link. Its form is the registration form of the portal's `member` content type: first and last name, phone
+    and the user account, no address. The register button keeps the corporate-account hook classes
+    (`ibexa-ca-login__btn--register`, tests/fixtures/portal-hooks.json).
+#}
+{% extends '@ibexadesign/security/register.html.twig' %}
+
+{% block register_submit_class %}ibexa-ca-login__btn ibexa-ca-login__btn--register{% endblock %}{# helse:raw-ok #}

@@ -2610,6 +2610,78 @@
         <source>auth.hidePassword</source>
         <target>Ocultar contraseña</target>
       </trans-unit>
+      <trans-unit id="auth.register.title" resname="auth.register.title">
+        <source>auth.register.title</source>
+        <target>Crea tu cuenta</target>
+      </trans-unit>
+      <trans-unit id="auth.register.lead" resname="auth.register.lead">
+        <source>auth.register.lead</source>
+        <target>Introduce tus datos para empezar.</target>
+      </trans-unit>
+      <trans-unit id="auth.register.submit" resname="auth.register.submit">
+        <source>auth.register.submit</source>
+        <target>Crear cuenta</target>
+      </trans-unit>
+      <trans-unit id="auth.register.username" resname="auth.register.username">
+        <source>auth.register.username</source>
+        <target>Nombre de usuario</target>
+      </trans-unit>
+      <trans-unit id="auth.register.done.title" resname="auth.register.done.title">
+        <source>auth.register.done.title</source>
+        <target>Tu cuenta se ha creado</target>
+      </trans-unit>
+      <trans-unit id="auth.register.done.lead" resname="auth.register.done.lead">
+        <source>auth.register.done.lead</source>
+        <target>Gracias por registrarte. Ya puedes iniciar sesión.</target>
+      </trans-unit>
+      <trans-unit id="auth.email" resname="auth.email">
+        <source>auth.email</source>
+        <target>Correo electrónico</target>
+      </trans-unit>
+      <trans-unit id="auth.confirmPassword" resname="auth.confirmPassword">
+        <source>auth.confirmPassword</source>
+        <target>Confirmar contraseña</target>
+      </trans-unit>
+      <trans-unit id="auth.haveAccount" resname="auth.haveAccount">
+        <source>auth.haveAccount</source>
+        <target>¿Ya tienes una cuenta?</target>
+      </trans-unit>
+      <trans-unit id="address.name" resname="address.name">
+        <source>address.name</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="address.country" resname="address.country">
+        <source>address.country</source>
+        <target>País</target>
+      </trans-unit>
+      <trans-unit id="address.region" resname="address.region">
+        <source>address.region</source>
+        <target>Región</target>
+      </trans-unit>
+      <trans-unit id="address.locality" resname="address.locality">
+        <source>address.locality</source>
+        <target>Ciudad</target>
+      </trans-unit>
+      <trans-unit id="address.street" resname="address.street">
+        <source>address.street</source>
+        <target>Calle</target>
+      </trans-unit>
+      <trans-unit id="address.address" resname="address.address">
+        <source>address.address</source>
+        <target>Dirección</target>
+      </trans-unit>
+      <trans-unit id="address.postalCode" resname="address.postalCode">
+        <source>address.postalCode</source>
+        <target>Código postal</target>
+      </trans-unit>
+      <trans-unit id="address.email" resname="address.email">
+        <source>address.email</source>
+        <target>Correo electrónico</target>
+      </trans-unit>
+      <trans-unit id="address.phone" resname="address.phone">
+        <source>address.phone</source>
+        <target>Teléfono</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

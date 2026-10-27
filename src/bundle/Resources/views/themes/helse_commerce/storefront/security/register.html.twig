@@ -1,0 +1,7 @@
+{#
+    The registration page of the storefront siteaccess: the Helse registration page (card, Helse chrome) rendered with the
+    content-form theme and then the storefront form theme, which keeps the storefront's address hooks and field classes.
+#}
+{% extends '@ibexadesign/security/register.html.twig' %}
+
+{% set form_themes = ['@ibexadesign/form/content_form_fields.html.twig', '@ibexadesign/storefront/form_fields.html.twig'] %}

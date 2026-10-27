@@ -214,8 +214,8 @@
         {%- set parent_location_id = (content_form_value.getLocationStructs()|first).parentLocationId -%}
     {%- endif -%}
     <div class="ibexa-store-address">
-        {{- form_row(form.name) -}}
-        {{- form_row(form.country) -}}
+        {{- form_row(form.name, {label: 'address.name'|trans, translation_domain: false}) -}}
+        {{- form_row(form.country, {label: 'address.country'|trans, translation_domain: false}) -}}
         <div
             class="ibexa-store-address__fields-wrapper"
             data-content-type-identifier="{{ content_form_value.contentType.identifier }}"

@@ -1,0 +1,13 @@
+{#
+    The page after registering (`user_registration.templates.confirmation`; `user/register/register_confirmation` and the
+    portal's build on it): the account exists, with a sign-in button.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block auth_title %}{{ 'auth.register.done.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'auth.register.done.lead'|trans }}{% endblock %}
+
+{% block auth_body %}
+    <a class="btn btn--primary btn--md helse-form__submit" href="{{ path('login') }}">{{ 'account.signIn'|trans }}</a>
+{% endblock %}

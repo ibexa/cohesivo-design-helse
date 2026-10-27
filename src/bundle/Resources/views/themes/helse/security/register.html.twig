@@ -1,0 +1,41 @@
+{#
+    The registration page (`user_registration.templates.form`; `user/register`, the storefront's and the portal's register
+    build on it). Variable from the register controller: `form`, the content-forms registration form (`fieldsData` for
+    the content type's allowed fields, `redirectUrlAfterPublish`, `register`, `_token`). The fields are rendered by the
+    content-form theme in `form_themes` (a page sets that list before extending: the storefront adds its own theme), the
+    form posts the stock names and the CSRF token. With the storefront, its address script is loaded (it reloads the
+    address fields when the country changes); without it that select does not reload, and the page has no storefront
+    reference. Blocks a page may fill: `register_fields`, `register_submit_class`.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme form with form_themes|default(['@ibexadesign/form/content_form_fields.html.twig']) %}
+
+{% block auth_title %}{{ 'auth.register.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'auth.register.lead'|trans }}{% endblock %}
+
+{% block auth_body %}
+    {{ form_start(form, {attr: {class: 'helse-form auth-form'}}) }}
+        {# The errors that belong to no field (Symfony bubbles a compound field's errors up to the form). #}
+        {{ form_errors(form) }}
+        {% block register_fields %}
+            {% for field in form.fieldsData %}
+                {{ form_row(field) }}
+            {% endfor %}
+        {% endblock %}
+        {% set submit_class %}{% block register_submit_class %}{% endblock %}{% endset %}
+        {{ form_row(form.register, {label: 'auth.register.submit'|trans, translation_domain: false, attr: {class: submit_class|trim}}) }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block auth_footer %}
+    <p>{{ 'auth.haveAccount'|trans }} <a href="{{ path('login') }}">{{ 'account.signIn'|trans }}</a></p>
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {% if helse_has_storefront() %}
+        {{ encore_entry_script_tags('ibexa-storefront-security-js', null, 'storefront') }}
+    {% endif %}
+{% endblock %}

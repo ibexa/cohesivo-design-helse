@@ -1,0 +1,159 @@
+{#
+    The Helse form theme for ibexa/content-forms: the `fieldsData` rows of a content type's fields (the registration pages
+    now, the portal's edit pages later), over the Helse form theme (`form/form_theme.html.twig`). It knows nothing of one
+    content type; it is keyed by the block prefixes of the form types:
+    - `ezplatform_content_forms_content_field`: a field of the content type, wrapping its typed `value`. Text lines,
+      e-mails, phone numbers, selections and checkboxes are plain Helse rows (the Helse form theme styles them);
+    - `ezplatform_fieldtype_ibexa_user`: the user account (username, e-mail, password twice), the passwords through
+      `components/password_field` with their show/hide toggles;
+    - `ibexa_fieldtype_address`: name, country and the fields of that country. With the storefront it keeps the
+      storefront's address hooks (classes on the group, the fields wrapper and the country select) and the `data-*`
+      attributes its address script reads; the script reloads the fields when the country changes, fetching them from
+      `/address/form/...`.
+
+    One label per field: the field definition's name, which content-forms gives the `value` as its label. It is content
+    (the content type's translated field name), not UI text, so it is never put through the translator. The account and
+    the address are groups: a fieldset whose legend is that name. The words Helse adds (username, e-mail, password,
+    the address parts) are `auth.*` / `address.*` keys. Errors are listed under the field they belong to; a group's own
+    errors come under its legend.
+
+    Render a field with `form_row(form.fieldsData.<identifier>)`, or all of them with `form_widget(form.fieldsData)`.
+#}
+{% extends '@ibexadesign/form/form_theme.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# A field of the content type: its row is the widget, which lists the field's errors where they belong. #}
+{%- block ezplatform_content_forms_content_field_row -%}
+    {{- form_widget(form) -}}
+{%- endblock ezplatform_content_forms_content_field_row -%}
+
+{%- block ezplatform_content_forms_content_field_widget -%}
+    <div id="{{ id }}" class="helse-form__group">
+        {%- if form.value is defined -%}
+            {%- set value_prefixes = form.value.vars.block_prefixes -%}
+            {%- if 'ezplatform_fieldtype_ibexa_user' in value_prefixes or 'ibexa_fieldtype_address' in value_prefixes -%}
+                {# A group: its fieldset lists the field's errors under the legend. #}
+                {{- form_row(form.value, {content_errors: errors}) -}}
+            {%- else -%}
+                {{- form_row(form.value, {translation_domain: false}) -}}
+                {{- form_errors(form) -}}
+            {%- endif -%}
+        {%- else -%}
+            {{- form_errors(form) -}}
+            {%- for child in form -%}
+                {{- form_row(child) -}}
+            {%- endfor -%}
+        {%- endif -%}
+    </div>
+{%- endblock ezplatform_content_forms_content_field_widget -%}
+
+{# A group of inputs under one legend (the field definition's name). `content_errors`: the errors of the field around it. #}
+{%- block helse_content_fieldset -%}
+    {%- set legend = label is same as(false) ? null : (label is empty ? name|humanize : label) -%}
+    <fieldset class="helse-form__field helse-form__field--group" id="{{ id }}_group">
+        {%- if legend -%}
+            <legend class="helse-form__label">
+                {{- legend -}}
+                {%- if required -%}
+                    <span class="helse-form__required" aria-hidden="true">*</span><span class="sr-only"> {{ 'form.required'|trans }}</span>
+                {%- endif -%}
+            </legend>
+        {%- endif -%}
+        {%- for error in content_errors|default([]) -%}
+            <p id="{{ id }}_field_error{{ loop.index }}" class="helse-form__error helse-form__error--form" role="alert">{{ error.message }}</p>
+        {%- endfor -%}
+        {{- form_errors(form) -}}
+        {{- form_widget(form) -}}
+    </fieldset>
+{%- endblock helse_content_fieldset -%}
+
+{# The user account. Username and e-mail are Helse rows; the passwords come as a pair, each with a show/hide toggle
+   (js/modules/password-toggle.js). A form without the username or the password (an update) simply has fewer rows. #}
+{%- block ezplatform_fieldtype_ibexa_user_row -%}
+    {{- block('helse_content_fieldset') -}}
+{%- endblock ezplatform_fieldtype_ibexa_user_row -%}
+
+{%- block ezplatform_fieldtype_ibexa_user_widget -%}
+    {%- if form.username is defined -%}
+        {{- form_row(form.username, {label: 'auth.register.username'|trans, translation_domain: false, attr: {autocomplete: 'username'}}) -}}
+    {%- endif -%}
+    {%- if form.email is defined -%}
+        {{- form_row(form.email, {label: 'auth.email'|trans, translation_domain: false, attr: {autocomplete: 'email'}}) -}}
+    {%- endif -%}
+    {%- if form.password is defined and form.password.first is defined -%}
+        {%- for field in [form.password.first, form.password.second] -%}
+            {{- include('@ibexadesign/components/password_field.html.twig', {
+                name: field.vars.full_name,
+                id: field.vars.id,
+                label: (loop.first ? 'auth.password' : 'auth.confirmPassword')|trans,
+                autocomplete: 'new-password',
+                required: field.vars.required,
+                errors: field.vars.errors,
+            }, false) -}}
+        {%- endfor -%}
+        {# The two passwords do not match: an error of the pair. #}
+        {{- form_errors(form.password) -}}
+    {%- endif -%}
+    {%- if form.enabled is defined -%}
+        {{- form_row(form.enabled) -}}
+    {%- endif -%}
+{%- endblock ezplatform_fieldtype_ibexa_user_widget -%}
+
+{# The address: name, country, then the fields the country needs. The storefront's address script swaps the fields
+   wrapper when the country changes, so with the storefront the fields sit in it. #}
+{%- block ibexa_fieldtype_address_row -%}
+    {{- block('helse_content_fieldset') -}}
+{%- endblock ibexa_fieldtype_address_row -%}
+
+{%- block ibexa_fieldtype_address_widget -%}
+    {%- set main_form = form.parent.parent.parent -%}
+    {%- set content_form_value = main_form.vars.value -%}
+    <div class="helse-form__group{% if helse_has_storefront() %} ibexa-store-address{% endif %}">
+        {{- form_row(form.name, {label: 'address.name'|trans, translation_domain: false}) -}}
+        {%- if helse_has_storefront() -%}
+            {{- form_row(form.country, {label: 'address.country'|trans, translation_domain: false, attr: {class: 'ibexa-store-select'}}) -}}
+            {%- if content_form_value.parentGroups is defined -%}
+                {%- set parent_location_id = (content_form_value.parentGroups|first).versionInfo.contentInfo.mainLocationId -%}
+            {%- elseif content_form_value.locationStructs is defined -%}
+                {%- set parent_location_id = (content_form_value.locationStructs|first).parentLocationId -%}
+            {%- else -%}
+                {%- set parent_location_id = null -%}
+            {%- endif -%}
+            <div class="ibexa-store-address__fields-wrapper"
+                data-content-type-identifier="{{ content_form_value.contentType.identifier }}"
+                data-field-identifier="{{ form.parent.vars.name }}"
+                data-language-code="{{ content_form_value.mainLanguageCode }}"
+                data-form-name="{{ main_form.vars.name }}"
+                data-parent-location-id="{{ parent_location_id }}"
+            >
+                {{- form_row(form.fields) -}}
+            </div>
+        {%- else -%}
+            {{- form_row(form.country, {label: 'address.country'|trans, translation_domain: false}) -}}
+            {{- form_row(form.fields) -}}
+        {%- endif -%}
+    </div>
+{%- endblock ibexa_fieldtype_address_widget -%}
+
+{# The fields of the chosen country, labelled with Helse's words. A field no key knows keeps its own label. #}
+{%- block address_fields_widget -%}
+    {%- set label_keys = {
+        region: 'address.region',
+        locality: 'address.locality',
+        street: 'address.street',
+        address: 'address.address',
+        postal_code: 'address.postalCode',
+        email: 'address.email',
+        phone_number: 'address.phone',
+    } -%}
+    <div id="{{ id }}" class="helse-form__group">
+        {%- for child in form -%}
+            {%- set key = label_keys[child.vars.name]|default(null) -%}
+            {%- if key -%}
+                {{- form_row(child, {label: key|trans, translation_domain: false}) -}}
+            {%- else -%}
+                {{- form_row(child) -}}
+            {%- endif -%}
+        {%- endfor -%}
+    </div>
+{%- endblock address_fields_widget -%}
