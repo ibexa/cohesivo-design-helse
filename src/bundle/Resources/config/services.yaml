@@ -47,6 +47,7 @@ services:
             $routeReferenceGenerator: '@Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGenerator'
             $urlGenerator: '@router'
             $siteAccessService: '@Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface'
+            $localeConverter: '@Ibexa\Core\MVC\Symfony\Locale\LocaleConverter'
         tags:
             - twig.extension
 

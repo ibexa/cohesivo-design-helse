@@ -215,9 +215,9 @@
     <section class="styleguide__section" aria-labelledby="sg-language">
         {{ sg.heading('sg-language', 'styleguide.language.title'|trans, 'styleguide.language.intro'|trans) }}
         {% include '@ibexadesign/parts/language_switcher.html.twig' with {links: [
-            {siteaccess: 'en', language: 'eng-GB', name: 'en', href: '#sg-language', active: true},
-            {siteaccess: 'de', language: 'ger-DE', name: 'de', href: '#sg-language', active: false},
-            {siteaccess: 'fr', language: 'fre-FR', name: 'fr', href: '#sg-language', active: false},
+            {siteaccess: 'en', language: 'eng-GB', hreflang: 'en', name: 'en', href: '#sg-language', active: true},
+            {siteaccess: 'de', language: 'ger-DE', hreflang: 'de', name: 'de', href: '#sg-language', active: false},
+            {siteaccess: 'fr', language: 'fre-FR', hreflang: 'fr', name: 'fr', href: '#sg-language', active: false},
         ]} only %}
     </section>
 

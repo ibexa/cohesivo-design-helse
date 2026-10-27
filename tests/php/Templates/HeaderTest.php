@@ -253,7 +253,7 @@ final class HeaderTest extends TemplateTestCase
 
     private static function link(string $siteaccess, string $href, bool $active): array
     {
-        return ['siteaccess' => $siteaccess, 'language' => $siteaccess, 'name' => $siteaccess, 'href' => $href, 'active' => $active];
+        return ['siteaccess' => $siteaccess, 'language' => $siteaccess, 'hreflang' => $siteaccess, 'name' => $siteaccess, 'href' => $href, 'active' => $active];
     }
 
     public function testThemeToggleHasBothIconsAndLabel(): void

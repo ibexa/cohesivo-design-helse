@@ -13,6 +13,7 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Helper\TranslationHelper;
+use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGeneratorInterface;
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use Symfony\Cmf\Component\Routing\RouteObjectInterface;
@@ -43,6 +44,7 @@ final class LanguageSwitcherExtension extends AbstractExtension
         private readonly RouteReferenceGeneratorInterface $routeReferenceGenerator,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly SiteAccessServiceInterface $siteAccessService,
+        private readonly LocaleConverterInterface $localeConverter,
     ) {
     }
 
@@ -52,7 +54,7 @@ final class LanguageSwitcherExtension extends AbstractExtension
     }
 
     /**
-     * @return list<array{siteaccess: string, language: string, name: string, href: string, active: bool}>
+     * @return list<array{siteaccess: string, language: string, hreflang: ?string, name: string, href: string, active: bool}>
      */
     public function links(?object $location): array
     {
@@ -70,6 +72,7 @@ final class LanguageSwitcherExtension extends AbstractExtension
             $links[] = [
                 'siteaccess' => $siteAccess,
                 'language' => $language,
+                'hreflang' => $this->hreflang($language),
                 'name' => $this->name($siteAccess),
                 'href' => ($location !== null && in_array($language, $translated, true) ? $this->aliasIn($location, $language) : '')
                     ?: '/' . $siteAccess . '/',
@@ -115,6 +118,14 @@ final class LanguageSwitcherExtension extends AbstractExtension
         }
 
         return $this->urlGenerator->generate($route, $parameters);
+    }
+
+    /** BCP 47 tag (fr-FR) from the Ibexa language code (fre-FR) through core's POSIX conversion; null when it has none. */
+    private function hreflang(string $language): ?string
+    {
+        $posix = $this->localeConverter->convertToPOSIX($language);
+
+        return is_string($posix) && $posix !== '' ? str_replace('_', '-', $posix) : null;
     }
 
     /** `base_language_switcher.name` (prototype-base's setting) when configured, else the siteaccess name. */

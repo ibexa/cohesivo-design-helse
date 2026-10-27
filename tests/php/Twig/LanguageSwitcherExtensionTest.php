@@ -15,6 +15,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Helper\TranslationHelper;
+use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGeneratorInterface;
 use Ibexa\Core\MVC\Symfony\Routing\RouteReference;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
@@ -40,9 +41,9 @@ final class LanguageSwitcherExtensionTest extends TestCase
 
         self::assertSame(
             [
-                ['siteaccess' => 'en', 'language' => 'eng-GB', 'name' => 'en', 'href' => '/en/about-us/our-mission', 'active' => false],
-                ['siteaccess' => 'fr', 'language' => 'fre-FR', 'name' => 'fr', 'href' => '/fr/about-us/nos-mission', 'active' => true],
-                ['siteaccess' => 'de', 'language' => 'ger-DE', 'name' => 'de', 'href' => '/de/', 'active' => false],
+                ['siteaccess' => 'en', 'language' => 'eng-GB', 'hreflang' => 'en-GB', 'name' => 'en', 'href' => '/en/about-us/our-mission', 'active' => false],
+                ['siteaccess' => 'fr', 'language' => 'fre-FR', 'hreflang' => 'fr-FR', 'name' => 'fr', 'href' => '/fr/about-us/nos-mission', 'active' => true],
+                ['siteaccess' => 'de', 'language' => 'ger-DE', 'hreflang' => 'de-DE', 'name' => 'de', 'href' => '/de/', 'active' => false],
             ],
             $links,
         );
@@ -101,6 +102,14 @@ final class LanguageSwitcherExtensionTest extends TestCase
         self::assertSame(['/en/', '/fr/', '/de/'], array_column($this->extension('en')->links(new \stdClass()), 'href'));
     }
 
+    public function testHreflangIsTheBcp47FormOfThePosixLocaleOrNull(): void
+    {
+        $unused = [];
+        $links = $this->extension('en', [], false, null, null, $unused, false, ['eng-GB' => 'en_GB', 'fre-FR' => null])->links(null);
+
+        self::assertSame(['en-GB', null, null], array_column($links, 'hreflang'));
+    }
+
     public function testIsExposedAsATwigFunction(): void
     {
         $names = array_map(static fn (TwigFunction $f): string => $f->getName(), $this->extension('en')->getFunctions());
@@ -116,7 +125,7 @@ final class LanguageSwitcherExtensionTest extends TestCase
     /**
      * @param array<string, string> $names base_language_switcher.name by siteaccess
      */
-    private function extension(string $current, array $names = [], bool $versionFails = false, ?\Throwable $routerError = null, ?array $siteaccesses = null, array &$seen = [], bool $routeObject = false): LanguageSwitcherExtension
+    private function extension(string $current, array $names = [], bool $versionFails = false, ?\Throwable $routerError = null, ?array $siteaccesses = null, array &$seen = [], bool $routeObject = false, ?array $posix = null): LanguageSwitcherExtension
     {
         $contentService = $this->createMock(ContentService::class);
         $contentService->method('loadVersionInfo')->willReturnCallback(
@@ -158,6 +167,9 @@ final class LanguageSwitcherExtensionTest extends TestCase
         $siteAccesses = $this->createMock(SiteAccessServiceInterface::class);
         $siteAccesses->method('getCurrent')->willReturnCallback(static fn (): SiteAccess => new SiteAccess($current));
 
-        return new LanguageSwitcherExtension($repository, $translationHelper, $configResolver, $routeReferences, $router, $siteAccesses);
+        $converter = $this->createMock(LocaleConverterInterface::class);
+        $converter->method('convertToPOSIX')->willReturnCallback(static fn (string $code): ?string => ($posix ?? ['eng-GB' => 'en_GB', 'fre-FR' => 'fr_FR', 'ger-DE' => 'de_DE'])[$code] ?? null);
+
+        return new LanguageSwitcherExtension($repository, $translationHelper, $configResolver, $routeReferences, $router, $siteAccesses, $converter);
     }
 }

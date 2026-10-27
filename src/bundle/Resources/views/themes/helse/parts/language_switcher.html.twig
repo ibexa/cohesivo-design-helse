@@ -1,12 +1,12 @@
 {# The entries of helse_language_links(): one per language, each linking to the content's own URL in that language (or the
-   siteaccess root without that translation). `links` is [{siteaccess, language, name, href, active}].
+   siteaccess root without that translation). `links` is [{siteaccess, language, hreflang, name, href, active}].
    A single language needs no switcher. Short names (en, fr) are shown as codes like headless; a longer
    `base_language_switcher.name` is shown as configured. #}
 {% trans_default_domain 'helse' %}
 {% if links|length > 1 %}
 <nav aria-label="{{ 'nav.language'|trans }}" class="language-switcher">
     {% for link in links %}
-        <a href="{{ link.href }}" hreflang="{{ link.language }}" class="language-switcher__link{{ link.active ? ' language-switcher__link--active' }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.name|length <= 3 ? link.name|upper : link.name }}</a>
+        <a href="{{ link.href }}"{% if link.hreflang is not empty %} hreflang="{{ link.hreflang }}"{% endif %} class="language-switcher__link{{ link.active ? ' language-switcher__link--active' }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.name|length <= 3 ? link.name|upper : link.name }}</a>
     {% endfor %}
 </nav>
 {% endif %}
