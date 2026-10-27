@@ -1,0 +1,114 @@
+{#
+    Helse rewrite of the stock checkout order summary (summary step), in two cards:
+    - the details: the shipping and billing addresses, the shipping and payment methods, each with an "Edit" link
+      to the step that sets it (the address step, or the billing address step of a virtual cart; the shipping step, or
+      the payment step of a virtual cart). A virtual cart has no shipping address or method, and those are left out;
+    - the lines, `ibexa_checkout_summary_entries(summary)` read through `helse_cart_lines`, which resolves each line in
+      PHP (name, code, image, unit price, original price when a discount lowered it, subtotal) and leaves out a line
+      whose product does not resolve, so a product that is gone cannot break the page. The cart page's line styles
+      (`cart-line`) are reused.
+    Prices are the summary's Money, formatted with `ibexa_format_price`.
+
+    Variables: the stock ones, `checkout`, `summary`, `billing_address`, `shipping_address`, `shipping_method`,
+    `payment_method` (the methods are the checkout context's arrays, {identifier, name, …}, read by `.name` as in the
+    stock template, which also reads an object's getName()).
+#}
+{% trans_default_domain 'helse' %}
+{% set shipping_address = shipping_address|default(null) %}
+{% set shipping_method = shipping_method|default(null) %}
+{% set billing_address = billing_address|default(null) %}
+{% set payment_method = payment_method|default(null) %}
+{% set step_names = ibexa_checkout_steps(checkout) %}
+{% set address_step = 'select_address' in step_names ? 'select_address' : 'select_billing_address' %}
+{% set method_step = 'select_shipping' in step_names ? 'select_shipping' : 'select_payment_method' %}
+
+{% set details = [] %}
+{% if shipping_address is not null %}
+    {% set details = details|merge([{label: 'checkout.shippingAddress'|trans, address: shipping_address, step: address_step}]) %}
+{% endif %}
+{% if billing_address is not null %}
+    {% set details = details|merge([{label: 'checkout.billingAddress'|trans, address: billing_address, step: address_step}]) %}
+{% endif %}
+{% if shipping_method is not null %}
+    {% set details = details|merge([{label: 'checkout.shippingMethod'|trans, text: shipping_method.name|default(''), step: method_step}]) %}
+{% endif %}
+{% if payment_method is not null %}
+    {% set details = details|merge([{label: 'checkout.paymentMethod'|trans, text: payment_method.name|default(''), step: method_step}]) %}
+{% endif %}
+{% set lines = helse_cart_lines(null, ibexa_checkout_summary_entries(summary)) %}
+
+{% block content %}
+    <div class="checkout-order ibexa-store-checkout-order-summary">
+        <section class="checkout-block">
+            {% include '@ibexadesign/checkout/component/block_header.html.twig' with {label: 'checkout.details'|trans} only %}
+            <div class="checkout-block__content checkout-details ibexa-store-checkout-order-summary__data">
+                {# Two columns from 40rem: the addresses, then the methods. #}
+                {% for column in [details|filter(detail => detail.address is defined), details|filter(detail => detail.address is not defined)] %}
+                    <div class="checkout-details__column ibexa-store-checkout-order-summary__data-column">
+                        {% for detail in column %}
+                            <div class="checkout-detail ibexa-store-checkout-order-summary__data-row">
+                                <div class="checkout-detail__head">
+                                    <h3 class="checkout-detail__label ibexa-store-checkout-order-summary__data-label">{{ detail.label }}</h3>
+                                    <a class="checkout-detail__edit ibexa-store-checkout__link" href="{{ ibexa_checkout_step_path(checkout, detail.step) }}">
+                                        {{- 'checkout.edit'|trans -}}<span class="sr-only"> {{ detail.label }}</span>
+                                    </a>
+                                </div>
+                                <div class="checkout-detail__value ibexa-store-checkout-order-summary__data-value">
+                                    {% if detail.address is defined %}
+                                        {% include '@ibexadesign/checkout/component/address.html.twig' with {address: detail.address} only %}
+                                    {% else %}
+                                        {{ detail.text }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="checkout-block">
+            {% include '@ibexadesign/checkout/component/block_header.html.twig' with {label: 'cart.lines'|trans} only %}
+            <ol class="checkout-block__content checkout-order__lines ibexa-store-checkout-order-summary__items">
+                {% for line in lines %}
+                    <li class="cart-line checkout-order__line ibexa-store-checkout-order-summary__item">
+                        <div class="cart-line__media ibexa-store-checkout-order-summary__item-thumbnail">
+                            {% include '@ibexadesign/components/image.html.twig' with {content: line.image, field: 'image', alias: 'helse_thumb', class: 'cart-line__image ibexa-store-checkout-order-summary__item-thumbnail-image'} only %}
+                        </div>
+                        <div class="cart-line__body ibexa-store-checkout-order-summary__item-content ibexa-store-checkout-order-summary__item-data">
+                            {% if line.url %}
+                                <a class="cart-line__name ibexa-store-checkout-order-summary__item-name" href="{{ line.url }}">{{ line.name }}</a>
+                            {% else %}
+                                <span class="cart-line__name ibexa-store-checkout-order-summary__item-name">{{ line.name }}</span>
+                            {% endif %}
+                            <p class="cart-line__code ibexa-store-checkout-order-summary__item-code"><span class="cart-line__code-label">{{ 'cart.code'|trans }}</span> {{ line.code }}</p>
+                        </div>
+                        <div class="cart-line__figures ibexa-store-checkout-order-summary__item-single-data">
+                            <p class="cart-line__unit">
+                                <span class="ibexa-store-checkout-order-summary__item-count">{{ 'cart.lineQuantity'|trans({'%quantity%': line.quantity}) }}</span>
+                                {% if line.price is not null %}
+                                    <span class="cart-line__times" aria-hidden="true">×</span>
+                                    <span class="cart-line__price ibexa-store-checkout-order-summary__item-net">
+                                        <span class="ibexa-store-checkout-order-summary__item-net-current">{{ 'cart.netPrice'|trans({'%price%': line.price|ibexa_format_price}) }}</span>
+                                        {% if line.originalPrice is not null %}
+                                            <span class="checkout-order__original ibexa-store-checkout-order-summary__item-net-original">
+                                                <span class="sr-only">{{ 'product.originalPrice'|trans }}</span>
+                                                <s class="ibexa-store-discount-price">{{ line.originalPrice|ibexa_format_price }}</s>
+                                            </span>
+                                        {% endif %}
+                                    </span>
+                                {% endif %}
+                            </p>
+                            {% if line.subtotal is not null %}
+                                <p class="cart-line__subtotal ibexa-store-checkout-order-summary__item-summary-data">
+                                    <span class="cart-line__subtotal-label ibexa-store-checkout-order-summary__item-subtotal">{{ 'cart.subtotal'|trans }}</span>
+                                    <span class="cart-line__subtotal-value ibexa-store-checkout-order-summary__item-subtotal-net">{{ 'cart.netPrice'|trans({'%price%': line.subtotal|ibexa_format_price}) }}</span>
+                                </p>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+{% endblock %}

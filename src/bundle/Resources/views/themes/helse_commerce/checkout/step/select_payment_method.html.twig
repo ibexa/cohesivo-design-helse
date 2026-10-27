@@ -1,0 +1,30 @@
+{#
+    Helse rewrite of the stock payment step (PaymentStepController, carts of virtual products only): the payment method
+    as radio cards, and the step actions.
+
+    Variables: the stock ones, `current_step`, `checkout`, `form` (`form.select_payment_method`), `previous_step`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block checkout_body %}
+    {{ form_start(form, {attr: {class: 'checkout-form'}}) }}
+        {{ parent() }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block checkout_main %}
+    <div class="checkout-content ibexa-store-checkout__content">
+        <div class="checkout-content__row ibexa-store-checkout__content-row">
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/payment_method.html.twig' with {
+                    step: 1,
+                    payment_method_form: form.select_payment_method,
+                    payment_method_form_options: {label_attr: {class: 'ibexa-store-checkout__form-label'}},
+                } only %}
+            </div>
+        </div>
+    </div>
+    {% include '@ibexadesign/checkout/component/actions.html.twig' %}
+{% endblock %}

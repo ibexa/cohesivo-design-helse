@@ -1,0 +1,33 @@
+{#
+    Helse rewrite of the stock checkout quick summary, the aside of the checkout steps: a card with its heading (`label`,
+    default "Your cart"), the cart's line count and an "Edit cart" link back to the cart page.
+
+    Variables: the stock ones, `checkout`, `label`, `entries_count` (default: the checkout context's `entries_count`,
+    when it has one; the row is left out without a count), `link_attr` (its class is added to the link's).
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set context = checkout.getContext() %}
+{% set entries_count = entries_count ?? (context.has('entries_count') ? context.get('entries_count') : null) %}
+{% set link_attr = link_attr|default({}) %}
+{% set link_attr = link_attr|merge({
+    href: path('ibexa.cart.view', {identifier: checkout.getCartIdentifier()}),
+    class: ('checkout-quick-summary__edit ibexa-store-checkout__link' ~ (link_attr.class|default('') ? ' ' ~ link_attr.class))|trim,
+}) %}
+
+{% block content %}
+    <div class="checkout-quick-summary ibexa-store-checkout-quick-summary">
+        <h2 class="checkout-quick-summary__label ibexa-store-checkout-quick-summary__label">
+            {%- block label -%}{{ label|default('checkout.cart'|trans) }}{%- endblock -%}
+        </h2>
+        {% if entries_count is not null %}
+            <p class="checkout-quick-summary__row ibexa-store-checkout-quick-summary__row">
+                <span class="checkout-quick-summary__term">{{ 'cart.lines'|trans }}</span>
+                <span class="checkout-quick-summary__value">{{ entries_count }}</span>
+            </p>
+        {% endif %}
+        <p class="checkout-quick-summary__row ibexa-store-checkout-quick-summary__row ibexa-store-checkout-quick-summary__row--right">
+            <a{{ helpers.attributes(link_attr) }}>{{ 'checkout.editCart'|trans }}</a>
+        </p>
+    </div>
+{% endblock %}

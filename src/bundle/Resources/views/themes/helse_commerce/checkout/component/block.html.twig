@@ -1,0 +1,23 @@
+{#
+    Helse rewrite of the stock checkout block: one section of a step (an address, the shipping or payment method), a
+    card with a numbered heading (checkout/component/block_header.html.twig) above its content. The address and method
+    components extend it and fill `content`, as in the stock theme.
+
+    Variables: the stock ones, `step` (the number in the heading), `label` (the heading), `content_attr` (its class is
+    added to the content's); `attr` (its class is added to the card's).
+#}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({class: ('checkout-block ibexa-store-checkout-block' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim}) %}
+{% set content_attr = content_attr|default({}) %}
+{% set content_attr = content_attr|merge({class: ('checkout-block__content ibexa-store-checkout-block__content' ~ (content_attr.class|default('') ? ' ' ~ content_attr.class))|trim}) %}
+{% block wrapper %}
+    <section{{ helpers.attributes(attr) }}>
+        {% block header %}
+            {% include '@ibexadesign/checkout/component/block_header.html.twig' with {step: step|default(null), label: label|default('')} only %}
+        {% endblock %}
+        <div{{ helpers.attributes(content_attr) }}>
+            {% block content %}{% endblock %}
+        </div>
+    </section>
+{% endblock %}

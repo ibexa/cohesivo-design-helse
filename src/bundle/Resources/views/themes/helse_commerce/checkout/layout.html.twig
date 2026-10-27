@@ -1,0 +1,56 @@
+{#
+    Helse rewrite of the stock checkout layout, which every step page extends. It extends the Helse pagelayout: the
+    Helse header and footer stay, the breadcrumbs go, and the `is-checkout` body class hides the header actions (wish
+    list, account, mini cart: _checkout.scss) so the visitor is not pulled out of the checkout. Then:
+    - a "back to cart" link, unless the page sets `hide_continue_shopping_link` (the confirmation);
+    - the steps (checkout/component/steps.html.twig);
+    - the body: from 64rem the step (`checkout_main`, two thirds) beside the aside (`checkout_aside`, a third: the
+      quick summary by default); below that they stack. A step page puts its form around the body (`checkout_body`),
+      so a field or button in the aside belongs to it.
+    The storefront's checkout script (`ibexa-storefront-checkout-js`: "use the same address for shipping") and the
+    notice card script (the steps' warnings) are loaded here, on checkout pages only.
+
+    Variables: the stock ones, `checkout` and `current_step`, and `hide_continue_shopping_link`, `disable_step_links`.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# A class name, not UI text. #}
+{% block helse_body_class %}is-checkout{% endblock %}{# helse:raw-ok #}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    <div class="checkout-page">
+        <div class="container ibexa-store-container">
+            {% if not hide_continue_shopping_link|default(false) %}
+                <a href="{{ path('ibexa.cart.view', {identifier: checkout.getCartIdentifier()}) }}" class="checkout-page__back ibexa-store-checkout__link">
+                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-right', class: 'checkout-page__back-icon'} only -%}
+                    {{ 'checkout.backToCart'|trans }}
+                </a>
+            {% endif %}
+
+            {% include '@ibexadesign/checkout/component/steps.html.twig' %}
+
+            {% block checkout_body %}
+                <div class="checkout">
+                    <div class="checkout__main">
+                        {% block checkout_main %}{% endblock %}
+                    </div>
+                    <div class="checkout__aside">
+                        {% block checkout_aside %}
+                            {% include '@ibexadesign/checkout/component/quick_summary.html.twig' %}
+                        {% endblock %}
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('ibexa-storefront-checkout-js', null, 'storefront') }}
+    {{ encore_entry_script_tags('ibexa-storefront-notice-card-js', null, 'storefront') }}
+{% endblock %}

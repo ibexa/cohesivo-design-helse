@@ -31,7 +31,10 @@
 
     {% block header_scripts_custom %}{% endblock %}
 </head>
-<body>
+{# `helse_body_class`: classes a page puts on <body> (the checkout's `is-checkout`). Captured first so an empty block
+   leaves a bare <body>. #}
+{% set helse_body_class %}{% block helse_body_class %}{% endblock %}{% endset %}
+<body{% if helse_body_class|trim %} class="{{ helse_body_class|trim }}"{% endif %}>
 {# Here, not in header.html.twig: the `navigation` block is routinely overridden, and the bar must survive that. #}
 <div aria-hidden="true" class="nav-progress-bar" data-helse="nav-progress" data-stage="hidden"></div>
 {% include '@ibexadesign/layout/skip_link.html.twig' %}

@@ -1,0 +1,56 @@
+{#
+    Helse rewrite of the stock billing address block. A buyer of a company with a billing address on file sees it
+    (company, tax ID, address, phone); anyone else fills in the address form (`billing_address_form`, the Helse
+    storefront form theme). On the address step it also holds "use the same address for shipping"
+    (`select_address_form.sameForShipping`), whose `data-ibexa-address-selector` names the shipping address the
+    storefront checkout script disables while it is ticked.
+
+    Variables: the stock ones, `step`, `company`, `billing_address`, `billing_address_form`, `select_address_form`,
+    `content_attr`, `content_row_attr`.
+#}
+{% extends '@ibexadesign/checkout/component/block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% set step = step|default(1) %}
+{% set company = company|default(null) %}
+{% set billing_address = billing_address|default(null) %}
+{% set label = 'checkout.billingAddress'|trans %}
+
+{% block content %}
+    {% set content_row_attr = content_row_attr|default({}) %}
+    {% set content_row_attr = content_row_attr|merge({class: ('checkout-company__row' ~ (content_row_attr.class|default('') ? ' ' ~ content_row_attr.class))|trim}) %}
+
+    {% if company is null or billing_address is null %}
+        {{ form_row(billing_address_form) }}
+    {% else %}
+        {% set address_fields = billing_address.fields|default({}) %}
+        <dl class="checkout-company">
+            <div{{ helpers.attributes(content_row_attr) }}>
+                <dt>{{ 'checkout.company'|trans }}</dt>
+                <dd>{{ company.name }}</dd>
+            </div>
+            <div{{ helpers.attributes(content_row_attr) }}>
+                <dt>{{ 'checkout.taxId'|trans }}</dt>
+                <dd>{{ ibexa_field_value(company.getContent(), 'vat') }}</dd>
+            </div>
+            <div{{ helpers.attributes(content_row_attr) }}>
+                <dt>{{ 'checkout.address'|trans }}</dt>
+                <dd>{% include '@ibexadesign/checkout/component/address.html.twig' with {address: billing_address, with_contact: false} only %}</dd>
+            </div>
+            {% if address_fields.phone_number|default('') %}
+                <div{{ helpers.attributes(content_row_attr) }}>
+                    <dt>{{ 'checkout.phone'|trans }}</dt>
+                    <dd>{{ address_fields.phone_number }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+    {% endif %}
+
+    {% if select_address_form is defined and select_address_form is not null %}
+        {{ form_row(select_address_form.sameForShipping, {
+            label: 'checkout.sameForShipping'|trans,
+            attr: {'data-ibexa-address-selector': '#' ~ select_address_form.shippingAddress.vars.id},
+        }) }}
+    {% endif %}
+{% endblock %}

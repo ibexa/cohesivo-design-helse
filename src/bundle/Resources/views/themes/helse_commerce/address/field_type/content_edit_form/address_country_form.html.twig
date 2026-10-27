@@ -1,0 +1,7 @@
+{# Helse rewrite of the stock address country form (fieldtype-address AddressController, the address fields of a
+   content form re-rendered for a chosen country): the field's form in the Helse storefront form theme, whose address
+   widget carries the `data-*` attributes the storefront's address script reads. Variables: the stock ones, `form`,
+   `field` (the address field's identifier). #}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{{ form(form.fieldsData[field]) }}

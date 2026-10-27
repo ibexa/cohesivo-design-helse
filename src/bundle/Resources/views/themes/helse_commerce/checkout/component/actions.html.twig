@@ -1,0 +1,28 @@
+{#
+    Helse rewrite of the stock checkout actions, the end of a step form: a "Back" link to the previous step (when the
+    page has `previous_step`) and the step's submit button, labelled by the Helse key `checkout.next.<current_step>`
+    (the stock label comes from the ibexa_checkout catalogue).
+
+    Variables: the stock ones, `checkout`, `current_step`, `previous_step`, `form` (the step's submit is
+    `form[current_step].submit`).
+#}
+{% trans_default_domain 'helse' %}
+{% set previous_step = previous_step|default(null) %}
+
+{% block component %}
+    <div class="checkout-actions ibexa-store-checkout__actions">
+        <div class="checkout-actions__back ibexa-store-checkout__action">
+            {% if previous_step is not null %}
+                <a class="checkout-actions__back-link ibexa-store-checkout__link" href="{{ ibexa_checkout_step_path(checkout, previous_step) }}">
+                    {{- 'checkout.back'|trans -}}
+                </a>
+            {% endif %}
+        </div>
+        <div class="checkout-actions__submit ibexa-store-checkout__action">
+            {{ form_widget(form[current_step].submit, {
+                label: ('checkout.next.' ~ current_step)|trans,
+                attr: {class: 'btn--lg ibexa-store-btn ibexa-store-btn--primary'},
+            }) }}
+        </div>
+    </div>
+{% endblock %}

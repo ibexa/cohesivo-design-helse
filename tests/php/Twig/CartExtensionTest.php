@@ -8,8 +8,11 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\Contracts\ProductCatalog\Values\Price\PriceEnvelopeInterface;
+use Ibexa\Contracts\ProductCatalog\Values\Price\PriceStampInterface;
 use Ibexa\DesignHelse\Commerce\CartLine;
 use Ibexa\DesignHelse\Commerce\CartTotals;
+use Money\Money;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -30,6 +33,82 @@ final class CartExtensionTest extends TestCase
                 $this->levels[] = (string)$level;
             }
         };
+    }
+
+    /**
+     * A price envelope as product-catalog's: its money, and a discount stamp holding the price before the discount.
+     */
+    private static function envelope(string $amount, string $originalAmount): PriceEnvelopeInterface
+    {
+        $money = Money::GBP((int)round((float)$amount * 100));
+        $original = Money::GBP((int)round((float)$originalAmount * 100));
+        $envelope = new class($money) implements PriceEnvelopeInterface {
+            /** @var list<PriceStampInterface> */
+            public array $stamps = [];
+
+            public function __construct(private readonly Money $money)
+            {
+            }
+
+            public function getMoney(): Money
+            {
+                return $this->money;
+            }
+
+            public function with(PriceStampInterface ...$stamps): PriceEnvelopeInterface
+            {
+                $copy = clone $this;
+                $copy->stamps = [...$this->stamps, ...$stamps];
+
+                return $copy;
+            }
+
+            public function withoutAll(string $stampFqcn): PriceEnvelopeInterface
+            {
+                return $this;
+            }
+
+            public function withoutStampsOfType(string $type): PriceEnvelopeInterface
+            {
+                return $this;
+            }
+
+            public function all(?string $stampFqcn = null): array
+            {
+                return $this->stamps;
+            }
+
+            public function last(string $stampFqcn): ?PriceStampInterface
+            {
+                return $this->stamps === [] ? null : $this->stamps[array_key_last($this->stamps)];
+            }
+        };
+
+        return $envelope->with(new class($original, $money) implements PriceStampInterface {
+            public function __construct(private readonly Money $original, private readonly Money $new)
+            {
+            }
+
+            public function getOriginalPrice(): Money
+            {
+                return $this->original;
+            }
+
+            public function getNewPrice(): Money
+            {
+                return $this->new;
+            }
+        });
+    }
+
+    /**
+     * ibexa/discounts is not installed here; the extension reads the stamp only when its class exists.
+     */
+    private static function defineDiscountStamp(): void
+    {
+        if (!class_exists(ProductFixtures::DISCOUNT_STAMP)) {
+            class_alias(CartDiscountStampStub::class, ProductFixtures::DISCOUNT_STAMP);
+        }
     }
 
     private static function throws(): \Closure
@@ -168,6 +247,37 @@ final class CartExtensionTest extends TestCase
         self::assertCount(1, $extension->lines($cart, $resolved));
     }
 
+    public function testLinesFromCheckoutSummaryEntriesCarryTheirPricesAndSkipAProductThatIsGone(): void
+    {
+        // The checkout summary step hands its entries over as a list (ibexa_checkout_summary_entries), with no cart.
+        [, $summary] = $this->cartWith([['SOAP1', 'Cream', 2]]);
+        $entries = [...$summary->entries, self::goneEntry('entry-gone')];
+        $logger = self::logger();
+
+        $lines = $this->cartExtension(static fn (object $c): object => $c, [], $logger)->lines(null, $entries);
+
+        self::assertSame(['SOAP1'], array_map(static fn (CartLine $line): string => $line->code, $lines));
+        self::assertSame('€10.00', $lines[0]->price->formatted);
+        self::assertSame('€20.00', $lines[0]->subtotal->formatted);
+        self::assertNull($lines[0]->originalPrice);
+        self::assertSame(['warning'], $logger->levels);
+    }
+
+    public function testADiscountedLineKeepsItsOriginalUnitPrice(): void
+    {
+        self::defineDiscountStamp();
+        [, $summary] = $this->cartWith([['SOAP1', 'Cream', 1], ['SOAP2', 'Soap', 1]]);
+        $summary->entries[0]->price = self::envelope('10.00', '12.50');
+        // A stamp that did not lower the price is no discount.
+        $summary->entries[1]->price = self::envelope('10.00', '10.00');
+
+        $lines = $this->cartExtension(static fn (object $c): object => $c)->lines(null, $summary->entries);
+
+        self::assertSame('1250', $lines[0]->originalPrice->getAmount());
+        self::assertSame('1000', $lines[0]->price->getAmount());
+        self::assertNull($lines[1]->originalPrice);
+    }
+
     public function testNoCartHasNoLines(): void
     {
         self::assertSame([], $this->cartExtension(static fn (object $c): object => $c)->lines(null));
@@ -179,4 +289,13 @@ final class CartExtensionTest extends TestCase
 
         self::assertSame(['helse_cart_summary', 'helse_cart_lines'], $names);
     }
+}
+
+/**
+ * Stands in for `Ibexa\Discounts\Value\Price\Stamp\DiscountStamp` so `class_exists()` is true in the test.
+ *
+ * @internal
+ */
+final class CartDiscountStampStub
+{
 }

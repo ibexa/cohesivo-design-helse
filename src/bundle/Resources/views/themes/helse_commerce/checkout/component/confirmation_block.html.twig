@@ -1,0 +1,32 @@
+{#
+    Helse rewrite of the stock order confirmation: a success panel with a check, "Thank you for your order", the
+    order's identifier (or, when the payment failed, that the order was placed but its payment was not), then a
+    "Continue shopping" link to the catalog and, when the customer may see the order (`can_view_order`), a link to it.
+
+    Variables: the stock ones, `order_identifier`, `payment` (its status `failed` changes the message),
+    `can_view_order` (default false).
+#}
+{% trans_default_domain 'helse' %}
+{% set payment_failed = payment is defined and payment is not null and payment.getStatus() == 'failed' %}
+
+{% block component %}
+    <section class="checkout-confirmation ibexa-store-checkout__content ibexa-store-checkout__content--summary ibexa-store-checkout__content--main">
+        <span class="checkout-confirmation__badge" aria-hidden="true">
+            {%- include '@ibexadesign/components/icon.html.twig' with {name: 'check', class: 'checkout-confirmation__check'} only -%}
+        </span>
+        <h1 class="checkout-confirmation__title ibexa-store-checkout__content-header">{{ 'checkout.thankYou'|trans }}</h1>
+        <p class="checkout-confirmation__text">
+            {{- (payment_failed ? 'checkout.paymentFailed' : 'checkout.orderPlaced')|trans({'%order%': order_identifier}) -}}
+        </p>
+        <div class="checkout-confirmation__actions ibexa-store-checkout__content-cta">
+            <a href="{{ ibexa_url(ibexa_get_product_catalog_root()) }}" class="btn btn--primary btn--lg ibexa-store-btn ibexa-store-btn--outline-light">
+                {{- 'cart.continueShopping'|trans -}}
+            </a>
+            {% if can_view_order|default(false) %}
+                <a href="{{ path('ibexa.storefront.order.detail', {orderIdentifier: order_identifier}) }}" class="btn btn--secondary btn--lg ibexa-store-btn ibexa-store-btn--primary-outline-light">
+                    {{- 'checkout.viewOrder'|trans -}}
+                </a>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

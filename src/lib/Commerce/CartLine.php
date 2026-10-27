@@ -15,8 +15,9 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
  * in PHP ({@see \Ibexa\DesignHelse\Twig\CartExtension::lines()}) so the template never touches a product, which can
  * throw when it is gone.
  *
- * The prices are the cart summary's Money objects (the template formats them with `ibexa_format_price`); both are null
- * without a summary, and the line then shows no prices.
+ * The prices are the cart summary's Money objects (the template formats them with `ibexa_format_price`); they are null
+ * without a summary, and the line then shows no prices. The checkout summary prints the same lines
+ * (helse_commerce checkout/component/order_summary.html.twig).
  */
 final readonly class CartLine
 {
@@ -25,6 +26,7 @@ final readonly class CartLine
      * @param ?Content $image the first image of the product's gallery
      * @param ?object $price the unit price (Money), net
      * @param ?object $subtotal the line subtotal (Money), net
+     * @param ?object $originalPrice the unit price (Money) before a discount lowered it; null without a discount
      */
     public function __construct(
         public string $identifier,
@@ -36,6 +38,7 @@ final readonly class CartLine
         public ?Content $image = null,
         public ?object $price = null,
         public ?object $subtotal = null,
+        public ?object $originalPrice = null,
     ) {
     }
 }

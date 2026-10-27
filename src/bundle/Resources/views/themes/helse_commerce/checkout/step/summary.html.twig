@@ -1,0 +1,42 @@
+{#
+    Helse rewrite of the stock summary step (SummaryStepController): the details and the order lines
+    (checkout/component/order_summary.html.twig) beside the price summary with the pay button
+    (checkout/component/price_summary.html.twig), which takes the aside. The pay button submits the step form, which
+    wraps both.
+
+    Variables: the stock ones, `current_step`, `checkout`, `form` (`form.summary.pay`), `summary`, `shipping_summary`,
+    `total_price`, `total_discount_value`, `is_cart_valid`, `are_discounts_valid`, `billing_address`,
+    `shipping_address`, `shipping_method`, `payment_method`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block checkout_body %}
+    {{ form_start(form, {attr: {class: 'checkout-form'}}) }}
+        {{ parent() }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block checkout_main %}
+    <div class="checkout-content ibexa-store-checkout__content ibexa-store-checkout__content--no-background">
+        <div class="checkout-content__row ibexa-store-checkout__content-row">
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/order_summary.html.twig' with {
+                    checkout,
+                    summary,
+                    billing_address: billing_address|default(null),
+                    shipping_address: shipping_address|default(null),
+                    shipping_method: shipping_method|default(null),
+                    payment_method: payment_method|default(null),
+                } only %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block checkout_aside %}
+    <div class="ibexa-store-checkout__content-column ibexa-store-checkout__content-column--fixed-width">
+        {% include '@ibexadesign/checkout/component/price_summary.html.twig' %}
+    </div>
+{% endblock %}

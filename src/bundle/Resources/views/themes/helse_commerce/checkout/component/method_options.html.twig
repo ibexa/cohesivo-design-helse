@@ -1,0 +1,35 @@
+{#
+    The radios of a shipping or payment method choice (an expanded ChoiceType whose choices are the methods) as cards:
+    each a <label> wrapping its radio, with the method's name, its cost (`with_cost`: the shipping method's cost
+    through `ibexa_format_shipping_method_cost`, left out when it has none) and its description. The method comes from
+    the choice's data; the name is the method's own, not the choice label (the stock shipping label already appends
+    the cost). The radios are a group named by the block heading (`labelledby`, the heading's id), with the field's
+    errors above them.
+
+    Variables: `field` (the choice's form view), `with_cost` (default false), `labelledby`.
+#}
+{% set choices = field.vars.choices %}
+<div class="checkout-methods" role="radiogroup"{% if labelledby|default(null) %} aria-labelledby="{{ labelledby }}"{% endif %}>
+    {{ form_errors(field) }}
+    {% for child in field %}
+        {% set choice = choices[child.vars.name] ?? null %}
+        {% set method = choice ? choice.data : null %}
+        {% set name = method ? method.getName() : child.vars.label %}
+        {% set cost = method and with_cost|default(false) ? method|ibexa_format_shipping_method_cost : null %}
+        {# v6d's descriptions often repeat the name; that adds nothing. #}
+        {% set description = method ? method.getDescription() : null %}
+        {% set description = description and description|trim != name ? description : null %}
+        <label class="checkout-method ibexa-store-choice{{ child.vars.checked ? ' checkout-method--checked' }}" for="{{ child.vars.id }}">
+            {{ form_widget(child, {attr: {class: 'checkout-method__input ibexa-store-choice__input'}}) }}
+            <span class="checkout-method__body">
+                <span class="checkout-method__name">{{ name }}</span>
+                {% if description %}
+                    <span class="checkout-method__description">{{ description }}</span>
+                {% endif %}
+            </span>
+            {% if cost %}
+                <span class="checkout-method__cost">{{ cost }}</span>
+            {% endif %}
+        </label>
+    {% endfor %}
+</div>

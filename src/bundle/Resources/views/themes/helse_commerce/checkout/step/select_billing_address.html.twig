@@ -1,0 +1,35 @@
+{#
+    Helse rewrite of the stock billing address step (BillingStepController, carts of virtual products only): the
+    billing address in the Helse storefront form theme, and the step actions. The form keeps the storefront checkout
+    script's hook classes (it finds no address selector here, as in the stock page).
+
+    Variables: the stock ones, `current_step`, `checkout`, `form` (`form.select_billing_address`), `entries_count`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block checkout_body %}
+    {{ form_start(form, {attr: {class: 'checkout-form ibexa-store-checkout__addresses-form ibexa-checkout__addresses-form'}}) }}
+        {{ parent() }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block checkout_main %}
+    {% set company = form.select_billing_address.vars.company ?? null %}
+    {% set billing_address = company is not null ? company.getBillingAddress() : null %}
+    <div class="checkout-content ibexa-store-checkout__content">
+        <div class="checkout-content__row ibexa-store-checkout__content-row">
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/billing_address.html.twig' with {
+                    content_attr: {class: 'ibexa-store-checkout-block__content--dark'},
+                    content_row_attr: {class: 'ibexa-store-checkout-block__content-row'},
+                    company,
+                    billing_address,
+                    billing_address_form: form.select_billing_address.billingAddress|default(null),
+                } only %}
+            </div>
+        </div>
+    </div>
+    {% include '@ibexadesign/checkout/component/actions.html.twig' %}
+{% endblock %}

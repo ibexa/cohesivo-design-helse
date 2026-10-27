@@ -1,0 +1,44 @@
+{#
+    Helse rewrite of the stock checkout steps: an ordered list of the workflow's visible steps
+    (`ibexa_checkout_steps(checkout)`), each labelled by its Helse key `checkout.step.<transition>` (not the workflow
+    metadata label). The steps before the current one are done and link back to it (`ibexa_checkout_step_path`), unless
+    `disable_step_links` (the confirmation: the order is placed); the current one carries `aria-current="step"`; the
+    rest are plain. Below 40rem the list is hidden and one line shows the current step with "Step n of m".
+
+    Variables: the stock ones, `checkout`, `current_step` and `disable_step_links`. Each step is
+    checkout/component/step.html.twig, given `step` {number, label, href, done, active} as in the stock template.
+#}
+{% trans_default_domain 'helse' %}
+{% set steps = [] %}
+{% set step_done = true %}
+{% for name in ibexa_checkout_steps(checkout) %}
+    {% if name == current_step %}
+        {% set step_done = false %}
+    {% endif %}
+    {% set steps = steps|merge([{
+        number: loop.index,
+        label: ('checkout.step.' ~ name)|trans,
+        href: ibexa_checkout_step_path(checkout, name),
+        done: step_done,
+        active: name == current_step,
+    }]) %}
+{% endfor %}
+{% set current = steps|filter(step => step.active)|first %}
+
+{% block content %}
+    <nav class="checkout-steps ibexa-store-checkout-steps" aria-label="{{ 'checkout.stepsLabel'|trans }}">
+        {% if current %}
+            <p class="checkout-steps__current">
+                <span class="checkout-steps__count">{{ 'checkout.stepOf'|trans({'%number%': current.number, '%total%': steps|length}) }}</span>
+                <span class="checkout-steps__current-label">{{ current.label }}</span>
+            </p>
+        {% endif %}
+        <ol class="checkout-steps__list">
+            {% block steps %}
+                {% for step in steps %}
+                    {% include '@ibexadesign/checkout/component/step.html.twig' with {step} %}
+                {% endfor %}
+            {% endblock %}
+        </ol>
+    </nav>
+{% endblock %}

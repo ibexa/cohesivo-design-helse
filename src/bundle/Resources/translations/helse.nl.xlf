@@ -1854,6 +1854,150 @@
         <source>filter.showLess</source>
         <target>Minder tonen</target>
       </trans-unit>
+      <trans-unit id="checkout.backToCart" resname="checkout.backToCart">
+        <source>checkout.backToCart</source>
+        <target>Terug naar winkelwagen</target>
+      </trans-unit>
+      <trans-unit id="checkout.stepsLabel" resname="checkout.stepsLabel">
+        <source>checkout.stepsLabel</source>
+        <target>Stappen van het afrekenen</target>
+      </trans-unit>
+      <trans-unit id="checkout.stepOf" resname="checkout.stepOf">
+        <source>checkout.stepOf</source>
+        <target>Stap %number% van %total%</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_address" resname="checkout.step.select_address">
+        <source>checkout.step.select_address</source>
+        <target>Adressen</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_shipping" resname="checkout.step.select_shipping">
+        <source>checkout.step.select_shipping</source>
+        <target>Verzending en betaling</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_billing_address" resname="checkout.step.select_billing_address">
+        <source>checkout.step.select_billing_address</source>
+        <target>Factuuradres</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_payment_method" resname="checkout.step.select_payment_method">
+        <source>checkout.step.select_payment_method</source>
+        <target>Betaling</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.summary" resname="checkout.step.summary">
+        <source>checkout.step.summary</source>
+        <target>Overzicht</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.complete" resname="checkout.step.complete">
+        <source>checkout.step.complete</source>
+        <target>Bevestiging</target>
+      </trans-unit>
+      <trans-unit id="checkout.billingAddress" resname="checkout.billingAddress">
+        <source>checkout.billingAddress</source>
+        <target>Factuuradres</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingAddress" resname="checkout.shippingAddress">
+        <source>checkout.shippingAddress</source>
+        <target>Verzendadres</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingMethod" resname="checkout.shippingMethod">
+        <source>checkout.shippingMethod</source>
+        <target>Verzendmethode</target>
+      </trans-unit>
+      <trans-unit id="checkout.paymentMethod" resname="checkout.paymentMethod">
+        <source>checkout.paymentMethod</source>
+        <target>Betaalmethode</target>
+      </trans-unit>
+      <trans-unit id="checkout.sameForShipping" resname="checkout.sameForShipping">
+        <source>checkout.sameForShipping</source>
+        <target>Verzenden naar hetzelfde adres</target>
+      </trans-unit>
+      <trans-unit id="checkout.company" resname="checkout.company">
+        <source>checkout.company</source>
+        <target>Bedrijf</target>
+      </trans-unit>
+      <trans-unit id="checkout.taxId" resname="checkout.taxId">
+        <source>checkout.taxId</source>
+        <target>Btw-nummer</target>
+      </trans-unit>
+      <trans-unit id="checkout.address" resname="checkout.address">
+        <source>checkout.address</source>
+        <target>Adres</target>
+      </trans-unit>
+      <trans-unit id="checkout.phone" resname="checkout.phone">
+        <source>checkout.phone</source>
+        <target>Telefoon</target>
+      </trans-unit>
+      <trans-unit id="checkout.back" resname="checkout.back">
+        <source>checkout.back</source>
+        <target>Terug</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_address" resname="checkout.next.select_address">
+        <source>checkout.next.select_address</source>
+        <target>Verder naar verzending</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_shipping" resname="checkout.next.select_shipping">
+        <source>checkout.next.select_shipping</source>
+        <target>Verder naar overzicht</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_billing_address" resname="checkout.next.select_billing_address">
+        <source>checkout.next.select_billing_address</source>
+        <target>Verder naar betaling</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_payment_method" resname="checkout.next.select_payment_method">
+        <source>checkout.next.select_payment_method</source>
+        <target>Verder naar overzicht</target>
+      </trans-unit>
+      <trans-unit id="checkout.cart" resname="checkout.cart">
+        <source>checkout.cart</source>
+        <target>Je winkelwagen</target>
+      </trans-unit>
+      <trans-unit id="checkout.editCart" resname="checkout.editCart">
+        <source>checkout.editCart</source>
+        <target>Winkelwagen bewerken</target>
+      </trans-unit>
+      <trans-unit id="checkout.details" resname="checkout.details">
+        <source>checkout.details</source>
+        <target>Je gegevens</target>
+      </trans-unit>
+      <trans-unit id="checkout.edit" resname="checkout.edit">
+        <source>checkout.edit</source>
+        <target>Bewerken</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingTax" resname="checkout.shippingTax">
+        <source>checkout.shippingTax</source>
+        <target>Btw verzending %percentage%%</target>
+      </trans-unit>
+      <trans-unit id="checkout.placeOrder" resname="checkout.placeOrder">
+        <source>checkout.placeOrder</source>
+        <target>Bestelling plaatsen</target>
+      </trans-unit>
+      <trans-unit id="checkout.orderAndPay" resname="checkout.orderAndPay">
+        <source>checkout.orderAndPay</source>
+        <target>Bestellen en betalen</target>
+      </trans-unit>
+      <trans-unit id="checkout.cartChanged" resname="checkout.cartChanged">
+        <source>checkout.cartChanged</source>
+        <target>Een product in je winkelwagen is gewijzigd sinds je bent begonnen met afrekenen. Controleer je winkelwagen voordat je bestelt.</target>
+      </trans-unit>
+      <trans-unit id="checkout.discountsChanged" resname="checkout.discountsChanged">
+        <source>checkout.discountsChanged</source>
+        <target>De kortingen op je bestelling zijn gewijzigd sinds je bent begonnen met afrekenen. Controleer het overzicht of je winkelwagen.</target>
+      </trans-unit>
+      <trans-unit id="checkout.thankYou" resname="checkout.thankYou">
+        <source>checkout.thankYou</source>
+        <target>Bedankt voor je bestelling</target>
+      </trans-unit>
+      <trans-unit id="checkout.orderPlaced" resname="checkout.orderPlaced">
+        <source>checkout.orderPlaced</source>
+        <target>Je bestelling %order% is geplaatst en wordt verwerkt.</target>
+      </trans-unit>
+      <trans-unit id="checkout.paymentFailed" resname="checkout.paymentFailed">
+        <source>checkout.paymentFailed</source>
+        <target>Je bestelling %order% is geplaatst, maar er was een probleem met je betaling.</target>
+      </trans-unit>
+      <trans-unit id="checkout.viewOrder" resname="checkout.viewOrder">
+        <source>checkout.viewOrder</source>
+        <target>Bestelgegevens bekijken</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

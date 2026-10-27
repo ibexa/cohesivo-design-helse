@@ -1,0 +1,22 @@
+{#
+    An address (the address field type's value: `country` and the `fields` map) as lines: the name, the street, the
+    postal code with the city, the region, the country, then, with `with_contact` (default), the e-mail, the phone and
+    the tax ID. Empty fields are left out. Used by the billing address block (a company's address on file) and the
+    order summary.
+#}
+{% set fields = address.fields|default({}) %}
+{% set lines = [
+    [fields.first_name|default(''), fields.last_name|default('')]|filter(part => part)|join(' '),
+    fields.street|default(''),
+    [fields.postal_code|default(''), fields.locality|default('')]|filter(part => part)|join(' '),
+    fields.region|default(''),
+    address.country|default('') ? address.country|country_name : '',
+] %}
+{% if with_contact|default(true) %}
+    {% set lines = lines|merge([fields.email|default(''), fields.phone_number|default(''), fields.tax_id|default('')]) %}
+{% endif %}
+<address class="checkout-address">
+    {%- for line in lines|filter(line => line) -%}
+        {{ line }}{% if not loop.last %}<br>{% endif %}
+    {%- endfor -%}
+</address>

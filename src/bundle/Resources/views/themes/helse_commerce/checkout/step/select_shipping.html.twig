@@ -1,0 +1,46 @@
+{#
+    Helse rewrite of the stock shipping step (ShippingStepController, physical carts): the shipping and the payment
+    method as radio cards in one form, after a warning listing `shipping_and_payment_errors` (a method that no longer
+    applies), and the step actions.
+
+    Variables: the stock ones, `current_step`, `checkout`, `form` (`form.select_shipping`),
+    `shipping_and_payment_errors`, `previous_step`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block checkout_body %}
+    {{ form_start(form, {attr: {class: 'checkout-form'}}) }}
+        {{ parent() }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block checkout_main %}
+    {% set shipping_and_payment_errors = shipping_and_payment_errors|default([]) %}
+    {% if shipping_and_payment_errors|length > 0 %}
+        {% set notice_content %}
+            {% for error in shipping_and_payment_errors %}{{ error }}{{ not loop.last ? '<br>' }}{% endfor %}
+        {% endset %}
+        {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {type: 'warning', content: notice_content} only %}
+    {% endif %}
+
+    <div class="checkout-content ibexa-store-checkout__content">
+        <div class="checkout-content__row ibexa-store-checkout__content-row">
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/shipping_method.html.twig' with {
+                    step: 1,
+                    shipping_method_form: form.select_shipping,
+                    shipping_method_form_options: {label_attr: {class: 'ibexa-store-checkout__form-label'}},
+                } only %}
+            </div>
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/payment_method.html.twig' with {
+                    step: 2,
+                    payment_method_form: form.select_shipping,
+                } only %}
+            </div>
+        </div>
+    </div>
+    {% include '@ibexadesign/checkout/component/actions.html.twig' %}
+{% endblock %}

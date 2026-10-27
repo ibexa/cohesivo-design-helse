@@ -1,0 +1,12 @@
+{# Helse rewrite of the stock shipping address block: the shipping address form (a new address, or a choice of the
+   customer's saved ones), in the Helse storefront form theme. Variables: the stock ones, `step` and
+   `shipping_address_form`; `row_options`, the options of its form_row. #}
+{% extends '@ibexadesign/checkout/component/block.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% set step = step|default(2) %}
+{% set label = 'checkout.shippingAddress'|trans %}
+
+{% block content %}
+    {{ form_row(shipping_address_form, row_options|default({})) }}
+{% endblock %}

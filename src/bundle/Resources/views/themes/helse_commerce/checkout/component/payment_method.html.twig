@@ -1,0 +1,17 @@
+{# Helse rewrite of the stock payment method block: the payment methods as radio cards with their description
+   (checkout/component/method_options.html.twig). Variables: the stock ones, `step` and `payment_method_form` (the
+   step form holding `payment_method`); `payment_method_form_options` is not used, the cards bring their own labels. #}
+{% extends '@ibexadesign/checkout/component/block.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% set step = step|default(2) %}
+{% set label = 'checkout.paymentMethod'|trans %}
+{% set field = payment_method_form.payment_method %}
+
+{% block header %}
+    {% include '@ibexadesign/checkout/component/block_header.html.twig' with {step, label, id: field.vars.id ~ '_title'} only %}
+{% endblock %}
+
+{% block content %}
+    {% include '@ibexadesign/checkout/component/method_options.html.twig' with {field, labelledby: field.vars.id ~ '_title'} only %}
+{% endblock %}

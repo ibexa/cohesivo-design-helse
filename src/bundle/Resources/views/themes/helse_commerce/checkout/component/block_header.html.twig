@@ -1,0 +1,8 @@
+{# Helse rewrite of the stock checkout block heading: the section's number in a round badge and its title. Variables:
+   the stock ones, `step` (the number, none to leave the badge out) and `label`; `id`, the heading's id. #}
+<div class="checkout-block__header ibexa-store-checkout-block__header">
+    {% if step|default(null) is not null %}
+        <span class="checkout-block__step ibexa-store-checkout-block__header-step" aria-hidden="true">{{- step -}}</span>
+    {% endif %}
+    <h2 class="checkout-block__title ibexa-store-checkout-block__header-label"{% if id|default(null) %} id="{{ id }}"{% endif %}>{{- label|default('') -}}</h2>
+</div>

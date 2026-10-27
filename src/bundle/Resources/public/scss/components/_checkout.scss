@@ -1,0 +1,609 @@
+// Checkout (helse_commerce checkout/layout, checkout/step/*, checkout/component/*). Headless has no checkout: these
+// are new designs from the Helse tokens, on the card language of the cart (rounded surfaces, hairline borders).
+// - The page: the header keeps the logo and navigation, but `body.is-checkout` hides the header actions (wish list,
+//   account, mini cart); a "back to cart" link, the steps, then the step beside the aside (two thirds and a sticky
+//   third from 64rem, stacked below).
+// - The steps: numbered circles joined by a line, done steps with a check and a link, the current one filled. Below
+//   40rem only "Step n of m" and the current step's name show.
+// - A step's sections are cards (`checkout-block`) with a numbered heading; shipping and payment methods are radio
+//   cards. The summary reuses the cart's line and summary styles (_cart.scss).
+// The storefront CSS is not loaded; the checkout script toggles no state class, it only disables the shipping
+// address fields while "ship to the same address" is ticked, which the form styles show.
+
+$_sm: 40rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.is-checkout [data-helse='header-actions'] {
+    display: none;
+}
+
+.checkout-page {
+    padding-block: var(--space-6) var(--space-20);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-8) var(--space-24);
+    }
+}
+
+.checkout-page__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    margin-bottom: var(--space-6);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    text-decoration: none;
+    transition: color 0.15s $_ease;
+
+    &:hover {
+        color: var(--primary-text);
+    }
+
+    &:focus-visible {
+        border-radius: var(--radius-sm);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.checkout-page__back-icon {
+    transform: scaleX(-1);
+}
+
+// Layout
+
+.checkout {
+    display: grid;
+    align-items: start;
+    gap: var(--space-8);
+
+    @media (width >= $_lg) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: var(--space-10);
+    }
+}
+
+.checkout__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+
+    > .notice {
+        margin-block: 0;
+    }
+}
+
+.checkout__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+
+    @media (width >= $_lg) {
+        position: sticky;
+        top: calc(4.5rem + var(--space-6));
+    }
+}
+
+.checkout-content__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+// Steps
+
+.checkout-steps {
+    margin-bottom: var(--space-8);
+}
+
+.checkout-steps__current {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    margin: 0;
+
+    @media (width >= $_sm) {
+        display: none;
+    }
+}
+
+.checkout-steps__count {
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.checkout-steps__current-label {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+}
+
+.checkout-steps__list {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (width >= $_sm) {
+        display: flex;
+        align-items: center;
+    }
+}
+
+.checkout-step {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+
+    &:first-child {
+        flex-grow: 0;
+
+        .checkout-step__separator {
+            display: none;
+        }
+    }
+}
+
+// The line joining a step to the one before it.
+.checkout-step__separator {
+    flex: 1 1 var(--space-6);
+    min-width: var(--space-4);
+    height: 1px;
+    background-color: var(--border-strong);
+}
+
+.ibexa-store-checkout-steps__separator--done {
+    background-color: var(--primary);
+}
+
+.checkout-step__body {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    text-decoration: none;
+}
+
+a.checkout-step__body {
+    border-radius: var(--radius-full);
+
+    &:hover .checkout-step__label {
+        color: var(--primary-text);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.checkout-step__number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.checkout-step--done {
+    .checkout-step__number {
+        border-color: var(--primary);
+        color: var(--primary-text);
+    }
+
+    .checkout-step__label {
+        color: var(--foreground);
+    }
+}
+
+.checkout-step--active {
+    .checkout-step__number {
+        border-color: var(--primary);
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .checkout-step__label {
+        color: var(--foreground);
+        font-weight: 600;
+    }
+}
+
+// Section cards
+
+.checkout-block {
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    @media (width >= $_sm) {
+        padding: var(--space-8);
+    }
+}
+
+.checkout-block__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.checkout-block__step {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+}
+
+.checkout-block__title {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 400;
+    line-height: var(--leading-h3);
+}
+
+.checkout-block__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+}
+
+// The shipping address while "ship to the same address" is ticked: the script disables its fields.
+.ibexa-store-checkout__shipping-address:has(:disabled) .checkout-block__content {
+    opacity: 0.55;
+}
+
+.checkout-company {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+
+    dt {
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+    }
+
+    dd {
+        margin: 0;
+        color: var(--foreground);
+    }
+}
+
+.checkout-address {
+    color: var(--foreground);
+    font-style: normal;
+    line-height: var(--leading-body);
+}
+
+// Shipping and payment methods
+
+.checkout-methods {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.checkout-method {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    cursor: pointer;
+    transition:
+        border-color 0.15s $_ease,
+        background-color 0.15s $_ease,
+        box-shadow 0.15s $_ease;
+
+    &:hover {
+        border-color: var(--border-strong);
+    }
+
+    &:has(:checked) {
+        border-color: var(--primary);
+        background-color: var(--surface-highlight);
+        box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    &:has(:focus-visible) {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.checkout-method__input {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--primary);
+}
+
+.checkout-method__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.checkout-method__name {
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.checkout-method__description {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.checkout-method__cost {
+    flex-shrink: 0;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+// Step actions
+
+.checkout-actions {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.checkout-actions__back-link {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+        color: var(--primary-text);
+    }
+}
+
+.checkout-actions__submit {
+    @media (width < $_sm) {
+        flex-basis: 100%;
+
+        .btn {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+}
+
+// Quick summary (the aside)
+
+.checkout-quick-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.checkout-quick-summary__label {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 400;
+    line-height: var(--leading-h3);
+}
+
+.checkout-quick-summary__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.checkout-quick-summary__value {
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.checkout-quick-summary__edit {
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+// Summary: details and lines
+
+.checkout-order {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.checkout-details {
+    display: grid;
+    gap: var(--space-6);
+
+    @media (width >= $_sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.checkout-details__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.checkout-detail__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.checkout-detail__label {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.checkout-detail__edit {
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.checkout-detail__value {
+    color: var(--foreground);
+}
+
+.checkout-order__lines {
+    gap: 0;
+    list-style: none;
+
+    .cart-line:first-child {
+        padding-top: 0;
+    }
+
+    .cart-line:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+}
+
+.checkout-order__original {
+    display: block;
+    color: var(--muted-foreground);
+}
+
+.checkout-price-summary .btn {
+    justify-content: center;
+    width: 100%;
+}
+
+.checkout-price-summary .notice {
+    margin-block: 0;
+}
+
+.checkout-price-summary .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+// Confirmation
+
+.checkout-confirmation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: var(--space-12) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+
+    @media (width >= $_sm) {
+        padding: var(--space-16) var(--space-10);
+    }
+}
+
+.checkout-confirmation__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-full);
+    background-color: var(--success-100);
+    color: var(--success-500);
+
+    .icon {
+        width: var(--space-8);
+        height: var(--space-8);
+    }
+}
+
+.checkout-confirmation__title {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 400;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+}
+
+.checkout-confirmation__text {
+    margin: 0;
+    color: var(--muted-foreground);
+}
+
+.checkout-confirmation__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}

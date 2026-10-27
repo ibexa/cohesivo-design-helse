@@ -1,0 +1,19 @@
+{#
+    Helse rewrite of the stock confirmation step (CompleteStepController): the success panel
+    (checkout/component/confirmation_block.html.twig) under the steps, which are no longer links (the order is placed),
+    without the "back to cart" link (the cart is gone) or an aside.
+
+    Variables: the stock ones, `current_step`, `checkout`, `order_identifier`, `payment`, `can_view_order`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+
+{% set disable_step_links = true %}
+{% set hide_continue_shopping_link = true %}
+
+{% block checkout_body %}
+    {% include '@ibexadesign/checkout/component/confirmation_block.html.twig' with {
+        order_identifier,
+        payment: payment|default(null),
+        can_view_order: can_view_order|default(false),
+    } only %}
+{% endblock %}

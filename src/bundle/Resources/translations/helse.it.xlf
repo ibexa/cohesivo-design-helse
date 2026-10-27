@@ -1854,6 +1854,150 @@
         <source>filter.showLess</source>
         <target>Mostra meno</target>
       </trans-unit>
+      <trans-unit id="checkout.backToCart" resname="checkout.backToCart">
+        <source>checkout.backToCart</source>
+        <target>Torna al carrello</target>
+      </trans-unit>
+      <trans-unit id="checkout.stepsLabel" resname="checkout.stepsLabel">
+        <source>checkout.stepsLabel</source>
+        <target>Passaggi del checkout</target>
+      </trans-unit>
+      <trans-unit id="checkout.stepOf" resname="checkout.stepOf">
+        <source>checkout.stepOf</source>
+        <target>Passaggio %number% di %total%</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_address" resname="checkout.step.select_address">
+        <source>checkout.step.select_address</source>
+        <target>Indirizzi</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_shipping" resname="checkout.step.select_shipping">
+        <source>checkout.step.select_shipping</source>
+        <target>Spedizione e pagamento</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_billing_address" resname="checkout.step.select_billing_address">
+        <source>checkout.step.select_billing_address</source>
+        <target>Indirizzo di fatturazione</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.select_payment_method" resname="checkout.step.select_payment_method">
+        <source>checkout.step.select_payment_method</source>
+        <target>Pagamento</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.summary" resname="checkout.step.summary">
+        <source>checkout.step.summary</source>
+        <target>Riepilogo</target>
+      </trans-unit>
+      <trans-unit id="checkout.step.complete" resname="checkout.step.complete">
+        <source>checkout.step.complete</source>
+        <target>Conferma</target>
+      </trans-unit>
+      <trans-unit id="checkout.billingAddress" resname="checkout.billingAddress">
+        <source>checkout.billingAddress</source>
+        <target>Indirizzo di fatturazione</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingAddress" resname="checkout.shippingAddress">
+        <source>checkout.shippingAddress</source>
+        <target>Indirizzo di spedizione</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingMethod" resname="checkout.shippingMethod">
+        <source>checkout.shippingMethod</source>
+        <target>Metodo di spedizione</target>
+      </trans-unit>
+      <trans-unit id="checkout.paymentMethod" resname="checkout.paymentMethod">
+        <source>checkout.paymentMethod</source>
+        <target>Metodo di pagamento</target>
+      </trans-unit>
+      <trans-unit id="checkout.sameForShipping" resname="checkout.sameForShipping">
+        <source>checkout.sameForShipping</source>
+        <target>Spedisci allo stesso indirizzo</target>
+      </trans-unit>
+      <trans-unit id="checkout.company" resname="checkout.company">
+        <source>checkout.company</source>
+        <target>Azienda</target>
+      </trans-unit>
+      <trans-unit id="checkout.taxId" resname="checkout.taxId">
+        <source>checkout.taxId</source>
+        <target>Partita IVA</target>
+      </trans-unit>
+      <trans-unit id="checkout.address" resname="checkout.address">
+        <source>checkout.address</source>
+        <target>Indirizzo</target>
+      </trans-unit>
+      <trans-unit id="checkout.phone" resname="checkout.phone">
+        <source>checkout.phone</source>
+        <target>Telefono</target>
+      </trans-unit>
+      <trans-unit id="checkout.back" resname="checkout.back">
+        <source>checkout.back</source>
+        <target>Indietro</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_address" resname="checkout.next.select_address">
+        <source>checkout.next.select_address</source>
+        <target>Continua con la spedizione</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_shipping" resname="checkout.next.select_shipping">
+        <source>checkout.next.select_shipping</source>
+        <target>Continua con il riepilogo</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_billing_address" resname="checkout.next.select_billing_address">
+        <source>checkout.next.select_billing_address</source>
+        <target>Continua con il pagamento</target>
+      </trans-unit>
+      <trans-unit id="checkout.next.select_payment_method" resname="checkout.next.select_payment_method">
+        <source>checkout.next.select_payment_method</source>
+        <target>Continua con il riepilogo</target>
+      </trans-unit>
+      <trans-unit id="checkout.cart" resname="checkout.cart">
+        <source>checkout.cart</source>
+        <target>Il tuo carrello</target>
+      </trans-unit>
+      <trans-unit id="checkout.editCart" resname="checkout.editCart">
+        <source>checkout.editCart</source>
+        <target>Modifica carrello</target>
+      </trans-unit>
+      <trans-unit id="checkout.details" resname="checkout.details">
+        <source>checkout.details</source>
+        <target>I tuoi dati</target>
+      </trans-unit>
+      <trans-unit id="checkout.edit" resname="checkout.edit">
+        <source>checkout.edit</source>
+        <target>Modifica</target>
+      </trans-unit>
+      <trans-unit id="checkout.shippingTax" resname="checkout.shippingTax">
+        <source>checkout.shippingTax</source>
+        <target>IVA spedizione %percentage%%</target>
+      </trans-unit>
+      <trans-unit id="checkout.placeOrder" resname="checkout.placeOrder">
+        <source>checkout.placeOrder</source>
+        <target>Effettua ordine</target>
+      </trans-unit>
+      <trans-unit id="checkout.orderAndPay" resname="checkout.orderAndPay">
+        <source>checkout.orderAndPay</source>
+        <target>Ordina e paga</target>
+      </trans-unit>
+      <trans-unit id="checkout.cartChanged" resname="checkout.cartChanged">
+        <source>checkout.cartChanged</source>
+        <target>Un prodotto nel tuo carrello è cambiato da quando hai iniziato il checkout. Controlla il carrello prima di ordinare.</target>
+      </trans-unit>
+      <trans-unit id="checkout.discountsChanged" resname="checkout.discountsChanged">
+        <source>checkout.discountsChanged</source>
+        <target>Gli sconti sul tuo ordine sono cambiati da quando hai iniziato il checkout. Controlla il riepilogo o il carrello.</target>
+      </trans-unit>
+      <trans-unit id="checkout.thankYou" resname="checkout.thankYou">
+        <source>checkout.thankYou</source>
+        <target>Grazie per il tuo ordine</target>
+      </trans-unit>
+      <trans-unit id="checkout.orderPlaced" resname="checkout.orderPlaced">
+        <source>checkout.orderPlaced</source>
+        <target>Il tuo ordine %order% è stato effettuato ed è in lavorazione.</target>
+      </trans-unit>
+      <trans-unit id="checkout.paymentFailed" resname="checkout.paymentFailed">
+        <source>checkout.paymentFailed</source>
+        <target>Il tuo ordine %order% è stato effettuato, ma si è verificato un problema con il pagamento.</target>
+      </trans-unit>
+      <trans-unit id="checkout.viewOrder" resname="checkout.viewOrder">
+        <source>checkout.viewOrder</source>
+        <target>Visualizza i dettagli dell’ordine</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

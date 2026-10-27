@@ -119,6 +119,13 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<main id="main"[^>]*class="main page-transition"#', $html);
     }
 
+    public function testAPageCanPutClassesOnTheBody(): void
+    {
+        $html = $this->renderChild('{% block helse_body_class %} is-checkout {% endblock %}');
+
+        self::assertStringContainsString('<body class="is-checkout">', $html);
+    }
+
     public function testMetaUsesProjectInformation(): void
     {
         $info = ['company' => 'Acme', 'description' => 'Desc', 'favicon' => '/fav.ico'];

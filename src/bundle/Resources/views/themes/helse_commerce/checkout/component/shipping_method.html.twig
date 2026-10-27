@@ -1,0 +1,18 @@
+{# Helse rewrite of the stock shipping method block: the methods the cart can be shipped with, as radio cards with
+   their cost and description (checkout/component/method_options.html.twig). Variables: the stock ones, `step` and
+   `shipping_method_form` (the step form holding `shipping_method`); `shipping_method_form_options` is not used, the
+   cards bring their own labels. #}
+{% extends '@ibexadesign/checkout/component/block.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% set step = step|default(1) %}
+{% set label = 'checkout.shippingMethod'|trans %}
+{% set field = shipping_method_form.shipping_method %}
+
+{% block header %}
+    {% include '@ibexadesign/checkout/component/block_header.html.twig' with {step, label, id: field.vars.id ~ '_title'} only %}
+{% endblock %}
+
+{% block content %}
+    {% include '@ibexadesign/checkout/component/method_options.html.twig' with {field, with_cost: true, labelledby: field.vars.id ~ '_title'} only %}
+{% endblock %}

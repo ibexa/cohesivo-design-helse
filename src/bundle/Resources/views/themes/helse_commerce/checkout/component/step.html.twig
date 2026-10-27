@@ -1,0 +1,42 @@
+{#
+    Helse rewrite of the stock checkout step: one item of the steps list (checkout/component/steps.html.twig). A done
+    step is a link back to it (unless `disable_step_links`) with a check in place of its number; the current step is
+    `aria-current="step"`; a step still ahead is plain text. The connector before every step but the first is drawn by
+    _checkout.scss from the stock separator element, filled once the step is done.
+
+    Variables: the stock ones, `step` {number, label, href, done, active} and `disable_step_links`; `attr` (its class
+    is added).
+#}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set done = step.done|default(false) %}
+{% set active = step.active|default(false) %}
+{% set is_link = done and not disable_step_links|default(false) %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('checkout-step ibexa-store-checkout-step'
+        ~ (done ? ' checkout-step--done ibexa-store-checkout-step--done')
+        ~ (active ? ' checkout-step--active ibexa-store-checkout-step--active')
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+
+{% set body %}
+    <span class="checkout-step__number ibexa-store-checkout-step__number" aria-hidden="true">
+        {%- if done -%}
+            {%- include '@ibexadesign/components/icon.html.twig' with {name: 'check'} only -%}
+        {%- else -%}
+            {{- step.number -}}
+        {%- endif -%}
+    </span>
+    <span class="checkout-step__label ibexa-store-checkout-step__label">{{ step.label }}</span>
+{% endset %}
+
+{% block component %}
+    <li{{ helpers.attributes(attr) }}>
+        <span class="checkout-step__separator ibexa-store-checkout-steps__separator{{ done ? ' ibexa-store-checkout-steps__separator--done' }}" aria-hidden="true"></span>
+        {% if is_link %}
+            <a class="checkout-step__body" href="{{ step.href }}">{{ body }}</a>
+        {% else %}
+            <span class="checkout-step__body"{% if active %} aria-current="step"{% endif %}>{{ body }}</span>
+        {% endif %}
+    </li>
+{% endblock %}

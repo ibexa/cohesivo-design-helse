@@ -1,0 +1,87 @@
+{#
+    Helse rewrite of the stock checkout price summary (summary step): the order's figures and the pay button, in the
+    cart summary's card and row styles (`cart-summary`, _cart.scss), without the cart script's hook classes.
+    - Rows: the subtotal (net), the shipping cost and its VAT (when the cart is shipped; the VAT row only when the
+      shipping costs something), the discount (when a discount applies: `total_discount_value`), a row per VAT rate
+      (`ibexa_checkout_summary_vat_summaries`) and the total (`total_price`). Each figure is a Money formatted with
+      `ibexa_format_price`; nothing is added up here.
+    - The pay button: the step form's `summary.pay`. Its label is the Helse key for the controller's
+      `pay_button_label` (an offline payment "Place order", an online one "Order and pay"). When the cart changed
+      (`is_cart_valid` false) or the discounts did (`are_discounts_valid` false) since the checkout started, a warning
+      says so with a link to the cart, and the button is disabled (the controller disables it too).
+
+    Variables: the stock ones, `checkout`, `form`, `summary`, `shipping_summary`, `total_price`,
+    `total_discount_value`, `is_cart_valid`, `are_discounts_valid`; `pay_button_label` when the caller has it (the
+    controller passes it to the form only, where it is the button's label).
+#}
+{% trans_default_domain 'helse' %}
+{% set shipping_summary = shipping_summary|default(null) %}
+{% set is_cart_valid = is_cart_valid ?? true %}
+{% set are_discounts_valid = are_discounts_valid ?? true %}
+{% set pay = form.summary.pay %}
+{% set pay_labels = {
+    'ibexa_checkout.ui.price_summary.place_order_action_btn': 'checkout.placeOrder',
+    'ibexa_checkout.ui.price_summary.default_action_btn': 'checkout.orderAndPay',
+} %}
+{% set pay_label_key = pay_labels[pay_button_label|default(pay.vars.label)] ?? 'checkout.placeOrder' %}
+{% set cart_href = path('ibexa.cart.view', {identifier: checkout.getCartIdentifier()}) %}
+
+{% set rows = [{
+    label: 'cart.subtotal'|trans,
+    value: 'cart.netPrice'|trans({'%price%': summary.getTotalPrice().getMoney()|ibexa_format_price}),
+    class: 'cart-summary__row--subtotal ibexa-store-checkout-price-summary__content-row--bold',
+}] %}
+{% if shipping_summary is not null %}
+    {% set rows = rows|merge([{label: 'cart.shipping'|trans, value: shipping_summary.getShippingCost()|ibexa_format_price, class: 'cart-summary__row--shipping'}]) %}
+    {% if shipping_summary.getShippingCost().getAmount() != '0' %}
+        {% set rows = rows|merge([{
+            label: 'checkout.shippingTax'|trans({'%percentage%': shipping_summary.getVatCategory().getVatValue()}),
+            value: shipping_summary.getShippingCostVat()|ibexa_format_price,
+            class: 'cart-summary__row--tax',
+        }]) %}
+    {% endif %}
+{% endif %}
+{% if total_discount_value|default(null) is not null %}
+    {# U+2212, the minus sign, as headless prints a discount. #}
+    {% set rows = rows|merge([{label: 'cart.discount'|trans, value: '−' ~ total_discount_value|ibexa_format_price, class: 'cart-summary__row--discount'}]) %}
+{% endif %}
+{% for vat_summary in ibexa_checkout_summary_vat_summaries(summary) %}
+    {% set rows = rows|merge([{
+        label: 'cart.tax'|trans({'%percentage%': vat_summary.getVatCategory().getVatValue()}),
+        value: vat_summary.getSubtotal().getMoney()|ibexa_format_price,
+        class: 'cart-summary__row--tax',
+    }]) %}
+{% endfor %}
+
+{% block content %}
+    <div class="cart-summary checkout-price-summary ibexa-store-checkout-price-summary">
+        <h2 class="cart-summary__headline ibexa-store-checkout-price-summary__header">{{ 'cart.summary'|trans }}</h2>
+
+        <div class="cart-summary__items ibexa-store-checkout-price-summary__content">
+            {% for row in rows|merge([{label: 'cart.total'|trans, value: total_price|ibexa_format_price, class: 'cart-summary__row--total ibexa-store-checkout-price-summary__content-row--total'}]) %}
+                <div class="cart-summary__row {{ row.class }} ibexa-store-checkout-price-summary__content-row">
+                    <div class="cart-summary__label ibexa-store-checkout-price-summary__content-row-label">{{ row.label }}</div>
+                    <div class="cart-summary__value ibexa-store-checkout-price-summary__content-row-value">{{ row.value }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary__actions ibexa-store-checkout-price-summary__action-btns">
+            {% for notice in [
+                {show: not is_cart_valid, key: 'checkout.cartChanged'},
+                {show: not are_discounts_valid, key: 'checkout.discountsChanged'},
+            ]|filter(notice => notice.show) %}
+                {% set notice_content %}
+                    <p class="ibexa-store-checkout-price-summary__action-info">{{ notice.key|trans }}</p>
+                    <a class="ibexa-store-checkout__link" href="{{ cart_href }}">{{ 'checkout.backToCart'|trans }}</a>
+                {% endset %}
+                {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {type: 'warning', content: notice_content} only %}
+            {% endfor %}
+            {{ form_widget(pay, {
+                label: pay_label_key|trans,
+                disabled: pay.vars.disabled or not is_cart_valid or not are_discounts_valid,
+                attr: {class: 'btn--lg ibexa-store-btn ibexa-store-btn--primary'},
+            }) }}
+        </div>
+    </div>
+{% endblock %}

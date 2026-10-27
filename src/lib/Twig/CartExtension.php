@@ -11,10 +11,12 @@ namespace Ibexa\DesignHelse\Twig;
 use Closure;
 use Ibexa\Contracts\ProductCatalog\ProductAvailabilityServiceInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ContentAwareProductInterface;
+use Ibexa\Contracts\ProductCatalog\Values\Price\PriceEnvelopeInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductVariantInterface;
 use Ibexa\DesignHelse\Commerce\CartLine;
 use Ibexa\DesignHelse\Commerce\CartTotals;
+use Money\Money;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
@@ -30,7 +32,8 @@ use Twig\TwigFunction;
  *   generator, which a template could not traverse again). Templates format its Money with `ibexa_format_price` and
  *   never add up prices themselves.
  * - `helse_cart_lines(cart, summary)` is what a line shows ({@see CartLine}): code, name, product URL, availability,
- *   image and, from the summary, the unit price and subtotal.
+ *   image and, from the summary, the unit price, its original price when a discount lowered it, and the subtotal.
+ *   The checkout summary step passes its summary's entries instead (no cart).
  *
  * A cart can hold a product that has since been deleted or unpublished: product-catalog gives the entry a lazy product
  * that throws on first use. Nothing here lets that reach a template. Every value a template reads is resolved inside a
@@ -42,6 +45,8 @@ use Twig\TwigFunction;
  */
 final class CartExtension extends AbstractExtension
 {
+    private const string DISCOUNT_STAMP = 'Ibexa\\Discounts\\Value\\Price\\Stamp\\DiscountStamp';
+
     /**
      * @param \Closure(object): object $summaryFactory `CartSummaryFactory::createCartSummary()` of the cart bundle
      * @param \Closure(ProductInterface): list<\Ibexa\Contracts\Core\Repository\Values\Content\Content> $images
@@ -99,19 +104,26 @@ final class CartExtension extends AbstractExtension
     }
 
     /**
-     * The lines of the summary when there is one, else of the cart (without prices). A line whose product, price or
-     * URL does not resolve is left out.
+     * The lines of the summary when there is one, else of the cart (without prices). The summary is the cart page's
+     * {@see CartTotals}, or the checkout summary step's entries (`ibexa_checkout_summary_entries(summary)`), which
+     * carry their prices too. A line whose product, price or URL does not resolve is left out.
+     *
+     * @param \Ibexa\DesignHelse\Commerce\CartTotals|iterable<object>|null $summary
      *
      * @return list<CartLine>
      */
-    public function lines(?object $cart, ?CartTotals $summary = null): array
+    public function lines(?object $cart, CartTotals|iterable|null $summary = null): array
     {
         if ($cart === null && $summary === null) {
             return [];
         }
 
         try {
-            $entries = $summary !== null ? $summary->entries : $cart->getEntries();
+            $entries = match (true) {
+                $summary instanceof CartTotals => $summary->entries,
+                $summary !== null => $summary,
+                default => $cart->getEntries(),
+            };
         } catch (Throwable $exception) {
             $this->logger?->warning('Helse: the cart entries could not be read.', ['exception' => $exception]);
 
@@ -146,6 +158,9 @@ final class CartExtension extends AbstractExtension
             }
         }
 
+        $price = $withPrices ? $entry->getPrice() : null;
+        $money = $price?->getMoney();
+
         return new CartLine(
             identifier: $entry->getIdentifier(),
             code: $code,
@@ -155,8 +170,24 @@ final class CartExtension extends AbstractExtension
                 && $this->availabilityService->getAvailability($product)->getComputedAvailability(),
             url: $url,
             image: ($this->images)($product)[0] ?? null,
-            price: $withPrices ? $entry->getPrice()->getMoney() : null,
+            price: $money,
             subtotal: $withPrices ? $entry->getSubtotalPrice()->getMoney() : null,
+            originalPrice: $money !== null ? self::originalPrice($price, $money) : null,
         );
+    }
+
+    /**
+     * The unit price before a discount lowered it: the original price of the price's last discount stamp (as the stock
+     * checkout order summary reads it), when it is higher than the price; null without a discount, or without
+     * ibexa/discounts.
+     */
+    private static function originalPrice(object $price, object $money): ?Money
+    {
+        if (!$price instanceof PriceEnvelopeInterface || !$money instanceof Money || !class_exists(self::DISCOUNT_STAMP)) {
+            return null;
+        }
+        $original = $price->last(self::DISCOUNT_STAMP)?->getOriginalPrice();
+
+        return $original !== null && $original->isSameCurrency($money) && $original->greaterThan($money) ? $original : null;
     }
 }

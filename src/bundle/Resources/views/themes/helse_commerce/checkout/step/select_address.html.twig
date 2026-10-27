@@ -1,0 +1,45 @@
+{#
+    Helse rewrite of the stock address step (AddressStepController, physical carts): the billing address, with "use the
+    same address for shipping", then the shipping address, in the Helse storefront form theme, and the step actions.
+    The form keeps the hooks the storefront checkout script boots from (`ibexa-store-checkout__addresses-form`, and the
+    standard theme's `ibexa-checkout__addresses-form`) and the checkbox's `data-ibexa-address-selector`
+    (checkout/component/billing_address.html.twig).
+
+    A buyer of a company with a billing address on file sees that address instead of the form (the stock logic).
+
+    Variables: the stock ones, `current_step`, `checkout`, `form` (`form.select_address`), `entries_count`.
+#}
+{% extends '@ibexadesign/checkout/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block checkout_body %}
+    {{ form_start(form, {attr: {class: 'checkout-form ibexa-store-checkout__addresses-form ibexa-checkout__addresses-form'}}) }}
+        {{ parent() }}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block checkout_main %}
+    {% set company = form.select_address.vars.company ?? null %}
+    {% set billing_address = company is not null ? company.getBillingAddress() : null %}
+    <div class="checkout-content ibexa-store-checkout__content">
+        <div class="checkout-content__row ibexa-store-checkout__content-row">
+            <div class="checkout-content__column ibexa-store-checkout__content-column">
+                {% include '@ibexadesign/checkout/component/billing_address.html.twig' with {
+                    content_attr: {class: 'ibexa-store-checkout-block__content--dark'},
+                    content_row_attr: {class: 'ibexa-store-checkout-block__content-row'},
+                    company,
+                    billing_address,
+                    billing_address_form: form.select_address.billingAddress|default(null),
+                    select_address_form: form.select_address,
+                } only %}
+            </div>
+            <div class="checkout-content__column ibexa-store-checkout__content-column ibexa-store-checkout__shipping-address">
+                {% include '@ibexadesign/checkout/component/shipping_address.html.twig' with {
+                    shipping_address_form: form.select_address.shippingAddress,
+                } only %}
+            </div>
+        </div>
+    </div>
+    {% include '@ibexadesign/checkout/component/actions.html.twig' %}
+{% endblock %}
