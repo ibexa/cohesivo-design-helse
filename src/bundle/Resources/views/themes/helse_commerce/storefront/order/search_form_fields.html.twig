@@ -1,0 +1,93 @@
+{#
+    Helse rewrite of the stock order search form theme (the storefront's OrderSearchType, a GET form named
+    `order_search`), on top of the Helse storefront form theme. Its blocks are the stock ones, with the hook classes
+    the storefront's order list script (store.order.list.filters.js) reads:
+    - the query: a search input labelled for screen readers;
+    - the status: Helse filter pills, one radio per order status and "All" first, in a group carrying the stock
+      `ibexa-store-select` class inside `ibexa-store-order-list__filters-status`, where the script listens for a change
+      to submit the form. The labels are `order.status.<status>` for the stock order workflow's places, else the
+      workflow's own label (as the status badge);
+    - the dates: the stock pair of `datetime-local` inputs the script copies into the hidden `min` / `max` timestamp
+      fields, each with a Helse label;
+    - the sort order, with `order.sort.<value>` labels;
+    - the submit button, which stays visible: the query and, without JavaScript, the status are sent with it.
+#}
+{% extends '@ibexadesign/storefront/form_fields.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{%- block _order_search_query_row -%}
+    {{- form_row(form, {
+        type: 'search',
+        label: 'order.searchLabel'|trans,
+        translation_domain: false,
+        label_attr: {class: 'sr-only'},
+        attr: {placeholder: 'order.searchLabel'|trans},
+        row_attr: {class: 'order-filters__query ibexa-store-order-list__filters-query'},
+    }) -}}
+{%- endblock _order_search_query_row -%}
+
+{%- block _order_search_status_row -%}
+    {%- set selected = value|default('') -%}
+    {%- set options = [{value: '', label: 'filter.all'|trans}] -%}
+    {%- for choice in choices -%}
+        {%- set label = choice.value in ['pending', 'processing', 'completed', 'cancelled'] ? ('order.status.' ~ choice.value)|trans : choice.label -%}
+        {%- set options = options|merge([{value: choice.value, label: label}]) -%}
+    {%- endfor -%}
+    <fieldset class="order-filters__status ibexa-store-order-list__filters-status">
+        <legend class="order-filters__legend">{{ 'order.statusLabel'|trans }}</legend>
+        <div class="filter-pills ibexa-store-select">
+            {%- for option in options -%}
+                {%- set checked = option.value == selected -%}
+                <label class="filter-pill{{ checked ? ' filter-pill--active' }}" for="{{ id }}_{{ loop.index0 }}">
+                    <input type="radio" id="{{ id }}_{{ loop.index0 }}" name="{{ full_name }}" value="{{ option.value }}" class="helse-form__checkbox filter-pill__input"{{ checked ? ' checked' }}>
+                    <span class="filter-pill__text">{{ option.label }}</span></label>
+            {%- endfor -%}
+        </div>
+    </fieldset>
+    {%- do form.setRendered() -%}
+{%- endblock _order_search_status_row -%}
+
+{%- block _order_search_created_at_data_row -%}
+    <div class="order-filters__dates ibexa-store-order-list__filters-created-at">
+        {{- form_widget(form) -}}
+    </div>
+{%- endblock _order_search_created_at_data_row -%}
+
+{%- block _order_search_created_at_data_widget -%}
+    <div class="order-filters__dates-fields ibexa-store-order-list__filters-created-at-wrapper">
+        {{- form_widget(form.min) -}}
+        {{- form_widget(form.max) -}}
+    </div>
+{%- endblock _order_search_created_at_data_widget -%}
+
+{%- block _order_search_created_at_data_min_widget -%}
+    <div class="helse-form__field order-filters__date">
+        <label class="helse-form__label" for="{{ id }}_picker">{{ 'order.createdFrom'|trans }}</label>
+        <input type="datetime-local" id="{{ id }}_picker" class="helse-form__input ibexa-store-input ibexa-store-order-list__filters-created-at-min">
+        {{- form_widget(form, {attr: {hidden: true}}) -}}
+    </div>
+{%- endblock _order_search_created_at_data_min_widget -%}
+
+{%- block _order_search_created_at_data_max_widget -%}
+    <div class="helse-form__field order-filters__date">
+        <label class="helse-form__label" for="{{ id }}_picker">{{ 'order.createdTo'|trans }}</label>
+        <input type="datetime-local" id="{{ id }}_picker" class="helse-form__input ibexa-store-input ibexa-store-order-list__filters-created-at-max">
+        {{- form_widget(form, {attr: {hidden: true}}) -}}
+    </div>
+{%- endblock _order_search_created_at_data_max_widget -%}
+
+{%- block _order_search_sortClause_row -%}
+    {{- form_row(form, {
+        label: 'filter.sortLabel'|trans,
+        translation_domain: false,
+        helse_placeholder: 'filter.sortDefault'|trans,
+        helse_choice_keys: 'order.sort.',
+        row_attr: {class: 'order-filters__sort ibexa-store-order-list__filters-sort-clause'},
+    }) -}}
+{%- endblock _order_search_sortClause_row -%}
+
+{%- block _order_search_search_row -%}
+    <div class="order-filters__submit ibexa-store-order-list__filters-submit">
+        {{- form_widget(form, {label: 'order.search'|trans, translation_domain: false}) -}}
+    </div>
+{%- endblock _order_search_search_row -%}

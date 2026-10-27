@@ -1,0 +1,20 @@
+{# Helse rewrite of the stock account menu's knp template (`ibexa_storefront.menu.user`: orders, shopping lists,
+   change password, log out): the menu's first level as a list of links. The current item is a link too, marked with
+   `aria-current`. Self-contained (KnpMenu renders the whole template with `item`, `options` and `matcher`), so it does
+   not extend the KnpMenu bundle's own template. Labels are printed as the menu builder translated them. #}
+{% if item.hasChildren and item.displayChildren %}
+    <ul class="account-menu__list ibexa-store-account-menu__list">
+        {% for child in item.children %}
+            {% if child.displayed %}
+                {% set is_current = matcher.isCurrent(child) %}
+                <li class="account-menu__item ibexa-store-account-menu__list-item{{ is_current ? ' account-menu__item--current' }}">
+                    {% if child.uri is not empty %}
+                        <a href="{{ child.uri }}" class="account-menu__link ibexa-store-account-menu__link"{{ is_current ? ' aria-current="page"' }}>{{ child.label }}</a>
+                    {% else %}
+                        <span class="account-menu__link ibexa-store-account-menu__link">{{ child.label }}</span>
+                    {% endif %}
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+{% endif %}

@@ -1,0 +1,11 @@
+{#
+    Helse rewrite of the stock address macro: `format_address(address)` prints an address (the address field type's
+    value: `country` and the `fields` map) as lines, through the checkout's address component
+    (checkout/component/address.html.twig): the name, street, postal code with city, region, country, e-mail, phone and
+    tax ID, each left out when empty. A missing or empty address prints nothing.
+#}
+{% macro format_address(address) -%}
+    {%- if address|default(null) is not empty -%}
+        {{- include('@ibexadesign/checkout/component/address.html.twig', {address: address}, with_context = false) -}}
+    {%- endif -%}
+{%- endmacro %}

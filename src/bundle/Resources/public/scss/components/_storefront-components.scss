@@ -6,7 +6,8 @@
 
 $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-// ---- Status badge (product status, cart entry violations) ----
+// ---- Status badge (product status, cart entry violations, order, shipment and payment statuses) ----
+// Tones: neutral (the default), accent (an order on its way), success, danger.
 
 .status-badge {
     display: inline-flex;
@@ -19,6 +20,11 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     font-size: var(--text-small);
     font-weight: 500;
     line-height: var(--leading-small);
+
+    &--accent {
+        background-color: color-mix(in srgb, var(--accent) 14%, var(--surface));
+        color: var(--accent-on-tint);
+    }
 
     &--success {
         background-color: var(--success-100);

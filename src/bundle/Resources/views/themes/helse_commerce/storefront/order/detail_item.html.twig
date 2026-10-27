@@ -1,0 +1,52 @@
+{#
+    Helse rewrite of the stock order detail line: the cells of one order item's row in the detail's products table
+    (storefront/order/detail.html.twig, which prints the row). Product name (a link to the product page when the product
+    is still in the local PIM, as in the stock line), code, quantity, unit price net (with the original price struck
+    through when a discount lowered it), VAT rate and the line total gross. Each cell carries its column name in
+    `data-label` for the stacked cards below 48rem (_table.scss).
+
+    Variables: `item` (an order item) and `product_map` (code => product, the products the PIM still has).
+#}
+{% trans_default_domain 'helse' %}
+{% set order_product = item.getProduct() %}
+{% set product_code = order_product.getCode() %}
+{% set item_value = item.getValue() %}
+{% set unit_price = item_value.getUnitPriceNet() %}
+
+{% set product_url = null %}
+{% if product_map[product_code] is defined and ibexa_is_pim_local() %}
+    {% set product_url = ibexa_path(product_map[product_code].getContent()) %}
+{% endif %}
+
+{% set original_price = null %}
+{% if ibexa_order_are_discounts_enabled() %}
+    {% set discount_data = item.getContext()['discount_data']|default(null) %}
+    {% set discount_original = discount_data is not null ? discount_data.getOriginalPrice()|default(null) : null %}
+    {% if discount_original is not null and discount_original.greaterThan(unit_price) %}
+        {% set original_price = discount_original %}
+    {% endif %}
+{% endif %}
+
+<td class="table__cell table__cell--title ibexa-store-table__body-cell" data-label="{{ 'order.product'|trans }}">
+    {% if product_url %}
+        <a class="order-items__link ibexa-store-order-detail__product-link" href="{{ product_url }}">
+            <span class="ibexa-store-order-detail__product-list-product-name-wrapper">{{ order_product.getName() }}</span>
+        </a>
+    {% else %}
+        <span class="ibexa-store-order-detail__product-list-product-name-wrapper">{{ order_product.getName() }}</span>
+    {% endif %}
+</td>
+<td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'cart.code'|trans }}">
+    <span class="order-items__code">{{ product_code }}</span>
+</td>
+<td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'cart.quantity'|trans }}">{{ item.getQuantity() }}</td>
+<td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'order.unitPrice'|trans }}">
+    {% if original_price is not null %}
+        <s class="order-items__original"><span class="sr-only">{{ 'product.originalPrice'|trans }} </span>{{ original_price|ibexa_format_price }}</s>
+    {% endif %}
+    {{ unit_price|ibexa_format_price }}
+</td>
+<td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'order.vat'|trans }}">{{ item_value.getVatRate() ~ '%' }}</td>
+<td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'cart.total'|trans }}">
+    <span class="order-items__total">{{ item_value.getSubtotalPriceGross()|ibexa_format_price }}</span>
+</td>

@@ -1,0 +1,127 @@
+{#
+    Helse rewrite of the stock order list (route `ibexa.storefront.order.list`, `/user/order`: the storefront
+    ListController with `orders`, a Pagerfanta of the visitor's orders, `search_form`, the GET form `order_search`, and
+    `can_be_reordered_map`, order id => bool). In the account layout:
+    - the "Orders" heading with the number of orders;
+    - the filters (storefront/order/search_form_fields.html.twig): the query and its submit button, the status pills,
+      the dates and the sort order, with the stock hooks the account script submits the form from;
+    - a table of the orders: number (a link to the order), date, status badge, total and the actions (view, and
+      reorder when the order can be reordered). Below 48rem each row is a card, its cells labelled from `data-label`
+      (_table.scss);
+    - or the empty state: "no orders yet", or "no orders match" when a filter is set;
+    - the Phase 2 pagination, keeping the filters.
+
+    The page is the visitor's own, and the stock controller answers it to anyone: an anonymous visitor's "orders" are
+    those owned by the anonymous user, which would be every guest's. So without a signed-in user (the same test as the
+    header's account link) the page shows the empty state with a sign-in link, and neither the filters nor any order.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme search_form '@ibexadesign/storefront/order/search_form_fields.html.twig' %}
+
+{% block account_content %}
+    {% set signed_in = is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+    {% set results_count = signed_in ? orders.getNbResults() : 0 %}
+
+    <div class="order-list ibexa-store-order-list">
+        {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+            header_tag_size: 2,
+            title: 'order.title'|trans,
+            count: results_count,
+            attr: {class: 'order-list__title'},
+        } only %}
+
+        {% if signed_in %}
+            {% block list_search %}
+                {{ form_start(search_form, {attr: {class: 'order-filters ibexa-store-order-list__filters-form'}}) }}
+                <div class="order-filters__fields ibexa-store-order-list__filters">
+                    <div class="order-filters__bar">
+                        {{ form_row(search_form.query) }}
+                        {{ form_row(search_form.search) }}
+                    </div>
+                    {{ form_row(search_form.status) }}
+                    <div class="order-filters__more">
+                        {{ form_row(search_form.created_at_data) }}
+                        {{ form_row(search_form.sortClause) }}
+                    </div>
+                </div>
+                {{ form_end(search_form) }}
+            {% endblock %}
+        {% endif %}
+
+        {% block list %}
+            {% if results_count > 0 %}
+                <table class="table order-table ibexa-store-table ibexa-store-table--primary">
+                    <thead class="table__head ibexa-store-table__head">
+                        <tr class="ibexa-store-table__head-row">
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'order.number'|trans }}</th>
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'order.date'|trans }}</th>
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'order.statusLabel'|trans }}</th>
+                            <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'cart.total'|trans }}</th>
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell"><span class="sr-only">{{ 'order.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="table__body ibexa-store-table__body">
+                        {% for order in orders %}
+                            {% set identifier = order.getIdentifier() %}
+                            {% set view_url = path('ibexa.storefront.order.detail', {orderIdentifier: identifier}) %}
+                            <tr class="table__row ibexa-store-table__body-row">
+                                <td class="table__cell table__cell--title ibexa-store-table__body-cell" data-label="{{ 'order.number'|trans }}">
+                                    <a class="order-table__identifier ibexa-store-order-list__identifier-link" href="{{ view_url }}">{{ identifier }}</a>
+                                </td>
+                                <td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'order.date'|trans }}">
+                                    <time datetime="{{ order.getCreatedAt()|date('c') }}">{{ order.getCreatedAt()|ibexa_full_datetime }}</time>
+                                </td>
+                                <td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'order.statusLabel'|trans }}">
+                                    <div class="ibexa-store-order-list__order-status">
+                                        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {order: order} only -%}
+                                    </div>
+                                </td>
+                                <td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'cart.total'|trans }}">
+                                    {%- include '@ibexadesign/storefront/component/price/price.html.twig' with {price: order.getValue().getTotalGross()} only -%}
+                                </td>
+                                <td class="table__cell table__cell--actions ibexa-store-table__body-cell ibexa-store-table__body-cell--actions">
+                                    <div class="order-table__actions">
+                                        <a class="btn btn--secondary btn--sm" href="{{ view_url }}">{{ 'order.view'|trans }}<span class="sr-only"> {{ identifier }}</span></a>
+                                        {% if can_be_reordered_map[order.getId()] ?? false %}
+                                            <a class="btn btn--ghost btn--sm" href="{{ path('ibexa.checkout.reorder', {orderIdentifier: identifier}) }}">{{ 'order.reorder'|trans }}<span class="sr-only"> {{ identifier }}</span></a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                {% set has_filters = signed_in and (
+                    search_form.children.query.vars.value|default(null)
+                    or search_form.children.status.vars.value|default(null)
+                    or search_form.children.created_at_data.children.min.vars.value|default(null)
+                    or search_form.children.created_at_data.children.max.vars.value|default(null)
+                ) %}
+                <div class="empty-state order-list__empty ibexa-store-table__empty-table-body-cell">
+                    <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'folder'} only %}</span>
+                    <div class="ibexa-store-table__empty-table-info-wrapper">
+                        <p class="empty-state__heading ibexa-store-table__empty-table-info-text">{{ (has_filters ? 'order.emptyFiltered' : 'order.empty')|trans }}</p>
+                        <p class="empty-state__body ibexa-store-table__empty-table-action-text">
+                            {{- (not signed_in ? 'order.signInText' : (has_filters ? 'order.emptyFilteredText' : 'order.emptyText'))|trans -}}
+                        </p>
+                    </div>
+                    {% if not signed_in %}
+                        <a class="btn btn--primary btn--md order-list__sign-in" href="{{ path('login') }}">{{ 'account.signIn'|trans }}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endblock %}
+
+        {% if signed_in and orders.haveToPaginate() %}
+            <div class="ibexa-store-pagination">
+                {% block pagination %}
+                    {% set kept = app.request.query is defined ? app.request.query.all()|filter((value, key) => key != 'page') : {} %}
+                    {% include '@ibexadesign/components/pagination.html.twig' with {pager: orders, route_params: kept} only %}
+                {% endblock %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

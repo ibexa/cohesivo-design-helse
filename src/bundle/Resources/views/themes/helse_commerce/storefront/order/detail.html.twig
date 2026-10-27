@@ -1,0 +1,206 @@
+{#
+    Helse rewrite of the stock order detail (route `ibexa.storefront.order.detail`, `/user/order/{orderIdentifier}`: the
+    storefront DetailController, which checks the visitor may view the order, with `order`, `product_map`,
+    `can_be_cancelled`, `cancel_form`, `shipment` (the last shipment, or null), `payment` (the last payment, or null)
+    and `can_be_reordered`). In the account layout:
+    - a link back to the order list;
+    - the header: "Order <number>", the date it was placed, the status badge, and the actions: cancel (a danger
+      button in the stock cancel form, a native POST to `ibexa.storefront.order.cancel`) and reorder
+      (`ibexa.checkout.reorder`), each only when the controller allows it;
+    - the products (storefront/order/detail_item.html.twig per line), a table that stacks into cards below 48rem and
+      scrolls sideways when it is wider than the page;
+    - below it, the totals card (at the end of the line from 48rem): subtotal net, the order discount (when discounts are on and there is one),
+      shipping (with a shipment), VAT and the total;
+    - the billing and shipping addresses (storefront/macro/address.html.twig); an empty address (the order context can
+      hold an empty array) is left out, and the card goes when both are;
+    - the shipment and payment panel: each one's method and status badge, and the tracking number when the shipment's
+      context has one (`tracking_number`). A missing shipment or payment leaves its rows out, and the panel goes when
+      both are missing. The status tones follow the order's (order_management/component/status_badge.html.twig); the
+      workflow colours are never printed.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% from '@ibexadesign/storefront/macro/address.html.twig' import format_address %}
+{% trans_default_domain 'helse' %}
+
+{% block account_content %}
+    {% set identifier = order.getIdentifier() %}
+    {% set order_value = order.getValue() %}
+    {% set order_context = order.getContext() %}
+    {% set order_items = order.getItems() %}
+
+    <div class="order-detail ibexa-store-order-detail">
+        {% block back_btn %}
+            <div class="order-detail__back-wrapper ibexa-store-order-detail__btn-wrapper">
+                <a href="{{ path('ibexa.storefront.order.list') }}" class="order-detail__back ibexa-store-order-detail__back">
+                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-right', class: 'order-detail__back-icon'} only -%}
+                    {{ 'order.backToList'|trans }}
+                </a>
+            </div>
+        {% endblock %}
+
+        {% block order_header %}
+            <header class="order-detail__header ibexa-store-order-detail__header">
+                <div class="order-detail__heading">
+                    <h2 class="order-detail__title ibexa-store-order-detail__title">{{ 'order.detailTitle'|trans({'%identifier%': identifier}) }}</h2>
+                    <div class="order-detail__meta">
+                        <time datetime="{{ order.getCreatedAt()|date('c') }}">{{ 'order.placedOn'|trans({'%date%': order.getCreatedAt()|ibexa_full_datetime}) }}</time>
+                        <div class="order-detail__status ibexa-store-order-detail__order-status">
+                            {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {order: order} only -%}
+                        </div>
+                    </div>
+                </div>
+                {% set can_cancel = can_be_cancelled and cancel_form|default(null) is not null %}
+                {% if can_cancel or can_be_reordered %}
+                    <div class="order-detail__actions">
+                        {% if can_cancel %}
+                            {{ form_start(cancel_form, {
+                                action: path('ibexa.storefront.order.cancel', {orderIdentifier: identifier}),
+                                attr: {class: 'order-detail__cancel-form'},
+                            }) }}
+                            <button type="submit" class="btn btn--danger btn--md ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-order-detail__cancel">
+                                {{- 'order.cancel'|trans -}}
+                            </button>
+                            {{ form_end(cancel_form) }}
+                        {% endif %}
+                        {% if can_be_reordered %}
+                            <a href="{{ path('ibexa.checkout.reorder', {orderIdentifier: identifier}) }}" class="btn btn--primary btn--md ibexa-store-btn ibexa-store-btn--primary ibexa-store-order-detail__reorder">
+                                {{- 'order.reorder'|trans -}}
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </header>
+        {% endblock %}
+
+        <div class="order-detail__body">
+            {% block order_items %}
+                <section class="order-detail__section order-detail__items ibexa-store-order-detail__items">
+                    {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+                        header_tag_size: 3,
+                        title: 'order.items'|trans,
+                        count: order_items|length,
+                        attr: {class: 'order-detail__section-title'},
+                    } only %}
+                    <div class="table-scroll">
+                    <table class="table order-items ibexa-store-table ibexa-store-table--secondary ibexa-store-order-detail__items-table">
+                        <thead class="table__head ibexa-store-table__head">
+                            <tr class="ibexa-store-table__head-row">
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'order.product'|trans }}</th>
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'cart.code'|trans }}</th>
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'cart.quantity'|trans }}</th>
+                                <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'order.unitPrice'|trans }}</th>
+                                <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'order.vat'|trans }}</th>
+                                <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'cart.total'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table__body ibexa-store-table__body">
+                            {% for item in order_items %}
+                                <tr class="table__row ibexa-store-table__body-row">
+                                    {{ include('@ibexadesign/storefront/order/detail_item.html.twig', {item: item, product_map: product_map}, with_context = false) }}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </section>
+            {% endblock %}
+
+            {% block price_details %}
+                <section class="order-detail__section order-detail__card order-totals ibexa-store-order-detail__price-details">
+                    <h3 class="order-detail__card-title ibexa-store-order-detail__price-details-title">{{ 'cart.summary'|trans }}</h3>
+                    <dl class="order-totals__list">
+                        <div class="order-totals__row ibexa-store-order-detail__price-detail">
+                            <dt class="ibexa-store-order-detail__price-detail-label">{{ 'order.subtotalNet'|trans }}</dt>
+                            <dd class="ibexa-store-order-detail__price-detail-value">{{ order_value.getTotalNet()|ibexa_format_price }}</dd>
+                        </div>
+                        {% if ibexa_storefront_are_discounts_enabled() and order_context is not null and order_context.has('total_discount_value') %}
+                            {% set discount = order_context.get('total_discount_value') %}
+                            {% if discount is not null and discount.isPositive() %}
+                                <div class="order-totals__row order-totals__row--discount ibexa-store-order-detail__price-detail">
+                                    <dt class="ibexa-store-order-detail__price-detail-label">{{ 'cart.discount'|trans }}</dt>
+                                    <dd class="ibexa-store-order-detail__price-detail-value">{{ '−' ~ discount|ibexa_format_price }}</dd>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                        {% if shipment is not null %}
+                            <div class="order-totals__row ibexa-store-order-detail__price-detail">
+                                <dt class="ibexa-store-order-detail__price-detail-label">{{ 'cart.shipping'|trans }}</dt>
+                                <dd class="ibexa-store-order-detail__price-detail-value">{{ shipment.getAmount()|ibexa_format_price }}</dd>
+                            </div>
+                        {% endif %}
+                        <div class="order-totals__row ibexa-store-order-detail__price-detail">
+                            <dt class="ibexa-store-order-detail__price-detail-label">{{ 'order.vat'|trans }}</dt>
+                            <dd class="ibexa-store-order-detail__price-detail-value">{{ order_value.getVat()|ibexa_format_price }}</dd>
+                        </div>
+                        <div class="order-totals__row order-totals__row--total ibexa-store-order-detail__price-total">
+                            <dt class="ibexa-store-order-detail__price-detail-label">{{ 'cart.total'|trans }}</dt>
+                            <dd class="ibexa-store-order-detail__price-detail-value">{{ order_value.getTotalGross()|ibexa_format_price }}</dd>
+                        </div>
+                    </dl>
+                </section>
+            {% endblock %}
+        </div>
+
+        {% block order_details %}
+            {% set addresses = [
+                {label: 'checkout.billingAddress', key: 'billing_address'},
+                {label: 'checkout.shippingAddress', key: 'shipping_address'},
+            ]|filter(entry => order_context is not null and order_context.has(entry.key) and order_context.get(entry.key) is not empty) %}
+
+            <div class="order-detail__panels">
+                {% if addresses is not empty %}
+                    <section class="order-detail__card ibexa-store-order-detail__details">
+                        <h3 class="order-detail__card-title ibexa-store-order-detail__details-title">{{ 'order.addresses'|trans }}</h3>
+                        <dl class="order-detail__facts order-detail__facts--addresses">
+                            {% for entry in addresses %}
+                                <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                    <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ entry.label|trans }}</dt>
+                                    <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value">{{ format_address(order_context.get(entry.key)) }}</dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
+                    </section>
+                {% endif %}
+
+                {% if shipment is not null or payment is not null %}
+                    <section class="order-detail__card order-fulfilment ibexa-store-order-detail__details">
+                        <h3 class="order-detail__card-title ibexa-store-order-detail__details-title">{{ 'order.shipmentPayment'|trans }}</h3>
+                        <dl class="order-detail__facts">
+                            {% if shipment is not null %}
+                                <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                    <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ 'checkout.shippingMethod'|trans }}</dt>
+                                    <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value">{{ shipment.getMethod().getName() }}</dd>
+                                </div>
+                                <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                    <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ 'order.shippingStatus'|trans }}</dt>
+                                    <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value">
+                                        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {status: shipment.getStatus(), label: ibexa_shipment_status_label(shipment)} only -%}
+                                    </dd>
+                                </div>
+                                {% set shipment_context = shipment.getContext() %}
+                                {% if shipment_context is not null and shipment_context.has('tracking_number') and shipment_context.get('tracking_number') %}
+                                    <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                        <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ 'order.tracking'|trans }}</dt>
+                                        <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value"><span class="order-detail__tracking">{{ shipment_context.get('tracking_number') }}</span></dd>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                            {% if payment is not null %}
+                                <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                    <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ 'checkout.paymentMethod'|trans }}</dt>
+                                    <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value">{{ payment.getMethod().getName() }}</dd>
+                                </div>
+                                <div class="order-detail__fact ibexa-store-order-detail__detail">
+                                    <dt class="order-detail__fact-label ibexa-store-order-detail__detail-label">{{ 'order.paymentStatus'|trans }}</dt>
+                                    <dd class="order-detail__fact-value ibexa-store-order-detail__detail-value">
+                                        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {status: payment.getStatus(), label: ibexa_payment_status_label(payment)} only -%}
+                                    </dd>
+                                </div>
+                            {% endif %}
+                        </dl>
+                    </section>
+                {% endif %}
+            </div>
+        {% endblock %}
+    </div>
+{% endblock %}

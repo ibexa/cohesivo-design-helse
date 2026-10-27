@@ -61,6 +61,9 @@
 @use 'components/form';
 @use 'components/cart';
 @use 'components/checkout';
+@use 'components/table';
+@use 'components/account';
+@use 'components/order';
 @use 'components/connector-blocks';
 @use 'components/fallback';
 @use 'components/error-page';

@@ -1,0 +1,131 @@
+// Account pages (helse_commerce storefront/account_layout and storefront/knp_menu/account_menu): the order history,
+// the order detail and the shopping lists. Headless has no account area: a new design from the Helse tokens.
+// - The page: the "My account" heading, then the menu beside the page.
+// - The menu: from 64rem a left column of links, the current one tinted; below 64rem a row of pills above the page,
+//   scrolling sideways when it is wider than the screen.
+// The storefront CSS is not loaded; the account script toggles no state class on the layout or the menu.
+
+$_sm: 40rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.account-page {
+    padding-block: var(--space-6) var(--space-20);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-8) var(--space-24);
+    }
+}
+
+.account-page__title {
+    margin: 0 0 var(--space-6);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+
+    @media (width >= $_lg) {
+        margin-bottom: var(--space-10);
+    }
+}
+
+.account {
+    display: grid;
+    gap: var(--space-6);
+
+    @media (width >= $_lg) {
+        grid-template-columns: 14rem minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-12);
+    }
+}
+
+.account__menu {
+    min-width: 0;
+
+    @media (width >= $_lg) {
+        position: sticky;
+        top: calc(4.5rem + var(--space-6));
+    }
+}
+
+.account__content {
+    min-width: 0;
+}
+
+// Menu
+
+.account-menu__list {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-1) var(--space-4);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    @media (width >= $_lg) {
+        flex-direction: column;
+        gap: var(--space-1);
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+    }
+}
+
+.account-menu__item {
+    flex-shrink: 0;
+}
+
+.account-menu__link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 150ms $_ease, color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-highlight);
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .account-menu__item--current & {
+        background-color: var(--primary);
+        box-shadow: var(--shadow-sm);
+        color: var(--primary-foreground);
+    }
+
+    @media (width >= $_lg) {
+        display: flex;
+        padding: var(--space-2-5) var(--space-4);
+        border-radius: var(--radius-lg);
+        background-color: transparent;
+        color: var(--muted-foreground);
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
+
+        .account-menu__item--current & {
+            background-color: var(--surface-highlight);
+            box-shadow: none;
+            color: var(--primary-text);
+            font-weight: 600;
+        }
+    }
+}

@@ -1998,6 +1998,174 @@
         <source>checkout.viewOrder</source>
         <target>Visualizza i dettagli dell’ordine</target>
       </trans-unit>
+      <trans-unit id="order.title" resname="order.title">
+        <source>order.title</source>
+        <target>Ordini</target>
+      </trans-unit>
+      <trans-unit id="order.empty" resname="order.empty">
+        <source>order.empty</source>
+        <target>Ancora nessun ordine</target>
+      </trans-unit>
+      <trans-unit id="order.emptyText" resname="order.emptyText">
+        <source>order.emptyText</source>
+        <target>Quando effettuerai il tuo primo ordine, apparirà qui.</target>
+      </trans-unit>
+      <trans-unit id="order.emptyFiltered" resname="order.emptyFiltered">
+        <source>order.emptyFiltered</source>
+        <target>Nessun ordine corrisponde alla tua ricerca</target>
+      </trans-unit>
+      <trans-unit id="order.emptyFilteredText" resname="order.emptyFilteredText">
+        <source>order.emptyFilteredText</source>
+        <target>Riprova con altri criteri di ricerca.</target>
+      </trans-unit>
+      <trans-unit id="order.signInText" resname="order.signInText">
+        <source>order.signInText</source>
+        <target>Accedi per vedere i tuoi ordini.</target>
+      </trans-unit>
+      <trans-unit id="order.searchLabel" resname="order.searchLabel">
+        <source>order.searchLabel</source>
+        <target>Cerca per numero d’ordine</target>
+      </trans-unit>
+      <trans-unit id="order.search" resname="order.search">
+        <source>order.search</source>
+        <target>Cerca</target>
+      </trans-unit>
+      <trans-unit id="order.statusLabel" resname="order.statusLabel">
+        <source>order.statusLabel</source>
+        <target>Stato</target>
+      </trans-unit>
+      <trans-unit id="order.createdFrom" resname="order.createdFrom">
+        <source>order.createdFrom</source>
+        <target>Effettuato dal</target>
+      </trans-unit>
+      <trans-unit id="order.createdTo" resname="order.createdTo">
+        <source>order.createdTo</source>
+        <target>Effettuato fino al</target>
+      </trans-unit>
+      <trans-unit id="order.sort.created_desc" resname="order.sort.created_desc">
+        <source>order.sort.created_desc</source>
+        <target>Prima i più recenti</target>
+      </trans-unit>
+      <trans-unit id="order.sort.created_asc" resname="order.sort.created_asc">
+        <source>order.sort.created_asc</source>
+        <target>Prima i meno recenti</target>
+      </trans-unit>
+      <trans-unit id="order.sort.updated_desc" resname="order.sort.updated_desc">
+        <source>order.sort.updated_desc</source>
+        <target>Aggiornati di recente</target>
+      </trans-unit>
+      <trans-unit id="order.sort.updated_asc" resname="order.sort.updated_asc">
+        <source>order.sort.updated_asc</source>
+        <target>Aggiornati meno di recente</target>
+      </trans-unit>
+      <trans-unit id="order.sort.id_desc" resname="order.sort.id_desc">
+        <source>order.sort.id_desc</source>
+        <target>Numero d’ordine, decrescente</target>
+      </trans-unit>
+      <trans-unit id="order.sort.id_asc" resname="order.sort.id_asc">
+        <source>order.sort.id_asc</source>
+        <target>Numero d’ordine, crescente</target>
+      </trans-unit>
+      <trans-unit id="order.sort.status_desc" resname="order.sort.status_desc">
+        <source>order.sort.status_desc</source>
+        <target>Stato, dalla Z alla A</target>
+      </trans-unit>
+      <trans-unit id="order.sort.status_asc" resname="order.sort.status_asc">
+        <source>order.sort.status_asc</source>
+        <target>Stato, dalla A alla Z</target>
+      </trans-unit>
+      <trans-unit id="order.status.pending" resname="order.status.pending">
+        <source>order.status.pending</source>
+        <target>In attesa</target>
+      </trans-unit>
+      <trans-unit id="order.status.processing" resname="order.status.processing">
+        <source>order.status.processing</source>
+        <target>In lavorazione</target>
+      </trans-unit>
+      <trans-unit id="order.status.completed" resname="order.status.completed">
+        <source>order.status.completed</source>
+        <target>Completato</target>
+      </trans-unit>
+      <trans-unit id="order.status.cancelled" resname="order.status.cancelled">
+        <source>order.status.cancelled</source>
+        <target>Annullato</target>
+      </trans-unit>
+      <trans-unit id="order.number" resname="order.number">
+        <source>order.number</source>
+        <target>Ordine</target>
+      </trans-unit>
+      <trans-unit id="order.date" resname="order.date">
+        <source>order.date</source>
+        <target>Data</target>
+      </trans-unit>
+      <trans-unit id="order.actions" resname="order.actions">
+        <source>order.actions</source>
+        <target>Azioni</target>
+      </trans-unit>
+      <trans-unit id="order.view" resname="order.view">
+        <source>order.view</source>
+        <target>Visualizza</target>
+      </trans-unit>
+      <trans-unit id="order.reorder" resname="order.reorder">
+        <source>order.reorder</source>
+        <target>Ordina di nuovo</target>
+      </trans-unit>
+      <trans-unit id="order.backToList" resname="order.backToList">
+        <source>order.backToList</source>
+        <target>Torna agli ordini</target>
+      </trans-unit>
+      <trans-unit id="order.detailTitle" resname="order.detailTitle">
+        <source>order.detailTitle</source>
+        <target>Ordine %identifier%</target>
+      </trans-unit>
+      <trans-unit id="order.placedOn" resname="order.placedOn">
+        <source>order.placedOn</source>
+        <target>Effettuato il %date%</target>
+      </trans-unit>
+      <trans-unit id="order.cancel" resname="order.cancel">
+        <source>order.cancel</source>
+        <target>Annulla ordine</target>
+      </trans-unit>
+      <trans-unit id="order.items" resname="order.items">
+        <source>order.items</source>
+        <target>Prodotti</target>
+      </trans-unit>
+      <trans-unit id="order.product" resname="order.product">
+        <source>order.product</source>
+        <target>Prodotto</target>
+      </trans-unit>
+      <trans-unit id="order.unitPrice" resname="order.unitPrice">
+        <source>order.unitPrice</source>
+        <target>Prezzo unitario (netto)</target>
+      </trans-unit>
+      <trans-unit id="order.vat" resname="order.vat">
+        <source>order.vat</source>
+        <target>IVA</target>
+      </trans-unit>
+      <trans-unit id="order.subtotalNet" resname="order.subtotalNet">
+        <source>order.subtotalNet</source>
+        <target>Subtotale (netto)</target>
+      </trans-unit>
+      <trans-unit id="order.addresses" resname="order.addresses">
+        <source>order.addresses</source>
+        <target>Indirizzi</target>
+      </trans-unit>
+      <trans-unit id="order.shipmentPayment" resname="order.shipmentPayment">
+        <source>order.shipmentPayment</source>
+        <target>Spedizione e pagamento</target>
+      </trans-unit>
+      <trans-unit id="order.shippingStatus" resname="order.shippingStatus">
+        <source>order.shippingStatus</source>
+        <target>Stato della spedizione</target>
+      </trans-unit>
+      <trans-unit id="order.paymentStatus" resname="order.paymentStatus">
+        <source>order.paymentStatus</source>
+        <target>Stato del pagamento</target>
+      </trans-unit>
+      <trans-unit id="order.tracking" resname="order.tracking">
+        <source>order.tracking</source>
+        <target>Numero di tracciamento</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -65,6 +65,17 @@
     }
 }
 
+// A destructive action (cancel an order): the danger tone on a hairline, filled on hover.
+.btn--danger {
+    background-color: var(--surface);
+    color: var(--danger-500);
+    box-shadow: inset 0 0 0 1px var(--danger-500);
+
+    &:hover {
+        background-color: var(--danger-100);
+    }
+}
+
 .btn--sm {
     font-size: var(--text-small);
     line-height: var(--leading-small);

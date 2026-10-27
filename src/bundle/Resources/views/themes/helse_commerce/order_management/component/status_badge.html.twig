@@ -1,0 +1,40 @@
+{#
+    Helse rewrite of the stock order status badge: a tone pill (`status-badge`, _storefront-components.scss). The tone
+    comes from the workflow place, never from the workflow's colours: pending and processing are accent, completed,
+    delivered and paid are success, cancelled and failed are danger, anything else is neutral. The stock
+    `primary_color` / `secondary_color` hex values are ignored, and the stock classes are kept without their inline
+    colours.
+
+    Variables, one of:
+    - `order`: an order. The status is its own, and the label is the Helse `order.status.<status>` key for the four
+      places of the stock order workflow (pending, processing, completed, cancelled), else order-management's label
+      (a project's own workflow);
+    - `status` and `label` (already translated): any workflow subject, such as a shipment or a payment;
+    - `label` alone: order-management's `ibexa_order_render_status_badge` filter, which renders this template with the
+      label and the colours only. It gets the neutral tone.
+    `attr` adds attributes.
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% if order|default(null) is not null %}
+    {% set status = order.getStatus() %}
+    {% set label = status in ['pending', 'processing', 'completed', 'cancelled']
+        ? ('order.status.' ~ status)|trans
+        : order|ibexa_order_status_label %}
+{% endif %}
+{% set tones = {
+    pending: 'accent',
+    processing: 'accent',
+    completed: 'success',
+    delivered: 'success',
+    paid: 'success',
+    cancelled: 'danger',
+    failed: 'danger',
+} %}
+{% set tone = tones[status|default('')] ?? 'neutral' %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('status-badge status-badge--' ~ tone ~ ' ibexa-store-badge ibexa-store-badge--custom-colors'
+        ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
+<span{{ helpers.attributes(attr) }}>{{ label|default('') }}</span>

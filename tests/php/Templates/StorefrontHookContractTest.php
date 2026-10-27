@@ -33,7 +33,6 @@ final class StorefrontHookContractTest extends TestCase
      * Fixture templates Helse does not ship yet. Tasks 3-12 remove the names they rewrite; Task 14 asserts it is empty.
      */
     private const array PENDING = [
-        'order_management/component/status_badge.html.twig',
         'shopping_list/add.html.twig',
         'shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig',
         'shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig',
@@ -45,13 +44,6 @@ final class StorefrontHookContractTest extends TestCase
         'shopping_list/no_default_list.html.twig',
         'shopping_list/update.html.twig',
         'shopping_list/view.html.twig',
-        'storefront/account_layout.html.twig',
-        'storefront/knp_menu/account_menu.html.twig',
-        'storefront/macro/address.html.twig',
-        'storefront/order/detail.html.twig',
-        'storefront/order/detail_item.html.twig',
-        'storefront/order/list.html.twig',
-        'storefront/order/search_form_fields.html.twig',
     ];
 
     /** Twig tags whose `@ibexadesign/…` names are part of the rendered template: [1] tag, [2] its body, [3] include() name. */

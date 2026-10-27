@@ -1,0 +1,151 @@
+// Data table (helse_commerce order list and order detail products): a card with hairline rows, a muted small-caps
+// head, numbers aligned to the end (`--end`). Headless has no tables: a new design from the Helse tokens.
+// Below 48rem the table becomes stacked cards, in CSS only: the head is hidden, each row is a card, and each cell
+// prints its column name from its `data-label` attribute before its value. The `--title` cell heads the card and
+// the `--actions` cell closes it.
+
+$_md: 48rem;
+
+// A wide table scrolls sideways inside its own box rather than pushing the page.
+.table-scroll {
+    @media (width >= $_md) {
+        max-width: 100%;
+        overflow-x: auto;
+        border-radius: var(--radius-xl);
+    }
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    @media (width >= $_md) {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-sm);
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+}
+
+.table__head {
+    @media (width < $_md) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.table__head-cell {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &--end {
+        text-align: end;
+    }
+}
+
+.table__cell {
+    padding: var(--space-4);
+    color: var(--foreground);
+    vertical-align: middle;
+
+    @media (width >= $_md) {
+        border-bottom: 1px solid var(--border);
+
+        .table__row:last-child & {
+            border-bottom: 0;
+        }
+
+        &--end {
+            text-align: end;
+            white-space: nowrap;
+        }
+
+        &--actions {
+            text-align: end;
+        }
+    }
+}
+
+.table__cell--title {
+    font-weight: 600;
+}
+
+// Stacked cards
+
+@media (width < $_md) {
+    .table,
+    .table__body,
+    .table__row,
+    .table__cell {
+        display: block;
+    }
+
+    .table__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    .table__row {
+        padding: var(--space-2) var(--space-5);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .table__cell {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-2-5) 0;
+        border-bottom: 1px solid var(--border);
+        text-align: end;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        &[data-label]::before {
+            content: attr(data-label);
+            color: var(--muted-foreground);
+            font-weight: 500;
+            text-align: start;
+        }
+    }
+
+    .table__cell--title {
+        padding-block: var(--space-3);
+        font-family: var(--font-serif);
+        font-size: var(--text-h4);
+        text-align: start;
+
+        &[data-label]::before {
+            content: none;
+        }
+    }
+
+    .table__cell--actions {
+        justify-content: flex-end;
+        padding-block: var(--space-3);
+    }
+}

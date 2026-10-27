@@ -1,0 +1,50 @@
+{#
+    Helse rewrite of the stock account layout, which the order and shopping-list pages extend. It extends the Helse
+    pagelayout: the trail Home › My account, the "My account" heading, then the account menu (`ibexa_storefront.menu.user`
+    through storefront/knp_menu/account_menu.html.twig) beside the page (from 64rem a left column; below that a
+    horizontally scrolling row of pills above it, _account.scss).
+
+    The blocks are the stock ones: `account_menu` (the menu) and `account_content` (the page). The storefront's account
+    script (`ibexa-storefront-account-js`: the order list filters and the shopping-list pages) is loaded here, on
+    account pages only; the shopping-list script is already on every page (layout/commerce_foot.html.twig).
+
+    Nothing here is about the visitor: the menu is the same for everyone, so a page that shows a visitor's data
+    (the order list) decides itself what an anonymous visitor sees.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'account.myAccount'|trans, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    <div class="account-page">
+        <div class="container">
+            <h1 class="account-page__title ibexa-store-account-menu__title">{{ 'account.myAccount'|trans }}</h1>
+            <div class="account ibexa-store-account-panel">
+                <nav class="account__menu ibexa-store-account-panel__menu" aria-label="{{ 'account.myAccount'|trans }}">
+                    {% block account_menu %}
+                        <div class="account-menu ibexa-store-account-menu">
+                            {{ knp_menu_render(knp_menu_get('ibexa_storefront.menu.user'), {
+                                template: '@ibexadesign/storefront/knp_menu/account_menu.html.twig',
+                            }) }}
+                        </div>
+                    {% endblock %}
+                </nav>
+                <div class="account__content ibexa-store-account-panel__content">
+                    {% block account_content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('ibexa-storefront-account-js', null, 'storefront') }}
+{% endblock %}
