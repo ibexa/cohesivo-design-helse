@@ -146,16 +146,29 @@ final class HelseExtensionTest extends TestCase
                 return 'shown:' . $value;
             }
         };
-        $throws = new class() {
+        $denied = new class() {
             public function getDisplayValue(string $value): string
             {
-                throw new \RuntimeException('no read permission');
+                throw new \Ibexa\Core\Base\Exceptions\UnauthorizedException('content', 'read', ['locationId' => 70]);
+            }
+        };
+        $bug = new class() {
+            public function getDisplayValue(string $value): string
+            {
+                throw new \RuntimeException('a bug in the definition');
             }
         };
 
         self::assertSame('shown:x', $extension->settingValue($shows, 'x'));
-        self::assertNull($extension->settingValue($throws, 'x'));
-        self::assertArrayHasKey('helse_setting_value', $this->functions($extension));
+        self::assertNull($extension->settingValue($denied, 'x'));
+        self::assertNull($extension->settingValue(null, 'x'));
+        $this->expectException(\RuntimeException::class);
+        $extension->settingValue($bug, 'x');
+    }
+
+    public function testSettingValueIsAFunction(): void
+    {
+        self::assertArrayHasKey('helse_setting_value', $this->functions(new HelseExtension(false, false)));
     }
 
     public function testIsEditorialInPreviewOrDebug(): void

@@ -60,6 +60,11 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     max-width: 28rem;
 }
 
+// A wider section than the form ones (28rem): the settings list.
+.account-section--wide {
+    max-width: 40rem;
+}
+
 .account-section__title {
     margin: 0 0 var(--space-6);
     font-family: var(--font-serif);

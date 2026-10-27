@@ -149,6 +149,11 @@ final class DistConfigTest extends TestCase
 
         self::assertSame('@@ibexadesign/user/settings/list.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.list']);
         self::assertSame('@@ibexadesign/user/settings/update.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.update']);
+        $themes = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/';
+        foreach (['list', 'update'] as $page) {
+            $path = $parameters['ibexa.site_access.config.default.user_settings.templates.' . $page];
+            self::assertFileExists($themes . substr($path, strlen('@@ibexadesign/')), $page);
+        }
         self::assertArrayNotHasKey('user_settings', self::config()['ibexa']['system']['site_group']);
         self::assertArrayNotHasKey('user_settings_update_view', self::config()['ibexa']['system']['site_group']);
     }

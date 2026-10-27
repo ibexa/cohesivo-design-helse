@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
@@ -56,11 +58,17 @@ final class HelseExtension extends AbstractExtension
      * setting loads the dashboard's location), and that throws for a visitor who may not read it: the settings page
      * shows a dash for that row instead of answering 500, as it should for any user who reaches `/user/settings`.
      */
-    public function settingValue(object $definition, string $value): ?string
+    public function settingValue(?object $definition, string $value): ?string
     {
+        if ($definition === null) {
+            return null;
+        }
+
+        // The repository's permission and lookup failures only (v6d: UnauthorizedException from LocationService for the
+        // dashboard setting); a TypeError or any other exception is a bug and is not hidden.
         try {
             return $definition->getDisplayValue($value);
-        } catch (\Throwable) {
+        } catch (UnauthorizedException | NotFoundException) {
             return null;
         }
     }

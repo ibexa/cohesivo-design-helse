@@ -54,7 +54,7 @@ final class UserSettingsTest extends TemplateTestCase
     {
         return $this->render($template, $context, [
             'csrf_token' => static fn (): string => 'csrf',
-            'helse_setting_value' => static fn (object $definition, string $value): ?string => (new HelseExtension(false, false))->settingValue($definition, $value),
+            'helse_setting_value' => static fn (?object $definition, string $value): ?string => (new HelseExtension(false, false))->settingValue($definition, $value),
             'knp_menu_get' => static fn (): string => 'menu',
             'knp_menu_render' => static fn (): string => '<ul class="menu-stub"></ul>',
         ]);
@@ -169,14 +169,16 @@ final class UserSettingsTest extends TemplateTestCase
         $context['value_definitions']['timezone'] = new class() {
             public function getDisplayValue(string $value): string
             {
-                throw new \RuntimeException('The User does not have the read content permission');
+                throw new \Ibexa\Core\Base\Exceptions\UnauthorizedException('content', 'read', ['locationId' => 70]);
             }
         };
+        unset($context['value_definitions']['character_counter']);
 
         $html = $this->page($template, $context);
 
         self::assertStringContainsString('&mdash;', $html);
         self::assertStringContainsString('shown:pl', $html);
+        self::assertSame(2, substr_count($html, '&mdash;'));
     }
 
     /**
@@ -219,26 +221,19 @@ final class UserSettingsTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<a[^>]*href="ibexa\.user_settings\.list\?"#', $html);
         // The stock label of the `forms` domain is never shown; the setting's own name is.
         self::assertStringNotContainsString('forms.stock.label', $html);
-        self::assertStringNotContainsString('table_header', $html);
         self::assertStringNotContainsString('ibexa-btn', $html);
     }
 
-    /**
-     * @dataProvider updatePages
-     */
-    public function testTheUpdatePageDoesNotIncludeTheAdminTableHeader(string $template): void
+    public function testTheUpdatePagesDoNotIncludeTheAdminTableHeader(): void
     {
         $source = '';
-        foreach (['user/settings/update.html.twig', 'user/settings/update_body.html.twig', 'storefront/user_settings_update.html.twig'] as $file) {
-            foreach (['helse', 'helse_commerce'] as $theme) {
-                $path = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/' . $theme . '/' . $file;
-                $source .= is_file($path) ? (string) file_get_contents($path) : '';
-            }
+        foreach (['helse/user/settings/update.html.twig', 'helse/user/settings/update_body.html.twig', 'helse_commerce/storefront/user_settings_update.html.twig'] as $file) {
+            $path = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/' . $file;
+            self::assertFileExists($path);
+            $source .= (string) file_get_contents($path);
         }
 
-        self::assertStringNotContainsString('ui/component/table/table_header', $source);
-        self::assertNotSame('', $source);
-        $this->page($template, self::updateContext());
+        self::assertStringNotContainsString('table_header', $source);
     }
 
     public function testTheSiteVariantsSitInTheAccountLayoutAndEnInTheCard(): void
