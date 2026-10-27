@@ -310,3 +310,59 @@ test('on-dark logo pins the Helse dark hexes for helse and derived values for a 
     assert.match(teal, /--logo-blue: color-mix\(in oklch, var\(--brand-500\) 80%, white\);/);
     assert.match(teal, /--logo-wordmark: var\(--on-dark\);/);
 });
+
+// --- Site Factory color variant ----------------------------------------------
+// `:root[data-helse-variant="color"]` tints the page and muted surfaces with the brand scale; the dark scheme has
+// its own tinted pair under a selector that outranks the light variant block.
+const COLOR_LIGHT = /:root\[data-helse-variant="?color"?\]\s*\{/;
+const COLOR_DARK_ATTR = /:root\[data-helse-variant="?color"?\]\[data-theme="?dark"?\]\s*\{/;
+const COLOR_DARK_MEDIA = /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\[data-helse-variant="?color"?\]:not\(\[data-theme="?light"?\]\)\s*\{/;
+
+const colorTokens = (output, dark = false) => {
+    const map = tokens(output, dark);
+    const overlay = (body) => {
+        for (const [, name, value] of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+            map[name] = value.trim();
+        }
+    };
+    overlay(block(output, COLOR_LIGHT));
+    if (dark) {
+        overlay(block(output, COLOR_DARK_ATTR));
+    }
+
+    return map;
+};
+
+for (const fixture of ['helse', 'teal']) {
+    test(`${fixture}: the color variant tints the background and muted surfaces with the brand scale`, () => {
+        const light = block(css[fixture], COLOR_LIGHT);
+        const darkAttr = block(css[fixture], COLOR_DARK_ATTR);
+        const darkMedia = block(css[fixture], COLOR_DARK_MEDIA);
+
+        for (const name of ['background', 'surface-muted']) {
+            assert.match(light, new RegExp(`--${name}: `), `light --${name}`);
+            assert.match(darkAttr, new RegExp(`--${name}: `), `dark --${name}`);
+        }
+        assert.equal(darkMedia.replace(/\s+/g, ' '), darkAttr.replace(/\s+/g, ' '));
+
+        // The tint is visible: the tinted page differs from the plain one in both schemes.
+        assert.notDeepEqual(rgb(colorTokens(css[fixture]), 'background'), rgb(tokens(css[fixture]), 'background'));
+        assert.notDeepEqual(rgb(colorTokens(css[fixture], true), 'background'), rgb(tokens(css[fixture], true), 'background'));
+        assert.notDeepEqual(rgb(colorTokens(css[fixture], true), 'surface-muted'), rgb(tokens(css[fixture], true), 'surface-muted'));
+    });
+
+    test(`${fixture}: text on the color variant's tinted surfaces reaches WCAG AA in light and dark`, () => {
+        for (const map of [colorTokens(css[fixture]), colorTokens(css[fixture], true)]) {
+            const foreground = contrast(map, 'foreground', 'background');
+            assert.ok(foreground >= 4.5, `foreground on background: ${foreground}`);
+            const muted = contrast(map, 'muted-foreground-on-muted', 'surface-muted');
+            assert.ok(muted >= 4.5, `muted-foreground-on-muted on surface-muted: ${muted}`);
+            // Not recomputed for the variant, so guarded here: links and brand text on the tinted page
+            // (Helse primary on the light tinted page is 4.50:1, right at the limit).
+            for (const name of ['primary-text', 'link', 'link-hover', 'brand-on-tint']) {
+                const ratio = contrast(map, name, 'background');
+                assert.ok(ratio >= 4.5, `${name} on background: ${ratio}`);
+            }
+        }
+    });
+}

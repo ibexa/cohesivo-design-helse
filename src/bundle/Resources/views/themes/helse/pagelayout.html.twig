@@ -3,7 +3,8 @@
    unchanged when Helse is the active design. #}
 {% trans_default_domain 'helse' %}
 <!doctype html>
-<html lang="{{ app.request.locale|replace({'_': '-'}) }}">
+{# The design variant partial adds the Site Factory variant attributes (empty for plain Helse). #}
+<html lang="{{ app.request.locale|replace({'_': '-'}) }}"{{ include('@ibexadesign/layout/design_variant.html.twig') }}>
 <head>
     {% block header_meta %}
         {% include '@ibexadesign/layout/meta.html.twig' %}

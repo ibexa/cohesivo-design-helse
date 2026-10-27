@@ -284,6 +284,25 @@ npx playwright test --project=a11y-teal --no-deps          # teal run alone
   request through a dev-env kernel in a script (`new Kernel('dev', true)`, `handle($request, 1, false)`), since the
   server logs to stderr and not to `var/log/prod.log`.
 
+## Site Factory (v6d)
+
+Site Factory is already enabled on v6d by prototype-site-factory's dist config: `prototype_site_factory.yaml`
+(`ibexa_site_factory.enabled: true`, the `light`, `dark` and `color` templates, `update_roles: [Anonymous]`; it
+overrides `ibexa_site_factory.yaml`'s `enabled: false`) and `prototype_site_factory_ibexa.yaml` (the groups
+`site_factory_group_{light,dark,color}`, `@Ibexa\SiteFactory\SiteAccessMatcher`, `design: site_factory_design_<x>`).
+No YAML change is needed. Check it with
+`php bin/console debug:container --parameters --env=prod | grep site_factory` (`ibexa.site_factory.enabled true`)
+and the SF group defaults with
+`debug:container --parameter=ibexa.site_access.config.site_factory_group_dark.content_view_defaults --env=prod`
+(Helse's `@ibexadesign/full/default.html.twig`, from the front-group prepend).
+
+Sites are created in the back office (Site management, `/admin/site/create`) with a public access per site, for
+example `127.0.0.1:8000/sf-dark`; deleting the site in the back office undoes it. A new SF siteaccess is only
+reachable by anonymous visitors once Site Factory has added it to the `Anonymous` role's `user/login` limitation
+(`update_roles`), which happens on site creation; a siteaccess added to an SF group by hand redirects to its login page.
+The `admin` user's password is not set by the vendor migrations (`password: null` in `amy.yaml`), so a back-office
+login for site creation has to come from whoever installed the instance.
+
 ## Anonymous `/en/search` redirects to `/en/login` (cause found, not fixed on the instance)
 
 Symptom: `curl -sI 'http://127.0.0.1:8000/en/search?search%5Bquery%5D=helse'` answers `302` with

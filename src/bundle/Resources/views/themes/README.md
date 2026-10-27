@@ -177,6 +177,23 @@ vendor/bin/phpunit tests/php/Templates/PortalHookContractTest.php
 
 The stock pages Helse does not rewrite yet are the test's `PENDING` list.
 
+## Site Factory designs (`helse_variant_dark`, `helse_variant_color`)
+
+The three Site Factory designs are Helse (`DesignListPass`): `site_factory_design_light` is the Helse list,
+`site_factory_design_dark` and `site_factory_design_color` put a one-file theme in front of it. That file,
+`layout/design_variant.html.twig`, prints attributes inside the pagelayout's `<html>`; Helse's own copy is empty.
+
+| Design | `<html>` attributes | Effect |
+|---|---|---|
+| light | none | plain Helse |
+| dark | `data-helse-variant="dark" data-default-theme="dark"` | dark unless the visitor picked light |
+| color | `data-helse-variant="color"` | brand-tinted page and muted fills (`scss/tokens/_variants.scss`), light and dark |
+
+The theme is chosen in this order by both the no-FOUC head script and `theme-toggle.js`: the stored choice
+(`helse-theme`), then `data-default-theme`, then `prefers-color-scheme`. The toggle has no `aria-pressed` in the markup;
+the script sets it from the theme shown. The color variant keeps the text tokens: `tokens.test.mjs` checks them at
+4.5:1 on the tinted surfaces for the Helse and the teal generator palettes.
+
 ## Remote-ID folder views
 
 Three folders of the demo content get their own full view, matched by the folder's remote id in the prototype view

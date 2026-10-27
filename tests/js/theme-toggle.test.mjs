@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { init, STORAGE_KEY } from '../../src/bundle/Resources/public/js/modules/theme-toggle.js';
+import { currentTheme, init, STORAGE_KEY } from '../../src/bundle/Resources/public/js/modules/theme-toggle.js';
 import { makeDom } from './helpers/dom.mjs';
 
 const BUTTON = '<button data-helse="theme-toggle" aria-pressed="false"><span id="inner"></span></button>';
@@ -45,6 +45,41 @@ test('a stored theme wins over the OS preference when no attribute is set', () =
     win.document.querySelector('button').click();
 
     assert.equal(win.document.documentElement.dataset.theme, 'dark');
+});
+
+test('the design default (data-default-theme) wins over the OS preference', () => {
+    const win = makeDom(BUTTON, { prefersDark: false });
+    win.document.documentElement.setAttribute('data-default-theme', 'dark');
+
+    assert.equal(currentTheme(win), 'dark');
+    init(win.document);
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'true');
+
+    win.document.querySelector('button').click();
+    assert.equal(win.document.documentElement.dataset.theme, 'light');
+    assert.equal(win.localStorage.getItem('helse-theme'), 'light');
+});
+
+test('a stored choice wins over the design default', () => {
+    const win = makeDom(BUTTON, { prefersDark: true });
+    win.document.documentElement.setAttribute('data-default-theme', 'dark');
+    win.localStorage.setItem('helse-theme', 'light');
+
+    assert.equal(currentTheme(win), 'light');
+});
+
+test('an unknown design default falls through to the OS preference', () => {
+    const win = makeDom(BUTTON, { prefersDark: true });
+    win.document.documentElement.setAttribute('data-default-theme', 'sepia');
+
+    assert.equal(currentTheme(win), 'dark');
+});
+
+test('aria-pressed is set on init even when the markup ships without it', () => {
+    const win = makeDom('<button data-helse="theme-toggle"></button>');
+    init(win.document);
+
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'false');
 });
 
 test('storage throwing still toggles', () => {

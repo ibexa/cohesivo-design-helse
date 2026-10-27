@@ -27,6 +27,13 @@ $_constants: map.merge(raw.$constant-light, (primary-foreground: derived.hex(der
     $_constants: raw.$constant-light;
 }
 
+// The page and muted fill as emitted below (a Helse hex or a brand mix), exported for the Site Factory color
+// variant (_variants.scss), which tints them further.
+$surfaces: (
+    background: map.get($_light, background),
+    surface-muted: map.get($_light, surface-muted),
+);
+
 :root {
     @include derived.custom-properties($_light);
     @include derived.custom-properties($_constants);

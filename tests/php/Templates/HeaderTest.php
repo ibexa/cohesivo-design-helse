@@ -285,6 +285,17 @@ final class HeaderTest extends TemplateTestCase
         self::assertStringContainsString('M20.2 14.4', $html);
     }
 
+    /**
+     * The server cannot know the visitor's theme (stored choice, the design's default, the OS), so it states none:
+     * theme-toggle.js sets aria-pressed from the theme actually shown when it boots.
+     */
+    public function testThemeToggleLeavesAriaPressedToTheScript(): void
+    {
+        $html = $this->render('@ibexadesign/components/theme_toggle.html.twig');
+
+        self::assertStringNotContainsString('aria-pressed', $html);
+    }
+
     public function testHomeLinkFallsBackToTheSiteaccessHomeWithoutARootLocation(): void
     {
         $html = $this->render('@ibexadesign/layout/header.html.twig', [], [

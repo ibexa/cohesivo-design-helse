@@ -1,9 +1,11 @@
 // Helse storefront stylesheet (Encore entry `helse-styles`).
-// Order matters: tokens first (scales → semantic → type → dark overrides), then base, then components.
+// Order matters: tokens first (scales → semantic → type → dark overrides → design variants), then base, then
+// components.
 @use 'tokens/derived';
 @use 'tokens/semantic';
 @use 'tokens/type';
 @use 'tokens/dark';
+@use 'tokens/variants';
 @use 'base/fonts';
 @use 'base/reset';
 @use 'base/grid';

@@ -1,7 +1,8 @@
 // Light/dark toggle for `[data-helse="theme-toggle"]` buttons (components/theme_toggle.html.twig).
-// The current theme is read from the <html> attribute/storage/OS preference at click time, never cached, so it
-// cannot drift from what the no-FOUC head script (layout/_no_fouc_script.html.twig) applied.
-// Keep STORAGE_KEY in sync with it.
+// The current theme is read at click time, never cached, so it cannot drift from what the no-FOUC head script
+// (layout/_no_fouc_script.html.twig) applied. Order: the <html data-theme> attribute, the stored choice, the design's
+// default (<html data-default-theme>, set by the dark Site Factory design), then the OS preference.
+// Keep STORAGE_KEY and the order in sync with that script.
 
 export const STORAGE_KEY = 'helse-theme';
 const SELECTOR = '[data-helse="theme-toggle"]';
@@ -17,6 +18,12 @@ const storedTheme = (win) => {
     }
 };
 
+const designDefault = (win) => {
+    const value = win.document.documentElement.getAttribute('data-default-theme');
+
+    return value === 'light' || value === 'dark' ? value : null;
+};
+
 export const currentTheme = (win) => {
     const explicit = win.document.documentElement.getAttribute('data-theme');
 
@@ -24,7 +31,7 @@ export const currentTheme = (win) => {
         return explicit;
     }
 
-    return storedTheme(win) ?? (win.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    return storedTheme(win) ?? designDefault(win) ?? (win.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 };
 
 const syncPressed = (win, theme) => {

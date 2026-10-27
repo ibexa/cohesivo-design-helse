@@ -1,6 +1,9 @@
-{# Applies a stored light/dark choice to <html data-theme> before the first paint.
-   It is deliberately an inline, render-blocking <script> placed ahead of the stylesheet and not part of the
+{# Applies the light/dark theme to <html data-theme> before the first paint, in this order:
+   1. the visitor's stored choice (localStorage, key `helse-theme`);
+   2. the design's default, `data-default-theme` on <html> (layout/design_variant.html.twig: dark on
+      site_factory_design_dark);
+   3. otherwise nothing is set and the prefers-color-scheme rules decide.
+   It is deliberately an inline, render-blocking script placed ahead of the stylesheet and not part of the
    `helse-js` Encore entry: Encore entries load at the end of <body>, after the page has painted, which would
-   flash the wrong palette. With no stored value nothing is set and the prefers-color-scheme rules decide.
-   The storage key must match public/js/modules/theme-toggle.js. #}
-<script>(function(){try{var t=localStorage.getItem('helse-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+   flash the wrong palette. The storage key and the order must match public/js/modules/theme-toggle.js. #}
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('helse-theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=d.getAttribute('data-default-theme');}if(t==='dark'||t==='light'){d.setAttribute('data-theme',t);}})();</script>

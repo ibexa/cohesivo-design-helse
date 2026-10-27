@@ -1,0 +1,50 @@
+// Site Factory design variants (layout/design_variant.html.twig sets the attribute on <html>).
+//
+// `color` (site_factory_design_color) tints the page and the muted fills with the brand scale:
+// - light: the page mixes brand-50 into the plain background, muted fills take brand-100;
+// - dark: both mix brand-900 into their dark value, so the elevation order of _dark.scss is kept.
+// Cards (--surface) stay as they are, so they still lift off the tinted page. --surface-highlight already
+// is brand-100 in light and brand-tinted in dark.
+//
+// The dark selectors carry one attribute more than the light one, so they win whatever the source order,
+// and they mirror the two dark selectors of _dark.scss (OS preference unless light was picked; explicit dark).
+//
+// `dark` (site_factory_design_dark) needs no tokens: it only makes dark the default theme (data-default-theme).
+@use 'sass:color';
+@use 'sass:map';
+@use 'derived';
+@use 'semantic';
+@use 'dark';
+
+// `color-mix(in oklch, <a> <amount>, <b>)`. For the Helse brand every operand is a known hex, so the mix is
+// computed here and emitted as a hex like the rest of the Helse tokens; any other brand gets the CSS mix of the
+// emitted tokens, evaluated by the browser as the derived scales are.
+@function _tint($step, $amount, $base) {
+    @if derived.$brand-is-helse {
+        $mixed: color.mix(derived.step-value('brand', $step), $base, $amount, $method: oklch);
+
+        @return derived.hex(color.to-gamut($mixed, $space: rgb, $method: local-minde));
+    }
+
+    @return color-mix(in oklch, var(--brand-#{$step}) $amount, $base);
+}
+
+@mixin _color-dark {
+    --background: #{_tint(900, 35%, map.get(dark.$surfaces, background))};
+    --surface-muted: #{_tint(900, 35%, map.get(dark.$surfaces, surface-muted))};
+}
+
+:root[data-helse-variant="color"] {
+    --background: #{_tint(50, 70%, map.get(semantic.$surfaces, background))};
+    --surface-muted: var(--brand-100);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-helse-variant="color"]:not([data-theme="light"]) {
+        @include _color-dark;
+    }
+}
+
+:root[data-helse-variant="color"][data-theme="dark"] {
+    @include _color-dark;
+}

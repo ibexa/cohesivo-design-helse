@@ -34,6 +34,12 @@ $_palette: $_derived-dark;
     $_palette: raw.$helse-dark;
 }
 
+// The dark page and muted fill as emitted below, exported for the Site Factory color variant (_variants.scss).
+$surfaces: (
+    background: map.get($_palette, background),
+    surface-muted: map.get($_palette, surface-muted),
+);
+
 // The logo triple as selected above, exported so the permanently-dark `.logo--on-dark` pin
 // follows the same palette switch instead of repeating it.
 $logo: (
