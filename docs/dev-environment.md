@@ -303,6 +303,23 @@ reachable by anonymous visitors once Site Factory has added it to the `Anonymous
 The `admin` user's password is not set by the vendor migrations (`password: null` in `amy.yaml`), so a back-office
 login for site creation has to come from whoever installed the instance.
 
+Sites on v6d (created in the back office, 2026-10-27; `ibexa_site_public_access`, status 1):
+
+| Site id | Name | Public access identifier | Group / design | Tree root |
+|---|---|---|---|---|
+| 1 | Site Light | `4a06c1a6487374434bebab572f86d38dd94db2a2` | `site_factory_group_light` / `site_factory_design_light` | 489 |
+| 2 | Site Dark | `783ab5daaa1cd7ae723c1fb04838d96dcf6bee31` | `site_factory_group_dark` / `site_factory_design_dark` | 491 |
+| 3 | Site Color | `e90ca87f9fa857626dd178a2787dc7f8b4376480` | `site_factory_group_color` / `site_factory_design_color` | 493 |
+
+**Enter the public access as host `127.0.0.1` and path `sf-light`, not `127.0.0.1:8000` and `/sf-light`.**
+`Ibexa\SiteFactory\SiteAccessMatcher` compares the stored host with `Request::getHost()`, which never has a port.
+It also compares the stored path with the first path element, which has no slash. The form's validator
+(`HostnameWithOptionalPort`) accepts a port all the same. A site saved with a port or a leading slash never matches:
+`/sf-light/` falls through to the default siteaccess `en` and answers its 404 page (`<meta name="SiteAccess"
+content="en">`). The three sites above were saved as `127.0.0.1:8000` and `/sf-light`, `/sf-dark`, `/sf-color`.
+Fix them in the back office (Site management, edit the site, public access). The new siteaccesses are already in
+Anonymous's `user/login` limitation, and the tree roots are published and visible.
+
 ## Anonymous `/en/search` redirects to `/en/login` (cause found, not fixed on the instance)
 
 Symptom: `curl -sI 'http://127.0.0.1:8000/en/search?search%5Bquery%5D=helse'` answers `302` with
