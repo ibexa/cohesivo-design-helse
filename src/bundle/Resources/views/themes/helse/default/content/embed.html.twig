@@ -1,0 +1,8 @@
+{#
+    Helse's answer to `%ibexa.default_view_templates.content.embed%` (`@ibexadesign/default/content/embed.html.twig`,
+    ibexa/core's bare `<h3>` link): the template of every embed rule that names that parameter instead of a template of
+    its own. On the corporate group that is corporate-account's catch-all `embed.non_portal_page` (content under the
+    portal root that no Helse embed rule matches, rendered by layout_with_menu's default `content`). It is Helse's
+    generic embed view (embed/default.html.twig, a wide card), so the content looks as it does on the site.
+#}
+{% include '@ibexadesign/embed/default.html.twig' %}

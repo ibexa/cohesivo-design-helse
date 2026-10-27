@@ -147,6 +147,36 @@ onto the pagelayout's, so a stock storefront page Helse does not rewrite still r
 `UserId`, `CartIdentifier`, `ActiveCurrencyCode`, `AnonymousUserId`); nothing else user-specific is printed into
 cacheable HTML (the mini cart count is a literal `0` that the cart script fills).
 
+## Customer portal (`helse`)
+
+**Frame.** Every portal page extends `customer_portal/layout_with_menu.html.twig`, which extends
+`customer_portal/layout.html.twig`, which extends the pagelayout. `customer_portal/layout.html.twig` is a bridge, as
+`storefront/layout.html.twig` is: it prints the stock block names (`breadcrumbs`, `context_menu`, `header`, `content`)
+inside <main> through the pagelayout's `helse_main` block, maps `title` onto the page title and `stylesheets` /
+`javascripts` onto the pagelayout's custom blocks (empty, so a stock page's `parent()` loads none of the stock portal
+or admin-ui entries), so a stock portal page Helse does not rewrite renders in the Helse chrome with the Helse menu.
+Helse's own portal pages fill `portal_title` (the h1), `portal_actions` and `portal_content`; edit pages extend
+`customer_portal/edit_layout.html.twig` (`form`, `title`, `close_href`, optional `submit_name`). The menu
+(`customer_portal.menu.main`, `customer_portal/menu.html.twig`) prints corporate-account's labels in their own domain.
+Content under the portal root that matches a Helse full view (news, folders) renders in the plain Helse chrome; the
+corporate group's catch-all `non_portal_page` renders the rest in `layout_with_menu` with its embed view
+(`default/content/embed.html.twig` → `embed/default.html.twig`).
+
+**Portal JavaScript (ruling).** `ibexa-corporate-account-common-js` is not loaded: its modules need admin-ui's globals
+(bootstrap's `Modal`, `ibexa.helpers`, Popper, the Bazinga `Translator`) and fail at boot without them
+(docs/dev/phase-5-inventory.md, "Task 8 decision"). Helse's `js/modules/portal-actions.js` (part of `helse-js`)
+replaces it: native <dialog> confirmations for activate/deactivate and role change, the invitation link copy, resend and
+reinvite, bulk-delete toggling and the default shipping address, each posting the stock forms. It binds to the stock
+hook classes and `data-*` attributes, which `tests/fixtures/portal-hooks.json` pins per stock page (only the hooks
+corporate-account's scripts read) and `PortalHookContractTest` checks on every Helse rewrite:
+
+```bash
+php tests/tools/portal-hooks.php <ibexa-dir>    # writes tests/fixtures/portal-hooks.json
+vendor/bin/phpunit tests/php/Templates/PortalHookContractTest.php
+```
+
+The stock pages Helse does not rewrite yet are the test's `PENDING` list.
+
 ## Remote-ID folder views
 
 Three folders of the demo content get their own full view, matched by the folder's remote id in the prototype view

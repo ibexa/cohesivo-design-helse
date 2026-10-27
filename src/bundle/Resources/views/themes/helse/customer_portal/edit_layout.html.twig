@@ -1,0 +1,53 @@
+{#
+    A portal edit page (my profile, a member, the billing and shipping addresses): layout_with_menu with the page title as
+    the h1 and the form in a card, drawn with the Helse content-form theme (form/content_form_fields.html.twig: the
+    content type's fields, the user account, the address). It replaces corporate-account's admin edit frame
+    (`corporate_account/edit` → admin-ui `content/edit_base`), which needs admin-ui's scripts and styles.
+
+    Variables: `form` (the stock form), `title` (the h1, translated by the page), `close_href` (where Cancel goes), and
+    optionally `submit_name`, the stock SubmitType child that saves (`update`, `create`, `publish`…).
+    - The stock controllers act only when one of the form's buttons was clicked (`getClickedButton()`), so Save is that
+      button, drawn with its own name: `submit_name`, else the form's first button that is not `cancel`. Its label is
+      `portal.save`. A form without buttons gets a plain submit button.
+    - The form's other buttons (`cancel`, the content-forms draft buttons) are marked rendered and not drawn: Cancel is
+      a link to `close_href`, which goes where the stock cancel button redirected.
+    - `edit_fields` draws the fields (every child but the buttons, by default); `edit_buttons` the actions. A page
+      overrides either; `form_end` draws what is left (the CSRF token).
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/form/content_form_fields.html.twig' %}
+
+{% block portal_title %}{{ title }}{% endblock %}
+
+{% block portal_content %}
+    {% set buttons = form.children|filter(child => 'button' in child.vars.block_prefixes) %}
+    {% set save_name = submit_name|default(null) %}
+    {% if save_name is null %}
+        {% set first_save = buttons|filter(child => child.vars.name != 'cancel')|first %}
+        {% set save_name = first_save ? first_save.vars.name : null %}
+    {% endif %}
+    {% for button in buttons|filter(button => button.vars.name != save_name) %}
+        {% do button.setRendered() %}
+    {% endfor %}
+    <div class="portal-card portal-edit">
+        {{ form_start(form, {attr: {class: 'helse-form portal-edit__form'}}) }}
+            {{ form_errors(form) }}
+            {% block edit_fields %}
+                {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes) %}
+                    {{ form_row(child) }}
+                {% endfor %}
+            {% endblock %}
+            <div class="portal-edit__actions">
+                {% block edit_buttons %}
+                    {% if save_name is not null %}
+                        {{ form_widget(form[save_name], {label: 'portal.save'|trans, translation_domain: false}) }}
+                    {% else %}
+                        <button type="submit" class="btn btn--primary">{{ 'portal.save'|trans }}</button>
+                    {% endif %}
+                    <a href="{{ close_href }}" class="btn btn--ghost">{{ 'portal.cancel'|trans }}</a>
+                {% endblock %}
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

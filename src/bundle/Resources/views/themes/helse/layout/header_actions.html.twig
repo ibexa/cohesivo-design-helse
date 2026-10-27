@@ -2,7 +2,11 @@
    helse_commerce override this partial by path through the design-engine fallback. Search is not part of it (see
    header.html.twig), so an override never removes the search trigger.
    In the helse theme it holds the saved list link when there is no wish list bundle (an install without the
-   storefront has none either; with the storefront, the helse_commerce override takes over). #}
+   storefront has none either; with the storefront, the helse_commerce override takes over), and on the customer portal
+   (`helse_is_portal()`) the account link: layout/_portal_account_link.html.twig. #}
 {% if not helse_has_wishlist() %}
     {% include '@ibexadesign/layout/_saved_list_link.html.twig' %}
+{% endif %}
+{% if helse_is_portal() %}
+    {% include '@ibexadesign/layout/_portal_account_link.html.twig' with {variant: 'header'} only %}
 {% endif %}

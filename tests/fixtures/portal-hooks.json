@@ -1,0 +1,194 @@
+{
+    "_source": "ibexa/corporate-account 6.0.x-dev (0537383f96c7)",
+    "corporate_account/member/create/create_member.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "corporate_account/member/edit/edit_member.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "corporate_account/shipping_address/create/create_shipping_address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "corporate_account/shipping_address/edit/edit_shipping_address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/change_password/index.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/forgot_password/confirmation_page.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/forgot_password/index.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/forgot_password/index_with_login.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/login/index.html.twig": {
+        "classes": [
+            "ibexa-ca-login__btn--sign-in",
+            "ibexa-ca-login__input--name",
+            "ibexa-ca-login__input--password"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/register/index.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/register/register_confirmation.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/reset_password/confirmation_page.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/reset_password/index.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/account/reset_password/invalid_link_page.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/address_book/address_book.html.twig": {
+        "classes": [
+            "ibexa-ca-bulk-delete__checkbox",
+            "ibexa-ca-bulk-delete__delete-btn"
+        ],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/contact/contact.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/dashboard/dashboard.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/edit/billing_address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/edit/shipping_address.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/full/landing_page.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/members/members.html.twig": {
+        "classes": [
+            "ibexa-ca-invitation-table",
+            "ibexa-ca-invitation-table__copy-link-btn",
+            "ibexa-ca-invitation-table__reinvite-btn",
+            "ibexa-ca-invitation-table__resend-btn",
+            "ibexa-ca-invite-members",
+            "ibexa-ca-invite-members__entry-email",
+            "ibexa-ca-user-change-role-btn",
+            "ibexa-ca-user-role-change-modal",
+            "ibexa-ca-user-status-change-btn",
+            "ibexa-ca-user-status-change-confirmation-modal",
+            "ibexa-ca-user-status-change-confirmation-modal__activate-btn",
+            "ibexa-ca-user-status-change-confirmation-modal__deactivate-btn",
+            "ibexa-ca-user-status-change-confirmation-modal__note",
+            "ibexa-ca-user-status-change-confirmation-modal__question"
+        ],
+        "data": [
+            "data-company-id",
+            "data-current-role-id",
+            "data-href",
+            "data-invite-hash",
+            "data-link",
+            "data-status-change-type",
+            "data-user-id",
+            "data-username"
+        ],
+        "ids": []
+    },
+    "customer_portal/orders/past_orders.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/orders/pending_orders.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/page_builder/blocks/no_sales_rep_context.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/page_builder/blocks/sales_rep.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/pending_orders.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/profile/my_profile.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/profile/my_profile_edit.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/registration/registration.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/registration/registration_confirmation.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    },
+    "customer_portal/registration/registration_wait.html.twig": {
+        "classes": [],
+        "data": [],
+        "ids": []
+    }
+}

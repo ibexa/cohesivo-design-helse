@@ -52,6 +52,9 @@
 {% set helse_flashes = app.request.hasPreviousSession() ? app.flashes : [] %}
 <main id="main" tabindex="-1" class="main page-transition">
 {% include '@ibexadesign/components/flashes.html.twig' with {flashes: helse_flashes} only %}
+{# `helse_main`: everything inside <main> after the flash messages. A frame that lays the page blocks out itself (the
+   customer portal's menu column, customer_portal/layout.html.twig) overrides it and prints them with block(). #}
+{% block helse_main %}
 {% block content_header %}{% endblock %}
 {% block content %}
     {# `helse_root_location()` is the siteaccess tree root: the home page gets no trail. Without a root (null), every
@@ -63,6 +66,7 @@
     {% endblock %}
 {% endblock %}
 {% block content_footer %}{% endblock %}
+{% endblock %}
 </main>
 
 {% block footer %}

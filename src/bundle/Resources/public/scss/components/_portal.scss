@@ -1,0 +1,267 @@
+// Customer portal frame (customer_portal/layout, layout_with_menu, menu, edit_layout). The pattern of the storefront
+// account pages (components/_account.scss): from 64rem the portal menu is a left column (group headings over their
+// links, the current link tinted); below 64rem it is a row of pills above the page, scrolling sideways, with the group
+// headings hidden. The stock portal CSS (`ibexa-customer-portal-css`) is never loaded.
+// - The page: the h1 and the page's actions on one row (wrapping on phones), then the page.
+// - A card (`portal-card`): the white rounded panel portal pages put their sections and forms in.
+// - The edit page (`portal-edit`): a form card no wider than a reading column, Save and Cancel at its foot.
+// - A confirmation (`portal-dialog`): a native modal <dialog> (modules/portal-actions.js), on the modal's surface.
+
+$_sm: 40rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.portal {
+    padding-block: var(--space-6) var(--space-20);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-8) var(--space-24);
+    }
+}
+
+.portal__grid {
+    display: grid;
+    gap: var(--space-6);
+
+    @media (width >= $_lg) {
+        grid-template-columns: 15rem minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-12);
+    }
+}
+
+.portal__menu {
+    min-width: 0;
+
+    @media (width >= $_lg) {
+        position: sticky;
+        top: calc(4.5rem + var(--space-6));
+    }
+}
+
+.portal__main {
+    min-width: 0;
+}
+
+.portal__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+
+    @media (width >= $_lg) {
+        margin-bottom: var(--space-8);
+    }
+}
+
+.portal__title {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: var(--leading-h1);
+}
+
+.portal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+// Menu
+
+.portal-menu__list,
+.portal-menu__sublist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// Below 64rem: one scrolling row of pills; the groups and their lists dissolve into it.
+.portal-menu__list {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-1) var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    @media (width >= $_lg) {
+        flex-direction: column;
+        gap: var(--space-1);
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+    }
+}
+
+.portal-menu__group,
+.portal-menu__sublist {
+    display: contents;
+
+    @media (width >= $_lg) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+}
+
+.portal-menu__group {
+    @media (width >= $_lg) {
+        margin-top: var(--space-4);
+    }
+}
+
+.portal-menu__group-title {
+    // Visually hidden below 64rem: the pills are the links only.
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @media (width >= $_lg) {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 0 var(--space-4) var(--space-1);
+        overflow: visible;
+        clip-path: none;
+        color: var(--muted-foreground);
+        font-size: var(--text-small);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: var(--leading-small);
+        text-transform: uppercase;
+    }
+}
+
+.portal-menu__item {
+    flex-shrink: 0;
+}
+
+.portal-menu__link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 150ms $_ease, color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-highlight);
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (width >= $_lg) {
+        display: flex;
+        padding: var(--space-2-5) var(--space-4);
+        border-radius: var(--radius-lg);
+        background-color: transparent;
+        color: var(--muted-foreground);
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
+        white-space: normal;
+    }
+}
+
+.portal-menu__link--current {
+    background-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+    color: var(--primary-foreground);
+
+    &:hover {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    // As the account menu: from 64rem the highlight fill, not the brand colour (--primary-text is 3.2:1 on it).
+    @media (width >= $_lg) {
+        background-color: var(--surface-highlight);
+        box-shadow: none;
+        color: var(--foreground);
+        font-weight: 600;
+
+        &:hover {
+            background-color: var(--surface-highlight);
+            color: var(--foreground);
+        }
+    }
+}
+
+// Card and edit page
+
+.portal-card {
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+
+    @media (width >= $_sm) {
+        padding: var(--space-8);
+    }
+}
+
+.portal-edit {
+    max-width: 40rem;
+}
+
+.portal-edit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+// Confirmation dialog
+
+.portal-dialog {
+    width: min(100% - 2 * var(--space-4), 30rem);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--foreground);
+
+    &::backdrop {
+        background-color: color-mix(in oklab, var(--ink-900) 55%, transparent);
+        backdrop-filter: blur(8px);
+    }
+}
+
+.portal-dialog__title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: var(--leading-lg);
+}
+
+.portal-dialog__form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+}

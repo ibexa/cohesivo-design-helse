@@ -1,3 +1,7 @@
 {# Extension point in the mobile slide-over's foot, above the language switcher, like layout/header_actions.html.twig in
-   the header bar. Empty in the helse theme (an install without the storefront has no account pages); helse_commerce
-   overrides it by path with the account link that the header bar hides on phones. #}
+   the header bar. In the helse theme it holds the account link on the customer portal only
+   (layout/_portal_account_link.html.twig); an install without the storefront has no other account pages.
+   helse_commerce overrides it by path with the storefront's account link, which also switches on the portal. #}
+{% if helse_is_portal() %}
+    {% include '@ibexadesign/layout/_portal_account_link.html.twig' with {variant: 'mobile'} only %}
+{% endif %}

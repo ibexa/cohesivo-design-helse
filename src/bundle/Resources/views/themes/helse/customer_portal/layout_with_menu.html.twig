@@ -1,0 +1,75 @@
+{#
+    The customer portal page: the Helse pagelayout (through customer_portal/layout.html.twig), the portal menu
+    (`customer_portal.menu.main`, rendered by customer_portal/menu.html.twig) beside the page from 64rem, a row of pills
+    above it below that (components/_portal.scss), as the storefront account pages (storefront/account_layout).
+
+    A Helse portal page fills:
+    - `portal_title`: the h1 (also the page title before the site name). Left empty, the h1 is the content's name when
+      there is content and the page fills no stock `header` (the corporate group's `non_portal_page` full view), so a
+      stock page with its own title (the portal landing page) gets no second h1;
+    - `portal_actions`: the page's buttons beside the h1 (invite, add address); no row when empty;
+    - `portal_content`: the page.
+    A stock page fills the stock blocks instead (`breadcrumbs`, `context_menu`, `header`, `content`), which render in the
+    same column in the stock order, so a stock page Helse does not rewrite keeps its own title and body. As stock,
+    `content` defaults to the content's embed view (`ibexa_render_content(content)`) when there is content: this is the
+    `non_portal_page` full view of the corporate group (content under the portal root that no other view matches).
+    News and folders match Helse's own full views first, so they render in the plain Helse chrome without this menu
+    (the Phase 5 "Portal content pages" ruling).
+
+    Nothing here is about the visitor except the menu, which corporate-account builds for the signed-in member (portal
+    pages need a member: anonymous visits answer 302 to the login).
+#}
+{% extends '@ibexadesign/customer_portal/layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block title %}{{ block('portal_title') }}{% endblock %}
+
+{% block portal_frame %}
+    <div class="portal__grid">
+        <nav class="portal__menu" aria-label="{{ 'portal.menu'|trans }}">
+            {% block portal_menu %}
+                {{ knp_menu_render(knp_menu_get('customer_portal.menu.main', [], {}), {
+                    template: '@ibexadesign/customer_portal/menu.html.twig',
+                }) }}
+            {% endblock %}
+        </nav>
+        <div class="portal__main">
+            {% set stock_header_html %}{{ block('header') }}{% endset %}
+            {{ block('breadcrumbs') }}
+            {{ block('context_menu') }}
+            {{ stock_header_html }}
+            {% set portal_title_html %}{{ block('portal_title') }}{% endset %}
+            {# The content's name is the h1 only when the page has no title of its own: not over a stock page's `header`. #}
+            {% if portal_title_html|trim is empty and stock_header_html|trim is empty and content is defined and content is not null %}
+                {% set portal_title_html %}{{ ibexa_content_name(content) }}{% endset %}
+            {% endif %}
+            {% set portal_actions_html %}{{ block('portal_actions') }}{% endset %}
+            {% if portal_title_html|trim is not empty or portal_actions_html|trim is not empty %}
+                <div class="portal__heading">
+                    {% if portal_title_html|trim is not empty %}
+                        {# Captured output, already escaped: `trim` drops the safe flag, so `raw` keeps it from being escaped twice. #}
+                        <h1 class="portal__title">{{ portal_title_html|trim|raw }}</h1>
+                    {% endif %}
+                    {% if portal_actions_html|trim is not empty %}
+                        <div class="portal__actions">
+                            {{ portal_actions_html }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {{ block('content') }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block portal_title %}{% endblock %}
+
+{% block portal_actions %}{% endblock %}
+
+{% block content %}
+    {% block portal_content %}
+        {% if content is defined and content is not null %}
+            {{ ibexa_render_content(content) }}
+        {% endif %}
+    {% endblock %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{# The account link on the customer portal (`helse_is_portal()`), in the header bar (`variant: 'header'`, a round icon
+   link) and in the mobile slide-over (`variant: 'mobile'`, with its label). A signed-in member goes to the customer
+   center (route `ibexa.corporate_account.customer_portal.customer_center`, the portal dashboard), a visitor to the
+   portal's login. It switches on the same security check as the stock user menu (`IS_AUTHENTICATED_REMEMBERED`) and
+   prints no user name, so the HTML stays cacheable per user context. #}
+{% trans_default_domain 'helse' %}
+{% set signed_in = is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+{% set href = signed_in ? path('ibexa.corporate_account.customer_portal.customer_center') : path('login') %}
+{% set label = (signed_in ? 'portal.customerCenter' : 'account.signIn')|trans %}
+{% if variant == 'mobile' %}
+    <a href="{{ href }}" class="mobile-nav__link mobile-nav__account" data-helse="mobile-nav-account">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'user'} only %}
+        <span>{{ label }}</span>
+    </a>
+{% else %}
+    <a href="{{ href }}" class="icon-button header-actions__account" aria-label="{{ label }}">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'user'} only %}
+    </a>
+{% endif %}

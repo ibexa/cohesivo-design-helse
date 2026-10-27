@@ -281,6 +281,28 @@ Several of these use admin-ui widgets (`.ibexa-dropdown`, `.ibexa-popup-menu`, b
 - `helse:check:templates --siteaccess=corporate` works today and exits 1: `helse 0, stock 164, bundle 1, library 5, alias 4, missing 28`.
 - The controller-rendered `customer_portal/*` and `corporate_account/*` templates are not config-referenced, so they appear in no row.
 
+### Task 8 decision (portal JS) and the customer center route
+
+- **Route** of the customer center (portal dashboard): `ibexa.corporate_account.customer_portal.customer_center`
+  (`/corporate/customer-portal/customer-center`, `debug:router --env=prod`). The header's account link on the portal
+  (`helse_is_portal()`) goes there when signed in, else to `login`.
+- **Check** (2026-10-27, v6d prod, Playwright `channel: 'chrome'`, signed in as the company admin of B5):
+  `/corporate/customer-portal/members` with only Helse's assets (`helse-styles`, `helse-js`, the storefront's three
+  always-on scripts) plus `ibexa-corporate-account-common-js` injected before `</body>`:
+  - console: `pageerror: Translator.trans is not a function` at load (a `window.Translator` exists without `trans`);
+  - globals: `window.bootstrap` undefined, `window.ibexa.helpers` undefined, `window.Popper` undefined;
+  - hooks present (3 status buttons, 2 status modals, the invite modal, 4 role buttons, the role modal, the invitation
+    table), but clicking `.ibexa-ca-user-status-change-btn` leaves the confirmation modal at `display: none`, and the
+    invite button leaves `.ibexa-ca-invite-members` at `display: none`.
+  - The sources agree: `user.status.change.confirmation.modal.js` and `user.role.change.js` call
+    `bootstrap.Modal.getOrCreateInstance`, `invite.members.js` extends admin-ui's `UserInvitationModal` and builds
+    `ibexa.core.Dropdown`s, `invitation.table.js` uses `bootstrap.Tooltip` and `ibexa.helpers.notification`,
+    `tucked.menu.js` uses `Popper`.
+- **Decision:** not zero errors and the dialogs do not open, so Helse ships `js/modules/portal-actions.js` (in
+  `helse-js`) and never loads `ibexa-corporate-account-common-js`, `ibexa-customer-portal-js`,
+  `ibexa-customer-portal-css`, `ibexa-corporate-account-css` or any `ibexa-admin-ui-*` entry. The hooks stay on the
+  markup (`tests/fixtures/portal-hooks.json`).
+
 ---
 
 ## Part C — Site Factory, Experience catalog, R10, resolved cards, language switcher, polish

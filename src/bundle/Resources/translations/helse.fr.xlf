@@ -2822,6 +2822,22 @@
         <source>settings.cancel</source>
         <target>Annuler</target>
       </trans-unit>
+      <trans-unit id="portal.menu" resname="portal.menu">
+        <source>portal.menu</source>
+        <target>Portail client</target>
+      </trans-unit>
+      <trans-unit id="portal.customerCenter" resname="portal.customerCenter">
+        <source>portal.customerCenter</source>
+        <target>Espace client</target>
+      </trans-unit>
+      <trans-unit id="portal.save" resname="portal.save">
+        <source>portal.save</source>
+        <target>Enregistrer</target>
+      </trans-unit>
+      <trans-unit id="portal.cancel" resname="portal.cancel">
+        <source>portal.cancel</source>
+        <target>Annuler</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

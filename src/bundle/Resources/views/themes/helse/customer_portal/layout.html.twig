@@ -1,0 +1,51 @@
+{#
+    Helse's answer to corporate-account's `customer_portal/layout.html.twig`: not a rewrite of the stock portal chrome
+    (its admin-style header bar, user popup menu and side column) but a bridge onto the Helse pagelayout, as
+    storefront/layout.html.twig is for the storefront. Every portal page extends it, through layout_with_menu or
+    directly (the business application), so a stock page Helse does not rewrite still renders in the Helse header and
+    footer with the stock block names filled in, in the stock order:
+    - `breadcrumbs`, `context_menu` and `header` (the stock page title), then `content`, in a container inside <main>
+      (`helse_main`, the pagelayout's block for what <main> holds);
+    - `title` becomes the page title before the site name (layout/meta.html.twig's `page_title`);
+    - `stylesheets` is printed inside `header_styles_custom` and `javascripts` inside `footer_scripts_custom`. They are
+      empty here, so a stock page's `{{ parent() }}` adds nothing: the stock layout's portal CSS, corporate-account,
+      admin-ui tabs and portal user-menu scripts are never loaded (they need admin-ui globals Helse does not load:
+      docs/dev/phase-5-inventory.md, "Task 8 decision"). Helse's own portal scripts are part of `helse-js`
+      (modules/portal-actions.js);
+    - `body_class` is declared, so a stock page calling `parent()` in it still compiles, but printed nowhere (only the
+      stock portal CSS styles it).
+    The stock `header_row`, `user_menu_container`, `main_container`, `side_column` and `content_column` blocks are not
+    declared: the Helse header and layout_with_menu's menu column replace them, and no stock page fills them.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# `page_title` is what layout/meta.html.twig puts before the site name. Captured, so the text the block already escaped
+   is not escaped again. #}
+{% set page_title %}{{ block('title')|striptags|trim|raw }}{% endset %}
+
+{% block header_styles_custom %}
+    {{ parent() }}
+    {% block stylesheets %}{% endblock %}
+    {% if false %}{% block body_class %}{% endblock %}{% block title %}{% endblock %}{% endif %}
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {% block javascripts %}{% endblock %}
+{% endblock %}
+
+{% block helse_main %}
+    <div class="portal">
+        <div class="container">
+            {% block portal_frame %}
+                <div class="portal__head">
+                    {% block breadcrumbs %}{% endblock %}
+                    {% block context_menu %}{% endblock %}
+                    {% block header %}{% endblock %}
+                </div>
+                {% block content %}{% endblock %}
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}

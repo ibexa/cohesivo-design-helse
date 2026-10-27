@@ -1,0 +1,50 @@
+{#
+    Helse rewrite of corporate-account's portal menu template (`customer_portal.menu.main`, built by
+    DynamicCustomerPortalMenuBuilder: the portal's own pages, then the groups Order management, Organization and
+    Settings with their pages). Self-contained (KnpMenu renders the whole template with `item`, `options` and
+    `matcher`), so it does not extend the KnpMenu bundle's template.
+    - A page is a link; the current one is marked with `aria-current="page"`.
+    - A group is a heading over its pages. Below 64rem the headings are hidden and the links run as one row of pills
+      (components/_portal.scss), so the list stays one list for assistive technology at every width.
+    - Labels are the menu's own: each is translated in its item's domain (`ibexa_menu` for corporate-account's items, as
+      the KnpMenu bundle's template does), never in Helse's catalogue; a portal page's label is its content name.
+#}
+{% macro label(item) -%}
+    {%- set domain = item.extra('translation_domain', 'messages') -%}
+    {{- domain is same as(false) ? item.label : item.label|trans(item.extra('translation_params', {}), domain) -}}
+{%- endmacro %}
+
+{% macro link(item, matcher) %}
+    {% set is_current = matcher.isCurrent(item) %}
+    <li class="portal-menu__item">
+        {% if item.uri is not empty %}
+            <a href="{{ item.uri }}" class="portal-menu__link{{ is_current ? ' portal-menu__link--current' }}"{{ is_current ? ' aria-current="page"' }}>
+                {{ _self.label(item) }}
+            </a>
+        {% else %}
+            <span class="portal-menu__link">{{ _self.label(item) }}</span>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% if item.hasChildren and item.displayChildren %}
+    <ul class="portal-menu__list">
+        {% for child in item.children|filter(child => child.displayed) %}
+            {% set pages = child.displayChildren ? child.children|filter(page => page.displayed) : [] %}
+            {% if pages is not empty %}
+                <li class="portal-menu__group">
+                    <span class="portal-menu__group-title">
+                        {{ _self.label(child) }}
+                    </span>
+                    <ul class="portal-menu__sublist">
+                        {% for page in pages %}
+                            {{ _self.link(page, matcher) }}
+                        {% endfor %}
+                    </ul>
+                </li>
+            {% elseif not child.hasChildren %}
+                {{ _self.link(child, matcher) }}
+            {% endif %}
+        {% endfor %}
+    </ul>
+{% endif %}
