@@ -2370,6 +2370,118 @@
         <source>shoppingList.chooseList</source>
         <target>Choose a list for %name%</target>
       </trans-unit>
+      <trans-unit id="savedList.eyebrow" resname="savedList.eyebrow">
+        <source>savedList.eyebrow</source>
+        <target>Your list</target>
+      </trans-unit>
+      <trans-unit id="savedList.h1" resname="savedList.h1">
+        <source>savedList.h1</source>
+        <target>Saved products</target>
+      </trans-unit>
+      <trans-unit id="savedList.lead" resname="savedList.lead">
+        <source>savedList.lead</source>
+        <target>Products you've saved to revisit, export, or share.</target>
+      </trans-unit>
+      <trans-unit id="savedList.metaTitle" resname="savedList.metaTitle">
+        <source>savedList.metaTitle</source>
+        <target>Saved products</target>
+      </trans-unit>
+      <trans-unit id="savedList.loading" resname="savedList.loading">
+        <source>savedList.loading</source>
+        <target>Loading your saved products…</target>
+      </trans-unit>
+      <trans-unit id="savedList.clearAll" resname="savedList.clearAll">
+        <source>savedList.clearAll</source>
+        <target>Clear all</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedTitle" resname="savedList.sharedTitle">
+        <source>savedList.sharedTitle</source>
+        <target>Shared products</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedLead" resname="savedList.sharedLead">
+        <source>savedList.sharedLead</source>
+        <target>Someone shared these products with you.</target>
+      </trans-unit>
+      <trans-unit id="savedList.saveToMyList" resname="savedList.saveToMyList">
+        <source>savedList.saveToMyList</source>
+        <target>Save these to my list</target>
+      </trans-unit>
+      <trans-unit id="savedList.saved" resname="savedList.saved">
+        <source>savedList.saved</source>
+        <target>Saved to your list</target>
+      </trans-unit>
+      <trans-unit id="count.savedItems" resname="count.savedItems">
+        <source>count.savedItems</source>
+        <target>%count% saved product|%count% saved products</target>
+      </trans-unit>
+      <trans-unit id="share.heading" resname="share.heading">
+        <source>share.heading</source>
+        <target>Share this list</target>
+      </trans-unit>
+      <trans-unit id="share.copyLink" resname="share.copyLink">
+        <source>share.copyLink</source>
+        <target>Copy link</target>
+      </trans-unit>
+      <trans-unit id="share.copied" resname="share.copied">
+        <source>share.copied</source>
+        <target>Link copied</target>
+      </trans-unit>
+      <trans-unit id="share.share" resname="share.share">
+        <source>share.share</source>
+        <target>Share</target>
+      </trans-unit>
+      <trans-unit id="share.email" resname="share.email">
+        <source>share.email</source>
+        <target>Email</target>
+      </trans-unit>
+      <trans-unit id="share.emailSubject" resname="share.emailSubject">
+        <source>share.emailSubject</source>
+        <target>Products I wanted to share</target>
+      </trans-unit>
+      <trans-unit id="share.emailBody" resname="share.emailBody">
+        <source>share.emailBody</source>
+        <target>Take a look at these products: %url%</target>
+      </trans-unit>
+      <trans-unit id="share.whatsapp" resname="share.whatsapp">
+        <source>share.whatsapp</source>
+        <target>WhatsApp</target>
+      </trans-unit>
+      <trans-unit id="share.x" resname="share.x">
+        <source>share.x</source>
+        <target>Share on X</target>
+      </trans-unit>
+      <trans-unit id="export.heading" resname="export.heading">
+        <source>export.heading</source>
+        <target>Export</target>
+      </trans-unit>
+      <trans-unit id="export.print" resname="export.print">
+        <source>export.print</source>
+        <target>Print / Save as PDF</target>
+      </trans-unit>
+      <trans-unit id="export.csv" resname="export.csv">
+        <source>export.csv</source>
+        <target>Download CSV</target>
+      </trans-unit>
+      <trans-unit id="export.csvName" resname="export.csvName">
+        <source>export.csvName</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="export.csvCode" resname="export.csvCode">
+        <source>export.csvCode</source>
+        <target>Code</target>
+      </trans-unit>
+      <trans-unit id="export.csvType" resname="export.csvType">
+        <source>export.csvType</source>
+        <target>Type</target>
+      </trans-unit>
+      <trans-unit id="export.csvPrice" resname="export.csvPrice">
+        <source>export.csvPrice</source>
+        <target>Price</target>
+      </trans-unit>
+      <trans-unit id="savedList.needsJs" resname="savedList.needsJs">
+        <source>savedList.needsJs</source>
+        <target>The saved list needs JavaScript. Turn it on in your browser to see the products you have saved.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

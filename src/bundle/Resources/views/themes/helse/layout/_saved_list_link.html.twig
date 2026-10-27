@@ -1,7 +1,7 @@
 {# The header link to the saved list, the localStorage wish list of installs without the wish list bundle (headless
-   SavedListIndicator: a bookmark icon link with a count badge). Markup only: the route and the script that fills and
-   shows the badge come with the saved list itself. The badge stays hidden until that script has read the list, so the
-   server and the first paint never show a count. #}
+   SavedListIndicator: a bookmark icon link with a count badge), to the page at route `helse.saved_list`
+   (saved_list/index.html.twig). modules/saved-list.js writes the visitor's count into the badge and shows it while
+   the list is not empty; it stays hidden until then, so the server and the first paint never show a count. #}
 {% trans_default_domain 'helse' %}
 <a href="{{ path('helse.saved_list') }}" class="icon-button saved-list-link" aria-label="{{ 'savedList.indicatorAria'|trans }}">
     {% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}

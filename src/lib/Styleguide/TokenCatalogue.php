@@ -82,7 +82,7 @@ final class TokenCatalogue
         'search', 'chevron-down', 'chevron-right', 'menu', 'close', 'sun', 'moon', 'bookmark',
         'linkedin', 'instagram', 'facebook', 'x', 'article', 'blog', 'news', 'person', 'mail', 'phone',
         'job', 'store', 'product', 'pdf', 'default', 'image-placeholder', 'download', 'arrow-right', 'folder', 'copy',
-        'cart', 'user', 'plus', 'minus', 'trash', 'check', 'bookmark-filled',
+        'cart', 'user', 'plus', 'minus', 'trash', 'check', 'bookmark-filled', 'link', 'share', 'whatsapp', 'print', 'csv',
     ];
 
     /** @return array<string, list<string>> scale name => custom property names (`--brand-500`) */

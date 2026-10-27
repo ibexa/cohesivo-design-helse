@@ -10,3 +10,15 @@ helse.search_suggest:
     path: /_helse/search/suggest
     methods: [GET]
     controller: Ibexa\DesignHelse\Controller\SearchSuggestController
+
+# The saved list, the localStorage wish list of installs without the wish list bundle: the page (/en/_helse/list,
+# `?items=A,B` for a shared list) and the JSON cards and rows of its products.
+helse.saved_list:
+    path: /_helse/list
+    methods: [GET]
+    controller: Ibexa\DesignHelse\Controller\SavedListController
+
+helse.saved_list_products:
+    path: /_helse/saved-list/products
+    methods: [GET]
+    controller: Ibexa\DesignHelse\Controller\SavedListProductsController

@@ -212,7 +212,7 @@ final class StyleguideTest extends TemplateTestCase
         $response = (new StyleguideController($twig))();
 
         self::assertSame(200, $response->getStatusCode());
-        self::assertSame('3-35', $response->getContent());
+        self::assertSame('3-40', $response->getContent());
     }
 
     /** Names appear as `<code>` produced from data; other markup around them is irrelevant here. */

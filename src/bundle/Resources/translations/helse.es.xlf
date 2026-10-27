@@ -2370,6 +2370,118 @@
         <source>shoppingList.chooseList</source>
         <target>Elige una lista para %name%</target>
       </trans-unit>
+      <trans-unit id="savedList.eyebrow" resname="savedList.eyebrow">
+        <source>savedList.eyebrow</source>
+        <target>Tu lista</target>
+      </trans-unit>
+      <trans-unit id="savedList.h1" resname="savedList.h1">
+        <source>savedList.h1</source>
+        <target>Productos guardados</target>
+      </trans-unit>
+      <trans-unit id="savedList.lead" resname="savedList.lead">
+        <source>savedList.lead</source>
+        <target>Productos que has guardado para volver a verlos, exportarlos o compartirlos.</target>
+      </trans-unit>
+      <trans-unit id="savedList.metaTitle" resname="savedList.metaTitle">
+        <source>savedList.metaTitle</source>
+        <target>Productos guardados</target>
+      </trans-unit>
+      <trans-unit id="savedList.loading" resname="savedList.loading">
+        <source>savedList.loading</source>
+        <target>Cargando tus productos guardados…</target>
+      </trans-unit>
+      <trans-unit id="savedList.clearAll" resname="savedList.clearAll">
+        <source>savedList.clearAll</source>
+        <target>Borrar todo</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedTitle" resname="savedList.sharedTitle">
+        <source>savedList.sharedTitle</source>
+        <target>Productos compartidos</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedLead" resname="savedList.sharedLead">
+        <source>savedList.sharedLead</source>
+        <target>Alguien ha compartido estos productos contigo.</target>
+      </trans-unit>
+      <trans-unit id="savedList.saveToMyList" resname="savedList.saveToMyList">
+        <source>savedList.saveToMyList</source>
+        <target>Guardar en mi lista</target>
+      </trans-unit>
+      <trans-unit id="savedList.saved" resname="savedList.saved">
+        <source>savedList.saved</source>
+        <target>Guardado en tu lista</target>
+      </trans-unit>
+      <trans-unit id="count.savedItems" resname="count.savedItems">
+        <source>count.savedItems</source>
+        <target>%count% producto guardado|%count% productos guardados</target>
+      </trans-unit>
+      <trans-unit id="share.heading" resname="share.heading">
+        <source>share.heading</source>
+        <target>Compartir esta lista</target>
+      </trans-unit>
+      <trans-unit id="share.copyLink" resname="share.copyLink">
+        <source>share.copyLink</source>
+        <target>Copiar enlace</target>
+      </trans-unit>
+      <trans-unit id="share.copied" resname="share.copied">
+        <source>share.copied</source>
+        <target>Enlace copiado</target>
+      </trans-unit>
+      <trans-unit id="share.share" resname="share.share">
+        <source>share.share</source>
+        <target>Compartir</target>
+      </trans-unit>
+      <trans-unit id="share.email" resname="share.email">
+        <source>share.email</source>
+        <target>Correo electrónico</target>
+      </trans-unit>
+      <trans-unit id="share.emailSubject" resname="share.emailSubject">
+        <source>share.emailSubject</source>
+        <target>Productos que quería compartir</target>
+      </trans-unit>
+      <trans-unit id="share.emailBody" resname="share.emailBody">
+        <source>share.emailBody</source>
+        <target>Echa un vistazo a estos productos: %url%</target>
+      </trans-unit>
+      <trans-unit id="share.whatsapp" resname="share.whatsapp">
+        <source>share.whatsapp</source>
+        <target>WhatsApp</target>
+      </trans-unit>
+      <trans-unit id="share.x" resname="share.x">
+        <source>share.x</source>
+        <target>Compartir en X</target>
+      </trans-unit>
+      <trans-unit id="export.heading" resname="export.heading">
+        <source>export.heading</source>
+        <target>Exportar</target>
+      </trans-unit>
+      <trans-unit id="export.print" resname="export.print">
+        <source>export.print</source>
+        <target>Imprimir / Guardar como PDF</target>
+      </trans-unit>
+      <trans-unit id="export.csv" resname="export.csv">
+        <source>export.csv</source>
+        <target>Descargar CSV</target>
+      </trans-unit>
+      <trans-unit id="export.csvName" resname="export.csvName">
+        <source>export.csvName</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="export.csvCode" resname="export.csvCode">
+        <source>export.csvCode</source>
+        <target>Código</target>
+      </trans-unit>
+      <trans-unit id="export.csvType" resname="export.csvType">
+        <source>export.csvType</source>
+        <target>Tipo</target>
+      </trans-unit>
+      <trans-unit id="export.csvPrice" resname="export.csvPrice">
+        <source>export.csvPrice</source>
+        <target>Precio</target>
+      </trans-unit>
+      <trans-unit id="savedList.needsJs" resname="savedList.needsJs">
+        <source>savedList.needsJs</source>
+        <target>La lista guardada necesita JavaScript. Actívalo en tu navegador para ver los productos que has guardado.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

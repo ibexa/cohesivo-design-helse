@@ -1,3 +1,8 @@
-{# Extension point in the header bar, between search and the language switcher (saved list, cart). Empty in the
-   helse theme; themes like helse_commerce override this partial by path through the design-engine fallback.
-   Search is not part of it (see header.html.twig), so an override never removes the search trigger. #}
+{# Extension point in the header bar, between search and the language switcher (saved list, cart). Themes like
+   helse_commerce override this partial by path through the design-engine fallback. Search is not part of it (see
+   header.html.twig), so an override never removes the search trigger.
+   In the helse theme it holds the saved list link when there is no wish list bundle (an install without the
+   storefront has none either; with the storefront, the helse_commerce override takes over). #}
+{% if not helse_has_wishlist() %}
+    {% include '@ibexadesign/layout/_saved_list_link.html.twig' %}
+{% endif %}

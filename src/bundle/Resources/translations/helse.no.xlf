@@ -2370,6 +2370,118 @@
         <source>shoppingList.chooseList</source>
         <target>Velg en liste for %name%</target>
       </trans-unit>
+      <trans-unit id="savedList.eyebrow" resname="savedList.eyebrow">
+        <source>savedList.eyebrow</source>
+        <target>Din liste</target>
+      </trans-unit>
+      <trans-unit id="savedList.h1" resname="savedList.h1">
+        <source>savedList.h1</source>
+        <target>Lagrede produkter</target>
+      </trans-unit>
+      <trans-unit id="savedList.lead" resname="savedList.lead">
+        <source>savedList.lead</source>
+        <target>Produkter du har lagret for å se på nytt, eksportere eller dele.</target>
+      </trans-unit>
+      <trans-unit id="savedList.metaTitle" resname="savedList.metaTitle">
+        <source>savedList.metaTitle</source>
+        <target>Lagrede produkter</target>
+      </trans-unit>
+      <trans-unit id="savedList.loading" resname="savedList.loading">
+        <source>savedList.loading</source>
+        <target>Laster inn dine lagrede produkter…</target>
+      </trans-unit>
+      <trans-unit id="savedList.clearAll" resname="savedList.clearAll">
+        <source>savedList.clearAll</source>
+        <target>Fjern alle</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedTitle" resname="savedList.sharedTitle">
+        <source>savedList.sharedTitle</source>
+        <target>Delte produkter</target>
+      </trans-unit>
+      <trans-unit id="savedList.sharedLead" resname="savedList.sharedLead">
+        <source>savedList.sharedLead</source>
+        <target>Noen har delt disse produktene med deg.</target>
+      </trans-unit>
+      <trans-unit id="savedList.saveToMyList" resname="savedList.saveToMyList">
+        <source>savedList.saveToMyList</source>
+        <target>Lagre disse i listen min</target>
+      </trans-unit>
+      <trans-unit id="savedList.saved" resname="savedList.saved">
+        <source>savedList.saved</source>
+        <target>Lagt til i listen din</target>
+      </trans-unit>
+      <trans-unit id="count.savedItems" resname="count.savedItems">
+        <source>count.savedItems</source>
+        <target>%count% lagret produkt|%count% lagrede produkter</target>
+      </trans-unit>
+      <trans-unit id="share.heading" resname="share.heading">
+        <source>share.heading</source>
+        <target>Del denne listen</target>
+      </trans-unit>
+      <trans-unit id="share.copyLink" resname="share.copyLink">
+        <source>share.copyLink</source>
+        <target>Kopiér lenke</target>
+      </trans-unit>
+      <trans-unit id="share.copied" resname="share.copied">
+        <source>share.copied</source>
+        <target>Lenke kopiert</target>
+      </trans-unit>
+      <trans-unit id="share.share" resname="share.share">
+        <source>share.share</source>
+        <target>Del</target>
+      </trans-unit>
+      <trans-unit id="share.email" resname="share.email">
+        <source>share.email</source>
+        <target>E-post</target>
+      </trans-unit>
+      <trans-unit id="share.emailSubject" resname="share.emailSubject">
+        <source>share.emailSubject</source>
+        <target>Produkter jeg ville dele</target>
+      </trans-unit>
+      <trans-unit id="share.emailBody" resname="share.emailBody">
+        <source>share.emailBody</source>
+        <target>Ta en titt på disse produktene: %url%</target>
+      </trans-unit>
+      <trans-unit id="share.whatsapp" resname="share.whatsapp">
+        <source>share.whatsapp</source>
+        <target>WhatsApp</target>
+      </trans-unit>
+      <trans-unit id="share.x" resname="share.x">
+        <source>share.x</source>
+        <target>Del på X</target>
+      </trans-unit>
+      <trans-unit id="export.heading" resname="export.heading">
+        <source>export.heading</source>
+        <target>Eksporter</target>
+      </trans-unit>
+      <trans-unit id="export.print" resname="export.print">
+        <source>export.print</source>
+        <target>Skriv ut / Lagre som PDF</target>
+      </trans-unit>
+      <trans-unit id="export.csv" resname="export.csv">
+        <source>export.csv</source>
+        <target>Last ned CSV</target>
+      </trans-unit>
+      <trans-unit id="export.csvName" resname="export.csvName">
+        <source>export.csvName</source>
+        <target>Navn</target>
+      </trans-unit>
+      <trans-unit id="export.csvCode" resname="export.csvCode">
+        <source>export.csvCode</source>
+        <target>Kode</target>
+      </trans-unit>
+      <trans-unit id="export.csvType" resname="export.csvType">
+        <source>export.csvType</source>
+        <target>Type</target>
+      </trans-unit>
+      <trans-unit id="export.csvPrice" resname="export.csvPrice">
+        <source>export.csvPrice</source>
+        <target>Pris</target>
+      </trans-unit>
+      <trans-unit id="savedList.needsJs" resname="savedList.needsJs">
+        <source>savedList.needsJs</source>
+        <target>Den lagrede listen trenger JavaScript. Slå det på i nettleseren for å se produktene du har lagret.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

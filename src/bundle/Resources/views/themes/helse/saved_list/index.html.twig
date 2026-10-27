@@ -1,0 +1,128 @@
+{# The saved list page (SavedListController, route `helse.saved_list`), after headless /list (SavedListView): the
+   localStorage wish list of installs without the wish list bundle.
+   The list lives in the visitor's browser, so this is a frame that modules/saved-list.js fills: it reads the list,
+   asks `helse.saved_list_products` for the cards and rows, and shows the loading region, the empty state or the
+   toolbar and the grid. Nothing here depends on the visitor, so the HTML can be cached like any page; without
+   JavaScript the page says the list needs it.
+   Params: shared (bool), shared_codes (the valid codes of `?items=`). A shared list is read-only, with "Save these to
+   my list"; the personal one has Clear all, the share group (modules/saved-list-share.js) and the export group.
+   Print: the grid gives way to the print-only list of rows (`@media print` in components/_saved-list.scss). #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% set shared = shared|default(false) %}
+{% set page_title = (shared ? 'savedList.sharedTitle' : 'savedList.metaTitle')|trans %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, follow">
+{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="no-print">
+        {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+            {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
+            {label: 'savedList.h1'|trans, href: ''},
+        ]} only %}
+    </div>
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    <div class="saved-list" data-helse="saved-list" data-mode="{{ shared ? 'shared' : 'personal' }}" data-products-url="{{ path('helse.saved_list_products') }}" data-count-label="{{ 'count.savedItems'|trans }}"
+        {%- if shared %} data-items="{{ shared_codes|default([])|join(',') }}"{% endif %}>
+        {# A div, not <header>: the print stylesheet hides every <header> (the site's), and the title stays on paper. #}
+        <div class="listing-header saved-list__header">
+            <div class="container">
+                <div class="listing-header__inner">
+                    {% if not shared %}<p class="listing-header__eyebrow">{{ 'savedList.eyebrow'|trans }}</p>{% endif %}
+                    <h1 class="listing-header__title">{{ (shared ? 'savedList.sharedTitle' : 'savedList.h1')|trans }}</h1>
+                    <p class="prose-lead listing-header__lead">{{ (shared ? 'savedList.sharedLead' : 'savedList.lead')|trans }}</p>
+                    <div class="listing-header__rule" aria-hidden="true"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="saved-list__body">
+            <div class="container">
+                <noscript>
+                    <p class="notice notice--warning saved-list__nojs">{{ 'savedList.needsJs'|trans }}</p>
+                </noscript>
+
+                {# Shown by the script while it reads the list and loads the products. #}
+                <div class="saved-list__loading" role="status" aria-live="polite" data-saved-list-loading hidden>
+                    <p class="saved-list__loading-text">{{ 'savedList.loading'|trans }}</p>
+                    <div class="listing-grid listing-grid--cols-3" aria-hidden="true">
+                        {% for i in 1..3 %}
+                            <div class="saved-list__skeleton-card"><span class="saved-list__skeleton-media skeleton-shimmer"></span><span class="saved-list__skeleton-line skeleton-shimmer"></span><span class="saved-list__skeleton-line saved-list__skeleton-line--short skeleton-shimmer"></span></div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if shared %}
+                    <div class="saved-list__toolbar saved-list__toolbar--shared no-print" data-saved-list-shared-toolbar hidden>
+                        <p class="saved-list__count" data-saved-list-count></p>
+                        <button type="button" class="btn btn--primary btn--md" data-saved-list-merge>{{ 'savedList.saveToMyList'|trans }}</button>
+                        <span class="saved-list__merged" data-saved-list-merged hidden>
+                            {%- include '@ibexadesign/components/icon.html.twig' with {name: 'check'} only -%}
+                            {{ 'savedList.saved'|trans }}</span>
+                    </div>
+                {% else %}
+                    {# Headless's dashed empty card, on the listing empty state (components/empty_state). #}
+                    <div class="empty-state saved-list__empty" data-saved-list-empty hidden>
+                        <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+                        <p class="empty-state__heading">{{ 'savedList.empty'|trans }}</p>
+                        <div class="saved-list__empty-action">
+                            <a class="btn btn--primary btn--md" href="{{ helpers.home_href() ~ '' }}">{{ 'savedList.emptyCta'|trans }}</a>
+                        </div>
+                    </div>
+
+                    <div class="saved-list__toolbar no-print" data-saved-list-toolbar hidden>
+                        <div class="saved-list__summary">
+                            <p class="saved-list__count" data-saved-list-count></p>
+                            <button type="button" class="saved-list__clear" data-saved-list-clear>{{ 'savedList.clearAll'|trans }}</button>
+                        </div>
+                        <div class="saved-list__actions" data-slot="saved-list-actions">
+                            <div class="saved-list__group" role="group" aria-label="{{ 'share.heading'|trans }}" data-helse="saved-list-share">
+                                <button type="button" class="saved-list__pill" data-share-copy data-copied-label="{{ 'share.copied'|trans }}">
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'link', class: 'saved-list__glyph saved-list__glyph--idle'} only -%}
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'check', class: 'saved-list__glyph saved-list__glyph--done'} only -%}
+                                    <span data-share-copy-label>{{ 'share.copyLink'|trans }}</span>
+                                </button>
+                                <button type="button" class="saved-list__icon-button" data-share-native aria-label="{{ 'share.share'|trans }}" hidden>
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'share'} only -%}
+                                </button>
+                                <a class="saved-list__icon-button" data-share-email aria-label="{{ 'share.email'|trans }}" data-email-subject="{{ 'share.emailSubject'|trans }}" data-email-body="{{ 'share.emailBody'|trans }}">
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'mail'} only -%}
+                                </a>
+                                <a class="saved-list__icon-button" data-share-whatsapp aria-label="{{ 'share.whatsapp'|trans }}" target="_blank" rel="noopener noreferrer">
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'whatsapp'} only -%}
+                                </a>
+                                <a class="saved-list__icon-button" data-share-x aria-label="{{ 'share.x'|trans }}" target="_blank" rel="noopener noreferrer">
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'x'} only -%}
+                                </a>
+                            </div>
+                            <div class="saved-list__group" role="group" aria-label="{{ 'export.heading'|trans }}">
+                                <button type="button" class="saved-list__pill" data-helse="saved-list-print">
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'print'} only -%}
+                                    {{ 'export.print'|trans }}
+                                </button>
+                                <button type="button" class="saved-list__pill" data-saved-list-csv>
+                                    {%- include '@ibexadesign/components/icon.html.twig' with {name: 'csv'} only -%}
+                                    {{ 'export.csv'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {# The column names of the CSV export, which the print list repeats as its field labels. #}
+                <div class="saved-list-print-root">
+                    <ul class="saved-list__print" data-saved-list-print data-csv-name="{{ 'export.csvName'|trans }}" data-csv-code="{{ 'export.csvCode'|trans }}" data-csv-type="{{ 'export.csvType'|trans }}" data-csv-price="{{ 'export.csvPrice'|trans }}"></ul>
+                    <div class="listing-grid listing-grid--cols-3 saved-list__grid" data-saved-list-grid></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

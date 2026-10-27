@@ -40,7 +40,7 @@ composer require ibexa/design-helse:@dev
 
 | Source (`src/bundle/Resources/config/dist/`) | Copied to | What |
 |---|---|---|
-| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route and the search suggestion endpoint of the ⌘K overlay |
+| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route, the search suggestion endpoint of the ⌘K overlay, and the saved list page and its products endpoint (copied by Flex; on v6d copy by hand) |
 | `design_helse.yaml` | `config/packages/prototype_design_helse.yaml` | image variations, field templates, `content_view_defaults` and a few view rules, all for `site_group` (see [Shipped configuration](#shipped-configuration)) |
 
 Without Flex, copy both files yourself (again after updating the package) and register

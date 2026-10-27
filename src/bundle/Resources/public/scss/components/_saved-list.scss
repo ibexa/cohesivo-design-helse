@@ -1,0 +1,273 @@
+// The saved list page (helse saved_list/index.html.twig), headless /list (components/products/SavedListView,
+// SavedListShare, SavedListExport): the localStorage wish list of installs without the wish list bundle.
+// - The header band is the listing header (_listing.scss); the grid is `listing-grid` (1, 2 from 40rem, 3 from 64rem).
+// - The loading region: the `text-small font-medium text-muted-foreground` line over three card skeletons.
+// - The personal toolbar (`mb-8 flex flex-wrap justify-between gap-4`): the count and the Clear all text link, then the
+//   share and export groups of `rounded-full border px-3.5 py-1.5 text-small font-semibold` pills and `size-9` round
+//   icon links. The shared one is a card (`rounded-2xl border bg-surface p-5 shadow-sm`) with "Save these to my list".
+// - The empty state is the listing empty state (_section.scss) with its action.
+// - Print (`@media print`, headless globals.css:1055-1097): no chrome or actions, a white page, and the print-only list
+//   of rows instead of the grid.
+// Every part the script shows or hides has `[hidden]` win over its display.
+
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.saved-list__body {
+    padding-block: var(--space-12);
+
+    @media (width >= 40rem) {
+        padding-block: var(--space-16);
+    }
+}
+
+.saved-list__nojs {
+    margin-top: 0;
+}
+
+.saved-list__loading-text {
+    margin-bottom: var(--space-8);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+}
+
+.saved-list__skeleton-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-6);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+}
+
+.saved-list__skeleton-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+}
+
+.saved-list__skeleton-line {
+    display: block;
+    width: 66.667%;
+    height: 1rem;
+    margin-inline: var(--space-6);
+    border-radius: var(--radius-md);
+
+    &--short {
+        width: 33.333%;
+    }
+}
+
+.saved-list__empty-action {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-6);
+}
+
+// ---- Toolbars ----
+
+.saved-list__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+
+    &--shared {
+        padding: var(--space-5);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-2xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+}
+
+.saved-list__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+}
+
+.saved-list__count {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+}
+
+// `text-small font-semibold text-primary underline decoration-2 underline-offset-4`
+.saved-list__clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color 150ms $_ease;
+
+    &:hover {
+        color: var(--primary-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.saved-list__merged {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--accent-on-tint);
+    font-size: var(--text-small);
+    font-weight: 600;
+}
+
+.saved-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.saved-list__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1-5);
+}
+
+.saved-list__pill,
+.saved-list__icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms $_ease, border-color 150ms $_ease, background-color 150ms $_ease;
+
+    &:hover {
+        border-color: var(--border-strong);
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+}
+
+.saved-list__pill {
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-3-5);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+
+    // "Link copied" for two seconds (saved-list-share.js).
+    &.is-copied {
+        border-color: var(--accent-300);
+        background-color: var(--surface-highlight);
+        color: var(--accent-on-tint);
+    }
+}
+
+.saved-list__glyph--done,
+.is-copied .saved-list__glyph--idle {
+    display: none;
+}
+
+.is-copied .saved-list__glyph--done {
+    display: block;
+}
+
+.saved-list__icon-button {
+    width: var(--space-9);
+    height: var(--space-9);
+    padding: 0;
+
+    &:hover {
+        background-color: var(--surface-highlight);
+    }
+}
+
+// The print-only list: never on screen.
+.saved-list__print {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saved-list [hidden] {
+    display: none;
+}
+
+@media print {
+    .no-print,
+    header,
+    footer,
+    [data-slot='saved-list-actions'],
+    .nav-progress-bar {
+        display: none !important;
+    }
+
+    // Ink on paper whatever the theme, and whether or not the print dialog prints backgrounds.
+    html,
+    body,
+    .main,
+    .saved-list__header {
+        background: rgb(255 255 255) !important;
+        color: rgb(0 0 0) !important;
+    }
+
+    .saved-list-print-root {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .saved-list__print {
+        display: block;
+    }
+
+    .saved-list__grid {
+        display: none !important;
+    }
+
+    .saved-list-print-row {
+        break-inside: avoid;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgb(204 204 204);
+    }
+
+    .saved-list-print-name {
+        font-weight: 600;
+        color: rgb(0 0 0);
+    }
+
+    .saved-list-print-meta {
+        color: rgb(68 68 68);
+        font-size: 0.85em;
+    }
+}

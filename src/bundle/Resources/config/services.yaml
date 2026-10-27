@@ -125,6 +125,25 @@ services:
             - controller.service_arguments
             - { name: monolog.logger, channel: helse }
 
+    # The saved list page and its products endpoint (the localStorage wish list of installs without the wish list
+    # bundle). The product service is the one ProductExtension reads products with.
+    Ibexa\DesignHelse\Controller\SavedListController:
+        arguments:
+            $twig: '@twig'
+        tags:
+            - controller.service_arguments
+
+    Ibexa\DesignHelse\Controller\SavedListProductsController:
+        arguments:
+            $productService: '@Ibexa\Contracts\ProductCatalog\Local\LocalProductServiceInterface'
+            $products: '@Ibexa\DesignHelse\Twig\ProductExtension'
+            $twig: '@twig'
+            $translator: '@translator'
+            $logger: '@?logger'
+        tags:
+            - controller.service_arguments
+            - { name: monolog.logger, channel: helse }
+
     # After fieldtype-page's SetCacheHeadersResponseSubscriber (priority 0): the `user` block shows personal data.
     Ibexa\DesignHelse\Event\PrivateUserBlockSubscriber:
         tags:

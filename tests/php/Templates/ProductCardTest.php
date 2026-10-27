@@ -143,7 +143,7 @@ final class ProductCardTest extends TemplateTestCase
     {
         $html = $this->card();
 
-        self::assertMatchesRegularExpression('#<button type="button" class="save-toggle save-toggle--card" data-helse="saved-list-toggle" data-code="CRM437615348" aria-pressed="false" aria-label="savedList\.addAria">#', $html);
+        self::assertMatchesRegularExpression('#<button type="button" class="save-toggle save-toggle--card" data-helse="saved-list-toggle" data-code="CRM437615348" aria-pressed="false" aria-label="savedList\.addAria"\s#', $html);
         self::assertStringContainsString('savedList.add', $html);
         self::assertGreaterThan(strpos($html, '</article>'), strpos($html, 'saved-list-toggle'), 'the toggle is a sibling of the card, not inside its link');
     }

@@ -14,12 +14,14 @@ import { init as initNavProgress } from './modules/nav-progress.js';
 import { init as initProductGallery } from './modules/product-gallery.js';
 import { init as initQuantityStepper } from './modules/quantity-stepper.js';
 import { init as initReveal } from './modules/reveal.js';
+import { init as initSavedList } from './modules/saved-list.js';
+import { init as initSavedListShare } from './modules/saved-list-share.js';
 import { init as initSearchOverlay } from './modules/search-overlay.js';
 import { init as initShoppingListSave } from './modules/shopping-list-save.js';
 import { init as initStyleguide } from './modules/styleguide.js';
 import { init as initThemeToggle } from './modules/theme-toggle.js';
 
-const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect, initSearchOverlay, initCopyButton, initCarousel, initProductGallery, initQuantityStepper, initMinicartCount, initCatalogFilters, initCartLines, initShoppingListSave];
+const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect, initSearchOverlay, initCopyButton, initCarousel, initProductGallery, initQuantityStepper, initMinicartCount, initCatalogFilters, initCartLines, initShoppingListSave, initSavedList, initSavedListShare];
 
 // Later fragments (search overlay results, Page Builder preview refresh) call this with their new root.
 export const initAll = (root = document) => modules.forEach((init) => init(root));
