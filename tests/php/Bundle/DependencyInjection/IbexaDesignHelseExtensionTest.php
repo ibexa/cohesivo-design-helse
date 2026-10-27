@@ -166,6 +166,35 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         );
     }
 
+    /**
+     * The corporate settings form is the `user_settings_update_view` content view, whose default rule reads the
+     * `user_settings.templates.update` of the default scope only: corporate-account's own setting for its group is never
+     * read by it. So the corporate group gets its own `full.default` rule, but only with corporate-account installed.
+     */
+    public function testTheCorporateGroupGetsTheSettingsUpdateViewRuleWhenCorporateAccountIsInstalled(): void
+    {
+        $with = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class, 'IbexaCorporateAccountBundle' => 'Ibexa\\Bundle\\CorporateAccount\\IbexaCorporateAccountBundle']);
+        $with->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['corporate_group' => ['corporate'], 'site_factory_group_light' => ['sf']]]]);
+        (new IbexaDesignHelseExtension())->prepend($with);
+
+        $rule = null;
+        foreach ($with->getExtensionConfig('ibexa') as $config) {
+            $rule ??= $config['system']['corporate_group']['user_settings_update_view'] ?? null;
+            self::assertArrayNotHasKey('user_settings_update_view', $config['system']['site_factory_group_light'] ?? [], 'only the portal has the portal settings frame');
+        }
+        self::assertSame(
+            ['full' => ['default' => ['template' => '@ibexadesign/customer_portal/account/settings/update.html.twig', 'match' => []]]],
+            $rule
+        );
+
+        $without = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $without->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['corporate_group' => ['corporate']]]]);
+        (new IbexaDesignHelseExtension())->prepend($without);
+        foreach ($without->getExtensionConfig('ibexa') as $config) {
+            self::assertArrayNotHasKey('user_settings_update_view', $config['system']['corporate_group'] ?? []);
+        }
+    }
+
     public function testNoFrontGroupsMeansNothingPrepended(): void
     {
         $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);

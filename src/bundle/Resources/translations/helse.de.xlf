@@ -2838,6 +2838,70 @@
         <source>portal.cancel</source>
         <target>Abbrechen</target>
       </trans-unit>
+      <trans-unit id="portal.dashboard.title" resname="portal.dashboard.title">
+        <source>portal.dashboard.title</source>
+        <target>Willkommen zurück, %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.totalOrdered" resname="portal.dashboard.totalOrdered">
+        <source>portal.dashboard.totalOrdered</source>
+        <target>Bestellsumme gesamt</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.lastOrder" resname="portal.dashboard.lastOrder">
+        <source>portal.dashboard.lastOrder</source>
+        <target>Letzte Bestellung</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.latestOrders" resname="portal.dashboard.latestOrders">
+        <source>portal.dashboard.latestOrders</source>
+        <target>Letzte Bestellungen</target>
+      </trans-unit>
+      <trans-unit id="portal.noBillingAddress" resname="portal.noBillingAddress">
+        <source>portal.noBillingAddress</source>
+        <target>Keine Rechnungsadresse hinterlegt.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.title" resname="portal.salesRep.title">
+        <source>portal.salesRep.title</source>
+        <target>Ihr Vertriebsmitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.role" resname="portal.salesRep.role">
+        <source>portal.salesRep.role</source>
+        <target>Vertriebsmitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.none" resname="portal.salesRep.none">
+        <source>portal.salesRep.none</source>
+        <target>Ihrem Unternehmen ist noch kein Vertriebsmitarbeiter zugewiesen.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.editorOnly" resname="portal.salesRep.editorOnly">
+        <source>portal.salesRep.editorOnly</source>
+        <target>Karte des Vertriebsmitarbeiters. Sie wird nur angemeldeten Mitgliedern eines Unternehmens angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.title" resname="portal.profile.title">
+        <source>portal.profile.title</source>
+        <target>Mein Profil</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.about" resname="portal.profile.about">
+        <source>portal.profile.about</source>
+        <target>Über mich</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.signIn" resname="portal.profile.signIn">
+        <source>portal.profile.signIn</source>
+        <target>Anmeldung</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.editTitle" resname="portal.profile.editTitle">
+        <source>portal.profile.editTitle</source>
+        <target>Meine persönlichen Daten ändern</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.title" resname="portal.contact.title">
+        <source>portal.contact.title</source>
+        <target>Kontakt</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.person" resname="portal.contact.person">
+        <source>portal.contact.person</source>
+        <target>Ansprechpartner</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.none" resname="portal.contact.none">
+        <source>portal.contact.none</source>
+        <target>Es ist kein Mitglied als Ansprechpartner festgelegt.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

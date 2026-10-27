@@ -117,6 +117,8 @@ final class PasswordPagesTest extends TemplateTestCase
     {
         return $this->render($template, $context, $functions + [
             'csrf_token' => static fn (): string => 'csrf',
+            // layout_with_menu (the portal variants) renders the content's view when a page has content: these have none.
+            'ibexa_render_content' => static fn (): string => '',
             'knp_menu_get' => static fn (): string => 'menu',
             'knp_menu_render' => static fn (): string => '<ul class="menu-stub"></ul>',
         ]);
@@ -135,6 +137,7 @@ final class PasswordPagesTest extends TemplateTestCase
         yield 'reset (portal)' => [self::PORTAL . 'reset_password/index.html.twig', 'reset', ['user_password_reset[new_password][first]', 'user_password_reset[new_password][second]', 'user_password_reset[update]']];
         yield 'change' => [self::CHANGE, 'change', ['user_password_change[oldPassword]', 'user_password_change[newPassword][first]', 'user_password_change[newPassword][second]', 'user_password_change[change]']];
         yield 'change (site)' => [self::SITE_CHANGE, 'change', ['user_password_change[oldPassword]', 'user_password_change[newPassword][first]', 'user_password_change[newPassword][second]', 'user_password_change[change]']];
+        yield 'change (portal)' => [self::PORTAL . 'change_password/index.html.twig', 'change', ['user_password_change[oldPassword]', 'user_password_change[newPassword][first]', 'user_password_change[newPassword][second]', 'user_password_change[change]']];
     }
 
     /**
@@ -290,6 +293,18 @@ final class PasswordPagesTest extends TemplateTestCase
 
         self::assertStringContainsString('menu-stub', $html);
         self::assertStringContainsString('account-page', $html);
+    }
+
+    public function testThePortalChangePageSitsInThePortalFrame(): void
+    {
+        $html = $this->page(self::PORTAL . 'change_password/index.html.twig', ['form_change_user_password' => self::change()]);
+
+        self::assertStringContainsString('class="portal__menu"', $html);
+        self::assertMatchesRegularExpression('#<h1 class="portal__title">password\.change\.title</h1>#', $html);
+        self::assertMatchesRegularExpression('#<div class="portal-card portal-edit">\s*<form#', $html);
+        self::assertStringNotContainsString('auth-card', $html);
+        // Cancel goes back to the profile, as the stock page's Cancel did.
+        self::assertMatchesRegularExpression('#<a[^>]*href="ibexa\.corporate_account\.customer_portal\.my_profile\?"[^>]*>portal\.cancel</a>#', $html);
     }
 
     /**

@@ -1,0 +1,19 @@
+{#
+    Changing the password in the portal (`user_change_password.templates.form` of the corporate group): the portal frame
+    around the shared change-password form (user/change_password_form), in a card no wider than a form. Variable:
+    `form_change_user_password`. The form has its own Save button; Cancel goes back to the profile, as the stock page's
+    Cancel did. The stock page's script (`ibexa-admin-ui-change-user-password-js`) only clicked a hidden button.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'password.change.title'|trans }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-card portal-edit">
+        {% include '@ibexadesign/user/change_password_form.html.twig' with {form: form_change_user_password} only %}
+        <p class="portal-edit__actions">
+            <a href="{{ path('ibexa.corporate_account.customer_portal.my_profile') }}" class="btn btn--ghost">{{ 'portal.cancel'|trans }}</a>
+        </p>
+    </div>
+{% endblock %}

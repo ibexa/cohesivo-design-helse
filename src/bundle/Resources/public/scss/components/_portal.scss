@@ -265,3 +265,154 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     gap: var(--space-2);
     margin-top: var(--space-6);
 }
+
+// Pages inside the portal frame
+
+// The portal frame is already a container: the breadcrumb trail and the Page Builder zones of a portal page bring their
+// own `.container`, whose width and side padding would be applied twice.
+.portal__main .container {
+    max-width: none;
+    padding-inline: 0;
+}
+
+.portal-card--narrow {
+    max-width: 40rem;
+}
+
+// A page of stacked sections (my profile) or of two columns from 40rem (contact).
+.portal-sections {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 40rem;
+
+    @media (width >= $_sm) {
+        gap: var(--space-8);
+    }
+}
+
+.portal-sections--pair {
+    max-width: none;
+
+    @media (width >= $_sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+.portal-section__title {
+    margin: 0 0 var(--space-4);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.portal-note {
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-xl);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+// Dashboard: the tiles, then the latest orders beside the sales rep and the company from 64rem.
+.portal-dashboard {
+    display: grid;
+    gap: var(--space-8);
+}
+
+.portal-stats {
+    display: grid;
+    gap: var(--space-4);
+
+    @media (width >= $_sm) {
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+}
+
+.portal-stat {
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.portal-stat__label {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.portal-stat__value {
+    margin: var(--space-1) 0 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--leading-h2);
+}
+
+.portal-dashboard__grid {
+    display: grid;
+    gap: var(--space-8);
+
+    @media (width >= $_lg) {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+        align-items: start;
+    }
+}
+
+.portal-dashboard__orders,
+.portal-dashboard__aside {
+    min-width: 0;
+}
+
+.portal-dashboard__aside {
+    display: grid;
+    gap: var(--space-8);
+}
+
+// A person card inside a portal page is a plain card of the column, not the centred block of a Page Builder zone.
+.portal-dashboard .profile-card,
+.portal-sections .profile-card {
+    max-width: none;
+    margin-inline: 0;
+}
+
+.portal-company__name {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h4);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.portal-company__heading {
+    margin: var(--space-4) 0 var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+}
+
+.portal-company__line {
+    margin: 0;
+    color: var(--foreground);
+}
+
+.portal-address {
+    color: var(--foreground);
+    font-style: normal;
+}
+
+// The portal landing page: a Page Builder layout in the column beside the menu.
+.portal-landing {
+    min-width: 0;
+}

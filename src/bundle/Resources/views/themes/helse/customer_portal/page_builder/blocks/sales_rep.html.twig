@@ -1,0 +1,18 @@
+{#
+    Page Builder "Sales rep" (`sales_rep`, corporate-account): the company's sales representative on a person card.
+    Variable: `sales_rep` (an Ibexa User). The block is only placed on a portal page, and the company's rep depends on
+    the signed-in member, so it is private like the rest of the portal. A company with no rep draws the wrapper only.
+    The stock template filled the dashboard's `ibexa-ca-dashboard__profile-wrapper`, which no script reads.
+#}
+{% extends '@ibexadesign/blocks/_block.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% set block_type = 'sales_rep' %}
+{% block block_content %}
+    {%- if sales_rep|default(null) is not null -%}
+        {% include '@ibexadesign/common/user_profile.html.twig' with {
+            user: sales_rep,
+            phone_number: sales_rep.getFieldValue('contact_number')|default(''),
+            role_label: 'portal.salesRep.role'|trans,
+        } only %}
+    {%- endif -%}
+{% endblock %}

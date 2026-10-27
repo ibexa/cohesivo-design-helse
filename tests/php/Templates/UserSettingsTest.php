@@ -35,6 +35,8 @@ final class UserSettingsTest extends TemplateTestCase
     private const string UPDATE = '@ibexadesign/user/settings/update.html.twig';
     private const string SITE_LIST = '@ibexadesign/storefront/user_settings_list.html.twig';
     private const string SITE_UPDATE = '@ibexadesign/storefront/user_settings_update.html.twig';
+    private const string PORTAL_LIST = '@ibexadesign/customer_portal/account/settings/list.html.twig';
+    private const string PORTAL_UPDATE = '@ibexadesign/customer_portal/account/settings/update.html.twig';
 
     protected function configureTwig(Environment $twig): void
     {
@@ -55,6 +57,8 @@ final class UserSettingsTest extends TemplateTestCase
         return $this->render($template, $context, [
             'csrf_token' => static fn (): string => 'csrf',
             'helse_setting_value' => static fn (?object $definition, string $value): ?string => (new HelseExtension(false, false))->settingValue($definition, $value),
+            // layout_with_menu (the portal variants) renders the content's view when a page has content: these have none.
+            'ibexa_render_content' => static fn (): string => '',
             'knp_menu_get' => static fn (): string => 'menu',
             'knp_menu_render' => static fn (): string => '<ul class="menu-stub"></ul>',
         ]);
@@ -129,6 +133,7 @@ final class UserSettingsTest extends TemplateTestCase
     {
         yield 'en' => [self::LIST];
         yield 'site' => [self::SITE_LIST];
+        yield 'portal' => [self::PORTAL_LIST];
     }
 
     /**
@@ -138,6 +143,7 @@ final class UserSettingsTest extends TemplateTestCase
     {
         yield 'en' => [self::UPDATE];
         yield 'site' => [self::SITE_UPDATE];
+        yield 'portal' => [self::PORTAL_UPDATE];
     }
 
     /**
@@ -243,5 +249,24 @@ final class UserSettingsTest extends TemplateTestCase
         $en = $this->page(self::LIST, self::listContext());
         self::assertStringContainsString('class="auth-card"', $en);
         self::assertStringNotContainsString('menu-stub', $en);
+    }
+
+    /**
+     * The corporate siteaccess (`user_settings.templates.list` and the `user_settings_update_view` rule): the portal
+     * frame, with the portal menu, the settings title as the h1 and the shared body in a card.
+     */
+    public function testThePortalVariantsSitInThePortalFrame(): void
+    {
+        $list = $this->page(self::PORTAL_LIST, self::listContext());
+        self::assertStringContainsString('class="portal__menu"', $list);
+        self::assertMatchesRegularExpression('#<h1 class="portal__title">settings\.title</h1>#', $list);
+        self::assertMatchesRegularExpression('#<div class="portal-card portal-card--narrow">\s*<div class="settings">#', $list);
+        self::assertStringNotContainsString('auth-card', $list);
+
+        $update = $this->page(self::PORTAL_UPDATE, self::updateContext());
+        self::assertStringContainsString('class="portal__menu"', $update);
+        self::assertMatchesRegularExpression('#<h1 class="portal__title">Regional</h1>#', $update);
+        self::assertStringContainsString('<title>Regional · ', $update);
+        self::assertStringContainsString('class="helse-form settings-form"', $update);
     }
 }

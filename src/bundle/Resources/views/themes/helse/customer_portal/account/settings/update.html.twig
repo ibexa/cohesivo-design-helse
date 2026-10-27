@@ -1,0 +1,15 @@
+{#
+    The settings form of the corporate siteaccess: the portal frame around the shared body (user/settings/update_body).
+    It is the `user_settings_update_view` content view, and the corporate group's rule for it is prepended by the
+    extension (the `user_settings.templates.update` of that group is not read by the view's default rule). `title` is the
+    group's name, the h1.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+
+{% block portal_title %}{{ title }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-card portal-card--narrow">
+        {% include '@ibexadesign/user/settings/update_body.html.twig' %}
+    </div>
+{% endblock %}

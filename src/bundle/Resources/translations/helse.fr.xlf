@@ -2838,6 +2838,70 @@
         <source>portal.cancel</source>
         <target>Annuler</target>
       </trans-unit>
+      <trans-unit id="portal.dashboard.title" resname="portal.dashboard.title">
+        <source>portal.dashboard.title</source>
+        <target>Bon retour, %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.totalOrdered" resname="portal.dashboard.totalOrdered">
+        <source>portal.dashboard.totalOrdered</source>
+        <target>Total commandé</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.lastOrder" resname="portal.dashboard.lastOrder">
+        <source>portal.dashboard.lastOrder</source>
+        <target>Dernière commande</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.latestOrders" resname="portal.dashboard.latestOrders">
+        <source>portal.dashboard.latestOrders</source>
+        <target>Dernières commandes</target>
+      </trans-unit>
+      <trans-unit id="portal.noBillingAddress" resname="portal.noBillingAddress">
+        <source>portal.noBillingAddress</source>
+        <target>Aucune adresse de facturation enregistrée.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.title" resname="portal.salesRep.title">
+        <source>portal.salesRep.title</source>
+        <target>Votre commercial</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.role" resname="portal.salesRep.role">
+        <source>portal.salesRep.role</source>
+        <target>Commercial</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.none" resname="portal.salesRep.none">
+        <source>portal.salesRep.none</source>
+        <target>Aucun commercial n’est encore affecté à votre entreprise.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.editorOnly" resname="portal.salesRep.editorOnly">
+        <source>portal.salesRep.editorOnly</source>
+        <target>Carte du commercial. Elle n’est affichée qu’aux membres connectés d’une entreprise.</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.title" resname="portal.profile.title">
+        <source>portal.profile.title</source>
+        <target>Mon profil</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.about" resname="portal.profile.about">
+        <source>portal.profile.about</source>
+        <target>À propos de moi</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.signIn" resname="portal.profile.signIn">
+        <source>portal.profile.signIn</source>
+        <target>Connexion</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.editTitle" resname="portal.profile.editTitle">
+        <source>portal.profile.editTitle</source>
+        <target>Modifier mes informations personnelles</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.title" resname="portal.contact.title">
+        <source>portal.contact.title</source>
+        <target>Contact</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.person" resname="portal.contact.person">
+        <source>portal.contact.person</source>
+        <target>Personne de contact</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.none" resname="portal.contact.none">
+        <source>portal.contact.none</source>
+        <target>Aucun membre n’est défini comme personne de contact.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

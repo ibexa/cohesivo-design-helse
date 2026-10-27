@@ -1,0 +1,33 @@
+{#
+    Contact: the company with its billing address, and its contact person. Variables of ContactView and its subscriber:
+    `company`, `contact` (the member set as the company's contact, or null) and `billing_address`. The stock edit link
+    of the billing address needed a company id the portal page never passed, so it never showed; it is not drawn.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'portal.contact.title'|trans }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-sections portal-sections--pair">
+        <section aria-labelledby="portal-contact-company">
+            <h2 class="portal-section__title" id="portal-contact-company">{{ 'checkout.company'|trans }}</h2>
+            <div class="portal-card portal-company">
+                <p class="portal-company__name">{{ company.getName() }}</p>
+                <h3 class="portal-company__heading">{{ 'checkout.billingAddress'|trans }}</h3>
+                {% include '@ibexadesign/customer_portal/_billing_address.html.twig' with {address: billing_address|default(null)} only %}
+            </div>
+        </section>
+        <section aria-labelledby="portal-contact-person">
+            <h2 class="portal-section__title" id="portal-contact-person">{{ 'portal.contact.person'|trans }}</h2>
+            {% if contact|default(null) is not null %}
+                {% include '@ibexadesign/common/user_profile.html.twig' with {
+                    user: contact.getUser(),
+                    role_label: 'portal.contact.person'|trans,
+                } only %}
+            {% else %}
+                <p class="portal-note">{{ 'portal.contact.none'|trans }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

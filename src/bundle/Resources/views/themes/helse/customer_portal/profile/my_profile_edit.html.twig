@@ -1,0 +1,21 @@
+{#
+    Editing my profile (`ibexa.corporate_account.customer_portal.my_profile.edit`): the member's content form in the
+    portal edit card (customer_portal/edit_layout), its fields drawn by the Helse content-form theme. Variable: `form`
+    (the stock member form: `fieldsData`, `update`, `cancel`). Save is the stock `update` button, which the controller
+    needs to see clicked; Cancel is a link back to the profile, where the stock cancel button redirected.
+#}
+{% set title = 'portal.profile.editTitle'|trans({}, 'helse') %}
+{% set close_href = path('ibexa.corporate_account.customer_portal.my_profile') %}
+{% set submit_name = 'update' %}
+{% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}
+
+{# The stock member form also carries the member's role. It is not personal information, so no control is drawn for it;
+   the select is still submitted with the role it has, which the stock processor reads (a required field). #}
+{% block edit_fields %}
+    {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes and child.vars.name != 'role') %}
+        {{ form_row(child) }}
+    {% endfor %}
+    {% if form.role is defined %}
+        {{ form_widget(form.role, {attr: {hidden: 'hidden'}}) }}
+    {% endif %}
+{% endblock %}

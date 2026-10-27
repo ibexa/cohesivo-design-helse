@@ -68,6 +68,36 @@ $_column: 36rem; // `max-w-xl`, the width of the form view
     font-size: var(--text-small);
 }
 
+// A person card (common/user_profile: the portal's sales rep, contact person): the role under the name, the e-mail and
+// phone as links. Stacked (`--vertical`) as the stock contact page had it.
+.profile-card__role,
+.profile-card__phone {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    overflow-wrap: anywhere;
+}
+
+.profile-card__role {
+    color: var(--muted-foreground);
+}
+
+.profile-card__link {
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.profile-card--vertical {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 // ---- SeenThis ----
 
 // The player builds itself into the frame and sizes to its video, so the frame sets no ratio of its own. Until it has

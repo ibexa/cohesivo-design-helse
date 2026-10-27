@@ -2838,6 +2838,70 @@
         <source>portal.cancel</source>
         <target>Annuleren</target>
       </trans-unit>
+      <trans-unit id="portal.dashboard.title" resname="portal.dashboard.title">
+        <source>portal.dashboard.title</source>
+        <target>Welkom terug, %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.totalOrdered" resname="portal.dashboard.totalOrdered">
+        <source>portal.dashboard.totalOrdered</source>
+        <target>Totaal besteld</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.lastOrder" resname="portal.dashboard.lastOrder">
+        <source>portal.dashboard.lastOrder</source>
+        <target>Laatste bestelling</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.latestOrders" resname="portal.dashboard.latestOrders">
+        <source>portal.dashboard.latestOrders</source>
+        <target>Laatste bestellingen</target>
+      </trans-unit>
+      <trans-unit id="portal.noBillingAddress" resname="portal.noBillingAddress">
+        <source>portal.noBillingAddress</source>
+        <target>Geen factuuradres opgeslagen.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.title" resname="portal.salesRep.title">
+        <source>portal.salesRep.title</source>
+        <target>Jouw verkoopvertegenwoordiger</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.role" resname="portal.salesRep.role">
+        <source>portal.salesRep.role</source>
+        <target>Verkoopvertegenwoordiger</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.none" resname="portal.salesRep.none">
+        <source>portal.salesRep.none</source>
+        <target>Er is nog geen verkoopvertegenwoordiger aan je bedrijf toegewezen.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.editorOnly" resname="portal.salesRep.editorOnly">
+        <source>portal.salesRep.editorOnly</source>
+        <target>Kaart van de verkoopvertegenwoordiger. Alleen zichtbaar voor ingelogde leden van een bedrijf.</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.title" resname="portal.profile.title">
+        <source>portal.profile.title</source>
+        <target>Mijn profiel</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.about" resname="portal.profile.about">
+        <source>portal.profile.about</source>
+        <target>Over mij</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.signIn" resname="portal.profile.signIn">
+        <source>portal.profile.signIn</source>
+        <target>Inloggen</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.editTitle" resname="portal.profile.editTitle">
+        <source>portal.profile.editTitle</source>
+        <target>Mijn persoonlijke gegevens wijzigen</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.title" resname="portal.contact.title">
+        <source>portal.contact.title</source>
+        <target>Contact</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.person" resname="portal.contact.person">
+        <source>portal.contact.person</source>
+        <target>Contactpersoon</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.none" resname="portal.contact.none">
+        <source>portal.contact.none</source>
+        <target>Er is geen lid ingesteld als contactpersoon.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

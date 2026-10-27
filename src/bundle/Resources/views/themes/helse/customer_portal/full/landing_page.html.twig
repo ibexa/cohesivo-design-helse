@@ -1,0 +1,21 @@
+{#
+    A portal page: the content type `customer_portal_page` (full view `customer_portal/full/landing_page`), the portal
+    Home. The `page` field holds the Page Builder layout, rendered in the portal frame under the breadcrumb trail of the
+    Helse pagelayout (`prototype_render_breadcrumbs`, the parts/breadcrumbs partial; nothing for a trail of one). The
+    page's name is the h1.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+
+{% block breadcrumbs %}
+    {% if location is defined and location is not null %}
+        {{ prototype_render_breadcrumbs(location, true) }}
+    {% endif %}
+{% endblock %}
+
+{% block portal_title %}{{ ibexa_content_name(content) }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-landing">
+        {{ ibexa_render_field(content, 'page') }}
+    </div>
+{% endblock %}

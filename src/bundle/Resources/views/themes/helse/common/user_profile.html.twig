@@ -1,0 +1,31 @@
+{#
+    A person's card (the stock `common/user_profile`, which the portal's dashboard, contact page and sales rep block
+    include): an avatar of the person's initials, the name, the role under it, and the e-mail and phone as links.
+    Variables:
+    - `user`: the Ibexa User (`getName()`, `email`, `getFieldValue()`);
+    - `role_label`: the role under the name (already translated, like "Sales representative"), optional;
+    - `phone_number`: the phone to print. Empty falls back to the user's own `phone_number` field, as stock does;
+    - `view_mode`: `vertical` stacks the avatar over the text, as the stock contact page did.
+    What is missing is left out, never printed empty. The initials are the first letters of the first two words of the
+    name, and are decoration (`aria-hidden`): the name is printed beside them.
+#}
+{% trans_default_domain 'helse' %}
+{% set initials = '' %}
+{% for part in user.getName()|split(' ')|filter(part => part != '')|slice(0, 2) %}
+    {% set initials = initials ~ (part|first|upper) %}
+{% endfor %}
+{% set phone = ((phone_number|default(user.getFieldValue('phone_number')|default(''))) ~ '')|trim %}
+{% set email = (user.email|default('') ~ '')|trim %}
+<div class="profile-card profile-card--person{{ view_mode|default('') == 'vertical' ? ' profile-card--vertical' }}">
+    <span class="profile-card__avatar" aria-hidden="true">{{ initials }}</span>
+    <div class="profile-card__body">
+        <p class="profile-card__name">{{ user.getName() }}</p>
+        {% if role_label|default('') != '' %}<p class="profile-card__role">{{ role_label }}</p>{% endif %}
+        {% if email != '' %}
+            <p class="profile-card__email"><span class="sr-only">{{ 'auth.email'|trans }}: </span><a class="profile-card__link" href="mailto:{{ email }}">{{ email }}</a></p>
+        {% endif %}
+        {% if phone != '' %}
+            <p class="profile-card__phone"><span class="sr-only">{{ 'address.phone'|trans }}: </span><a class="profile-card__link" href="tel:{{ phone|replace({' ': '', '-': '', '(': '', ')': '', '.': ''}) }}">{{ phone }}</a></p>
+        {% endif %}
+    </div>
+</div>

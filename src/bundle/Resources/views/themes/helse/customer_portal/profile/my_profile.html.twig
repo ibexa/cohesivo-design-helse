@@ -1,0 +1,45 @@
+{#
+    My profile: the member's fields as definition lists (the stock page's "About me" and "Sign-in" panels). Variable:
+    `user` (the member's Ibexa User). Edit goes to the member edit form (profile/my_profile_edit), the password has its
+    own page; the password itself is never printed, not even its length.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'portal.profile.title'|trans }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-sections">
+        <section class="portal-card" aria-labelledby="portal-profile-about">
+            <div class="settings-group__head">
+                <h2 class="settings-group__title" id="portal-profile-about">{{ 'portal.profile.about'|trans }}</h2>
+                <a class="settings-group__edit" href="{{ path('ibexa.corporate_account.customer_portal.my_profile.edit') }}">
+                    {{ 'settings.edit'|trans }}<span class="sr-only"> {{ 'portal.profile.about'|trans }}</span>
+                </a>
+            </div>
+            <dl class="settings-list">
+                <div class="settings-list__row">
+                    <dt class="settings-list__name">{{ 'address.name'|trans }}</dt>
+                    <dd class="settings-list__value">{{ user.getName() }}</dd>
+                </div>
+                <div class="settings-list__row">
+                    <dt class="settings-list__name">{{ 'auth.email'|trans }}</dt>
+                    <dd class="settings-list__value">{{ user.email }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="portal-card" aria-labelledby="portal-profile-sign-in">
+            <div class="settings-group__head">
+                <h2 class="settings-group__title" id="portal-profile-sign-in">{{ 'portal.profile.signIn'|trans }}</h2>
+                <a class="settings-group__edit" href="{{ path('ibexa.user_profile.change_password') }}">{{ 'password.change.title'|trans }}</a>
+            </div>
+            <dl class="settings-list">
+                <div class="settings-list__row">
+                    <dt class="settings-list__name">{{ 'settings.password'|trans }}</dt>
+                    <dd class="settings-list__value">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</dd>
+                </div>
+            </dl>
+        </section>
+    </div>
+{% endblock %}

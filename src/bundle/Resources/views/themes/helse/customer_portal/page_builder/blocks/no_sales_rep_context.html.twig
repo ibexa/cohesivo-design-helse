@@ -1,0 +1,9 @@
+{#
+    The sales rep block in a context with no member (corporate-account's SalesRepBlockSubscriber swaps to this
+    template): a visitor sees nothing, not an empty card. An editor, who would otherwise not know why the block is
+    blank in the page builder, gets a note (`helse_is_editorial()`: the editorial request, a preview, or debug mode).
+#}
+{% trans_default_domain 'helse' %}
+{% if helse_is_editorial() %}
+    <p class="portal-note" role="note">{{ 'portal.salesRep.editorOnly'|trans }}</p>
+{% endif %}

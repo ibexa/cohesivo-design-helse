@@ -1,0 +1,15 @@
+{#
+    The settings list of the corporate siteaccess (`user_settings.templates.list`, which corporate-account sets for its
+    group): the portal frame, so the portal menu stays, around the shared body (user/settings/list_body). The page title
+    is the h1, so the groups are `h2`.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'settings.title'|trans }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-card portal-card--narrow">
+        {% include '@ibexadesign/user/settings/list_body.html.twig' %}
+    </div>
+{% endblock %}

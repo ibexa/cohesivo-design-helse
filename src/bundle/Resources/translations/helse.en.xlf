@@ -2838,6 +2838,70 @@
         <source>portal.cancel</source>
         <target>Cancel</target>
       </trans-unit>
+      <trans-unit id="portal.dashboard.title" resname="portal.dashboard.title">
+        <source>portal.dashboard.title</source>
+        <target>Welcome back, %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.totalOrdered" resname="portal.dashboard.totalOrdered">
+        <source>portal.dashboard.totalOrdered</source>
+        <target>Total ordered</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.lastOrder" resname="portal.dashboard.lastOrder">
+        <source>portal.dashboard.lastOrder</source>
+        <target>Latest order</target>
+      </trans-unit>
+      <trans-unit id="portal.dashboard.latestOrders" resname="portal.dashboard.latestOrders">
+        <source>portal.dashboard.latestOrders</source>
+        <target>Latest orders</target>
+      </trans-unit>
+      <trans-unit id="portal.noBillingAddress" resname="portal.noBillingAddress">
+        <source>portal.noBillingAddress</source>
+        <target>No billing address on file.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.title" resname="portal.salesRep.title">
+        <source>portal.salesRep.title</source>
+        <target>Your sales representative</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.role" resname="portal.salesRep.role">
+        <source>portal.salesRep.role</source>
+        <target>Sales representative</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.none" resname="portal.salesRep.none">
+        <source>portal.salesRep.none</source>
+        <target>No sales representative is assigned to your company yet.</target>
+      </trans-unit>
+      <trans-unit id="portal.salesRep.editorOnly" resname="portal.salesRep.editorOnly">
+        <source>portal.salesRep.editorOnly</source>
+        <target>Sales representative card. It is shown to signed-in members of a company only.</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.title" resname="portal.profile.title">
+        <source>portal.profile.title</source>
+        <target>My profile</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.about" resname="portal.profile.about">
+        <source>portal.profile.about</source>
+        <target>About me</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.signIn" resname="portal.profile.signIn">
+        <source>portal.profile.signIn</source>
+        <target>Sign-in</target>
+      </trans-unit>
+      <trans-unit id="portal.profile.editTitle" resname="portal.profile.editTitle">
+        <source>portal.profile.editTitle</source>
+        <target>Change my personal information</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.title" resname="portal.contact.title">
+        <source>portal.contact.title</source>
+        <target>Contact</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.person" resname="portal.contact.person">
+        <source>portal.contact.person</source>
+        <target>Contact person</target>
+      </trans-unit>
+      <trans-unit id="portal.contact.none" resname="portal.contact.none">
+        <source>portal.contact.none</source>
+        <target>No member is set as the contact person.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

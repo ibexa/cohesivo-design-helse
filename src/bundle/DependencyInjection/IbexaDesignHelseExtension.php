@@ -96,6 +96,22 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         foreach ($groups as $group) {
             $container->prependExtensionConfig('ibexa', ['system' => [$group => $hash]]);
         }
+
+        /** @var array<string, class-string> $bundles */
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+        if (in_array('corporate_group', $groups, true) && isset($bundles['IbexaCorporateAccountBundle'])) {
+            // The corporate settings form is the `user_settings_update_view` content view, and that view's default rule
+            // (`user_settings_update_view_defaults`) names the `user_settings.templates.update` of the DEFAULT scope,
+            // resolved once: the value corporate-account sets for its group is never read, so the form would keep the
+            // default scope's auth-card page. A rule of the group itself comes first (as the storefront's own prepend
+            // does). The list page needs nothing: it reads `user_settings.templates.list` per siteaccess.
+            $container->prependExtensionConfig('ibexa', ['system' => ['corporate_group' => [
+                'user_settings_update_view' => ['full' => ['default' => [
+                    'template' => '@ibexadesign/customer_portal/account/settings/update.html.twig',
+                    'match' => [],
+                ]]],
+            ]]]);
+        }
     }
 
     public function load(array $configs, ContainerBuilder $container): void

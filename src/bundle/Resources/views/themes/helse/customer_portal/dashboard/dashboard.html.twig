@@ -1,0 +1,116 @@
+{#
+    The customer center, the portal's home for a member (`ibexa.corporate_account.customer_portal.customer_center`).
+    Variables of CustomerCenterView and its subscriber: `company`, `latest_orders` (the company's last paid or confirmed
+    orders: `getId()`, `getDate()`, `getTotal()` Money, `getState()`, `getInvoice()`), `orders_sum` (OrdersSum: the
+    sum as Money, null without a currency) and `sales_rep` (an Ibexa User, or null).
+    - The greeting is the h1, with the member's name. The page is the signed-in member's own and is never cached shared,
+      as the stock page, which printed the sales rep and the orders.
+    - The tiles: the orders total (hidden without a sum, where stock printed 0) and the date of the latest order. No
+      orders, no tiles.
+    - The latest orders: a table that becomes stacked cards on phones (components/_table.scss), the status as the Phase 4
+      order pill (order_management/component/status_badge: accent, success, danger, else neutral), or the empty state.
+    - The aside: the sales rep on a person card, or a notice; the company with its billing address, drawn as the checkout
+      draws an address when the storefront is installed, else as plain lines.
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'portal.dashboard.title'|trans({'%name%': ibexa_content_name(app.user.APIUser)}) }}{% endblock %}
+
+{% block portal_content %}
+    {% set orders = latest_orders|slice(0) %}
+    {% set last_date = null %}
+    {% for order in orders %}
+        {% if last_date is null or order.getDate() > last_date %}{% set last_date = order.getDate() %}{% endif %}
+    {% endfor %}
+    {% set total = orders_sum|default(null) is not null ? orders_sum.getSumMoney() : null %}
+
+    <div class="portal-dashboard">
+        {% if total is not null or last_date is not null %}
+            <div class="portal-stats">
+                {% if total is not null %}
+                    <div class="portal-stat">
+                        <p class="portal-stat__label">{{ 'portal.dashboard.totalOrdered'|trans }}</p>
+                        <p class="portal-stat__value">{{ total|ibexa_format_price }}</p>
+                    </div>
+                {% endif %}
+                {% if last_date is not null %}
+                    <div class="portal-stat">
+                        <p class="portal-stat__label">{{ 'portal.dashboard.lastOrder'|trans }}</p>
+                        <p class="portal-stat__value">{{ last_date|ibexa_short_datetime }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="portal-dashboard__grid">
+            <section class="portal-dashboard__orders" aria-labelledby="portal-dashboard-orders">
+                <h2 class="portal-section__title" id="portal-dashboard-orders">{{ 'portal.dashboard.latestOrders'|trans }}</h2>
+                {% if orders is empty %}
+                    {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'order.empty'|trans, body: 'order.emptyText'|trans} only %}
+                {% else %}
+                    <table class="table order-table">
+                        <thead class="table__head">
+                            <tr>
+                                <th scope="col" class="table__head-cell">{{ 'order.number'|trans }}</th>
+                                <th scope="col" class="table__head-cell">{{ 'order.date'|trans }}</th>
+                                <th scope="col" class="table__head-cell">{{ 'order.statusLabel'|trans }}</th>
+                                <th scope="col" class="table__head-cell table__head-cell--end">{{ 'cart.total'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table__body">
+                            {% for order in orders %}
+                                {% set state = order.getState() %}
+                                <tr class="table__row">
+                                    <td class="table__cell table__cell--title" data-label="{{ 'order.number'|trans }}">
+                                        {% set invoice = order.getInvoice() %}
+                                        {% if invoice is not null and invoice.url|default('') != '' %}
+                                            <a class="order-table__identifier" href="{{ invoice.url }}">{{ order.getId() }}</a>
+                                        {% else %}
+                                            {{ order.getId() }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="table__cell" data-label="{{ 'order.date'|trans }}">
+                                        <time datetime="{{ order.getDate()|date('c') }}">{{ order.getDate()|ibexa_short_datetime }}</time>
+                                    </td>
+                                    <td class="table__cell" data-label="{{ 'order.statusLabel'|trans }}">
+                                        {# The four places of the stock order workflow have Helse's words, any other state keeps corporate-account's label. #}
+                                        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {
+                                            status: state,
+                                            label: state in ['pending', 'processing', 'completed', 'cancelled'] ? ('order.status.' ~ state)|trans : state|ibexa_corporate_account_render_order_status,
+                                        } only -%}
+                                    </td>
+                                    <td class="table__cell table__cell--end" data-label="{{ 'cart.total'|trans }}">{{ order.getTotal()|ibexa_format_price }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </section>
+
+            <aside class="portal-dashboard__aside">
+                <section aria-labelledby="portal-dashboard-rep">
+                    <h2 class="portal-section__title" id="portal-dashboard-rep">{{ 'portal.salesRep.title'|trans }}</h2>
+                    {% if sales_rep|default(null) is not null %}
+                        {% include '@ibexadesign/common/user_profile.html.twig' with {
+                            user: sales_rep,
+                            phone_number: sales_rep.getFieldValue('contact_number')|default(''),
+                            role_label: 'portal.salesRep.role'|trans,
+                        } only %}
+                    {% else %}
+                        <p class="portal-note">{{ 'portal.salesRep.none'|trans }}</p>
+                    {% endif %}
+                </section>
+
+                <section aria-labelledby="portal-dashboard-company">
+                    <h2 class="portal-section__title" id="portal-dashboard-company">{{ 'checkout.company'|trans }}</h2>
+                    <div class="portal-card portal-company">
+                        <p class="portal-company__name">{{ company.getName() }}</p>
+                        <h3 class="portal-company__heading">{{ 'checkout.billingAddress'|trans }}</h3>
+                        {% include '@ibexadesign/customer_portal/_billing_address.html.twig' with {address: company.getBillingAddress()} only %}
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+{% endblock %}
