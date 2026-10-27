@@ -129,6 +129,8 @@ services:
         arguments:
             $twig: '@twig'
             $translator: '@translator'
+            $configResolver: '@ibexa.config.resolver'
+            $designList: '%ibexa.design.list%'
         tags:
             - controller.service_arguments
 

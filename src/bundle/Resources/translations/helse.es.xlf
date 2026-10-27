@@ -2226,6 +2226,14 @@
         <source>order.vat</source>
         <target>IVA</target>
       </trans-unit>
+      <trans-unit id="order.signInTitle" resname="order.signInTitle">
+        <source>order.signInTitle</source>
+        <target>Inicie sesión en su cuenta</target>
+      </trans-unit>
+      <trans-unit id="order.vatRate" resname="order.vatRate">
+        <source>order.vatRate</source>
+        <target>%rate% %</target>
+      </trans-unit>
       <trans-unit id="order.subtotalNet" resname="order.subtotalNet">
         <source>order.subtotalNet</source>
         <target>Subtotal (neto)</target>

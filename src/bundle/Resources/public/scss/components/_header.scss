@@ -10,8 +10,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--space-10);
+    height: var(--space-10);
     border-radius: var(--radius-full);
     color: color-mix(in oklab, var(--foreground) 80%, transparent);
     cursor: pointer;
@@ -23,8 +23,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     &--sm {
-        width: 2.25rem;
-        height: 2.25rem;
+        width: var(--space-9);
+        height: var(--space-9);
     }
 
     // Menu open/close controls only tint the background on hover, as in headless.
@@ -50,7 +50,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         align-items: center;
         justify-content: space-between;
         gap: var(--space-3);
-        height: 4.5rem;
+        height: var(--header-height);
     }
 
     &__home {
@@ -65,8 +65,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .logo__mark {
-            width: 1.9rem;
-            height: 1.9rem;
+            width: var(--logo-mark-header);
+            height: var(--logo-mark-header);
         }
 
         .logo__wordmark {
@@ -138,8 +138,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     &__chevron {
-        width: 0.875rem;
-        height: 0.875rem;
+        width: var(--space-3-5);
+        height: var(--space-3-5);
         color: var(--ink-400);
         transition: transform 200ms $_ease;
     }
@@ -150,7 +150,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         top: 100%;
         left: 50%;
         z-index: 50;
-        width: 16rem;
+        width: var(--dropdown-width);
         padding: var(--space-2);
         border: 1px solid var(--border);
         border-radius: var(--radius-xl);
@@ -210,7 +210,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
     width: 86vw;
-    max-width: 24rem;
+    max-width: var(--drawer-max-width);
     background-color: var(--surface);
     box-shadow: var(--shadow-lg);
     transform: translateX(100%);

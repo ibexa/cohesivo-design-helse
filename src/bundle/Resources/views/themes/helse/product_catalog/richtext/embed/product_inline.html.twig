@@ -1,3 +1,4 @@
-{# A product embedded inline in rich text: its name, linked to the product page when it has one. #}
-{% set target = product.content|default(null) %}
+{# A product embedded inline in rich text: its name, linked to the product page when it has one. The link is the
+   summary's content, which is the base product's for a variant code (a variant has no page of its own). #}
+{% set target = helse_product_summary(product).content|default(null) %}
 {% if target %}<a class="richtext-product-inline" href="{{ ibexa_path(target) }}">{{ product.name }}</a>{% else %}<span class="richtext-product-inline">{{ product.name }}</span>{% endif %}

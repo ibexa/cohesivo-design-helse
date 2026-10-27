@@ -131,6 +131,7 @@
         {{ sg.heading('sg-space', 'styleguide.space.title'|trans, 'styleguide.space.intro'|trans) }}
         <div class="styleguide__grid styleguide__grid--wide">
             {% for name in space %}{{ sg.token(name, 'space', 'width: var(' ~ name ~ ')') }}{% endfor %}
+            {% for name in sizes %}{{ sg.token(name, 'size', '') }}{% endfor %}
         </div>
     </section>
 

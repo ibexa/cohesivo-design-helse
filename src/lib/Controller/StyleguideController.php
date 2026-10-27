@@ -8,10 +8,12 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Controller;
 
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignHelse\Commerce\ProductSummary;
 use Ibexa\DesignHelse\Styleguide\TokenCatalogue;
 use NumberFormatter;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -30,11 +32,18 @@ final class StyleguideController
     public function __construct(
         private readonly Environment $twig,
         private readonly TranslatorInterface $translator,
+        private readonly ?ConfigResolverInterface $configResolver = null,
+        /** @var array<string, list<string>> `ibexa.design.list`: design name => theme names, in lookup order */
+        private readonly array $designList = [],
     ) {
     }
 
     public function __invoke(): Response
     {
+        if (!$this->designHasAHelseTheme()) {
+            throw new NotFoundHttpException();
+        }
+
         return new Response($this->twig->render('@ibexadesign/styleguide/index.html.twig', [
             'scales' => TokenCatalogue::scales(),
             'semantic' => TokenCatalogue::semantic(),
@@ -44,9 +53,26 @@ final class StyleguideController
             'radii' => TokenCatalogue::radii(),
             'shadows' => TokenCatalogue::shadows(),
             'space' => TokenCatalogue::space(),
+            'sizes' => TokenCatalogue::sizes(),
             'icons' => TokenCatalogue::icons(),
             'product_samples' => $this->productSamples(),
         ]));
+    }
+
+    /**
+     * The route is whitelisted to `site_group`, but a project can put a siteaccess of its own into that group with
+     * another design; the page would then render with a stranger's pagelayout. Unknown (no resolver, no design list)
+     * counts as fine, so a bare container still serves it.
+     */
+    private function designHasAHelseTheme(): bool
+    {
+        if ($this->configResolver === null || $this->designList === [] || !$this->configResolver->hasParameter('design')) {
+            return true;
+        }
+
+        $themes = $this->designList[$this->configResolver->getParameter('design')] ?? [];
+
+        return array_filter($themes, static fn (string $theme): bool => str_starts_with($theme, 'helse')) !== [];
     }
 
     /**

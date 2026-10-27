@@ -188,11 +188,17 @@ export const pluralize = (message, count, locale) => {
     return (forms[index] ?? forms[0]).replaceAll('%count%', String(count));
 };
 
-const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+// A cell that starts with = + - or @ is a formula to a spreadsheet; an apostrophe in front makes it text (CSV injection).
+const FORMULA = /^[=+\-@]/;
+const quote = (value) => {
+    const text = String(value ?? '');
 
-// The CSV of the rows (headless SavedListExport): a UTF-8 BOM so Excel reads accents right, CRLF line ends and every
-// field quoted, the header row included.
-export const buildCsv = (rows, headers) => `﻿${[
+    return `"${(FORMULA.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
+};
+
+// The CSV of the rows (headless SavedListExport): a UTF-8 BOM (U+FEFF) so Excel reads accents right, CRLF line ends and
+// every field quoted, the header row included.
+export const buildCsv = (rows, headers) => `\uFEFF${[
     [headers.name, headers.code, headers.type, headers.price],
     ...rows.map((row) => [row.name, row.code, row.type, row.price ?? '']),
 ].map((fields) => fields.map(quote).join(',')).join('\r\n')}`;

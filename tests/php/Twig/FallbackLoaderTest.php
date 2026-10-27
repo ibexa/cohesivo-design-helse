@@ -17,6 +17,7 @@ use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 
 final class FallbackLoaderTest extends TestCase
 {
@@ -227,6 +228,8 @@ final class FallbackLoaderTest extends TestCase
     {
         $twig = new Environment(new ChainLoader([$this->designLoader(), $this->fallbackLoader()]), ['cache' => false]);
         $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
+        // The `any` fallback is an editor's note (ruling R10); the visitor's branch is tested with the templates.
+        $twig->addFunction(new TwigFunction('helse_is_editorial', static fn (): bool => true));
 
         $html = $twig->render('@ibexadesign/zone/zone.html.twig');
 

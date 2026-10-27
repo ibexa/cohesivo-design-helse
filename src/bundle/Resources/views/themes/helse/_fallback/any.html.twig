@@ -1,6 +1,9 @@
 {# Fallback for any other `@ibexadesign/…` template Helse does not ship yet (see FallbackLoader). Such names are
-   mostly partials included into a page, so this stays a small inline note rather than a full page. #}
+   mostly partials included into a page, so this stays a small inline note rather than a full page.
+   Ruling R10: shown in an editorial context only (`helse_is_editorial()`); a visitor sees nothing. #}
 {% trans_default_domain 'helse' %}
+{% if helse_is_editorial() %}
 <div class="fallback fallback--any" data-fallback-template="{{ _self }}">
     <p class="fallback__note">{{ 'fallback.any'|trans }}</p>
 </div>
+{% endif %}

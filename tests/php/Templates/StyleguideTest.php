@@ -31,6 +31,7 @@ final class StyleguideTest extends TemplateTestCase
             'radii' => TokenCatalogue::radii(),
             'shadows' => TokenCatalogue::shadows(),
             'space' => TokenCatalogue::space(),
+            'sizes' => TokenCatalogue::sizes(),
             'icons' => TokenCatalogue::icons(),
             'product_samples' => self::controller()->productSamples(),
         ]);

@@ -59,6 +59,17 @@ $_shadow: $_derived-shadow;
     --text-pill: 0.7rem;
     --text-wordmark-header: 1.3rem;
 
+    // Component sizes that are not on the space grid (header, dropdown, drawer, fallback and placeholder media).
+    --header-height: 4.5rem;
+    --logo-mark-header: 1.9rem;
+    --dropdown-width: 16rem;
+    --drawer-max-width: 24rem;
+    --measure-title: 48rem;
+    --measure-note: 42rem;
+    --media-max-height: 32rem;
+    --fallback-embed-max-width: 36rem;
+    --fallback-media-min-height: 7rem;
+
     // Tailwind's `text-lg` (size and its paired line height).
     --text-lg: 1.125rem;
     --leading-lg: 1.75rem;

@@ -380,7 +380,8 @@ final class OrdersTest extends TemplateTestCase
     {
         $html = $this->listPage([self::order(1, 'ORD-1', 'processing')], false);
 
-        self::assertStringContainsString('order.empty', $html);
+        self::assertStringContainsString('order.signInTitle', $html);
+        self::assertStringNotContainsString('order.empty', $html, '"no orders yet" is not what a signed-out visitor needs to read');
         self::assertStringContainsString('order.signInText', $html);
         self::assertStringContainsString('href="login?"', $html);
         self::assertStringNotContainsString('ORD-1', $html);
@@ -467,7 +468,7 @@ final class OrdersTest extends TemplateTestCase
         self::assertMatchesRegularExpression('/ibexa-store-order-detail__order-status[^>]*>\s*<span class="status-badge status-badge--accent /', $html);
         self::assertStringContainsString('Luminous face cream', $html);
         self::assertStringContainsString('SOAP287859', $html);
-        self::assertStringContainsString('20%', $html);
+        self::assertStringContainsString('order.vatRate[%rate%=20]', $html, 'the rate is a translated string, not a concatenated percent sign');
         self::assertStringContainsString('order.subtotalNet', $html);
         self::assertStringContainsString('£66.00', $html);
         self::assertStringContainsString('order.vat', $html);

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { init, buildCsv, pluralize, STORAGE_KEY } from '../../src/bundle/Resources/public/js/modules/saved-list.js';
@@ -172,6 +173,22 @@ test('the CSV has a BOM, CRLF lines and every field quoted', () => {
 
     assert.ok(csv.startsWith('\uFEFF"Name","Code","Type","Price"\r\n'));
     assert.equal(csv, '\uFEFF"Name","Code","Type","Price"\r\n"Crème ""Luxe"", 50ml","A1","Skin care","£16.00"\r\n"Beta","B2","Vitamins",""');
+});
+
+test('a cell that starts a spreadsheet formula is prefixed with an apostrophe', () => {
+    const csv = buildCsv(
+        [{ code: '=1+1', name: '+cmd', type: '-2', price: '@SUM(A1)' }, { code: 'B2', name: 'Beta 2 = 3', type: 'a-b', price: null }],
+        { name: 'Name', code: 'Code', type: 'Type', price: 'Price' },
+    );
+
+    assert.equal(csv, '\uFEFF"Name","Code","Type","Price"\r\n"\'+cmd","\'=1+1","\'-2","\'@SUM(A1)"\r\n"Beta 2 = 3","B2","a-b",""');
+});
+
+test('the BOM is written as an escape in the source, not as an invisible character', () => {
+    const source = readFileSync(new URL('../../src/bundle/Resources/public/js/modules/saved-list.js', import.meta.url), 'utf8');
+
+    assert.ok(!source.includes('\uFEFF'), 'a literal U+FEFF is invisible in review');
+    assert.ok(source.includes('\\uFEFF'));
 });
 
 test('the count label picks the plural form of the page language', () => {

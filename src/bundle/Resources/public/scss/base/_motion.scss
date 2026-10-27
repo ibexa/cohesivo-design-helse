@@ -141,7 +141,9 @@ $_ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
         position: absolute;
         inset: 0;
         transform: translateX(-100%);
-        background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / 55%) 50%, transparent 100%);
+
+        // The surface colour at half strength: white on light, a lifted surface on dark.
+        background-image: linear-gradient(90deg, transparent 0, color-mix(in oklab, var(--surface) 55%, transparent) 50%, transparent 100%);
         animation: shimmer 1.6s infinite;
     }
 }

@@ -207,7 +207,7 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
   and `metadata.password`), corporate members in
   `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml` (each member's `login`
   and `password`). Export them in your shell for the run only.
-- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
+- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, and so by any run that includes it (global setup fails when it is unset, unless `--project` names other projects only), which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance
 

@@ -284,9 +284,19 @@ final class ProductCardTest extends TemplateTestCase
     public function testTheInlineEmbedLinksTheProductName(): void
     {
         $product = ProductFixtures::product('CRM437615348', ['name' => 'Luminous Face Cream', 'content' => ProductFixtures::content(341)]);
-        $html = $this->render('@ibexadesign/product_catalog/richtext/embed/product_inline.html.twig', ['product' => $product, 'embedParams' => []], ['ibexa_path' => static fn (): string => self::PATH]);
+        $html = $this->render('@ibexadesign/product_catalog/richtext/embed/product_inline.html.twig', ['product' => $product, 'embedParams' => []], self::productViewFunctions());
 
         self::assertSame('<a class="richtext-product-inline" href="' . self::PATH . '">Luminous Face Cream</a>', trim($html));
+    }
+
+    public function testTheInlineEmbedOfAVariantCodeIsLinkedThroughTheSummary(): void
+    {
+        // A variant carries no content of its own: the link is the summary's, the base product's page.
+        $variant = (object)['name' => 'Luminous Face Cream 50 ml', 'code' => 'CRM437615348-50'];
+        $html = $this->render('@ibexadesign/product_catalog/richtext/embed/product_inline.html.twig', ['product' => $variant, 'embedParams' => []], self::productViewFunctions());
+
+        self::assertStringContainsString('<a class="richtext-product-inline" href="' . self::PATH . '">', $html);
+        self::assertStringNotContainsString('<span', $html);
     }
 
     /**

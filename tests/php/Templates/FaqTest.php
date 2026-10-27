@@ -166,7 +166,7 @@ final class FaqTest extends TemplateTestCase
     public function testStyleguideHasTheFaqSectionWithThreeItems(): void
     {
         $html = $this->render('@ibexadesign/styleguide/index.html.twig', [
-            'scales' => [], 'semantic' => [], 'state' => [], 'fonts' => [], 'type_scale' => [], 'radii' => [], 'shadows' => [], 'space' => [], 'icons' => [],
+            'scales' => [], 'semantic' => [], 'state' => [], 'fonts' => [], 'type_scale' => [], 'radii' => [], 'shadows' => [], 'space' => [], 'sizes' => [], 'icons' => [],
         ]);
 
         self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-faq">(.*?)</section>#s', $html, $section));

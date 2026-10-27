@@ -155,6 +155,37 @@ final class FallbackTemplatesTest extends TemplateTestCase
         self::assertSame('', trim($this->render('@ibexadesign/_fallback/richtext.html.twig', ['content' => null])));
     }
 
+    /**
+     * Ruling R10: the `block` and `any` fallbacks are a note for editors; a visitor sees nothing where a block is missing.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function editorialNotes(): iterable
+    {
+        yield 'block' => ['block', 'fallback.block.unsupported'];
+        yield 'any' => ['any', 'fallback.any'];
+    }
+
+    /**
+     * @dataProvider editorialNotes
+     */
+    public function testTheNoteIsHiddenFromVisitors(string $template, string $label): void
+    {
+        $html = $this->render('@ibexadesign/_fallback/' . $template . '.html.twig', ['block_name' => 'Hero teaser'], ['helse_is_editorial' => static fn (): bool => false]);
+
+        self::assertSame('', trim($html));
+    }
+
+    /**
+     * @dataProvider editorialNotes
+     */
+    public function testTheNoteShowsInAnEditorialContext(string $template, string $label): void
+    {
+        $html = $this->render('@ibexadesign/_fallback/' . $template . '.html.twig', ['block_name' => 'Hero teaser'], ['helse_is_editorial' => static fn (): bool => true]);
+
+        self::assertStringContainsString($label, $html);
+    }
+
     public function testBlockShowsTheBlockName(): void
     {
         $html = $this->render('@ibexadesign/_fallback/block.html.twig', ['block_name' => 'Hero teaser', 'block_class' => 'is-wide'], self::functions());

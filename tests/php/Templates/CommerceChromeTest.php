@@ -364,7 +364,7 @@ final class CommerceChromeTest extends TemplateTestCase
     {
         $svg = $this->render(self::COMPONENTS . 'image_placeholder.svg.twig', ['width' => 540, 'height' => 300]);
 
-        self::assertMatchesRegularExpression('#^<svg xmlns="http://www.w3.org/2000/svg" width="540" height="300" viewBox="0 0 540 300">#', trim($svg));
+        self::assertMatchesRegularExpression('#^<svg xmlns="http://www.w3.org/2000/svg" width="540" height="300" viewBox="0 0 540 300"[^>]*>#', trim($svg));
         self::assertStringNotContainsString('<text', $svg);
         self::assertNotFalse(simplexml_load_string(trim($svg)));
     }

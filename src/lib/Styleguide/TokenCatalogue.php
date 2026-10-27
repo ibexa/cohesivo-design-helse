@@ -65,6 +65,12 @@ final class TokenCatalogue
         'wordmark-header' => [false, false],
     ];
 
+    /** Component dimensions that are not on the space grid; shown with the spacing tokens, as a name and a value. */
+    private const COMPONENT_SIZES = [
+        'header-height', 'logo-mark-header', 'dropdown-width', 'drawer-max-width', 'measure-title', 'measure-note',
+        'media-max-height', 'fallback-embed-max-width', 'fallback-media-min-height',
+    ];
+
     private const RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'full'];
 
     private const SHADOWS = ['sm', 'md', 'lg', 'glow'];
@@ -150,6 +156,12 @@ final class TokenCatalogue
     }
 
     /** @return list<string> */
+    public static function sizes(): array
+    {
+        return self::prefixed('', self::COMPONENT_SIZES);
+    }
+
+    /** @return list<string> */
     public static function icons(): array
     {
         return self::ICONS;
@@ -158,7 +170,7 @@ final class TokenCatalogue
     /** @return list<string> every documented custom property, sorted, for the drift test */
     public static function allTokens(): array
     {
-        $names = [...self::semantic(), ...self::state(), ...self::fonts(), ...self::radii(), ...self::shadows(), ...self::space()];
+        $names = [...self::semantic(), ...self::state(), ...self::fonts(), ...self::radii(), ...self::shadows(), ...self::space(), ...self::sizes()];
         foreach (self::scales() as $scale) {
             $names = [...$names, ...$scale];
         }

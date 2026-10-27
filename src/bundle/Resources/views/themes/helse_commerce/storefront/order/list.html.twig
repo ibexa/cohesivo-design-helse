@@ -103,7 +103,7 @@
                 <div class="empty-state order-list__empty ibexa-store-table__empty-table-body-cell">
                     <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'folder'} only %}</span>
                     <div class="ibexa-store-table__empty-table-info-wrapper">
-                        <p class="empty-state__heading ibexa-store-table__empty-table-info-text">{{ (has_filters ? 'order.emptyFiltered' : 'order.empty')|trans }}</p>
+                        <p class="empty-state__heading ibexa-store-table__empty-table-info-text">{{ (not signed_in ? 'order.signInTitle' : (has_filters ? 'order.emptyFiltered' : 'order.empty'))|trans }}</p>
                         <p class="empty-state__body ibexa-store-table__empty-table-action-text">
                             {{- (not signed_in ? 'order.signInText' : (has_filters ? 'order.emptyFilteredText' : 'order.emptyText'))|trans -}}
                         </p>

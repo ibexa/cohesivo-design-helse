@@ -1,8 +1,12 @@
 # Copied to config/routes/prototype_design_helse.yaml by ibexa.json. A plain route is matched after the
 # siteaccess prefix is stripped, so the page is served as /<siteaccess>/_helse/styleguide (e.g. /en/_helse/styleguide).
+# Only the Helse siteaccesses (site_group) serve it, not the back office; the controller also answers 404 on a
+# siteaccess whose design has no Helse theme.
 helse.styleguide:
     path: /_helse/styleguide
     methods: [GET]
+    options:
+        siteaccess_group_whitelist: [site_group]
     controller: Ibexa\DesignHelse\Controller\StyleguideController
 
 # JSON suggestions for the ⌘K search overlay, e.g. /en/_helse/search/suggest?q=helse.

@@ -46,7 +46,7 @@
     {% endif %}
     {{ unit_price|ibexa_format_price }}
 </td>
-<td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'order.vat'|trans }}">{{ item_value.getVatRate() ~ '%' }}</td>
+<td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'order.vat'|trans }}">{{ 'order.vatRate'|trans({'%rate%': item_value.getVatRate()}) }}</td>
 <td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'cart.total'|trans }}">
     <span class="order-items__total">{{ item_value.getSubtotalPriceGross()|ibexa_format_price }}</span>
 </td>

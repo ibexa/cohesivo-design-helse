@@ -1,11 +1,13 @@
 {# Helse rewrite of the stock image placeholder, served as an SVG image by the storefront's placeholder route
-   (`/placeholder/{width}/{height}`) for a product without an image: the Helse muted surface with the image glyph of
-   components/icon.html.twig in the middle, and no text. It is a standalone image, so the colours are the light theme's
-   token values (--surface-muted, --ink-400), not custom properties. Variables: width, height. -#}
+   (`/placeholder/{width}/{height}`) for a product without an image: the muted surface with the image glyph of
+   components/icon.html.twig in the middle, and no text. It is a standalone image, so the page's tokens are normally out
+   of reach: each colour names its token (--surface-muted, --ink-400) with a system colour of the image's own
+   light/dark scheme as the fallback, so the placeholder follows the visitor's theme wherever it is drawn. The glyph
+   takes `currentColor`. Variables: width, height. -#}
 {%- set glyph = (min(width, height) * 0.25)|round(0, 'floor') -%}
-<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
-    <rect fill="#eef2f7" width="{{ width }}" height="{{ height }}"/>
-    <svg x="{{ (width - glyph) / 2 }}" y="{{ (height - glyph) / 2 }}" width="{{ glyph }}" height="{{ glyph }}" viewBox="0 0 24 24" fill="none" stroke="#98a2b3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}" style="color-scheme: light dark; color: var(--ink-400, color-mix(in oklab, CanvasText 45%, Canvas))">
+    <rect style="fill: var(--surface-muted, color-mix(in oklab, CanvasText 6%, Canvas))" width="{{ width }}" height="{{ height }}"/>
+    <svg x="{{ (width - glyph) / 2 }}" y="{{ (height - glyph) / 2 }}" width="{{ glyph }}" height="{{ glyph }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/>
     </svg>
 </svg>

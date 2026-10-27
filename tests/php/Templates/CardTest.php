@@ -155,4 +155,15 @@ final class CardTest extends TemplateTestCase
         self::assertStringContainsString('listing-grid--cols-2', $html);
         self::assertSame('', trim($this->render(self::GRID, ['items' => []])));
     }
+
+    public function testThePlaceholderImageHasNoHexColoursAndFollowsTheTheme(): void
+    {
+        $svg = $this->render('@ibexadesign/storefront/component/image_placeholder.svg.twig', ['width' => 400, 'height' => 300]);
+
+        self::assertDoesNotMatchRegularExpression('/#[0-9a-f]{3,8}\b/i', $svg);
+        self::assertStringContainsString('currentColor', $svg);
+        self::assertStringContainsString('var(--surface-muted', $svg);
+        self::assertStringContainsString('var(--ink-400', $svg);
+        self::assertStringContainsString('color-scheme: light dark', $svg, 'a standalone image has no page tokens, so it falls back to the system colours of the scheme');
+    }
 }
