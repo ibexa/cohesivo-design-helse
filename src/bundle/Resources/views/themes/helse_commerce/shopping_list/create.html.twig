@@ -1,0 +1,43 @@
+{#
+    Helse rewrite of the stock "create shopping list" page (`ibexa.shopping_list.create`: ShoppingListCreateController with
+    `form` and can_create_shopping_list). In the account layout: the heading, Save and Cancel (back to the lists), and
+    the name field. Without the permission the field and Save are disabled.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block account_content %}
+    {% set locked = not can_create_shopping_list|default(false) %}
+    {{ form_start(form, {attr: {class: 'shopping-list-form'}}) }}
+        <div class="shopping-list-page shopping-list-form__inner ibexa-store-shopping-list-create">
+            <div class="shopping-list-page__header">
+                <div class="shopping-list-page__title ibexa-store-shopping-list-create__title">
+                    <h2 class="shopping-list-page__heading">{{ 'shoppingList.createTitle'|trans }}</h2>
+                </div>
+                <div class="shopping-list-page__actions ibexa-store-shopping-list-create__actions">
+                    {{ form_widget(form.create, {
+                        label: 'shoppingList.save'|trans,
+                        translation_domain: false,
+                        disabled: locked,
+                        attr: {class: 'btn--md'},
+                    }) }}
+                    <a href="{{ path('ibexa.shopping_list.list') }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary">
+                        {{ 'shoppingList.cancel'|trans }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="shopping-list-form__fields ibexa-store-shopping-list-create__form">
+                {{ form_row(form.name, {
+                    label: 'shoppingList.name'|trans,
+                    translation_domain: false,
+                    attr: {class: 'ibexa-store-shopping-list-create__name-input'},
+                    disabled: locked,
+                }) }}
+                {{ form_rest(form) }}
+            </div>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

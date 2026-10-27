@@ -1,9 +1,10 @@
-{# The save control of a product. With the wish list bundle it is the stock add-to-shopping-list component; without it,
-   the saved-list toggle that helse-js drives from localStorage. Params: summary (ProductSummary), size: card
-   (default, an icon button) | page (icon and label). #}
+{# The save control of a product. With the wish list bundle it is the add-to-shopping-list component's bare Save pill
+   (helse_commerce shopping_list/component/add_to_shopping_list, which renders nothing for a visitor who is not signed
+   in); without it, the saved-list toggle that helse-js drives from localStorage. Params: summary (ProductSummary),
+   size: card (default, an icon button) | page (icon and label). #}
 {% trans_default_domain 'helse' %}
 {% if helse_has_wishlist() %}
-    {% include '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig' with {product_code: summary.code, is_simple: true} only %}
+    {% include '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig' with {product_code: summary.code, product_name: summary.name, is_simple: true, size: size|default('card')} only %}
 {% else %}
     {% set size = size|default('card') %}
     <button type="button" class="save-toggle save-toggle--{{ size }}" data-helse="saved-list-toggle" data-code="{{ summary.code }}" aria-pressed="false" aria-label="{{ 'savedList.addAria'|trans({'%name%': summary.name}) }}">

@@ -158,6 +158,17 @@ final class ProductCardTest extends TemplateTestCase
         self::assertStringNotContainsString('saved-list-toggle', $html);
     }
 
+    public function testAWishListControlThatRendersNothingLeavesNoEmptyWrapper(): void
+    {
+        // The wish list's bare pill renders nothing for a visitor who is not signed in.
+        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true], 'default', [
+            self::SHOPPING_LIST => '{# nothing for an anonymous visitor #}',
+        ]);
+
+        self::assertStringNotContainsString('product-card__save', $html);
+        self::assertStringContainsString('card__title', $html);
+    }
+
     public function testWithoutTheStorefrontNothingStorefrontIsReferenced(): void
     {
         $html = $this->card(['availability' => 'low', 'stock' => 4, 'originalPrice' => '£99.00', 'isFromPrice' => true, 'variantCount' => 2]);

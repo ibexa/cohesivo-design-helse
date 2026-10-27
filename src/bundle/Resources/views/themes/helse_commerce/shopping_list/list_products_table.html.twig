@@ -1,0 +1,216 @@
+{#
+    Helse rewrite of the stock shopping list products table, shared by the list view and the list edit page (and, with
+    no entries, the "no wish list yet" page): the "Products" heading with the count, then
+    - a table of the entries (from 48rem; below that each row is a card, its cells labelled from `data-label`,
+      _table.scss): an optional bulk checkbox, the product (thumbnail, name linking to the product page, code), the
+      date it was added, its unit price (formatted by helse_product_summary(), the original struck through when a
+      discount lowered it), and the actions: "Add to cart" (when the product can be added) and a row menu (tucked menu:
+      "Add to another list", which opens a modal with the user's lists, and "Remove");
+    - with show_bulk_actions, "Add selected to cart" and "Remove selected" (the account script enables them while a row
+      is checked, and clicks the hidden forms' buttons through `data-click`);
+    - or, without entries, headless's saved-list empty state: the bookmark chip, `savedList.empty` and
+      `savedList.emptyCta` to the catalog root.
+
+    The row actions are the stock ones the account script binds: "Add to cart" and "Remove" check the entry in the
+    hidden `selected_shopping_list_entries` / `shopping_list_remove_entries` form and submit it. A user who cannot edit
+    the list (can_edit_shopping_list) gets neither the row menu nor "Remove selected" (stock shows them disabled).
+
+    Variables (the stock ones): entries, shopping_list, can_edit_shopping_list, can_delete_shopping_list,
+    wrapper_class, table_container_class, show_bulk_checkboxes, show_bulk_actions, show_pagination, shopping_lists,
+    selected_entries_form and remove_entries_form (with the bulk actions).
+#}
+{% trans_default_domain 'helse' %}
+{% set show_bulk_checkboxes = show_bulk_checkboxes|default(false) %}
+{% set show_bulk_actions = show_bulk_actions|default(false) %}
+{% set show_pagination = show_pagination|default(false) %}
+{% set can_edit = can_edit_shopping_list|default(false) %}
+{% set can_delete = can_delete_shopping_list|default(false) %}
+{% set entry_count = entries|length %}
+
+<div class="shopping-list-products {{ wrapper_class|default('') }} ibexa-store-shopping-list-products">
+    <div class="shopping-list-products__header ibexa-store-shopping-list-products__header">
+        {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+            header_tag_size: 2,
+            title: 'shoppingList.products'|trans,
+            count: entry_count,
+            attr: {class: 'shopping-list-products__title ibexa-store-shopping-list-products__header-title'},
+        } only %}
+
+        {% if show_bulk_actions and entry_count > 0 %}
+            <div class="shopping-list-products__bulk">
+                <button
+                    type="button"
+                    class="btn btn--secondary btn--sm ibexa-store-btn ibexa-store-btn--secondary ibexa-store-btn--trigger ibexa-store-shopping-list-update__add-to-cart-selected-products-btn"
+                    data-click="#shopping_list_selected_entries_add_selected_to_cart"
+                    disabled
+                >
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                    {{ 'shoppingList.addSelectedToCart'|trans }}
+                </button>
+                {{ form_start(selected_entries_form, {attr: {hidden: true}}) }}
+                    <button type="submit" id="shopping_list_selected_entries_add_selected_to_cart" tabindex="-1" aria-hidden="true"></button>
+                    {{ form_rest(selected_entries_form) }}
+                {{ form_end(selected_entries_form) }}
+
+                {% if can_edit %}
+                    <button
+                        type="button"
+                        class="btn btn--ghost btn--sm ibexa-store-btn ibexa-store-btn--secondary ibexa-store-btn--trigger ibexa-store-shopping-list-update__delete-selected-products-btn"
+                        data-click="#shopping_list_remove_entries_remove_selected"
+                        disabled
+                    >
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'trash'} only %}
+                        {{ 'shoppingList.deleteSelected'|trans }}
+                    </button>
+                    {{ form(remove_entries_form, {attr: {hidden: true}}) }}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="shopping-list-products__body {{ table_container_class|default('') }}">
+        {% block list %}
+            {% if entry_count > 0 %}
+                {% set products_that_can_be_added_to_cart = ibexa_get_products_that_can_be_added_to_cart(entries|map(entry => entry.getProduct())) %}
+                <table class="table shopping-list-table ibexa-store-table ibexa-store-table--secondary">
+                    <thead class="table__head ibexa-store-table__head">
+                        <tr class="ibexa-store-table__head-row">
+                            {% if show_bulk_checkboxes %}
+                                <th scope="col" class="table__head-cell table__head-cell--check ibexa-store-table__head-cell">
+                                    <input type="checkbox" class="checkbox ibexa-store-shopping-list-update__products-bulk-checkbox" aria-label="{{ 'shoppingList.selectAll'|trans }}">
+                                </th>
+                            {% endif %}
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'shoppingList.product'|trans }}</th>
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'shoppingList.added'|trans }}</th>
+                            <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'order.unitPrice'|trans }}</th>
+                            <th scope="col" class="table__head-cell ibexa-store-table__head-cell"><span class="sr-only">{{ 'order.actions'|trans }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="table__body ibexa-store-table__body">
+                        {% for entry in entries %}
+                            {% set entry_product = entry.getProduct() %}
+                            {% set summary = helse_product_summary(entry_product) %}
+                            {# A variant links to its base product's page, with the variant selected. #}
+                            {% set product_url = summary.content ? ibexa_path(summary.content) ~ (entry_product is ibexa_is_product_variant ? '?variant=' ~ summary.code|url_encode) : null %}
+                            <tr class="table__row shopping-list-table__row ibexa-store-table__body-row">
+                                {% if show_bulk_checkboxes %}
+                                    <td class="table__cell table__cell--check ibexa-store-table__body-cell">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox ibexa-store-shopping-list-update__product-bulk-checkbox"
+                                            data-shopping-list-entry-identifier="{{ entry.identifier }}"
+                                            aria-label="{{ 'shoppingList.selectProduct'|trans({'%name%': summary.name}) }}"
+                                        >
+                                    </td>
+                                {% endif %}
+                                <td class="table__cell table__cell--title ibexa-store-table__body-cell">
+                                    <div class="shopping-list-table__product">
+                                        <span class="shopping-list-table__thumb">
+                                            {% include '@ibexadesign/components/image.html.twig' with {
+                                                content: summary.image,
+                                                field: 'image',
+                                                alias: 'helse_card',
+                                                class: 'shopping-list-table__image ibexa-store-shopping-list-products__product-thumbnail',
+                                                placeholder_class: 'shopping-list-table__placeholder',
+                                            } only %}
+                                        </span>
+                                        <span class="shopping-list-table__text">
+                                            {% if product_url %}
+                                                <a class="shopping-list-table__name ibexa-store-shopping-list-products__product-name-wrapper" href="{{ product_url }}">{{ summary.name }}</a>
+                                            {% else %}
+                                                <span class="shopping-list-table__name ibexa-store-shopping-list-products__product-name-wrapper">{{ summary.name }}</span>
+                                            {% endif %}
+                                            <span class="shopping-list-table__code ibexa-store-shopping-list-products__product-code-wrapper"><span class="sr-only">{{ 'cart.code'|trans }} </span>{{ summary.code }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'shoppingList.added'|trans }}">
+                                    <time datetime="{{ entry.getAddedAt()|date('c') }}">{{ entry.getAddedAt()|ibexa_full_datetime }}</time>
+                                </td>
+                                <td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'order.unitPrice'|trans }}">
+                                    {% if summary.price %}
+                                        {% if summary.originalPrice %}
+                                            <s class="shopping-list-table__original ibexa-store-shopping-list-products__original-price"><span class="sr-only">{{ 'product.originalPrice'|trans }} </span>{{ summary.originalPrice }}</s>
+                                        {% endif %}
+                                        <span class="shopping-list-table__price ibexa-store-shopping-list-products__price">{{ summary.isFromPrice ? 'product.fromPrice'|trans({'%price%': summary.price}) : summary.price }}</span>
+                                    {% else %}
+                                        <span aria-hidden="true">–</span>
+                                    {% endif %}
+                                </td>
+                                <td class="table__cell table__cell--actions ibexa-store-table__body-cell ibexa-store-table__body-cell--actions">
+                                    <div class="shopping-list-table__actions ibexa-store-shopping-list-products__actions-wrapper">
+                                        <button
+                                            type="button"
+                                            class="btn btn--secondary btn--sm ibexa-store-btn ibexa-store-btn--secondary ibexa-store-shopping-list__add-product-to-cart-btn"
+                                            data-shopping-list-entry-identifier="{{ entry.identifier }}"
+                                            {% if not (products_that_can_be_added_to_cart[entry_product.code] ?? false) %}disabled{% endif %}
+                                        >
+                                            {{ 'cart.addToCart'|trans }}<span class="sr-only"> {{ summary.name }}</span>
+                                        </button>
+                                        {% if can_edit %}
+                                            {% set modal_id = 'ibexa-add-to-shopping-list-modal--' ~ entry_product.getCode() %}
+                                            {% embed '@ibexadesign/storefront/component/modal/modal.html.twig' with {
+                                                title: 'shoppingList.addToList'|trans,
+                                                attr: {id: modal_id, class: 'ibexa-store-add-to-shopping-list-modal'},
+                                                is_closable: true,
+                                                entry_product: entry_product,
+                                                summary: summary,
+                                            } %}
+                                                {% trans_default_domain 'helse' %}
+                                                {% block body %}
+                                                    {% include '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig' with {
+                                                        is_simple: true,
+                                                        show_lists: true,
+                                                        product_code: entry_product.getCode(),
+                                                        product_name: summary.name,
+                                                        attr: {class: 'ibexa-store-add-to-shopping-list-modal__add-to-shopping-list'},
+                                                    } %}
+                                                {% endblock body %}
+                                            {% endembed %}
+                                            {% include '@ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig' with {items: [
+                                                {
+                                                    label: 'shoppingList.addToList'|trans,
+                                                    action_attr: {
+                                                        class: 'ibexa-store-shopping-list__add-to-shopping-list-btn',
+                                                        'data-modal-id': modal_id,
+                                                        'data-current-shopping-list-identifier': shopping_list.identifier,
+                                                        'data-product-code': entry_product.getCode(),
+                                                    },
+                                                },
+                                                {
+                                                    label: 'shoppingList.remove'|trans,
+                                                    action_attr: {
+                                                        class: 'ibexa-store-shopping-list__delete-shopping-list-entry-btn',
+                                                        'data-shopping-list-entry-identifier': entry.identifier,
+                                                    },
+                                                },
+                                            ]} only %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state shopping-list-products__empty ibexa-store-table__empty-table-body-cell">
+                    <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+                    <div class="ibexa-store-table__empty-table-info-wrapper">
+                        <p class="empty-state__heading ibexa-store-table__empty-table-info-text">{{ 'savedList.empty'|trans }}</p>
+                    </div>
+                    <div class="empty-state__action ibexa-store-table__empty-table-action-text">
+                        <a class="btn btn--primary btn--md" href="{{ ibexa_url(ibexa_get_product_catalog_root()) }}">{{ 'savedList.emptyCta'|trans }}</a>
+                    </div>
+                </div>
+            {% endif %}
+        {% endblock %}
+    </div>
+
+    {% if show_pagination and shopping_lists|default(null) is not null and shopping_lists.haveToPaginate() %}
+        <div class="ibexa-store-pagination">
+            {% block pagination %}
+                {% include '@ibexadesign/components/pagination.html.twig' with {pager: shopping_lists} only %}
+            {% endblock %}
+        </div>
+    {% endif %}
+</div>

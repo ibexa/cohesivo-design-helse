@@ -1,0 +1,23 @@
+{#
+    Helse rewrite of the stock shopping lists list item: one list as a checkbox row (a styled box and the list's name)
+    in the add-to-list popup and modal. shopping_lists_list.html.twig renders it once with the literal tokens
+    `{{ identifier }}` and `{{ name }}` into its `data-list-item-template`; the shopping-list script replaces the
+    tokens (escaped) for each list, gives the checkbox an id and points the label at it, and adds
+    `ibexa-store-shopping-lists-list-item--default` and a badge to the default list.
+
+    Variables: identifier, name (the token strings when is_template). It prints no text of its own.
+#}
+{% set identifier = identifier|default('') %}
+{% set name = name|default('') %}
+{% block item %}
+    <div class="shopping-lists__item ibexa-store-choice ibexa-store-shopping-lists-list-item ibexa-sl-shopping-lists-list-item" data-list-item-identifier="{{ identifier }}">
+        {% block content %}
+            {% block input %}
+                <input type="checkbox" class="shopping-lists__checkbox ibexa-store-choice__input ibexa-store-shopping-lists-list-item__checkbox ibexa-sl-shopping-lists-list-item__checkbox" value="{{ identifier }}">
+            {% endblock %}
+            {% block name %}
+                <label class="shopping-lists__name ibexa-store-choice__label ibexa-store-label ibexa-store-shopping-lists-list-item__name ibexa-sl-shopping-lists-list__label">{{ name }}</label>
+            {% endblock %}
+        {% endblock %}
+    </div>
+{% endblock %}

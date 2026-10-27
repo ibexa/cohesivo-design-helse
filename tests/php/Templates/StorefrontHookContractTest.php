@@ -32,19 +32,7 @@ final class StorefrontHookContractTest extends TestCase
     /**
      * Fixture templates Helse does not ship yet. Tasks 3-12 remove the names they rewrite; Task 14 asserts it is empty.
      */
-    private const array PENDING = [
-        'shopping_list/add.html.twig',
-        'shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig',
-        'shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig',
-        'shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig',
-        'shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig',
-        'shopping_list/create.html.twig',
-        'shopping_list/list.html.twig',
-        'shopping_list/list_products_table.html.twig',
-        'shopping_list/no_default_list.html.twig',
-        'shopping_list/update.html.twig',
-        'shopping_list/view.html.twig',
-    ];
+    private const array PENDING = [];
 
     /** Twig tags whose `@ibexadesign/…` names are part of the rendered template: [1] tag, [2] its body, [3] include() name. */
     private const string REFERENCE_TAG = '/\{%-?\s*(extends|include|embed|import|from)\b(.*?)-?%\}|\binclude\(\s*([\'"]@ibexadesign\/[^\'"]+[\'"])/s';

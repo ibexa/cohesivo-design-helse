@@ -2166,6 +2166,210 @@
         <source>order.tracking</source>
         <target>Número de seguimiento</target>
       </trans-unit>
+      <trans-unit id="savedList.empty" resname="savedList.empty">
+        <source>savedList.empty</source>
+        <target>Aún no has guardado ningún producto.</target>
+      </trans-unit>
+      <trans-unit id="savedList.emptyCta" resname="savedList.emptyCta">
+        <source>savedList.emptyCta</source>
+        <target>Explorar el catálogo</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.title" resname="shoppingList.title">
+        <source>shoppingList.title</source>
+        <target>Listas de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.create" resname="shoppingList.create">
+        <source>shoppingList.create</source>
+        <target>Nueva lista</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.createTitle" resname="shoppingList.createTitle">
+        <source>shoppingList.createTitle</source>
+        <target>Nueva lista de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.createConfirm" resname="shoppingList.createConfirm">
+        <source>shoppingList.createConfirm</source>
+        <target>Añadir</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.editTitle" resname="shoppingList.editTitle">
+        <source>shoppingList.editTitle</source>
+        <target>Editar lista de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.name" resname="shoppingList.name">
+        <source>shoppingList.name</source>
+        <target>Nombre</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.save" resname="shoppingList.save">
+        <source>shoppingList.save</source>
+        <target>Guardar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.cancel" resname="shoppingList.cancel">
+        <source>shoppingList.cancel</source>
+        <target>Cancelar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.edit" resname="shoppingList.edit">
+        <source>shoppingList.edit</source>
+        <target>Editar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.delete" resname="shoppingList.delete">
+        <source>shoppingList.delete</source>
+        <target>Eliminar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultName" resname="shoppingList.defaultName">
+        <source>shoppingList.defaultName</source>
+        <target>Mi lista de deseos</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultBadge" resname="shoppingList.defaultBadge">
+        <source>shoppingList.defaultBadge</source>
+        <target>Predeterminada</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultNotice" resname="shoppingList.defaultNotice">
+        <source>shoppingList.defaultNotice</source>
+        <target>Esta es tu lista predeterminada: no se puede renombrar ni eliminar.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.unnamed" resname="shoppingList.unnamed">
+        <source>shoppingList.unnamed</source>
+        <target>Lista sin nombre (%identifier%)</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.products" resname="shoppingList.products">
+        <source>shoppingList.products</source>
+        <target>Productos</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.product" resname="shoppingList.product">
+        <source>shoppingList.product</source>
+        <target>Producto</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.updated" resname="shoppingList.updated">
+        <source>shoppingList.updated</source>
+        <target>Actualizada</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.added" resname="shoppingList.added">
+        <source>shoppingList.added</source>
+        <target>Añadido</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addAllToCart" resname="shoppingList.addAllToCart">
+        <source>shoppingList.addAllToCart</source>
+        <target>Añadir todo al carrito</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addSelectedToCart" resname="shoppingList.addSelectedToCart">
+        <source>shoppingList.addSelectedToCart</source>
+        <target>Añadir selección al carrito</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteSelected" resname="shoppingList.deleteSelected">
+        <source>shoppingList.deleteSelected</source>
+        <target>Quitar selección</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addToList" resname="shoppingList.addToList">
+        <source>shoppingList.addToList</source>
+        <target>Añadir a otra lista</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.remove" resname="shoppingList.remove">
+        <source>shoppingList.remove</source>
+        <target>Quitar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.selectAll" resname="shoppingList.selectAll">
+        <source>shoppingList.selectAll</source>
+        <target>Seleccionar todos los productos</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.selectProduct" resname="shoppingList.selectProduct">
+        <source>shoppingList.selectProduct</source>
+        <target>Seleccionar %name%</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteTitle" resname="shoppingList.deleteTitle">
+        <source>shoppingList.deleteTitle</source>
+        <target>Eliminar lista de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteQuestion" resname="shoppingList.deleteQuestion">
+        <source>shoppingList.deleteQuestion</source>
+        <target>¿Quieres eliminar esta lista de compra?</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.limitReached" resname="shoppingList.limitReached">
+        <source>shoppingList.limitReached</source>
+        <target>Has alcanzado el número máximo de listas de compra.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.noCreatePermission" resname="shoppingList.noCreatePermission">
+        <source>shoppingList.noCreatePermission</source>
+        <target>No puedes crear una lista nueva.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.newList" resname="shoppingList.newList">
+        <source>shoppingList.newList</source>
+        <target>Crear una lista nueva</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.newListName" resname="shoppingList.newListName">
+        <source>shoppingList.newListName</source>
+        <target>Nombre de la lista nueva</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.nameTooLong" resname="shoppingList.nameTooLong">
+        <source>shoppingList.nameTooLong</source>
+        <target>El nombre puede tener como máximo 190 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.emptyFiltered" resname="shoppingList.emptyFiltered">
+        <source>shoppingList.emptyFiltered</source>
+        <target>Ninguna lista de compra coincide con tu búsqueda</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.emptyFilteredText" resname="shoppingList.emptyFilteredText">
+        <source>shoppingList.emptyFilteredText</source>
+        <target>Prueba con otro nombre.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.search" resname="shoppingList.search">
+        <source>shoppingList.search</source>
+        <target>Buscar listas</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.searchPlaceholder" resname="shoppingList.searchPlaceholder">
+        <source>shoppingList.searchPlaceholder</source>
+        <target>Buscar por nombre</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.filter" resname="shoppingList.filter">
+        <source>shoppingList.filter</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sortLabel" resname="shoppingList.sortLabel">
+        <source>shoppingList.sortLabel</source>
+        <target>Ordenar por</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.created_at_desc" resname="shoppingList.sort.created_at_desc">
+        <source>shoppingList.sort.created_at_desc</source>
+        <target>Más recientes primero</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.created_at_asc" resname="shoppingList.sort.created_at_asc">
+        <source>shoppingList.sort.created_at_asc</source>
+        <target>Más antiguas primero</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.name_asc" resname="shoppingList.sort.name_asc">
+        <source>shoppingList.sort.name_asc</source>
+        <target>Nombre A–Z</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.name_desc" resname="shoppingList.sort.name_desc">
+        <source>shoppingList.sort.name_desc</source>
+        <target>Nombre Z–A</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.updated_at_desc" resname="shoppingList.sort.updated_at_desc">
+        <source>shoppingList.sort.updated_at_desc</source>
+        <target>Actualizadas recientemente</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.updated_at_asc" resname="shoppingList.sort.updated_at_asc">
+        <source>shoppingList.sort.updated_at_asc</source>
+        <target>Actualizadas hace más tiempo</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addTitle" resname="shoppingList.addTitle">
+        <source>shoppingList.addTitle</source>
+        <target>Añadir productos a una lista de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addProduct" resname="shoppingList.addProduct">
+        <source>shoppingList.addProduct</source>
+        <target>Añadir a la lista</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.viewAll" resname="shoppingList.viewAll">
+        <source>shoppingList.viewAll</source>
+        <target>Todas las listas de compra</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.noProducts" resname="shoppingList.noProducts">
+        <source>shoppingList.noProducts</source>
+        <target>No hay productos disponibles.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.chooseList" resname="shoppingList.chooseList">
+        <source>shoppingList.chooseList</source>
+        <target>Elige una lista para %name%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

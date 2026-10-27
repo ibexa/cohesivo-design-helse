@@ -2166,6 +2166,210 @@
         <source>order.tracking</source>
         <target>Sporingsnummer</target>
       </trans-unit>
+      <trans-unit id="savedList.empty" resname="savedList.empty">
+        <source>savedList.empty</source>
+        <target>Du har endnu ikke gemt nogen produkter.</target>
+      </trans-unit>
+      <trans-unit id="savedList.emptyCta" resname="savedList.emptyCta">
+        <source>savedList.emptyCta</source>
+        <target>Gennemse kataloget</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.title" resname="shoppingList.title">
+        <source>shoppingList.title</source>
+        <target>Indkøbslister</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.create" resname="shoppingList.create">
+        <source>shoppingList.create</source>
+        <target>Ny liste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.createTitle" resname="shoppingList.createTitle">
+        <source>shoppingList.createTitle</source>
+        <target>Ny indkøbsliste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.createConfirm" resname="shoppingList.createConfirm">
+        <source>shoppingList.createConfirm</source>
+        <target>Tilføj</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.editTitle" resname="shoppingList.editTitle">
+        <source>shoppingList.editTitle</source>
+        <target>Rediger indkøbsliste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.name" resname="shoppingList.name">
+        <source>shoppingList.name</source>
+        <target>Navn</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.save" resname="shoppingList.save">
+        <source>shoppingList.save</source>
+        <target>Gem</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.cancel" resname="shoppingList.cancel">
+        <source>shoppingList.cancel</source>
+        <target>Annuller</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.edit" resname="shoppingList.edit">
+        <source>shoppingList.edit</source>
+        <target>Rediger</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.delete" resname="shoppingList.delete">
+        <source>shoppingList.delete</source>
+        <target>Slet</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultName" resname="shoppingList.defaultName">
+        <source>shoppingList.defaultName</source>
+        <target>Min ønskeliste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultBadge" resname="shoppingList.defaultBadge">
+        <source>shoppingList.defaultBadge</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.defaultNotice" resname="shoppingList.defaultNotice">
+        <source>shoppingList.defaultNotice</source>
+        <target>Dette er din standardliste: den kan ikke omdøbes eller slettes.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.unnamed" resname="shoppingList.unnamed">
+        <source>shoppingList.unnamed</source>
+        <target>Unavngivet liste (%identifier%)</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.products" resname="shoppingList.products">
+        <source>shoppingList.products</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.product" resname="shoppingList.product">
+        <source>shoppingList.product</source>
+        <target>Produkt</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.updated" resname="shoppingList.updated">
+        <source>shoppingList.updated</source>
+        <target>Opdateret</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.added" resname="shoppingList.added">
+        <source>shoppingList.added</source>
+        <target>Tilføjet</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addAllToCart" resname="shoppingList.addAllToCart">
+        <source>shoppingList.addAllToCart</source>
+        <target>Læg alle i kurven</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addSelectedToCart" resname="shoppingList.addSelectedToCart">
+        <source>shoppingList.addSelectedToCart</source>
+        <target>Læg valgte i kurven</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteSelected" resname="shoppingList.deleteSelected">
+        <source>shoppingList.deleteSelected</source>
+        <target>Fjern valgte</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addToList" resname="shoppingList.addToList">
+        <source>shoppingList.addToList</source>
+        <target>Tilføj til en anden liste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.remove" resname="shoppingList.remove">
+        <source>shoppingList.remove</source>
+        <target>Fjern</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.selectAll" resname="shoppingList.selectAll">
+        <source>shoppingList.selectAll</source>
+        <target>Vælg alle produkter</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.selectProduct" resname="shoppingList.selectProduct">
+        <source>shoppingList.selectProduct</source>
+        <target>Vælg %name%</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteTitle" resname="shoppingList.deleteTitle">
+        <source>shoppingList.deleteTitle</source>
+        <target>Slet indkøbsliste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.deleteQuestion" resname="shoppingList.deleteQuestion">
+        <source>shoppingList.deleteQuestion</source>
+        <target>Vil du slette denne indkøbsliste?</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.limitReached" resname="shoppingList.limitReached">
+        <source>shoppingList.limitReached</source>
+        <target>Du har nået det maksimale antal indkøbslister.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.noCreatePermission" resname="shoppingList.noCreatePermission">
+        <source>shoppingList.noCreatePermission</source>
+        <target>Du kan ikke oprette en ny liste.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.newList" resname="shoppingList.newList">
+        <source>shoppingList.newList</source>
+        <target>Opret en ny liste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.newListName" resname="shoppingList.newListName">
+        <source>shoppingList.newListName</source>
+        <target>Navn på ny liste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.nameTooLong" resname="shoppingList.nameTooLong">
+        <source>shoppingList.nameTooLong</source>
+        <target>Navnet må højst være på 190 tegn.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.emptyFiltered" resname="shoppingList.emptyFiltered">
+        <source>shoppingList.emptyFiltered</source>
+        <target>Ingen indkøbslister matcher din søgning</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.emptyFilteredText" resname="shoppingList.emptyFilteredText">
+        <source>shoppingList.emptyFilteredText</source>
+        <target>Prøv et andet navn.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.search" resname="shoppingList.search">
+        <source>shoppingList.search</source>
+        <target>Søg i lister</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.searchPlaceholder" resname="shoppingList.searchPlaceholder">
+        <source>shoppingList.searchPlaceholder</source>
+        <target>Søg efter navn</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.filter" resname="shoppingList.filter">
+        <source>shoppingList.filter</source>
+        <target>Søg</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sortLabel" resname="shoppingList.sortLabel">
+        <source>shoppingList.sortLabel</source>
+        <target>Sortér efter</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.created_at_desc" resname="shoppingList.sort.created_at_desc">
+        <source>shoppingList.sort.created_at_desc</source>
+        <target>Nyeste først</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.created_at_asc" resname="shoppingList.sort.created_at_asc">
+        <source>shoppingList.sort.created_at_asc</source>
+        <target>Ældste først</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.name_asc" resname="shoppingList.sort.name_asc">
+        <source>shoppingList.sort.name_asc</source>
+        <target>Navn A–Å</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.name_desc" resname="shoppingList.sort.name_desc">
+        <source>shoppingList.sort.name_desc</source>
+        <target>Navn Å–A</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.updated_at_desc" resname="shoppingList.sort.updated_at_desc">
+        <source>shoppingList.sort.updated_at_desc</source>
+        <target>Senest opdateret</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.sort.updated_at_asc" resname="shoppingList.sort.updated_at_asc">
+        <source>shoppingList.sort.updated_at_asc</source>
+        <target>Længst siden opdateret</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addTitle" resname="shoppingList.addTitle">
+        <source>shoppingList.addTitle</source>
+        <target>Tilføj produkter til en indkøbsliste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.addProduct" resname="shoppingList.addProduct">
+        <source>shoppingList.addProduct</source>
+        <target>Tilføj til liste</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.viewAll" resname="shoppingList.viewAll">
+        <source>shoppingList.viewAll</source>
+        <target>Alle indkøbslister</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.noProducts" resname="shoppingList.noProducts">
+        <source>shoppingList.noProducts</source>
+        <target>Ingen tilgængelige produkter.</target>
+      </trans-unit>
+      <trans-unit id="shoppingList.chooseList" resname="shoppingList.chooseList">
+        <source>shoppingList.chooseList</source>
+        <target>Vælg en liste til %name%</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

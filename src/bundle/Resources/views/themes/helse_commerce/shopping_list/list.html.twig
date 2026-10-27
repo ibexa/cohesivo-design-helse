@@ -1,0 +1,218 @@
+{#
+    Helse rewrite of the stock shopping lists page (`ibexa.shopping_list.list`, `/shopping-list`: ShoppingListListController
+    with `shopping_lists`, a Pagerfanta of the user's lists, `filter_form`, `bulk_delete_form`, `default_shopping_list`,
+    `shopping_list_total_count`, `shopping_list.list_limit` and the can_* permissions). In the account layout:
+    - the "Shopping lists" heading with the number of lists (the default list counts even before it exists, as stock);
+    - "New list" (a link to the create page; at the limit it carries the stock `data-block-click` message, which the
+      account script shows instead of following the link);
+    - the filters: the name search, the sort order (the account script copies it into the hidden sort fields and
+      submits) and a submit button for the name search;
+    - a table of the lists, the default one first with its badge (a "My Wishlist" row linking to
+      `/user/shopping-list` while it does not exist yet): name, products, updated and a row menu (tucked menu: Edit,
+      and Delete, which opens the confirmation modal; the default list cannot be deleted). Below 48rem each row is a
+      card (_table.scss);
+    - or, when a search matches nothing, the empty state with a link that clears it;
+    - the Phase 2 pagination, and the hidden bulk delete form the modal submits.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme filter_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block account_content %}
+    {% set page_lists = shopping_lists.currentPageResults %}
+    {% set has_default_in_results = false %}
+    {% set other_lists = [] %}
+    {% for shopping_list in page_lists %}
+        {% if shopping_list.isDefault %}
+            {% set has_default_in_results = true %}
+        {% else %}
+            {% set other_lists = other_lists|merge([shopping_list]) %}
+        {% endif %}
+    {% endfor %}
+    {% set results_count = shopping_lists.getNbResults() + (has_default_in_results ? 0 : 1) %}
+    {% set list_limit = _context['shopping_list.list_limit'] ?? null %}
+    {% set at_limit = list_limit is not null and shopping_list_total_count|default(0) >= list_limit %}
+
+    <div class="shopping-list-page ibexa-store-shopping-lists ibexa-store-shopping-list-list">
+        <div class="shopping-list-page__header">
+            <div class="shopping-list-page__title ibexa-store-shopping-lists__title">
+                {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+                    header_tag_size: 2,
+                    title: 'shoppingList.title'|trans,
+                    count: results_count,
+                } only %}
+            </div>
+            <div class="shopping-list-page__actions ibexa-store-shopping-lists__actions">
+                {% if can_create_shopping_list|default(false) %}
+                    <a
+                        href="{{ path('ibexa.shopping_list.create') }}"
+                        class="btn btn--primary btn--md ibexa-store-btn ibexa-store-btn--primary ibexa-store-shopping-lists__create-action"
+                        {% if at_limit %}data-block-click="{{ 'shoppingList.limitReached'|trans }}"{% endif %}
+                    >
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'plus'} only %}
+                        {{ 'shoppingList.create'|trans }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="shopping-list-page__filters ibexa-store-shopping-lists__filters">
+            {{ form_start(filter_form, {attr: {class: 'shopping-list-filters ibexa-store-shopping-list-list__filters'}}) }}
+                <div class="shopping-list-filters__bar ibexa-store-shopping-list-list__filters-top">
+                    {{ form_row(filter_form.name, {
+                        label: 'shoppingList.search'|trans,
+                        translation_domain: false,
+                        attr: {class: 'ibexa-store-shopping-list-list__filters-name', placeholder: 'shoppingList.searchPlaceholder'|trans},
+                    }) }}
+                    {% set sort_value = '' %}
+                    {% if filter_form.vars.value.sortField|default(null) is not null %}
+                        {% set sort_value = filter_form.vars.value.sortField ~ '_' ~ filter_form.vars.value.sortDirection|default('asc') %}
+                    {% endif %}
+                    <div class="helse-form__field shopping-list-filters__sort">
+                        <label class="helse-form__label" for="shopping-list-sort">{{ 'shoppingList.sortLabel'|trans }}</label>
+                        <select id="shopping-list-sort" class="helse-form__input helse-form__input--select ibexa-store-select ibexa-store-shopping-list-list__filters-sort-field-with-direction-field">
+                            {% for option in ['created_at_desc', 'created_at_asc', 'name_asc', 'name_desc', 'updated_at_desc', 'updated_at_asc'] %}
+                                <option value="{{ option }}"{% if option == sort_value %} selected{% endif %}>{{ ('shoppingList.sort.' ~ option)|trans }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {# The fields the account script fills from the sort select, and the filters this page does not offer: kept
+                       for the form, hidden (the Helse form theme prints a compound field without a row to hide). #}
+                    <div hidden>
+                        {{ form_row(filter_form.sortField, {
+                            attr: {class: 'ibexa-store-shopping-list-list__filters-sort-field'}
+                        }) }}
+                        {{ form_row(filter_form.sortDirection, {
+                            attr: {class: 'ibexa-store-shopping-list-list__filters-sort-direction-field'}
+                        }) }}
+                        {{ form_row(filter_form.createdAt) }}
+                        {{ form_row(filter_form.updatedAt) }}
+                        {{ form_row(filter_form.isDefault) }}
+                    </div>
+                    {{ form_widget(filter_form.filter, {
+                        label: 'shoppingList.filter'|trans,
+                        translation_domain: false,
+                        attr: {class: 'btn--md shopping-list-filters__submit'},
+                    }) }}
+                    {{ form_rest(filter_form) }}
+                </div>
+            {{ form_end(filter_form) }}
+        </div>
+
+        {% include '@ibexadesign/shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig' %}
+
+        <div class="shopping-list-page__list ibexa-store-shopping-lists__list">
+            {% block list %}
+                {% set rows = [] %}
+                {% if default_shopping_list|default(null) is null %}
+                    {% set rows = [{list: null}] %}
+                {% endif %}
+                {% for shopping_list in (default_shopping_list|default(null) is not null ? [default_shopping_list] : [])|merge(other_lists) %}
+                    {% set rows = rows|merge([{list: shopping_list}]) %}
+                {% endfor %}
+
+                {% set filters = filter_form.vars.value %}
+                {% set has_filters = (filters.name ?? null) is not null
+                    or (filters.createdAt.min ?? null) is not null
+                    or (filters.createdAt.max ?? null) is not null
+                    or (filters.updatedAt.min ?? null) is not null
+                    or (filters.updatedAt.max ?? null) is not null
+                    or ((filters.isDefault ?? 'all') != 'all') %}
+
+                {# A search that matched nothing says so, rather than showing the default list it did not match. #}
+                {% set show_table = not has_filters or shopping_lists.getNbResults() > 0 %}
+                {% if show_table %}
+                    <table class="table shopping-lists-table ibexa-store-table ibexa-store-table--primary ibexa-store-shopping-lists__table">
+                        <thead class="table__head ibexa-store-table__head">
+                            <tr class="ibexa-store-table__head-row">
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'shoppingList.name'|trans }}</th>
+                                <th scope="col" class="table__head-cell table__head-cell--end ibexa-store-table__head-cell">{{ 'shoppingList.products'|trans }}</th>
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell">{{ 'shoppingList.updated'|trans }}</th>
+                                <th scope="col" class="table__head-cell ibexa-store-table__head-cell"><span class="sr-only">{{ 'order.actions'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="table__body ibexa-store-table__body">
+                            {% for row in rows %}
+                                {% set shopping_list = row.list %}
+                                {% set is_default = shopping_list is null or shopping_list.isDefault %}
+                                {% if shopping_list is null %}
+                                    {% set view_url = path('ibexa.storefront.shopping_list.default') %}
+                                    {% set list_name = 'shoppingList.defaultName'|trans %}
+                                {% else %}
+                                    {% set view_url = path('ibexa.shopping_list.view', {identifier: shopping_list.getIdentifier()}) %}
+                                    {% set list_name = shopping_list.getName()|default('shoppingList.unnamed'|trans({'%identifier%': shopping_list.getIdentifier()})) %}
+                                {% endif %}
+                                <tr class="table__row ibexa-store-table__body-row{{ is_default ? ' ibexa-store-table__body-row--default' }}">
+                                    <td class="table__cell table__cell--title ibexa-store-table__body-cell" data-label="{{ 'shoppingList.name'|trans }}">
+                                        {% if is_default %}
+                                            <div class="shopping-lists-table__name ibexa-store-shopping-lists__name-with-badge">
+                                                <a class="shopping-lists-table__link ibexa-store-shopping-lists__shopping-list-table-link ibexa-store-shopping-lists__shopping-list-table-link--with-badge" href="{{ view_url }}">{{ list_name }}</a>
+                                                <span class="status-badge status-badge--accent shopping-lists-table__badge ibexa-store-shopping-lists__default-badge">{{ 'shoppingList.defaultBadge'|trans }}</span>
+                                            </div>
+                                        {% else %}
+                                            <a class="shopping-lists-table__link ibexa-store-shopping-lists__shopping-list-table-link" href="{{ view_url }}">{{ list_name }}</a>
+                                        {% endif %}
+                                    </td>
+                                    <td class="table__cell table__cell--end ibexa-store-table__body-cell" data-label="{{ 'shoppingList.products'|trans }}">
+                                        {{- shopping_list is null ? 0 : shopping_list.getEntries().getTotalCount() -}}
+                                    </td>
+                                    <td class="table__cell ibexa-store-table__body-cell" data-label="{{ 'shoppingList.updated'|trans }}">
+                                        {%- if shopping_list is null -%}
+                                            <span aria-hidden="true">–</span>
+                                        {%- else -%}
+                                            <time datetime="{{ shopping_list.getUpdatedAt()|date('c') }}">{{ shopping_list.getUpdatedAt()|ibexa_full_datetime }}</time>
+                                        {%- endif -%}
+                                    </td>
+                                    <td class="table__cell table__cell--actions ibexa-store-table__body-cell ibexa-store-table__body-cell--actions">
+                                        {% if shopping_list is null %}
+                                            {% set items = [
+                                                {label: 'shoppingList.edit'|trans, is_disabled: true},
+                                                {label: 'shoppingList.delete'|trans, is_disabled: true},
+                                            ] %}
+                                        {% else %}
+                                            {% set items = [
+                                                {
+                                                    label: 'shoppingList.edit'|trans,
+                                                    action_attr: {href: path('ibexa.shopping_list.update', {identifier: shopping_list.getIdentifier()})},
+                                                },
+                                                {
+                                                    label: 'shoppingList.delete'|trans,
+                                                    is_disabled: is_default or not can_delete_shopping_list|default(false),
+                                                    action_attr: {'data-delete-shopping-list-identifier': shopping_list.getIdentifier()},
+                                                },
+                                            ] %}
+                                        {% endif %}
+                                        {% include '@ibexadesign/storefront/component/tucked_menu/tucked_menu.html.twig' with {items: items} only %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state shopping-list-page__empty ibexa-store-table__empty-table-body-cell">
+                        <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+                        <div class="ibexa-store-table__empty-table-info-wrapper">
+                            <p class="empty-state__heading ibexa-store-table__empty-table-info-text">{{ 'shoppingList.emptyFiltered'|trans }}</p>
+                            <p class="empty-state__body ibexa-store-table__empty-table-action-text">{{ 'shoppingList.emptyFilteredText'|trans }}</p>
+                        </div>
+                        <div class="empty-state__action ibexa-store-table__empty-table-action">
+                            <a href="{{ path('ibexa.shopping_list.list') }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary">{{ 'filter.clear'|trans }}</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endblock %}
+
+            {% if shopping_lists.haveToPaginate() %}
+                <div class="ibexa-store-pagination">
+                    {% block pagination %}
+                        {% set kept = app.request.query is defined ? app.request.query.all()|filter((value, key) => key != 'page') : {} %}
+                        {% include '@ibexadesign/components/pagination.html.twig' with {pager: shopping_lists, route_params: kept} only %}
+                    {% endblock %}
+                </div>
+            {% endif %}
+
+            {{ form(bulk_delete_form, {attr: {hidden: true, class: 'ibexa-store-shopping-list-list__delete-form'}}) }}
+        </div>
+    </div>
+{% endblock %}

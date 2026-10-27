@@ -1,0 +1,38 @@
+{#
+    Helse rewrite of the stock "no wish list yet" page (`ibexa.storefront.shopping_list.default`, `/user/shopping-list`,
+    when the user has no default list; with one, the route redirects to the list itself). In the account layout: the
+    "My Wishlist" heading, the list actions (disabled: there is nothing to add, edit or delete yet) and the products
+    table's empty state, headless's saved-list one (bookmark chip, "You haven't saved any products yet.", "Browse the
+    catalog").
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block account_content %}
+    <div class="shopping-list-page ibexa-store-shopping-list-view">
+        <div class="shopping-list-page__header">
+            <div class="shopping-list-page__title ibexa-store-shopping-list-view__title">
+                {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+                    header_tag_size: 2,
+                    title: 'shoppingList.defaultName'|trans,
+                    count: 0,
+                } only %}
+            </div>
+            <div class="shopping-list-page__actions ibexa-store-shopping-list-view__actions">
+                <button type="button" class="btn btn--primary btn--md ibexa-store-btn ibexa-store-btn--primary" disabled>
+                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                    {{ 'shoppingList.addAllToCart'|trans }}
+                </button>
+                <button type="button" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary" disabled>{{ 'shoppingList.edit'|trans }}</button>
+                <button type="button" class="btn btn--ghost btn--md ibexa-store-btn ibexa-store-btn--secondary" disabled>{{ 'shoppingList.delete'|trans }}</button>
+            </div>
+        </div>
+
+        {% include '@ibexadesign/shopping_list/list_products_table.html.twig' with {
+            entries: [],
+            shopping_list: null,
+            wrapper_class: 'ibexa-store-shopping-list-view__products',
+            table_container_class: 'ibexa-store-shopping-list-view__products-table-container',
+        } only %}
+    </div>
+{% endblock %}

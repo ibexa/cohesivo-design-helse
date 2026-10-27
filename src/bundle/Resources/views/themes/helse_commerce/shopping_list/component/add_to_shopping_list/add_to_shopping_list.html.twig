@@ -1,0 +1,115 @@
+{#
+    Helse rewrite of the stock add-to-shopping-list control, in three forms:
+    - default: the Save/Saved pill of headless's AddToListButton (bookmark icon, `aria-pressed`) as the stock toggler
+      button, opening the stock popup of the user's lists (shopping_lists_list.html.twig). The storefront's
+      add-to-shopping-list script toggles `ibexa-store-add-to-shopping-list--collapsed` on the wrapper and
+      `__popup--top` on the popup; js/modules/shopping-list-save.js keeps the pill's `aria-pressed` (the product is in
+      a checked list) and `aria-expanded` in step.
+    - is_simple with show_lists: the stock "simple" control, the list of lists without the pill (the add-to-list modal of
+      the shopping-list table).
+    - is_simple: the bare pill, one click saving to or removing from the default list (headless's Save). It is driven
+      by js/modules/shopping-list-save.js through the storefront's shopping-list service (`window.ibexaShoppingList`),
+      whose lists carry their entries, so it shows the visitor's real state once the lists have loaded; until then
+      it is disabled. A visitor who is not signed in has no lists, so it renders nothing for them.
+
+    Wish list membership is printed only when the caller passes `shopping_list_collection` (the account pages, which
+    are private). A cacheable page (cards, the product page) never passes it, so its HTML is the same for everyone.
+
+    Variables: product_code, product_name (Helse: for the accessible "Save <name> to your list" label), is_simple,
+    show_lists, size (bare pill: card, an icon button, or page, icon and label), is_disabled, attr, and from the page:
+    shopping_list_collection, can_view_shopping_list, can_edit_shopping_list.
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{# The pill's bookmark (outline, or filled when saved: CSS swaps them on `aria-pressed`) and its Save/Saved label,
+   which shopping-list-save.js rewrites from the button's `data-label-*`. hooks: the stock classes of the toggler's
+   icon and label. #}
+{% macro pill_content(is_saved, hide_label, hooks) %}
+    <span class="save-pill__icon{{ hooks ? ' ibexa-store-add-to-shopping-list__toggler-btn-icon' }}" aria-hidden="true">
+        {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark', class: 'save-pill__glyph save-pill__glyph--off'} only -%}
+        {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled', class: 'save-pill__glyph save-pill__glyph--on'} only -%}
+    </span>
+    <span class="save-pill__label{{ hide_label ? ' sr-only' }}{{ hooks ? ' ibexa-store-add-to-shopping-list__toggler-btn-label' }}" data-save-label>{{ (is_saved ? 'savedList.added' : 'savedList.add')|trans({}, 'helse') }}</span>
+{% endmacro %}
+{% import _self as pill %}
+{% set is_simple = is_simple|default(false) %}
+{% set show_lists = show_lists|default(false) %}
+{% set product_name = product_name|default(null) %}
+{% set collection = shopping_list_collection|default(null) %}
+{% set lists = collection is not null ? collection.shoppingLists : [] %}
+{% set related_entry_map = {} %}
+{% set initial_selection = [] %}
+{% for shopping_list in lists %}
+    {% if shopping_list.getEntries().hasEntryWithProductCode(product_code) %}
+        {% set related_entry_map = related_entry_map|merge({(shopping_list.identifier): shopping_list.getEntries().getEntryWithProductCode(product_code).identifier}) %}
+        {% set initial_selection = initial_selection|merge([shopping_list.identifier]) %}
+    {% endif %}
+{% endfor %}
+{% set initial_items = lists|map(shopping_list => {identifier: shopping_list.identifier, name: shopping_list.name, isDefault: shopping_list.isDefault}) %}
+{% set is_saved = initial_selection is not empty %}
+{% set labels = {
+    'data-label-add': 'savedList.add'|trans,
+    'data-label-added': 'savedList.added'|trans,
+    'data-aria-add': product_name ? 'savedList.addAria'|trans({'%name%': product_name}) : null,
+    'data-aria-remove': product_name ? 'savedList.removeAria'|trans({'%name%': product_name}) : null,
+} %}
+{% set attr = attr|default({}) %}
+
+{% if is_simple and not show_lists %}
+    {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+        {% set size = size|default('card') %}
+        {% set default_list = lists|filter(shopping_list => shopping_list.isDefault)|first|default(null) %}
+        {% set is_saved = default_list ? default_list.getEntries().hasEntryWithProductCode(product_code) : false %}
+        {% set pill_attr = attr|merge(labels)|merge({
+            type: 'button',
+            class: ('save-pill save-pill--' ~ size ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+            'data-helse': 'shopping-list-pill',
+            'data-product-code': product_code,
+            'data-max-number-of-entries-message': 'cart.maxEntriesMessage'|trans,
+            'aria-pressed': is_saved ? 'true' : 'false',
+            'aria-label': is_saved ? labels['data-aria-remove'] : labels['data-aria-add'],
+            disabled: true,
+        }) %}
+        <button{{ helpers.attributes(pill_attr) }}>
+            {{ pill.pill_content(is_saved, size == 'card', false) }}
+        </button>
+    {% endif %}
+{% else %}
+    {% set attr = attr|merge({
+        class: ('save-menu ibexa-sl-add-to-shopping-list ibexa-store-add-to-shopping-list'
+            ~ (is_simple ? ' save-menu--simple ibexa-store-add-to-shopping-list--simple' : ' ibexa-store-add-to-shopping-list--collapsed')
+            ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+        'data-helse': is_simple ? null : 'shopping-list-menu',
+        'data-product-code': attr['data-product-id']|default(product_code),
+        'data-shopping-lists-related-entry-map': related_entry_map|json_encode,
+        'data-max-number-of-entries-message': 'cart.maxEntriesMessage'|trans,
+    }) %}
+    {% set lists_params = {
+        attr: {class: 'ibexa-sl-add-to-shopping-list__shopping-lists-list'},
+        initial_items: initial_items,
+        initial_selection: initial_selection,
+    } %}
+    <div{{ helpers.attributes(attr) }}>
+        {% if is_simple %}
+            {% include '@ibexadesign/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig' with lists_params %}
+        {% else %}
+            {% set is_disabled = is_disabled ?? (not can_view_shopping_list|default(false) or not can_edit_shopping_list|default(false)) %}
+            {% set toggler_attr = labels|merge({
+                type: 'button',
+                class: 'save-pill save-pill--page ibexa-store-btn ibexa-store-btn--secondary ibexa-store-add-to-shopping-list__toggler-btn',
+                'aria-pressed': is_saved ? 'true' : 'false',
+                'aria-label': is_saved ? labels['data-aria-remove'] : labels['data-aria-add'],
+                'aria-haspopup': 'true',
+                'aria-expanded': 'false',
+                disabled: is_disabled,
+            }) %}
+            <button{{ helpers.attributes(toggler_attr) }}>
+                {{ pill.pill_content(is_saved, false, true) }}
+            </button>
+            <div class="save-menu__popup ibexa-store-add-to-shopping-list__popup">
+                {% include '@ibexadesign/shopping_list/component/shopping_lists_list/shopping_lists_list.html.twig' with lists_params %}
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

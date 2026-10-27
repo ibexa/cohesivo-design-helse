@@ -1,0 +1,83 @@
+{#
+    Helse rewrite of the stock shopping list page (`ibexa.shopping_list.view`, `/shopping-list/{identifier}`, and
+    `/user/shopping-list` for the default list: ShoppingListViewController with `shopping_list`, `delete_form`,
+    `remove_entries_form`, `selected_entries_form`, `shopping_list_collection` and the can_* permissions). In the account
+    layout:
+    - the list's name with its number of products, and when it was last updated;
+    - the actions: "Add all to cart" (a POST form), Edit, and Delete (disabled for the default list; it opens the
+      confirmation modal, which submits the delete form);
+    - the products (list_products_table.html.twig), with the per-row "Add to cart" and row menu, or the saved-list
+      empty state.
+    The hidden remove and selected-entries forms are the ones the account script submits for a row's actions.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme delete_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block account_content %}
+    {% set entries = shopping_list.getEntries() %}
+    {% set list_name = shopping_list.getName()|default('shoppingList.unnamed'|trans({'%identifier%': shopping_list.getIdentifier()})) %}
+    <div class="shopping-list-page ibexa-store-shopping-list-view">
+        {% if remove_entries_form is defined %}
+            {{ form(remove_entries_form, {attr: {hidden: true}}) }}
+        {% endif %}
+        {% if selected_entries_form is defined %}
+            {{ form(selected_entries_form, {attr: {hidden: true}}) }}
+        {% endif %}
+
+        <div class="shopping-list-page__header">
+            <div class="shopping-list-page__title ibexa-store-shopping-list-view__title">
+                {% include '@ibexadesign/storefront/component/counter_title/counter_title.html.twig' with {
+                    header_tag_size: 2,
+                    title: list_name,
+                    count: entries.getTotalCount(),
+                } only %}
+                {% if shopping_list.isDefault %}
+                    <span class="status-badge status-badge--accent">{{ 'shoppingList.defaultBadge'|trans }}</span>
+                {% endif %}
+                <p class="shopping-list-page__meta ibexa-store-shopping-list-view__info">
+                    <span class="ibexa-store-shopping-list-view__updated-label">{{ 'shoppingList.updated'|trans }}</span>
+                    <time class="ibexa-store-shopping-list-view__updated-date" datetime="{{ shopping_list.getUpdatedAt()|date('c') }}">{{ shopping_list.getUpdatedAt()|ibexa_full_datetime }}</time>
+                </p>
+            </div>
+
+            <div class="shopping-list-page__actions ibexa-store-shopping-list-view__actions">
+                <form method="post" action="{{ path('ibexa.storefront.shopping_list.add_to_cart', {identifier: shopping_list.getIdentifier()}) }}">
+                    <button type="submit" class="btn btn--primary btn--md ibexa-store-btn ibexa-store-btn--primary"{% if entries|length == 0 %} disabled{% endif %}>
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                        {{ 'shoppingList.addAllToCart'|trans }}
+                    </button>
+                </form>
+                <a href="{{ path('ibexa.shopping_list.update', {identifier: shopping_list.getIdentifier()}) }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary">
+                    {{ 'shoppingList.edit'|trans }}
+                </a>
+                {% include '@ibexadesign/shopping_list/component/modals/delete_shopping_list_confirmation_modal.html.twig' %}
+                {{ form_start(delete_form, {attr: {class: 'shopping-list-page__delete'}}) }}
+                    <button
+                        type="button"
+                        class="btn btn--ghost btn--md ibexa-store-btn ibexa-store-btn--secondary ibexa-store-shopping-list-view__delete-shopping-list-btn"
+                        {% if shopping_list.isDefault or not can_delete_shopping_list|default(false) %}disabled{% endif %}
+                    >
+                        {{ 'shoppingList.delete'|trans }}
+                    </button>
+                    {{ form_widget(delete_form.delete, {attr: {hidden: true}}) }}
+                    {{ form_rest(delete_form) }}
+                {{ form_end(delete_form) }}
+            </div>
+        </div>
+
+        {% include '@ibexadesign/shopping_list/list_products_table.html.twig' with {
+            entries: entries,
+            shopping_list: shopping_list,
+            can_edit_shopping_list: can_edit_shopping_list|default(false),
+            can_delete_shopping_list: can_delete_shopping_list|default(false),
+            wrapper_class: 'ibexa-store-shopping-list-view__products',
+            table_container_class: 'ibexa-store-shopping-list-view__products-table-container',
+            show_bulk_checkboxes: false,
+            show_bulk_actions: false,
+            show_pagination: true,
+            shopping_lists: shopping_lists|default(null),
+        } %}
+    </div>
+{% endblock %}

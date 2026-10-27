@@ -1,0 +1,78 @@
+{#
+    Helse rewrite of the stock shopping list edit page (`ibexa.shopping_list.update`, `/shopping-list/{identifier}/update`:
+    ShoppingListUpdateController with `shopping_list`, `form`, `selected_entries_form`, `remove_entries_form`,
+    `shopping_list_collection` and the can_* permissions). In the account layout:
+    - "Edit shopping list", Save and Cancel (back to the list), and the name field. The default list's name cannot be
+      changed: its field and Save are disabled and a warning notice says why;
+    - the products (list_products_table.html.twig) with the bulk checkboxes and the bulk actions, which the account
+      script runs.
+    The notice card script (`ibexa-storefront-notice-card-js`) lets the notice be dismissed.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme form '@ibexadesign/storefront/form_fields.html.twig' %}
+{% form_theme selected_entries_form '@ibexadesign/storefront/form_fields.html.twig' %}
+{% form_theme remove_entries_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block account_content %}
+    {% set locked = shopping_list.isDefault or not can_edit_shopping_list|default(false) %}
+    <div class="shopping-list-page ibexa-store-shopping-list-update">
+        {{ form_start(form, {attr: {class: 'shopping-list-form'}}) }}
+            <div class="shopping-list-form__inner ibexa-store-shopping-list-create">
+                <div class="shopping-list-page__header">
+                    <div class="shopping-list-page__title ibexa-store-shopping-list-create__title">
+                        <h2 class="shopping-list-page__heading">{{ 'shoppingList.editTitle'|trans }}</h2>
+                    </div>
+                    <div class="shopping-list-page__actions ibexa-store-shopping-list-create__actions">
+                        {{ form_widget(form.update, {
+                            label: 'shoppingList.save'|trans,
+                            translation_domain: false,
+                            disabled: locked,
+                            attr: {class: 'btn--md'},
+                        }) }}
+                        <a href="{{ path('ibexa.shopping_list.view', {identifier: shopping_list.identifier}) }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary">
+                            {{ 'shoppingList.cancel'|trans }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="shopping-list-form__fields ibexa-store-shopping-list-create__form">
+                    {% if shopping_list.isDefault %}
+                        {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {
+                            type: 'warning',
+                            content: 'shoppingList.defaultNotice'|trans,
+                            attr: {class: 'ibexa-store-shopping-list-create__wishlist-edit-notice'},
+                        } only %}
+                    {% endif %}
+                    {{ form_row(form.name, {
+                        label: 'shoppingList.name'|trans,
+                        translation_domain: false,
+                        attr: {class: 'ibexa-store-shopping-list-create__name-input'},
+                        disabled: locked,
+                    }) }}
+                    {{ form_rest(form) }}
+                </div>
+            </div>
+        {{ form_end(form) }}
+
+        {% include '@ibexadesign/shopping_list/list_products_table.html.twig' with {
+            entries: shopping_list.getEntries(),
+            shopping_list: shopping_list,
+            can_edit_shopping_list: can_edit_shopping_list|default(false),
+            can_delete_shopping_list: can_delete_shopping_list|default(false),
+            wrapper_class: 'ibexa-store-shopping-list-update__products',
+            table_container_class: 'ibexa-store-shopping-list-update__products-table-container',
+            show_bulk_checkboxes: true,
+            show_bulk_actions: true,
+            selected_entries_form: selected_entries_form,
+            remove_entries_form: remove_entries_form,
+            show_pagination: false,
+        } %}
+    </div>
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('ibexa-storefront-notice-card-js', null, 'storefront') }}
+{% endblock %}

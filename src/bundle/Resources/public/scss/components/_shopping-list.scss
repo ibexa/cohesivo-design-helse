@@ -1,0 +1,650 @@
+// Shopping lists, the native wish list (helse_commerce shopping_list/*). Headless has the Save pill
+// (components/products/AddToListButton.tsx) and the saved-list empty state; the rest is a new design from the Helse
+// tokens, on the account pages' card language (_account.scss, _order.scss, _table.scss).
+// - The Save pill: unsaved, a bordered translucent pill; saved (`aria-pressed="true"`), tinted with the filled
+//   bookmark. On cards it is a round icon button, on the product page icon and label.
+// - The popup of lists (`.save-menu`): hidden while the stock script keeps `ibexa-store-add-to-shopping-list--collapsed`
+//   on the wrapper; below the pill, or above it with `ibexa-store-add-to-shopping-list__popup--top`. Its rows are
+//   checkboxes; the default list carries the `--default` row class and badge the script adds.
+// - The pages: a header (title, meta, actions), the list filters, the lists table and the products table (_table.scss:
+//   a table from 48rem, stacked cards below), the edit and create forms and the no-JS add page.
+// The storefront CSS is not loaded, so every state the shopping-list scripts set is styled here, and `[hidden]` wins
+// over the display of the elements the scripts hide.
+
+$_md: 48rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ---- Save pill ----
+
+.save-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: all 200ms $_ease;
+
+    &:hover:not(:disabled) {
+        border-color: var(--accent-300);
+        background-color: var(--surface);
+        color: var(--accent-on-tint);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+        border-color: var(--accent-300);
+        background-color: var(--surface-highlight);
+        color: var(--accent-on-tint);
+
+        &:hover:not(:disabled) {
+            color: var(--accent-on-tint-hover);
+        }
+    }
+
+    // Until the lists have loaded (or while a change is on its way) the pill waits.
+    &:disabled {
+        cursor: default;
+        opacity: 0.6;
+    }
+
+    &[aria-busy='true'] {
+        cursor: progress;
+        opacity: 1;
+    }
+
+    &--card {
+        width: var(--space-9);
+        height: var(--space-9);
+        padding: 0;
+    }
+
+    &--page {
+        padding: var(--space-2-5) var(--space-5);
+    }
+}
+
+.save-pill__icon {
+    display: inline-flex;
+}
+
+.save-pill__glyph {
+    width: 1rem;
+    height: 1rem;
+
+    &--on {
+        display: none;
+    }
+
+    [aria-pressed='true'] > .save-pill__icon > & {
+        &--off {
+            display: none;
+        }
+
+        &--on {
+            display: block;
+        }
+    }
+}
+
+// ---- Popup of lists ----
+
+.save-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.save-menu__popup {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 30;
+    width: max-content;
+    min-width: 16rem;
+    max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+    margin-top: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.ibexa-store-add-to-shopping-list__popup--top {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: var(--space-2);
+}
+
+.ibexa-store-add-to-shopping-list--collapsed > .save-menu__popup {
+    display: none;
+}
+
+.save-menu--simple {
+    display: block;
+}
+
+// ---- The lists (popup and modal) ----
+
+.shopping-lists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.shopping-lists__new-btn,
+.shopping-lists__confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: var(--surface-muted);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        color: var(--muted-foreground);
+        cursor: default;
+    }
+}
+
+.shopping-lists__new-btn {
+    align-self: flex-start;
+}
+
+.shopping-lists__plus {
+    display: inline-flex;
+}
+
+.shopping-lists__new {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.shopping-lists__name-input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-1-5) var(--space-2-5);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-size: var(--text-small);
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 1px;
+    }
+
+    &.ibexa-store-input--invalid {
+        border-color: var(--danger);
+    }
+}
+
+.shopping-lists__error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-small);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// The script sets an inline max-height on the rows so the popup fits the screen; they scroll inside it.
+.shopping-lists__lists {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+}
+
+.shopping-lists__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    padding: var(--space-2) var(--space-1);
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.shopping-lists__checkbox {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+
+    &:disabled {
+        cursor: progress;
+    }
+}
+
+.shopping-lists__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.ibexa-store-shopping-lists-list-item--default .shopping-lists__name {
+    font-weight: 600;
+}
+
+.ibexa-store-shopping-lists-list-item__default-badge {
+    padding: var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    color: var(--accent-on-tint);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+}
+
+// ---- Pages ----
+
+.shopping-list-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.shopping-list-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.shopping-list-page__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+
+    .counter-title {
+        margin: 0;
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-h2);
+        font-weight: 600;
+        line-height: var(--leading-h2);
+        overflow-wrap: anywhere;
+    }
+}
+
+.shopping-list-page__heading {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--leading-h2);
+}
+
+.shopping-list-page__meta {
+    display: flex;
+    gap: var(--space-1-5);
+    width: 100%;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.shopping-list-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+
+    form {
+        display: contents;
+    }
+
+    .btn {
+        gap: var(--space-2);
+    }
+}
+
+// ---- List filters ----
+
+.shopping-list-filters__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    > .helse-form__field {
+        flex: 1 1 14rem;
+        margin: 0;
+    }
+
+    > [hidden] {
+        display: none;
+    }
+}
+
+.shopping-list-filters__sort {
+    flex: 0 1 16rem;
+}
+
+// ---- Lists table ----
+
+.shopping-lists-table__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.shopping-lists-table__link {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// ---- Products table ----
+
+.shopping-list-products {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.shopping-list-products__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.shopping-list-products__title {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: var(--leading-h3);
+}
+
+.shopping-list-products__bulk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    .btn {
+        gap: var(--space-1-5);
+    }
+}
+
+.shopping-list-products__empty .empty-state__action {
+    margin-top: var(--space-6);
+}
+
+.shopping-list-table__product {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.shopping-list-table__thumb {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-14);
+    height: var(--space-14);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-muted);
+    color: var(--ink-300);
+}
+
+.shopping-list-table__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.shopping-list-table__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+    text-align: start;
+}
+
+.shopping-list-table__name {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.shopping-list-table__name {
+    &:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.shopping-list-table__code {
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 400;
+}
+
+.shopping-list-table__price {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.shopping-list-table__original {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+}
+
+.shopping-list-table__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.table__head-cell--check,
+.table__cell--check {
+    width: 1px;
+}
+
+.shopping-list-table .checkbox {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+// Below 48rem the products table stacks into cards (_table.scss); the checkbox heads its card.
+@media (width < $_md) {
+    .shopping-list-table .table__cell--check {
+        justify-content: flex-start;
+        width: auto;
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .shopping-list-table .table__cell--title {
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+    }
+}
+
+// ---- Edit and create ----
+
+.shopping-list-form__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.shopping-list-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 32rem;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+// ---- No-JS add page ----
+
+.shopping-list-add__products {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shopping-list-add__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.shopping-list-add__info {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: var(--space-0-5);
+}
+
+.shopping-list-add__name {
+    font-weight: 600;
+}
+
+.shopping-list-add__code {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+}
+
+.shopping-list-add__lists {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.shopping-list-add__list {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    font-size: var(--text-small);
+    cursor: pointer;
+
+    &:has(:checked) {
+        border-color: var(--accent-300);
+        background-color: var(--surface-highlight);
+        color: var(--accent-on-tint);
+    }
+
+    &:has(:focus-visible) {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    input {
+        margin: 0;
+        accent-color: var(--primary);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .save-pill {
+        transition: none;
+    }
+}

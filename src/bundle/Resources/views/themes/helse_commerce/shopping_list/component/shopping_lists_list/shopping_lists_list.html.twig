@@ -1,0 +1,70 @@
+{#
+    Helse rewrite of the stock shopping lists list: the user's lists as checkboxes (a product is in every checked list),
+    with "Create a new list" opening a name field. The shopping-list script (ShoppingListsList) renders the rows from
+    `data-initial-items` / `data-initial-selection` and the item template, adds a "My Wishlist" row when the user has no
+    default list yet, re-renders them when the lists change, creates a list on Enter or when the field loses focus, and
+    toggles `hidden` on the name field and its error. Its error notifications and the default badge come from the
+    `data-*` texts here, which are Helse keys.
+
+    Variables (the stock ones): attr, initial_items, initial_selection, can_create_shopping_list and
+    `shopping_list.list_limit` (from the storefront's view subscribers, when the page has them; without them, creating a
+    list is refused with the permission message rather than breaking the script, which needs a number).
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set item_template = include('@ibexadesign/shopping_list/component/shopping_lists_list/shopping_lists_list_item.html.twig', {
+    identifier: '{{ identifier }}',
+    name: '{{ name }}',
+    is_template: true,
+}, with_context = false) %}
+{% set list_limit = _context['shopping_list.list_limit'] ?? null %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('shopping-lists ibexa-sl-shopping-lists-list ibexa-store-shopping-lists-list' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+    'data-list-item-template': item_template|trim,
+    'data-wishlist-name': 'shoppingList.defaultName'|trans,
+    'data-initial-items': initial_items|default([])|json_encode,
+    'data-initial-selection': initial_selection|default([])|json_encode,
+    'data-can-create-shopping-list': list_limit is not null and can_create_shopping_list|default(false),
+    'data-can-create-shopping-list-error-message': 'shoppingList.noCreatePermission'|trans,
+    'data-shopping-list-limit': (list_limit ?? 0) ~ '',
+    'data-shopping-list-limit-error-message': 'shoppingList.limitReached'|trans,
+    'data-default-badge-text': 'shoppingList.defaultBadge'|trans,
+}) %}
+{% block component %}
+    <div{{ helpers.attributes(attr) }}>
+        {% block content %}
+            {% block add_new_list_btn %}
+                <button type="button" class="shopping-lists__new-btn ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-shopping-lists-list__new-list-btn ibexa-sl-shopping-lists-list__new-list-btn">
+                    <span class="shopping-lists__plus ibexa-store-shopping-lists-list__new-list-btn-plus ibexa-sl-shopping-lists-list__new-list-btn-plus" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'plus'} only %}</span>
+                    {{ 'shoppingList.newList'|trans }}
+                </button>
+            {% endblock %}
+            {% block new_list %}
+                <div class="shopping-lists__new ibexa-store-shopping-lists-list__new-list ibexa-sl-shopping-lists-list__new-list" hidden>
+                    {% block new_list_content %}
+                        {# The new list will hold the product: a checked box the visitor cannot change, as in the stock list. #}
+                        <input type="checkbox" class="shopping-lists__checkbox ibexa-store-shopping-lists-list__new-list-checkbox ibexa-sl-shopping-lists-list__new-list-checkbox" checked disabled tabindex="-1" aria-hidden="true">
+                        <input type="text" class="input shopping-lists__name-input ibexa-store-input ibexa-store-shopping-lists-list__new-list-name-input ibexa-sl-shopping-lists-list__new-list-name-input" aria-label="{{ 'shoppingList.newListName'|trans }}" placeholder="{{ 'shoppingList.newListName'|trans }}">
+                        {# Clicking it moves the focus out of the field, which is what creates the list. #}
+                        <button type="button" class="shopping-lists__confirm ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-shopping-lists-list__confirm-new-list-btn">{{ 'shoppingList.createConfirm'|trans }}</button>
+                    {% endblock %}
+                </div>
+            {% endblock %}
+            {% block new_list_errors %}
+                <div class="shopping-lists__errors ibexa-store-shopping-lists-list__new-list-errors ibexa-sl-shopping-lists-list__new-list-errors">
+                    {% block new_list_errors_content %}
+                        <p class="shopping-lists__error ibexa-store-shopping-lists-list__new-list-error ibexa-sl-shopping-lists-list__new-list-error ibexa-sl-shopping-lists-list__new-list-error--max-characters" role="alert" hidden>
+                            {{ 'shoppingList.nameTooLong'|trans }}
+                        </p>
+                    {% endblock %}
+                </div>
+            {% endblock %}
+            {% block lists_list %}
+                <div class="shopping-lists__lists ibexa-store-shopping-lists-list__lists-list ibexa-sl-shopping-lists-list__lists-list">
+                    {% block lists_list_content %}{% endblock %}
+                </div>
+            {% endblock %}
+        {% endblock %}
+    </div>
+{% endblock %}

@@ -39,7 +39,9 @@
             {% endif %}
         </div>
     </article>
-    <div class="product-card__save{{ hooks.save|default('') ? ' ' ~ hooks.save }}">
-        {% include '@ibexadesign/components/product_save.html.twig' with {summary: summary, size: 'card'} only %}
-    </div>
+    {# The wish list's own control can render nothing (a visitor who is not signed in): no empty wrapper then. #}
+    {% set save %}{% include '@ibexadesign/components/product_save.html.twig' with {summary: summary, size: 'card'} only %}{% endset %}
+    {% if save|trim is not empty %}
+        <div class="product-card__save{{ hooks.save|default('') ? ' ' ~ hooks.save }}">{{ save|trim|raw }}</div>
+    {% endif %}
 </div>

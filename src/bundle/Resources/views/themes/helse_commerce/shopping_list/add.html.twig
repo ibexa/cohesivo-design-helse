@@ -1,0 +1,74 @@
+{#
+    Helse rewrite of the shopping list bundle's "add products to a shopping list" page (`ibexa.shopping_list.add`,
+    `/shopping-list/add`: AddProductToShoppingListController with `products` and `forms`, one ProductQuickAddType form per
+    product code). It is the path that works without JavaScript: each product is a native POST form to this route,
+    with the user's lists as radios (the default list first selected), its CSRF token and "Add to list". The
+    controller redirects back here with a success flash, shown as a notice.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block account_content %}
+    <div class="shopping-list-page shopping-list-add">
+        <div class="shopping-list-page__header">
+            <h2 class="shopping-list-page__heading">{{ 'shoppingList.addTitle'|trans }}</h2>
+            <div class="shopping-list-page__actions">
+                <a class="btn btn--secondary btn--md" href="{{ path('ibexa.shopping_list.list') }}">{{ 'shoppingList.viewAll'|trans }}</a>
+            </div>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {type: 'success', content: message} only %}
+        {% endfor %}
+
+        {% if products|length > 0 %}
+            <ul class="shopping-list-add__products" role="list">
+                {% for product in products %}
+                    {% set form = forms[product.code] ?? null %}
+                    {% if form is not null %}
+                        {% set field = form.shoppingList %}
+                        {% set field_id = 'shopping-list-add-' ~ loop.index %}
+                        <li class="shopping-list-add__product">
+                            {{ form_start(form, {action: path('ibexa.shopping_list.add'), method: 'POST', attr: {class: 'shopping-list-add__form'}}) }}
+                                <div class="shopping-list-add__info">
+                                    <span class="shopping-list-add__name">{{ product.name }}</span>
+                                    <span class="shopping-list-add__code"><span class="sr-only">{{ 'cart.code'|trans }} </span>{{ product.code }}</span>
+                                </div>
+                                {{ form_widget(form.productCode, {id: field_id ~ '-code'}) }}
+                                {% if field.vars.choices is not empty %}
+                                    <fieldset class="shopping-list-add__lists">
+                                        <legend class="sr-only">{{ 'shoppingList.chooseList'|trans({'%name%': product.name}) }}</legend>
+                                        {% set has_default = field.vars.choices|filter(choice => choice.data.isDefault|default(false)) is not empty %}
+                                        {% for choice in field.vars.choices %}
+                                            {% set is_checked = field.vars.value == choice.value or (field.vars.value is empty and (has_default ? choice.data.isDefault|default(false) : loop.first)) %}
+                                            <label class="shopping-list-add__list">
+                                                <input type="radio" name="{{ field.vars.full_name }}" value="{{ choice.value }}" required{% if is_checked %} checked{% endif %}>
+                                                <span>{{ choice.label }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </fieldset>
+                                    {% do field.setRendered() %}
+                                    {{ form_widget(form.add, {
+                                        id: field_id ~ '-add',
+                                        label: 'shoppingList.addProduct'|trans,
+                                        translation_domain: false,
+                                        attr: {class: 'btn--sm'},
+                                    }) }}
+                                {% else %}
+                                    {% do field.setRendered() %}
+                                    {% do form.add.setRendered() %}
+                                    <a class="btn btn--secondary btn--sm" href="{{ path('ibexa.shopping_list.create') }}">{{ 'shoppingList.create'|trans }}</a>
+                                {% endif %}
+                            {{ form_end(form) }}
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-state__icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+                <p class="empty-state__heading">{{ 'shoppingList.noProducts'|trans }}</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

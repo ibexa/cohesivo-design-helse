@@ -1,0 +1,29 @@
+{#
+    Helse rewrite of the stock "delete shopping list" confirmation: the Helse modal with the question, Delete and
+    Cancel. The account script opens it from a list's Delete action (the list page's row menu, the list view's Delete
+    button), submits the delete form on Delete and closes it on Cancel.
+#}
+{% trans_default_domain 'helse' %}
+{% embed '@ibexadesign/storefront/component/modal/modal.html.twig' with {
+    title: 'shoppingList.deleteTitle'|trans,
+    attr: {
+        id: 'helse-delete-shopping-list-modal',
+        class: 'ibexa-store-delete-shopping-list-confirmation-modal',
+    },
+    modal_dialog_footer_attr: {
+        class: 'ibexa-store-delete-shopping-list-confirmation-modal__footer',
+    },
+} only %}
+    {% trans_default_domain 'helse' %}
+    {% block body %}
+        <p>{{ 'shoppingList.deleteQuestion'|trans }}</p>
+    {% endblock body %}
+    {% block footer %}
+        <button type="button" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary ibexa-store-delete-shopping-list-confirmation-modal__cancel-btn">
+            {{ 'shoppingList.cancel'|trans }}
+        </button>
+        <button type="button" class="btn btn--danger btn--md ibexa-store-btn ibexa-store-btn--primary ibexa-store-delete-shopping-list-confirmation-modal__confirm-btn">
+            {{ 'shoppingList.delete'|trans }}
+        </button>
+    {% endblock footer %}
+{% endembed %}

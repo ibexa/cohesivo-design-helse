@@ -1,7 +1,7 @@
 {# Helse rewrite of the stock tucked menu: a round "more actions" button opening a small popover of actions.
    store.tucked.menu.js toggles `ibexa-store-tucked-menu__popup-menu--hidden` on the list and closes it on a click
    outside. Variables: items, a list of {label, is_disabled, item_attr, action_attr}; an action with an `href` is a
-   link, else a button. The `component`, `content` and `items` blocks are the stock ones. #}
+   link (disabled: no href and `aria-disabled`), else a button. The `component`, `content` and `items` blocks are the stock ones. #}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {% block component %}
@@ -21,13 +21,19 @@
                                 ~ (item_attr.class|default('') ? ' ' ~ item_attr.class))|trim,
                         }) %}
                         {% set action_attr = {class: ''}|merge(item.action_attr|default({})) %}
+                        {% set is_link = action_attr.href is defined %}
                         {% set action_attr = action_attr|merge({
                             class: ('tucked-menu__action ibexa-store-tucked-menu__popup-menu-item-content'
                                 ~ (action_attr.class ? ' ' ~ action_attr.class))|trim,
-                            disabled: is_item_disabled,
                         }) %}
+                        {# A link has no `disabled`: a disabled one loses its href (so it is not followed or focused) and says so. #}
+                        {% if is_link and is_item_disabled %}
+                            {% set action_attr = action_attr|filter((value, name) => name != 'href')|merge({'aria-disabled': 'true'}) %}
+                        {% elseif not is_link %}
+                            {% set action_attr = action_attr|merge({disabled: is_item_disabled}) %}
+                        {% endif %}
                         <li{{ helpers.attributes(item_attr) }}>
-                            {% if action_attr.href is defined %}
+                            {% if is_link %}
                                 <a{{ helpers.attributes(action_attr) }}>
                                     {{ item.label }}
                                 </a>

@@ -346,6 +346,17 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#ibexa-store-tucked-menu__popup-menu-item--disabled">\s*<button type="button" class="tucked-menu__action ibexa-store-tucked-menu__popup-menu-item-content" disabled="disabled">\s*Delete#', $html);
     }
 
+    public function testADisabledTuckedMenuLinkHasNoHrefAndSaysItIsDisabled(): void
+    {
+        $html = $this->render(self::COMPONENTS . 'tucked_menu/tucked_menu.html.twig', ['items' => [
+            ['label' => 'Edit', 'is_disabled' => true, 'action_attr' => ['href' => '/edit']],
+        ]]);
+
+        self::assertMatchesRegularExpression('#<a class="tucked-menu__action ibexa-store-tucked-menu__popup-menu-item-content" aria-disabled="true">\s*Edit\s*</a>#', $html);
+        self::assertStringNotContainsString('href="/edit"', $html);
+        self::assertStringNotContainsString('disabled="disabled"', $html);
+    }
+
     public function testTheCounterTitleShowsAPositiveCountOnly(): void
     {
         $five = $this->render(self::COMPONENTS . 'counter_title/counter_title.html.twig', ['header_tag_size' => 2, 'title' => 'Orders', 'count' => 5]);
