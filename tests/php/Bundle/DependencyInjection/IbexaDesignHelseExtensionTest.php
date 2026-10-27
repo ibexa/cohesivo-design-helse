@@ -10,10 +10,12 @@ namespace Ibexa\Tests\DesignHelse\Bundle\DependencyInjection;
 
 use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
 use Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle;
+use Ibexa\DesignHelse\Twig\CartExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Config\Resource\ResourceInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
 
 final class IbexaDesignHelseExtensionTest extends TestCase
 {
@@ -67,6 +69,24 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         (new IbexaDesignHelseExtension())->prepend($container);
 
         self::assertSame('cms', $container->getParameter('ibexa.design_helse.logo_source'));
+    }
+
+    public function testTheCartSummaryFunctionIsRegisteredOnlyWithTheCartBundle(): void
+    {
+        $without = $this->containerWithBundles(self::STOREFRONT);
+        (new IbexaDesignHelseExtension())->load([], $without);
+        $with = $this->containerWithBundles(self::STOREFRONT + ['IbexaCartBundle' => 'Ibexa\\Bundle\\Cart\\IbexaCartBundle']);
+        (new IbexaDesignHelseExtension())->load([], $with);
+
+        self::assertFalse($without->hasDefinition(CartExtension::class));
+        self::assertTrue($with->hasDefinition(CartExtension::class));
+        self::assertArrayHasKey('twig.extension', $with->getDefinition(CartExtension::class)->getTags());
+        $reference = $with->getDefinition(CartExtension::class)->getArgument('$summaryFactory');
+        self::assertInstanceOf(Reference::class, $reference);
+        $factory = $with->getDefinition((string)$reference);
+        self::assertSame(['Closure', 'fromCallable'], $factory->getFactory());
+        self::assertSame('Ibexa\\Cart\\Factory\\CartSummaryFactory', (string)$factory->getArgument(0)[0]);
+        self::assertSame('createCartSummary', $factory->getArgument(0)[1]);
     }
 
     public function testDesignListWithStorefront(): void

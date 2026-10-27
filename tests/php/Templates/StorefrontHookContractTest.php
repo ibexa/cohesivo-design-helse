@@ -34,15 +34,6 @@ final class StorefrontHookContractTest extends TestCase
      */
     private const array PENDING = [
         'address/field_type/content_edit_form/address_country_form.html.twig',
-        'cart/component/maincart/maincart.html.twig',
-        'cart/component/maincart/maincart_empty_cart.html.twig',
-        'cart/component/maincart/maincart_entry_violation_status.html.twig',
-        'cart/component/maincart/maincart_item.html.twig',
-        'cart/component/quick_order/quick_order.html.twig',
-        'cart/component/quick_order/quick_order_form_fields.html.twig',
-        'cart/component/summary/summary.html.twig',
-        'cart/component/summary/summary_item.html.twig',
-        'cart/view.html.twig',
         'checkout/component/actions.html.twig',
         'checkout/component/billing_address.html.twig',
         'checkout/component/block.html.twig',
@@ -82,7 +73,6 @@ final class StorefrontHookContractTest extends TestCase
         'storefront/order/detail_item.html.twig',
         'storefront/order/list.html.twig',
         'storefront/order/search_form_fields.html.twig',
-        'storefront/quick_order.html.twig',
     ];
 
     /** Twig tags whose `@ibexadesign/…` names are part of the rendered template: [1] tag, [2] its body, [3] include() name. */

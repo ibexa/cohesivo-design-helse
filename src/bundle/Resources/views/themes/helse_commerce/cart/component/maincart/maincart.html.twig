@@ -1,0 +1,176 @@
+{#
+    Helse rewrite of the stock maincart (cart bundle component, storefront look): the cart heading with its line count
+    and the clear and "move all to wish list" buttons, the empty state, the lines, and the summary beside them from
+    64rem (cart/component/summary/summary.html.twig).
+
+    Variables are the stock ones: cart, checkout_identifier, checkout_step, products_to_highlight_codes and
+    can_edit_shopping_list (set on every view by the storefront when shopping lists are installed).
+
+    The storefront cart script (`StorefrontMaincart`, booted from `.ibexa-store-maincart`) owns the lines: it loads the
+    cart over REST and renders one line per entry from the items container's `data-item-template`
+    (maincart_item.html.twig), fills the counter, toggles the empty state and the summary, and handles quantity, remove,
+    clear and the wish list. Every hook class and `data-*` template it reads is kept here.
+
+    Without JavaScript the visitor still sees the cart: the lines are printed once more in `cart__static-lines`, from
+    the cart summary (helse_cart_summary(), the same figures the script shows; without it, the lines without prices).
+    They carry none of the script's hook classes, so the script never takes them for its own, and
+    js/modules/cart-lines.js removes them when the script first renders the cart. The counter, the empty state and the
+    summary also start in the state the script would give them.
+
+    The script cannot know a product's page from its REST data, so the product URLs of the lines are in
+    `data-product-urls` (code, URL pairs: the product content's URL alias, a variant's base product with
+    `?variant=<code>`); cart-lines.js links the name of each line the script renders, and binds its quantity stepper.
+
+    Not rendered: the stock `storefront-before/after-maincart` component groups (Helse owns this markup).
+#}
+{% trans_default_domain 'helse' %}
+{% set summary = helse_cart_summary(cart) %}
+{% set lines = summary ? summary.getEntries() : cart.getEntries() %}
+{% set items_count = cart.getEntries()|length %}
+{% set has_wishlist = helse_has_wishlist() %}
+{% set can_edit_shopping_list = can_edit_shopping_list|default(false) %}
+
+{% set product_urls = [] %}
+{% for entry in cart.getEntries() %}
+    {% set product = entry.getProduct() %}
+    {% set base = product.isVariant() ? product.getBaseProduct() : product %}
+    {% if base.getContent is defined %}
+        {% set product_urls = product_urls|merge([[product.getCode(), ibexa_path(base.getContent()) ~ (product.isVariant() ? '?variant=' ~ product.getCode()|url_encode)]]) %}
+    {% endif %}
+{% endfor %}
+
+{% set item_template = include('@ibexadesign/cart/component/maincart/maincart_item.html.twig', {
+    cart_entry_identifier: '{{ cart_entry_identifier }}',
+    cart_entry_quantity: '{{ cart_entry_quantity }}',
+    product_name: '{{ product_name }}',
+    product_code: '{{ product_code }}',
+    product_price_net: '{{ product_price_net }}',
+    product_image_url: '{{ product_image_url }}',
+    subtotal_price: '{{ subtotal_price }}',
+    product_price_original_net: '{{ product_price_original_net }}',
+    product_price_original_subtotal: '{{ product_price_original_subtotal }}',
+    discount_name: '{{ discount_name }}',
+    discount_badge: '{{ discount_badge }}',
+    can_edit_shopping_list: can_edit_shopping_list,
+    is_template: true,
+}, with_context = false) %}
+{% set violation_template = include('@ibexadesign/cart/component/maincart/maincart_entry_violation_status.html.twig', {
+    content: '{{ content }}',
+}, with_context = false) %}
+
+{% block component %}
+    <div
+        class="cart ibexa-store-maincart"
+        data-helse="cart"
+        data-products-to-highlight-codes="{{ products_to_highlight_codes|default([])|json_encode }}"
+        data-max-number-of-entries-message="{{ 'cart.maxEntriesMessage'|trans }}"
+        data-product-urls="{{ product_urls|json_encode }}"
+    >
+        <div class="cart__main ibexa-store-maincart__cart-wrapper">
+            <div class="cart__panel ibexa-store-maincart__cart ibexa-crt-maincart" data-net-price-template="{{ 'cart.netPrice'|trans({'%price%': '{{ price }}'}) }}">
+                {% block content %}
+                    <header class="cart__header ibexa-store-maincart__header">
+                        <h1 class="cart__title ibexa-store-maincart__headline">
+                            {{ 'cart.title'|trans }}
+                            <span class="cart__count ibexa-store-maincart__items-counter">
+                                <span class="sr-only ibexa-store-maincart__items-counter-label">{{ 'cart.lines'|trans }}</span>
+                                <span class="cart__count-value ibexa-store-maincart__items-counter-value">{{ items_count }}</span>
+                            </span>
+                        </h1>
+                        <div class="cart__header-actions">
+                            {% if has_wishlist %}
+                                <button
+                                    type="button"
+                                    class="btn btn--ghost btn--sm cart__header-action ibexa-store-btn ibexa-store-btn--ghost ibexa-store-maincart__wishlist-btn"
+                                    hidden="hidden"
+                                    {% if not can_edit_shopping_list %}disabled{% endif %}
+                                >
+                                    <span class="cart__icon ibexa-store-maincart__wishlist-btn-img">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
+                                    <span class="cart__icon ibexa-store-maincart__wishlist-added-btn-img" hidden>{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled'} only %}</span>
+                                    {{ 'cart.moveAllToWishlist'|trans }}
+                                </button>
+                            {% endif %}
+                            <button type="button" class="btn btn--ghost btn--sm cart__header-action cart__clear ibexa-store-btn ibexa-store-btn--ghost ibexa-store-maincart__clear-cart-btn">
+                                {% include '@ibexadesign/components/icon.html.twig' with {name: 'trash'} only %}
+                                {{ 'cart.clear'|trans }}
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="cart__empty ibexa-store-maincart__empty-cart-container{{ items_count > 0 ? ' ibexa-store-maincart__empty-cart-container--hidden' }}">
+                        {% include '@ibexadesign/cart/component/maincart/maincart_empty_cart.html.twig' with {} only %}
+                    </div>
+
+                    {% if items_count > 0 %}
+                        {% block static_lines %}
+                            <ol class="cart__static-lines" data-helse="cart-static-lines">
+                                {% for line in lines %}
+                                    {% set product = line.getProduct() %}
+                                    {% set url = null %}
+                                    {% for pair in product_urls %}
+                                        {% if pair[0] == product.getCode() %}{% set url = pair[1] %}{% endif %}
+                                    {% endfor %}
+                                    {% set is_available = ibexa_is_product_available(product) %}
+                                    <li class="cart-line">
+                                        <div class="cart-line__media">
+                                            {% include '@ibexadesign/components/image.html.twig' with {content: helse_product_images(product)|first ?: null, field: 'image', alias: 'helse_thumb', class: 'cart-line__image'} only %}
+                                        </div>
+                                        <div class="cart-line__body">
+                                            {% if url %}
+                                                <a class="cart-line__name" href="{{ url }}">
+                                                    {{ product.getName() }}
+                                                </a>
+                                            {% else %}
+                                                <span class="cart-line__name">{{ product.getName() }}</span>
+                                            {% endif %}
+                                            <p class="cart-line__code"><span class="cart-line__code-label">{{ 'cart.code'|trans }}</span> {{ product.getCode() }}</p>
+                                            <div class="cart-line__statuses">
+                                                {% include '@ibexadesign/storefront/component/product_availability/product_availability.html.twig' with {is_available} only %}
+                                            </div>
+                                        </div>
+                                        <div class="cart-line__figures">
+                                            <p class="cart-line__unit">
+                                                {{ 'cart.lineQuantity'|trans({'%quantity%': line.getQuantity()}) }}
+                                                {% if summary %}
+                                                    <span class="cart-line__times" aria-hidden="true">×</span>
+                                                    <span class="cart-line__price">{{ 'cart.netPrice'|trans({'%price%': line.getPrice().getMoney()|ibexa_format_price}) }}</span>
+                                                {% endif %}
+                                            </p>
+                                            {% if summary %}
+                                                <p class="cart-line__subtotal">
+                                                    <span class="cart-line__subtotal-label">{{ 'cart.subtotal'|trans }}</span>
+                                                    <span class="cart-line__subtotal-value">{{ 'cart.netPrice'|trans({'%price%': line.getSubtotalPrice().getMoney()|ibexa_format_price}) }}</span>
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endblock %}
+                    {% endif %}
+
+                    {% block items_container %}
+                        <div
+                            class="cart__lines ibexa-store-maincart__items-container ibexa-crt-maincart__items-container"
+                            role="list"
+                            data-item-template="{{ item_template|e('html_attr') }}"
+                            data-entry-violation-status-template="{{ violation_template|e('html_attr') }}"
+                        ></div>
+                    {% endblock %}
+                {% endblock %}
+            </div>
+        </div>
+        <aside class="cart__aside ibexa-store-maincart__summary-wrapper{{ items_count == 0 ? ' ibexa-store-maincart__summary-wrapper--hidden' }}" aria-label="{{ 'cart.summary'|trans }}">
+            {% include '@ibexadesign/cart/component/summary/summary.html.twig' with {
+                cart: cart,
+                cart_identifier: cart.getIdentifier(),
+                checkout_identifier: checkout_identifier|default(null),
+                checkout_step: checkout_step|default(null),
+                summary: summary,
+                attr: {
+                    class: 'ibexa-store-maincart__summary',
+                },
+            } only %}
+        </aside>
+    </div>
+{% endblock %}

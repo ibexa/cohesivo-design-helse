@@ -1,0 +1,14 @@
+# Loaded only when ibexa/cart is installed (IbexaDesignHelseExtension::load()).
+services:
+    # The cart page's server-side summary: the cart bundle's own CartSummaryFactory, the one behind the REST cart
+    # summary, passed as a closure so this package needs no cart class.
+    Ibexa\DesignHelse\Twig\CartExtension:
+        arguments:
+            $summaryFactory: !service
+                class: Closure
+                factory: ['Closure', 'fromCallable']
+                arguments: [['@Ibexa\Cart\Factory\CartSummaryFactory', 'createCartSummary']]
+            $logger: '@?logger'
+        tags:
+            - twig.extension
+            - { name: monolog.logger, channel: helse }

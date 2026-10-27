@@ -1,0 +1,83 @@
+{#
+    Helse rewrite of the stock cart page (route `ibexa.cart.view`, the cart bundle's ViewController with `cart`): the
+    trail Home › Cart, the stock flash notices, then the cart (cart/component/maincart/maincart.html.twig): its heading
+    with the line count, the lines and, from 64rem, the sticky summary beside them.
+
+    It extends the Helse pagelayout directly, not the stock storefront layout. The notices are the stock ones, read the
+    same way: `checkout_errors`, `quick_order_errors`, `quick_order_successes`, `reorder_errors` and
+    `shopping_list_to_cart_warnings` through the notice card (closed by ibexa-storefront-notice-card-js, loaded here),
+    and `cart_products_with_errors_codes` with `reorder_errors_products_codes` as the codes the cart script highlights.
+    Every other flash is left to the storefront notifications (layout/commerce_foot.html.twig), which render after this.
+
+    A checkout sent back to the cart (a reorder with errors) passes `checkout_identifier` and `checkout_step` in the
+    query; the summary's checkout button then resumes that step, as in the stock page. Anything but a string is ignored.
+
+    The page is the visitor's own cart, rendered per session like the stock page (it prints the cart identifier in the
+    checkout link), so its lines and totals are printed here for a visitor without JavaScript.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% macro render_notice_messages(messages) %}
+    {% for message in messages -%}
+        {{ message }}{{ not loop.last ? '<br/>' }}
+    {%- endfor %}
+{% endmacro %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'cart.title'|trans, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+
+    {% set quick_order_errors = app.flashes('quick_order_errors') %}
+    {% set quick_order_successes = app.flashes('quick_order_successes') %}
+    {% set cart_products_with_errors_codes = app.flashes('cart_products_with_errors_codes') %}
+    {% set reorder_errors = app.flashes('reorder_errors') %}
+    {% set reorder_errors_products_codes = app.flashes('reorder_errors_products_codes') %}
+    {% set shopping_list_to_cart_warnings = app.flashes('shopping_list_to_cart_warnings') %}
+    {% set checkout_errors = app.flashes('checkout_errors') %}
+    {% set products_to_highlight_codes = cart_products_with_errors_codes|merge(reorder_errors_products_codes) %}
+
+    {% set notices = [
+        {type: 'warning', messages: checkout_errors},
+        {type: 'warning', messages: quick_order_errors},
+        {type: 'success', messages: quick_order_successes},
+        {type: 'warning', messages: reorder_errors},
+        {type: 'warning', messages: shopping_list_to_cart_warnings},
+    ]|filter(notice => notice.messages|length > 0) %}
+
+    {% set query = app.request.query.all() %}
+    {% set checkout_identifier = query.checkout_identifier is defined and query.checkout_identifier is not iterable ? query.checkout_identifier : null %}
+    {% set checkout_step = query.checkout_step is defined and query.checkout_step is not iterable ? query.checkout_step : null %}
+
+    <div class="cart-page">
+        <div class="container">
+            {% if notices is not empty %}
+                <div class="cart-page__notices">
+                    {% for notice in notices %}
+                        {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {
+                            type: notice.type,
+                            content: _self.render_notice_messages(notice.messages),
+                        } only %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% include '@ibexadesign/cart/component/maincart/maincart.html.twig' with {
+                products_to_highlight_codes,
+                checkout_identifier,
+                checkout_step,
+            } %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer_scripts_custom %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('ibexa-storefront-notice-card-js', null, 'storefront') }}
+{% endblock %}

@@ -62,5 +62,12 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
     {
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
+
+        /** @var array<string, class-string> $bundles */
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+        // The cart page's summary function needs the cart bundle's summary factory.
+        if (isset($bundles['IbexaCartBundle'])) {
+            $loader->load('services_cart.yaml');
+        }
     }
 }

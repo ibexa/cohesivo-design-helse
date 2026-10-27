@@ -1566,6 +1566,166 @@
         <source>cart.increase</source>
         <target>Øg antal</target>
       </trans-unit>
+      <trans-unit id="cart.lines" resname="cart.lines">
+        <source>cart.lines</source>
+        <target>Varer</target>
+      </trans-unit>
+      <trans-unit id="cart.clear" resname="cart.clear">
+        <source>cart.clear</source>
+        <target>Tøm kurven</target>
+      </trans-unit>
+      <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
+        <source>cart.moveAllToWishlist</source>
+        <target>Flyt alle til ønskelisten</target>
+      </trans-unit>
+      <trans-unit id="cart.moveToWishlist" resname="cart.moveToWishlist">
+        <source>cart.moveToWishlist</source>
+        <target>Flyt til ønskelisten</target>
+      </trans-unit>
+      <trans-unit id="cart.maxEntriesMessage" resname="cart.maxEntriesMessage">
+        <source>cart.maxEntriesMessage</source>
+        <target>Din ønskeliste er fuld. Fjern et produkt for at tilføje nye.</target>
+      </trans-unit>
+      <trans-unit id="cart.netPrice" resname="cart.netPrice">
+        <source>cart.netPrice</source>
+        <target>%price% ekskl. moms</target>
+      </trans-unit>
+      <trans-unit id="cart.code" resname="cart.code">
+        <source>cart.code</source>
+        <target>Varenummer</target>
+      </trans-unit>
+      <trans-unit id="cart.lineQuantity" resname="cart.lineQuantity">
+        <source>cart.lineQuantity</source>
+        <target>Antal: %quantity%</target>
+      </trans-unit>
+      <trans-unit id="cart.subtotal" resname="cart.subtotal">
+        <source>cart.subtotal</source>
+        <target>Subtotal</target>
+      </trans-unit>
+      <trans-unit id="cart.summary" resname="cart.summary">
+        <source>cart.summary</source>
+        <target>Ordreoversigt</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyTitle" resname="cart.emptyTitle">
+        <source>cart.emptyTitle</source>
+        <target>Din kurv er tom</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyText" resname="cart.emptyText">
+        <source>cart.emptyText</source>
+        <target>Se kataloget igennem, og læg de produkter, du har brug for, i kurven.</target>
+      </trans-unit>
+      <trans-unit id="cart.continueShopping" resname="cart.continueShopping">
+        <source>cart.continueShopping</source>
+        <target>Fortsæt med at handle</target>
+      </trans-unit>
+      <trans-unit id="cart.removeItem" resname="cart.removeItem">
+        <source>cart.removeItem</source>
+        <target>Fjern %name% fra kurven</target>
+      </trans-unit>
+      <trans-unit id="cart.shipping" resname="cart.shipping">
+        <source>cart.shipping</source>
+        <target>Fragt</target>
+      </trans-unit>
+      <trans-unit id="cart.shippingAtCheckout" resname="cart.shippingAtCheckout">
+        <source>cart.shippingAtCheckout</source>
+        <target>Beregnes ved kassen</target>
+      </trans-unit>
+      <trans-unit id="cart.discount" resname="cart.discount">
+        <source>cart.discount</source>
+        <target>Rabat</target>
+      </trans-unit>
+      <trans-unit id="cart.tax" resname="cart.tax">
+        <source>cart.tax</source>
+        <target>Moms %percentage% %</target>
+      </trans-unit>
+      <trans-unit id="cart.total" resname="cart.total">
+        <source>cart.total</source>
+        <target>I alt</target>
+      </trans-unit>
+      <trans-unit id="cart.promoCode" resname="cart.promoCode">
+        <source>cart.promoCode</source>
+        <target>Rabatkode</target>
+      </trans-unit>
+      <trans-unit id="cart.couponApply" resname="cart.couponApply">
+        <source>cart.couponApply</source>
+        <target>Anvend</target>
+      </trans-unit>
+      <trans-unit id="cart.couponNotFound" resname="cart.couponNotFound">
+        <source>cart.couponNotFound</source>
+        <target>Denne kode er ikke gyldig.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponError" resname="cart.couponError">
+        <source>cart.couponError</source>
+        <target>Noget gik galt. Prøv igen.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponCode" resname="cart.couponCode">
+        <source>cart.couponCode</source>
+        <target>Kode: %coupon_code%</target>
+      </trans-unit>
+      <trans-unit id="cart.couponRemove" resname="cart.couponRemove">
+        <source>cart.couponRemove</source>
+        <target>Fjern</target>
+      </trans-unit>
+      <trans-unit id="cart.showMore" resname="cart.showMore">
+        <source>cart.showMore</source>
+        <target>Vis flere</target>
+      </trans-unit>
+      <trans-unit id="cart.showLess" resname="cart.showLess">
+        <source>cart.showLess</source>
+        <target>Vis færre</target>
+      </trans-unit>
+      <trans-unit id="cart.goToCheckout" resname="cart.goToCheckout">
+        <source>cart.goToCheckout</source>
+        <target>Gå til kassen</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.title" resname="cart.quickOrder.title">
+        <source>cart.quickOrder.title</source>
+        <target>Hurtig bestilling</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.lead" resname="cart.quickOrder.lead">
+        <source>cart.quickOrder.lead</source>
+        <target>Indtast varenumre og antal, eller upload et regneark, og læg det hele i kurven på én gang.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.entriesTitle" resname="cart.quickOrder.entriesTitle">
+        <source>cart.quickOrder.entriesTitle</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.codeLabel" resname="cart.quickOrder.codeLabel">
+        <source>cart.quickOrder.codeLabel</source>
+        <target>Varenummer</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.addEntry" resname="cart.quickOrder.addEntry">
+        <source>cart.quickOrder.addEntry</source>
+        <target>Tilføj en række</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.deleteEntry" resname="cart.quickOrder.deleteEntry">
+        <source>cart.quickOrder.deleteEntry</source>
+        <target>Fjern denne række</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTitle" resname="cart.quickOrder.fileTitle">
+        <source>cart.quickOrder.fileTitle</source>
+        <target>Upload din ordre</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileText" resname="cart.quickOrder.fileText">
+        <source>cart.quickOrder.fileText</source>
+        <target>Slip en CSV-, XLS- eller XLSX-fil her for at lægge dens produkter i kurven.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileMaxSize" resname="cart.quickOrder.fileMaxSize">
+        <source>cart.quickOrder.fileMaxSize</source>
+        <target>Maks. filstørrelse: %size%</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdd" resname="cart.quickOrder.fileAdd">
+        <source>cart.quickOrder.fileAdd</source>
+        <target>Vælg en fil</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdded" resname="cart.quickOrder.fileAdded">
+        <source>cart.quickOrder.fileAdded</source>
+        <target>%file_name% tilføjet</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTemplate" resname="cart.quickOrder.fileTemplate">
+        <source>cart.quickOrder.fileTemplate</source>
+        <target>Download en eksempel-CSV-fil</target>
+      </trans-unit>
       <trans-unit id="currency.label" resname="currency.label">
         <source>currency.label</source>
         <target>Valuta: %currency%</target>

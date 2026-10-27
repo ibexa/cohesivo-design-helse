@@ -1,0 +1,123 @@
+{#
+    Helse rewrite of the stock quick order form theme, used after the Helse storefront form theme
+    (storefront/form_fields.html.twig, which styles the inputs, labels and errors). Its blocks are the stock ones, by
+    the cart bundle's block prefixes:
+    - `quick_order_widget`: the form's fields in `ibexa-crt-quick-order__main` (printed here: the Helse compound
+      widget drops a root form's classes);
+    - `quick_order_entries_row` / `_widget`: the rows and the "Add item" button. The entries element is printed here
+      too, with the `data-prototype` (a row whose index is `__entry_index__`) the storefront script copies for a new
+      row, and its `ibexa-crt-quick-order__entries` class, which the Helse compound widget would replace;
+    - `quick_order_entry_row`: a product code and a quantity (default 1) with Helse labels, the delete button, and the
+      row's errors;
+    - `quick_order_file_row`: the spreadsheet upload: a drop zone with an "Add your file" button the script wires to
+      the visually hidden file input, the name of the chosen file (`data-info-text`, token `__file_name__`) and the
+      sample file link. The size limit is the cart bundle's (`1024k`), shown as a Helse file size.
+    The stock blocks inside a row (`quick_order_entry_content`, `quick_order_entry_inputs`, the delete button and its
+    label) keep their names.
+#}
+{% trans_default_domain 'helse' %}
+
+{%- block quick_order_widget -%}
+    <div class="quick-order__main ibexa-store-quick-order__main ibexa-crt-quick-order__main">
+        {{- form_errors(form) -}}
+        {%- for child in form -%}
+            {{- form_row(child) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock quick_order_widget -%}
+
+{%- block quick_order_entries_row -%}
+    <div class="quick-order__entries-wrapper ibexa-store-quick-order__entries-wrapper ibexa-crt-quick-order__entries-wrapper">
+        <h2 class="quick-order__section-title">{{ 'cart.quickOrder.entriesTitle'|trans }}</h2>
+        {{- form_errors(form) -}}
+        {{- form_widget(form) -}}
+        {% block add_entry_btn %}
+            <button type="button" class="btn btn--secondary btn--md quick-order__add-entry ibexa-store-btn ibexa-store-btn--secondary ibexa-store-quick-order__add-entry-btn ibexa-crt-quick-order__add-entry-btn">
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'plus'} only %}
+                {% block add_entry_btn_label %}{{ 'cart.quickOrder.addEntry'|trans }}{% endblock %}
+            </button>
+        {% endblock %}
+    </div>
+{%- endblock quick_order_entries_row -%}
+
+{%- block quick_order_entries_widget -%}
+    <div class="quick-order__entries ibexa-store-quick-order__entries ibexa-crt-quick-order__entries" id="{{ id }}"
+        {%- if prototype is defined and not prototype.rendered %} data-prototype="{{ form_row(prototype)|e('html_attr') }}"{% endif %}>
+        {%- for child in form -%}
+            {{- form_row(child) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock quick_order_entries_widget -%}
+
+{%- block quick_order_entry_row -%}
+    {%- set quantity = form.children.quantity -%}
+    <div class="quick-order__entry ibexa-store-quick-order__entry ibexa-crt-quick-order__entry">
+        {% block quick_order_entry_content %}
+            <div class="quick-order__entry-main ibexa-store-quick-order__entry-main">
+                {% block quick_order_entry_inputs %}
+                    {{ form_row(form.children.code, {
+                        label: 'cart.quickOrder.codeLabel'|trans,
+                        translation_domain: false,
+                        row_attr: {class: 'quick-order__code'},
+                        attr: {class: 'ibexa-store-quick-order__code-input ibexa-crt-quick-order__code-input', autocomplete: 'off'},
+                    }) }}
+                    {{ form_row(quantity, {
+                        label: 'cart.quantity'|trans,
+                        translation_domain: false,
+                        row_attr: {class: 'quick-order__quantity'},
+                        attr: {class: 'ibexa-store-quick-order__quantity-input ibexa-crt-quick-order__quantity-input', min: 1, inputmode: 'numeric'},
+                        value: quantity.vars.value is empty ? 1 : quantity.vars.value,
+                    }) }}
+                {% endblock %}
+                {% block quick_order_entry_delete_entry_btn %}
+                    <button type="button" class="icon-button quick-order__delete-entry ibexa-store-btn ibexa-store-btn--ghost ibexa-store-quick-order__delete-entry-btn ibexa-crt-quick-order__delete-entry-btn" aria-label="{{ 'cart.quickOrder.deleteEntry'|trans }}">
+                        {% block delete_entry_btn_label %}
+                            <span class="ibexa-store-quick-order__delete-entry-btn-cross">{% include '@ibexadesign/components/icon.html.twig' with {name: 'trash'} only %}</span>
+                        {% endblock %}
+                    </button>
+                {% endblock %}
+            </div>
+            <div class="quick-order__entry-errors ibexa-store-quick-order__entry-errors">
+                {% block quick_order_entry_form_errors %}
+                    {{ form_errors(form) }}
+                {% endblock %}
+            </div>
+        {% endblock %}
+    </div>
+{%- endblock quick_order_entry_row -%}
+
+{%- block quick_order_file_row -%}
+    {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+    {# The cart bundle's size limit in Symfony's notation (`1024k`: k = 1000, Ki = 1024, M, Mi), as bytes. #}
+    {%- set limit = file_size_limit|default(null) is not null ? (file_size_limit ~ '')|lower|trim : '' -%}
+    {%- set factor = limit ends with 'ki' ? 1024 : (limit ends with 'mi' ? 1048576 : (limit ends with 'k' ? 1000 : (limit ends with 'm' ? 1000000 : 1))) -%}
+    {%- set digits = limit|trim('kmi', 'right') -%}
+    {%- set bytes = digits matches '/^\\d+$/' ? digits * factor : null -%}
+    <div class="quick-order__upload ibexa-store-quick-order__file-wrapper">
+        <div class="quick-order__dropzone ibexa-store-quick-order__file-wrapper-content">
+            <span class="quick-order__upload-icon" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}</span>
+            <h2 class="quick-order__section-title">{{ 'cart.quickOrder.fileTitle'|trans }}</h2>
+            <p class="quick-order__upload-text ibexa-store-quick-order__file-input-description">
+                {{ 'cart.quickOrder.fileText'|trans }}
+                {% if bytes is not null %}
+                    <br>{{ 'cart.quickOrder.fileMaxSize'|trans({'%size%': helpers.file_size(bytes)}) }}
+                {% endif %}
+            </p>
+            <button type="button" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--secondary ibexa-store-quick-order__file-add-btn">
+                {{ 'cart.quickOrder.fileAdd'|trans }}
+            </button>
+            <span
+                class="quick-order__file-info ibexa-store-quick-order__file-added-info ibexa-store-quick-order__file-added-info--hidden"
+                aria-live="polite"
+                data-info-text="{{ 'cart.quickOrder.fileAdded'|trans({'%file_name%': '__file_name__'}) }}"
+            ></span>
+            <label class="sr-only" for="{{ id }}">{{ 'cart.quickOrder.fileAdd'|trans }}</label>
+            {{ form_widget(form, {attr: {class: 'quick-order__file-input ibexa-store-quick-order__file ibexa-crt-quick-order__file', accept: '.csv,.xls,.xlsx'}}) }}
+            {{ form_errors(form) }}
+            <a href="{{ path('ibexa.quickorder.template_file') }}" class="quick-order__template-link ibexa-store-quick-order__file-template-link" download>
+                {% include '@ibexadesign/components/icon.html.twig' with {name: 'download'} only %}
+                {{ 'cart.quickOrder.fileTemplate'|trans }}
+            </a>
+        </div>
+    </div>
+{%- endblock quick_order_file_row -%}

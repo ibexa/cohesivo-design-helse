@@ -1566,6 +1566,166 @@
         <source>cart.increase</source>
         <target>Öka antal</target>
       </trans-unit>
+      <trans-unit id="cart.lines" resname="cart.lines">
+        <source>cart.lines</source>
+        <target>Artiklar</target>
+      </trans-unit>
+      <trans-unit id="cart.clear" resname="cart.clear">
+        <source>cart.clear</source>
+        <target>Töm varukorgen</target>
+      </trans-unit>
+      <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
+        <source>cart.moveAllToWishlist</source>
+        <target>Flytta alla till önskelistan</target>
+      </trans-unit>
+      <trans-unit id="cart.moveToWishlist" resname="cart.moveToWishlist">
+        <source>cart.moveToWishlist</source>
+        <target>Flytta till önskelistan</target>
+      </trans-unit>
+      <trans-unit id="cart.maxEntriesMessage" resname="cart.maxEntriesMessage">
+        <source>cart.maxEntriesMessage</source>
+        <target>Din önskelista är full. Ta bort en produkt för att lägga till nya.</target>
+      </trans-unit>
+      <trans-unit id="cart.netPrice" resname="cart.netPrice">
+        <source>cart.netPrice</source>
+        <target>%price% exkl. moms</target>
+      </trans-unit>
+      <trans-unit id="cart.code" resname="cart.code">
+        <source>cart.code</source>
+        <target>Artikelnummer</target>
+      </trans-unit>
+      <trans-unit id="cart.lineQuantity" resname="cart.lineQuantity">
+        <source>cart.lineQuantity</source>
+        <target>Antal: %quantity%</target>
+      </trans-unit>
+      <trans-unit id="cart.subtotal" resname="cart.subtotal">
+        <source>cart.subtotal</source>
+        <target>Delsumma</target>
+      </trans-unit>
+      <trans-unit id="cart.summary" resname="cart.summary">
+        <source>cart.summary</source>
+        <target>Ordersammanfattning</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyTitle" resname="cart.emptyTitle">
+        <source>cart.emptyTitle</source>
+        <target>Din varukorg är tom</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyText" resname="cart.emptyText">
+        <source>cart.emptyText</source>
+        <target>Bläddra i katalogen och lägg till de produkter du behöver.</target>
+      </trans-unit>
+      <trans-unit id="cart.continueShopping" resname="cart.continueShopping">
+        <source>cart.continueShopping</source>
+        <target>Fortsätt handla</target>
+      </trans-unit>
+      <trans-unit id="cart.removeItem" resname="cart.removeItem">
+        <source>cart.removeItem</source>
+        <target>Ta bort %name% från varukorgen</target>
+      </trans-unit>
+      <trans-unit id="cart.shipping" resname="cart.shipping">
+        <source>cart.shipping</source>
+        <target>Frakt</target>
+      </trans-unit>
+      <trans-unit id="cart.shippingAtCheckout" resname="cart.shippingAtCheckout">
+        <source>cart.shippingAtCheckout</source>
+        <target>Beräknas i kassan</target>
+      </trans-unit>
+      <trans-unit id="cart.discount" resname="cart.discount">
+        <source>cart.discount</source>
+        <target>Rabatt</target>
+      </trans-unit>
+      <trans-unit id="cart.tax" resname="cart.tax">
+        <source>cart.tax</source>
+        <target>Moms %percentage% %</target>
+      </trans-unit>
+      <trans-unit id="cart.total" resname="cart.total">
+        <source>cart.total</source>
+        <target>Totalt</target>
+      </trans-unit>
+      <trans-unit id="cart.promoCode" resname="cart.promoCode">
+        <source>cart.promoCode</source>
+        <target>Rabattkod</target>
+      </trans-unit>
+      <trans-unit id="cart.couponApply" resname="cart.couponApply">
+        <source>cart.couponApply</source>
+        <target>Använd</target>
+      </trans-unit>
+      <trans-unit id="cart.couponNotFound" resname="cart.couponNotFound">
+        <source>cart.couponNotFound</source>
+        <target>Den här koden är inte giltig.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponError" resname="cart.couponError">
+        <source>cart.couponError</source>
+        <target>Något gick fel. Försök igen.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponCode" resname="cart.couponCode">
+        <source>cart.couponCode</source>
+        <target>Kod: %coupon_code%</target>
+      </trans-unit>
+      <trans-unit id="cart.couponRemove" resname="cart.couponRemove">
+        <source>cart.couponRemove</source>
+        <target>Ta bort</target>
+      </trans-unit>
+      <trans-unit id="cart.showMore" resname="cart.showMore">
+        <source>cart.showMore</source>
+        <target>Visa fler</target>
+      </trans-unit>
+      <trans-unit id="cart.showLess" resname="cart.showLess">
+        <source>cart.showLess</source>
+        <target>Visa färre</target>
+      </trans-unit>
+      <trans-unit id="cart.goToCheckout" resname="cart.goToCheckout">
+        <source>cart.goToCheckout</source>
+        <target>Gå till kassan</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.title" resname="cart.quickOrder.title">
+        <source>cart.quickOrder.title</source>
+        <target>Snabbeställning</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.lead" resname="cart.quickOrder.lead">
+        <source>cart.quickOrder.lead</source>
+        <target>Ange artikelnummer och antal, eller ladda upp ett kalkylblad, och lägg allt i varukorgen på en gång.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.entriesTitle" resname="cart.quickOrder.entriesTitle">
+        <source>cart.quickOrder.entriesTitle</source>
+        <target>Produkter</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.codeLabel" resname="cart.quickOrder.codeLabel">
+        <source>cart.quickOrder.codeLabel</source>
+        <target>Artikelnummer</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.addEntry" resname="cart.quickOrder.addEntry">
+        <source>cart.quickOrder.addEntry</source>
+        <target>Lägg till en rad</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.deleteEntry" resname="cart.quickOrder.deleteEntry">
+        <source>cart.quickOrder.deleteEntry</source>
+        <target>Ta bort den här raden</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTitle" resname="cart.quickOrder.fileTitle">
+        <source>cart.quickOrder.fileTitle</source>
+        <target>Ladda upp din beställning</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileText" resname="cart.quickOrder.fileText">
+        <source>cart.quickOrder.fileText</source>
+        <target>Släpp en CSV-, XLS- eller XLSX-fil här för att lägga dess produkter i varukorgen.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileMaxSize" resname="cart.quickOrder.fileMaxSize">
+        <source>cart.quickOrder.fileMaxSize</source>
+        <target>Största filstorlek: %size%</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdd" resname="cart.quickOrder.fileAdd">
+        <source>cart.quickOrder.fileAdd</source>
+        <target>Välj en fil</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdded" resname="cart.quickOrder.fileAdded">
+        <source>cart.quickOrder.fileAdded</source>
+        <target>%file_name% tillagd</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTemplate" resname="cart.quickOrder.fileTemplate">
+        <source>cart.quickOrder.fileTemplate</source>
+        <target>Ladda ner en exempel-CSV-fil</target>
+      </trans-unit>
       <trans-unit id="currency.label" resname="currency.label">
         <source>currency.label</source>
         <target>Valuta: %currency%</target>

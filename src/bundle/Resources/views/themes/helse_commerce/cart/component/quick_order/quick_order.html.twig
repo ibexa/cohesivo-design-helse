@@ -1,0 +1,62 @@
+{#
+    Helse rewrite of the stock quick order component: the page heading and the quick order form (product code and
+    quantity rows, the "Add item" button, the spreadsheet upload) with its "Add to cart" submit button.
+
+    Variables are the stock ones: form (the cart bundle's QuickOrderType view), form_themes, form_start_attr,
+    form_start_vars, main_widget_vars, add_to_cart_btn_attr (its class is added), form_end_vars. The form themes are the
+    Helse storefront form theme (inputs, labels, errors) and the Helse quick order fields
+    (quick_order_form_fields.html.twig: the rows, the upload and their hooks).
+
+    The storefront cart script (`StorefrontQuickOrder`, booted from `.ibexa-store-quick-order`) adds and deletes rows
+    from the entries' `data-prototype` and drives the upload. Without JavaScript the rows the form comes with can be
+    filled and submitted. The controller adds the products and sends the visitor to the cart with notices.
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set form_themes = form_themes is defined ? form_themes : [
+    '@ibexadesign/storefront/form_fields.html.twig',
+    '@ibexadesign/cart/component/quick_order/quick_order_form_fields.html.twig',
+] %}
+{% form_theme form with form_themes %}
+
+{% set form_start_attr = form_start_attr|default({})|merge(form_start_vars.attr|default({})) %}
+{% set form_start_attr = form_start_attr|merge({
+    class: ('quick-order__form ibexa-store-quick-order__form ibexa-crt-quick-order' ~ (form_start_attr.class|default('') ? ' ' ~ form_start_attr.class))|trim,
+}) %}
+{% set form_start_vars = form_start_vars|default({})|merge({attr: form_start_attr}) %}
+{% set main_widget_vars = main_widget_vars|default({}) %}
+{% set add_to_cart_btn_attr = add_to_cart_btn_attr|default({}) %}
+{% set add_to_cart_btn_attr = add_to_cart_btn_attr|merge({
+    class: ('btn btn--primary btn--lg quick-order__submit ibexa-store-btn ibexa-store-btn--primary ibexa-store-quick-order__add-to-cart-btn ibexa-crt-quick-order__add-to-cart-btn'
+        ~ (add_to_cart_btn_attr.class|default('') ? ' ' ~ add_to_cart_btn_attr.class))|trim,
+    type: add_to_cart_btn_attr.type|default('submit'),
+}) %}
+{% set form_end_vars = form_end_vars|default({}) %}
+
+{% block component %}
+    <div class="quick-order ibexa-store-quick-order">
+        <header class="quick-order__header">
+            <h1 class="quick-order__title ibexa-store-quick-order__header">{{ 'cart.quickOrder.title'|trans }}</h1>
+            <p class="prose-lead quick-order__lead">{{ 'cart.quickOrder.lead'|trans }}</p>
+        </header>
+
+        {{ form_start(form, form_start_vars) }}
+            {% block form_content %}
+                {% block main_widget %}
+                    <div class="quick-order__content ibexa-store-quick-order__content">
+                        {{ form_widget(form, main_widget_vars) }}
+                    </div>
+                {% endblock %}
+
+                {% block add_to_cart %}
+                    <div class="quick-order__submit-row ibexa-store-quick-order__add-to-cart-btn-wrapper">
+                        <button{{ helpers.attributes(add_to_cart_btn_attr) }}>
+                            {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                            {% block add_to_cart_btn_label %}{{ 'cart.addToCart'|trans }}{% endblock %}
+                        </button>
+                    </div>
+                {% endblock %}
+            {% endblock %}
+        {{ form_end(form, form_end_vars) }}
+    </div>
+{% endblock %}

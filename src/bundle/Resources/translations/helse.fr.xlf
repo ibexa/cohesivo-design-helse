@@ -1566,6 +1566,166 @@
         <source>cart.increase</source>
         <target>Augmenter la quantité</target>
       </trans-unit>
+      <trans-unit id="cart.lines" resname="cart.lines">
+        <source>cart.lines</source>
+        <target>Articles</target>
+      </trans-unit>
+      <trans-unit id="cart.clear" resname="cart.clear">
+        <source>cart.clear</source>
+        <target>Vider le panier</target>
+      </trans-unit>
+      <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
+        <source>cart.moveAllToWishlist</source>
+        <target>Tout déplacer vers la liste de souhaits</target>
+      </trans-unit>
+      <trans-unit id="cart.moveToWishlist" resname="cart.moveToWishlist">
+        <source>cart.moveToWishlist</source>
+        <target>Déplacer vers la liste de souhaits</target>
+      </trans-unit>
+      <trans-unit id="cart.maxEntriesMessage" resname="cart.maxEntriesMessage">
+        <source>cart.maxEntriesMessage</source>
+        <target>Votre liste de souhaits est pleine. Retirez-en un produit pour en ajouter de nouveaux.</target>
+      </trans-unit>
+      <trans-unit id="cart.netPrice" resname="cart.netPrice">
+        <source>cart.netPrice</source>
+        <target>%price% HT</target>
+      </trans-unit>
+      <trans-unit id="cart.code" resname="cart.code">
+        <source>cart.code</source>
+        <target>Référence</target>
+      </trans-unit>
+      <trans-unit id="cart.lineQuantity" resname="cart.lineQuantity">
+        <source>cart.lineQuantity</source>
+        <target>Quantité : %quantity%</target>
+      </trans-unit>
+      <trans-unit id="cart.subtotal" resname="cart.subtotal">
+        <source>cart.subtotal</source>
+        <target>Sous-total</target>
+      </trans-unit>
+      <trans-unit id="cart.summary" resname="cart.summary">
+        <source>cart.summary</source>
+        <target>Récapitulatif de la commande</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyTitle" resname="cart.emptyTitle">
+        <source>cart.emptyTitle</source>
+        <target>Votre panier est vide</target>
+      </trans-unit>
+      <trans-unit id="cart.emptyText" resname="cart.emptyText">
+        <source>cart.emptyText</source>
+        <target>Parcourez le catalogue et ajoutez les produits dont vous avez besoin.</target>
+      </trans-unit>
+      <trans-unit id="cart.continueShopping" resname="cart.continueShopping">
+        <source>cart.continueShopping</source>
+        <target>Continuer mes achats</target>
+      </trans-unit>
+      <trans-unit id="cart.removeItem" resname="cart.removeItem">
+        <source>cart.removeItem</source>
+        <target>Retirer %name% du panier</target>
+      </trans-unit>
+      <trans-unit id="cart.shipping" resname="cart.shipping">
+        <source>cart.shipping</source>
+        <target>Livraison</target>
+      </trans-unit>
+      <trans-unit id="cart.shippingAtCheckout" resname="cart.shippingAtCheckout">
+        <source>cart.shippingAtCheckout</source>
+        <target>Calculée lors de la commande</target>
+      </trans-unit>
+      <trans-unit id="cart.discount" resname="cart.discount">
+        <source>cart.discount</source>
+        <target>Remise</target>
+      </trans-unit>
+      <trans-unit id="cart.tax" resname="cart.tax">
+        <source>cart.tax</source>
+        <target>TVA %percentage% %</target>
+      </trans-unit>
+      <trans-unit id="cart.total" resname="cart.total">
+        <source>cart.total</source>
+        <target>Total</target>
+      </trans-unit>
+      <trans-unit id="cart.promoCode" resname="cart.promoCode">
+        <source>cart.promoCode</source>
+        <target>Code promo</target>
+      </trans-unit>
+      <trans-unit id="cart.couponApply" resname="cart.couponApply">
+        <source>cart.couponApply</source>
+        <target>Appliquer</target>
+      </trans-unit>
+      <trans-unit id="cart.couponNotFound" resname="cart.couponNotFound">
+        <source>cart.couponNotFound</source>
+        <target>Ce code n’est pas valide.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponError" resname="cart.couponError">
+        <source>cart.couponError</source>
+        <target>Une erreur s’est produite. Veuillez réessayer.</target>
+      </trans-unit>
+      <trans-unit id="cart.couponCode" resname="cart.couponCode">
+        <source>cart.couponCode</source>
+        <target>Code : %coupon_code%</target>
+      </trans-unit>
+      <trans-unit id="cart.couponRemove" resname="cart.couponRemove">
+        <source>cart.couponRemove</source>
+        <target>Retirer</target>
+      </trans-unit>
+      <trans-unit id="cart.showMore" resname="cart.showMore">
+        <source>cart.showMore</source>
+        <target>Afficher plus</target>
+      </trans-unit>
+      <trans-unit id="cart.showLess" resname="cart.showLess">
+        <source>cart.showLess</source>
+        <target>Afficher moins</target>
+      </trans-unit>
+      <trans-unit id="cart.goToCheckout" resname="cart.goToCheckout">
+        <source>cart.goToCheckout</source>
+        <target>Passer la commande</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.title" resname="cart.quickOrder.title">
+        <source>cart.quickOrder.title</source>
+        <target>Commande rapide</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.lead" resname="cart.quickOrder.lead">
+        <source>cart.quickOrder.lead</source>
+        <target>Saisissez des références et des quantités, ou importez un tableur, et ajoutez-les au panier en une seule fois.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.entriesTitle" resname="cart.quickOrder.entriesTitle">
+        <source>cart.quickOrder.entriesTitle</source>
+        <target>Produits</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.codeLabel" resname="cart.quickOrder.codeLabel">
+        <source>cart.quickOrder.codeLabel</source>
+        <target>Référence produit</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.addEntry" resname="cart.quickOrder.addEntry">
+        <source>cart.quickOrder.addEntry</source>
+        <target>Ajouter une ligne</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.deleteEntry" resname="cart.quickOrder.deleteEntry">
+        <source>cart.quickOrder.deleteEntry</source>
+        <target>Supprimer cette ligne</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTitle" resname="cart.quickOrder.fileTitle">
+        <source>cart.quickOrder.fileTitle</source>
+        <target>Importer votre commande</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileText" resname="cart.quickOrder.fileText">
+        <source>cart.quickOrder.fileText</source>
+        <target>Déposez ici un fichier CSV, XLS ou XLSX pour ajouter ses produits au panier.</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileMaxSize" resname="cart.quickOrder.fileMaxSize">
+        <source>cart.quickOrder.fileMaxSize</source>
+        <target>Taille maximale du fichier : %size%</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdd" resname="cart.quickOrder.fileAdd">
+        <source>cart.quickOrder.fileAdd</source>
+        <target>Choisir un fichier</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileAdded" resname="cart.quickOrder.fileAdded">
+        <source>cart.quickOrder.fileAdded</source>
+        <target>%file_name% ajouté</target>
+      </trans-unit>
+      <trans-unit id="cart.quickOrder.fileTemplate" resname="cart.quickOrder.fileTemplate">
+        <source>cart.quickOrder.fileTemplate</source>
+        <target>Télécharger un exemple de fichier CSV</target>
+      </trans-unit>
       <trans-unit id="currency.label" resname="currency.label">
         <source>currency.label</source>
         <target>Devise : %currency%</target>

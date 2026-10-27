@@ -1,0 +1,28 @@
+{#
+    Helse rewrite of the stock quick order page (route `ibexa.quickorder.view`, the storefront QuickOrder ViewController
+    with `form`): the trail Home › Quick order and the quick order component (cart/component/quick_order). It extends
+    the Helse pagelayout directly.
+
+    The form theme is the quick order fields that exist, in cart/component/quick_order: the stock page names a
+    `quick_order_form_fields` template under `storefront/`, which no bundle ships.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme form '@ibexadesign/cart/component/quick_order/quick_order_form_fields.html.twig' %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'cart.quickOrder.title'|trans, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    <div class="quick-order-page">
+        <div class="container">
+            {% include '@ibexadesign/cart/component/quick_order/quick_order.html.twig' with {form} only %}
+        </div>
+    </div>
+{% endblock %}

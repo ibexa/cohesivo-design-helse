@@ -1,0 +1,28 @@
+{# Helse rewrite of the stock summary row: a label and a value on one line. Variables are the stock ones: label, value,
+   item_attr, item_label_attr, item_value_attr (each class is added to the Helse and hook classes), is_template (the
+   row is a `data-*` template: the summary's VAT row is rendered with `{{ label }}` and `{{ value }}` tokens). #}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set item_attr = item_attr|default({}) %}
+{% set item_attr = item_attr|merge({
+    class: ('cart-summary__row ibexa-crt-summary__item ibexa-store-maincart-summary__item' ~ (item_attr.class|default('') ? ' ' ~ item_attr.class))|trim,
+}) %}
+{% set item_label_attr = item_label_attr|default({}) %}
+{% set item_label_attr = item_label_attr|merge({
+    class: ('cart-summary__label ibexa-crt-summary__item-label ibexa-store-maincart-summary__item-label' ~ (item_label_attr.class|default('') ? ' ' ~ item_label_attr.class))|trim,
+}) %}
+{% set item_value_attr = item_value_attr|default({}) %}
+{% set item_value_attr = item_value_attr|merge({
+    class: ('cart-summary__value ibexa-crt-summary__item-value ibexa-store-maincart-summary__item-value' ~ (item_value_attr.class|default('') ? ' ' ~ item_value_attr.class))|trim,
+}) %}
+{% block item %}
+    <div{{ helpers.attributes(item_attr) }}>
+        {% block content %}
+            {% block label %}
+                <div{{ helpers.attributes(item_label_attr) }}>{{ label|default('') }}</div>
+            {% endblock %}
+            {% block value %}
+                <div{{ helpers.attributes(item_value_attr) }}>{{ value|default('') }}</div>
+            {% endblock %}
+        {% endblock %}
+    </div>
+{% endblock %}

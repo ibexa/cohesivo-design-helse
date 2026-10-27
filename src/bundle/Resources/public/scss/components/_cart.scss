@@ -1,0 +1,732 @@
+// Cart page and quick order (helse_commerce cart/view, cart/component/{maincart,summary,quick_order},
+// storefront/quick_order). Headless has no cart: these are new designs from the Helse tokens, on the card language
+// of the listing (rounded surfaces, hairline borders, pill buttons).
+// - The cart: the heading with its line count and the clear button, then the lines; from 64rem the lines take two
+//   thirds and the summary card a sticky third beside them, below 64rem they stack.
+// - A line: thumbnail, name / code / availability, quantity stepper with the unit price and the subtotal, actions.
+//   The same classes style the static lines printed for a visitor without JavaScript.
+// The storefront CSS is not loaded, so every state class the cart script toggles is styled here: the empty state and
+// summary `--hidden`, the availability `--in` / `--out` / `--hidden`, a highlighted or invalid line, the promo code
+// `--visible` / `--error`, the discount list `--hidden` / `--collapsed`, a disabled checkout link and the hidden
+// wish list icons.
+
+$_sm: 40rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.cart-page,
+.quick-order-page {
+    padding-block: var(--space-8) var(--space-20);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-10) var(--space-24);
+    }
+}
+
+.cart-page__notices {
+    margin-bottom: var(--space-6);
+}
+
+// Layout
+
+.cart {
+    display: grid;
+    align-items: start;
+    gap: var(--space-8);
+
+    @media (width >= $_lg) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: var(--space-10);
+    }
+}
+
+.cart__main {
+    min-width: 0;
+}
+
+.cart__aside {
+    @media (width >= $_lg) {
+        position: sticky;
+        top: calc(4.5rem + var(--space-6));
+    }
+}
+
+.ibexa-store-maincart__summary-wrapper--hidden,
+.ibexa-store-maincart__empty-cart-container--hidden {
+    display: none;
+}
+
+// The empty cart spans both columns (the summary is hidden).
+.cart:has(.ibexa-store-maincart__summary-wrapper--hidden) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+// Header
+
+.cart__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+}
+
+.cart__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 400;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+}
+
+.cart__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--space-8);
+    height: var(--space-8);
+    padding-inline: var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+}
+
+.cart__header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.cart__header-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+// Clear cart works through the cart script only (modules/cart-lines.js sets data-enhanced).
+.cart:not([data-enhanced]) .cart__clear,
+.cart:has(.ibexa-store-maincart__summary-wrapper--hidden) .cart__clear {
+    display: none;
+}
+
+.cart__icon {
+    display: inline-flex;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// Lines
+
+.cart__static-lines,
+.cart__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cart__lines:empty {
+    display: none;
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: var(--space-20) minmax(0, 1fr) auto;
+    grid-template-areas:
+        'media body actions'
+        'figures figures figures';
+    align-items: start;
+    gap: var(--space-3) var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 300ms $_ease, box-shadow 300ms $_ease;
+
+    @media (width >= $_sm) {
+        grid-template-columns: var(--space-24) minmax(0, 1fr) auto auto;
+        grid-template-areas: 'media body figures actions';
+        gap: var(--space-5);
+    }
+}
+
+.cart-line__media {
+    grid-area: media;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground);
+}
+
+.cart-line__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cart-line__body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+}
+
+.cart-line__name {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &[href]:hover {
+        color: var(--primary-text);
+    }
+
+    &[href]:focus-visible {
+        border-radius: var(--radius-sm);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.cart-line__code {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.cart-line__code-label {
+    font-weight: 600;
+}
+
+.cart-line__statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+// The item template carries both availability badges; the cart script says which one applies.
+.ibexa-store-maincart-item__availability {
+    display: contents;
+
+    .ibexa-store-product-availability {
+        display: none;
+    }
+
+    &--in .ibexa-store-product-availability--in,
+    &--out .ibexa-store-product-availability--out {
+        display: inline-flex;
+    }
+
+    &--hidden {
+        display: none;
+    }
+}
+
+.cart-line__figures {
+    grid-area: figures;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+
+    @media (width >= $_sm) {
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-start;
+    }
+}
+
+.cart-line__quantity,
+.cart-line__unit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.cart-line__times {
+    color: var(--muted-foreground);
+}
+
+.cart-line__price {
+    color: var(--foreground);
+}
+
+.cart-line__original:empty,
+.cart-line__discount:empty {
+    display: none;
+}
+
+.cart-line__subtotal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-0-5);
+    margin: 0;
+}
+
+.cart-line__subtotal-label {
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+.cart-line__subtotal-prices {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+.cart-line__subtotal-value {
+    color: var(--foreground);
+    font-size: var(--text-body);
+    font-weight: 600;
+}
+
+.cart-line__actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.cart-line__action:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.cart-line__remove:hover {
+    color: var(--danger-500);
+}
+
+// A line the cart could not take as is (a quick order or reorder error): an accent ring that fades out by itself.
+.ibexa-store-maincart-item--highlighted {
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-highlight);
+    box-shadow: 0 0 0 2px var(--accent-500);
+}
+
+// A line that cannot be ordered: its quantity is locked and its violation is shown under the name.
+.ibexa-crt-maincart__item--invalid,
+.ibexa-store-maincart-item--invalid {
+    .cart-line__media,
+    .cart-line__figures {
+        opacity: 0.6;
+    }
+}
+
+// Empty cart
+
+.cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-16) var(--space-6);
+    text-align: center;
+}
+
+.cart-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--primary-text);
+}
+
+.cart-empty__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 400;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+}
+
+.cart-empty__text {
+    max-width: 32rem;
+    margin: 0 0 var(--space-3);
+    color: var(--muted-foreground);
+}
+
+// Summary
+
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.cart-summary__headline {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 400;
+    line-height: var(--leading-h3);
+}
+
+.cart-summary__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.cart-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.cart-summary__value {
+    color: var(--foreground);
+    text-align: right;
+}
+
+// No discount on the cart: the script writes 0, the page leaves it empty.
+.cart-summary__row--discount:has(.cart-summary__value:empty) {
+    display: none;
+}
+
+.cart-summary__row--total {
+    margin-top: var(--space-1);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    color: var(--foreground);
+    font-size: var(--text-body);
+    font-weight: 600;
+
+    .cart-summary__value {
+        font-family: var(--font-serif);
+        font-size: var(--text-h3);
+        font-weight: 400;
+        line-height: var(--leading-h3);
+    }
+}
+
+.cart-summary__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    .btn {
+        justify-content: center;
+    }
+}
+
+// The script puts `disabled` on the checkout link while the cart has violations.
+.cart-summary__checkout[disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+// Promo code: shown by the script (`--visible`), the input row or the applied code.
+
+.cart-coupon__form {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+
+    &.ibexa-store-maincart-summary-coupon__input-container--visible {
+        display: grid;
+    }
+}
+
+.cart-coupon__input {
+    min-width: 0;
+}
+
+.ibexa-store-maincart-summary-coupon__input--error {
+    border-color: var(--danger-500);
+    box-shadow: 0 0 0 1px var(--danger-500);
+}
+
+.cart-coupon__errors {
+    grid-column: 1 / -1;
+}
+
+.cart-coupon__error:empty {
+    display: none;
+}
+
+.cart-coupon__applied {
+    display: none;
+
+    &.ibexa-store-maincart-summary-coupon__coupon--visible {
+        display: grid;
+    }
+}
+
+.cart-summary__discounts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.ibexa-store-maincart-summary__discounts-info--hidden {
+    display: none;
+}
+
+.cart-summary__toggler {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-1);
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+        border-radius: var(--radius-sm);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    &.ibexa-store-maincart-summary__discounts-info-toggler--hidden {
+        display: none;
+    }
+}
+
+.ibexa-store-maincart-summary__discounts-info-toggler-label--show-more {
+    display: none;
+}
+
+.ibexa-store-maincart-summary__discounts-info-toggler--collapsed {
+    .ibexa-store-maincart-summary__discounts-info-toggler-label--show-more {
+        display: inline;
+    }
+
+    .ibexa-store-maincart-summary__discounts-info-toggler-label--show-less {
+        display: none;
+    }
+}
+
+.cart-summary__toggler-icon {
+    display: inline-flex;
+    transform: rotate(180deg);
+    transition: transform 200ms $_ease;
+
+    .ibexa-store-maincart-summary__discounts-info-toggler--collapsed & {
+        transform: none;
+    }
+}
+
+// Quick order
+
+.quick-order__header {
+    max-width: 48rem;
+    margin-bottom: var(--space-8);
+}
+
+.quick-order__title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 400;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+}
+
+.quick-order__lead {
+    margin: 0;
+    color: var(--muted-foreground);
+}
+
+.quick-order__main {
+    display: grid;
+    gap: var(--space-8);
+
+    @media (width >= $_lg) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+}
+
+.quick-order__section-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 400;
+    line-height: var(--leading-h3);
+}
+
+.quick-order__entries-wrapper,
+.quick-order__dropzone {
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+}
+
+.quick-order__entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.quick-order__entry-main {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+
+    .helse-form__field {
+        margin: 0;
+    }
+}
+
+.quick-order__code {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.quick-order__quantity {
+    flex: 0 0 7rem;
+}
+
+// Only the first row shows its labels, as one header for the column.
+.quick-order__entry:not(:first-child) .helse-form__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.quick-order__delete-entry {
+    flex-shrink: 0;
+    margin-bottom: var(--space-1);
+
+    &:hover {
+        color: var(--danger-500);
+    }
+}
+
+.quick-order__add-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.quick-order__dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    border-style: dashed;
+    border-color: var(--border-strong);
+    background-color: var(--surface-muted);
+    text-align: center;
+}
+
+.quick-order__upload-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--primary-text);
+}
+
+.quick-order__upload-text {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+// The file input is reached through the "Choose a file" button and the drop zone; it stays focusable.
+.quick-order__file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.quick-order__file-info {
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+
+    // The stock class stays on; the script only writes the file name.
+    &.ibexa-store-quick-order__file-added-info--hidden:empty {
+        display: none;
+    }
+}
+
+.quick-order__template-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+
+    &:focus-visible {
+        border-radius: var(--radius-sm);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.quick-order__submit-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-8);
+}
+
+.quick-order__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}

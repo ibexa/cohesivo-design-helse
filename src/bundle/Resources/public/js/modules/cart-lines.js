@@ -1,0 +1,72 @@
+// Cart page glue for `[data-helse="cart"]` (helse_commerce cart/component/maincart). The storefront cart script owns
+// the cart: it renders a line per entry into the items container from its item template, and handles quantities,
+// removal and the summary. This module only adds what the stock markup did not need:
+// - each line the script inserts gets its product link (the script's REST data has no product URL; the page prints the
+//   code and URL pairs in `data-product-urls`) and its Helse quantity stepper (modules/quantity-stepper.js);
+// - the lines printed for a visitor without JavaScript (`[data-helse="cart-static-lines"]`) are removed the first time
+//   the script renders the cart (`ibexa-cart:cart-data-changed` on <body>), in the same event, so the cart never shows
+//   both or neither;
+// - `data-enhanced` on the cart shows the controls that need the script (clear cart).
+
+import { init as initQuantityStepper } from './quantity-stepper.js';
+
+const SELECTOR = '[data-helse="cart"]';
+const ITEMS = '.ibexa-crt-maincart__items-container';
+const bound = new WeakSet();
+
+const productUrls = (cart) => {
+    try {
+        const pairs = JSON.parse(cart.dataset.productUrls || '[]');
+
+        return new Map(Array.isArray(pairs) ? pairs.map(([code, url]) => [String(code), url]) : []);
+    } catch {
+        return new Map();
+    }
+};
+
+const enhanceLine = (line, urls) => {
+    line.querySelectorAll('[data-helse="cart-line-link"]').forEach((link) => {
+        const url = urls.get(link.dataset.productCode);
+
+        if (url && !link.hasAttribute('href')) {
+            link.setAttribute('href', url);
+        }
+    });
+    initQuantityStepper(line);
+};
+
+const bind = (cart) => {
+    if (bound.has(cart)) {
+        return;
+    }
+    bound.add(cart);
+
+    const doc = cart.ownerDocument;
+    const { MutationObserver } = doc.defaultView;
+    const items = cart.querySelector(ITEMS);
+    const urls = productUrls(cart);
+
+    cart.dataset.enhanced = 'true';
+
+    if (items) {
+        [...items.children].forEach((line) => enhanceLine(line, urls));
+        new MutationObserver((records) => {
+            records.forEach((record) => record.addedNodes.forEach((node) => {
+                if (node.nodeType === 1) {
+                    enhanceLine(node, urls);
+                }
+            }));
+        }).observe(items, { childList: true });
+    }
+
+    doc.body.addEventListener('ibexa-cart:cart-data-changed', () => {
+        cart.querySelector('[data-helse="cart-static-lines"]')?.remove();
+    }, { once: true });
+};
+
+export const init = (root = document) => {
+    if (root.matches?.(SELECTOR)) {
+        bind(root);
+    }
+    root.querySelectorAll(SELECTOR).forEach(bind);
+};

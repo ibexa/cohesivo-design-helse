@@ -1,0 +1,157 @@
+{#
+    Helse rewrite of the stock cart summary: a card with the subtotal, the shipping note, the discount, a row per VAT
+    rate and the total, then the promo code (with discounts) and the "Go to checkout" and "Continue shopping" links.
+
+    Variables are the stock ones: cart, cart_identifier, checkout_identifier, checkout_step, attr (its class is added).
+    Helse adds `summary`, the cart summary maincart.html.twig already has (default: helse_cart_summary(cart)).
+
+    The figures are printed from that summary (net subtotal, VAT per rate, gross total, each through
+    `ibexa_format_price`); without one they are left empty. The storefront cart script (`StorefrontSummary`) rewrites
+    them on every cart change: it writes the subtotal and total values, removes the `ibexa-crt-summary__item--tax` rows
+    and inserts new ones before the total from `data-tax-item-template` (tokens `{{ label }}`, `{{ value }}`), whose
+    label comes from `data-tax-item-label-template` (`{{ percentage }}`), and it formats net prices with
+    `data-net-price-template` (`{{ price }}`).
+
+    The checkout link follows the stock rule: `ibexa.checkout.step` to resume a checkout sent back to the cart
+    (checkout_identifier and checkout_step both set), else `ibexa.checkout.init` for this cart. The script puts a
+    `disabled` attribute on it while the cart has violations; _cart.scss makes that look and act disabled.
+
+    Promo code (only with discounts, as stock): the input, apply button and error are shown by the script
+    (`ibexa-store-maincart-summary-coupon__input-container--visible`) unless a code is applied, which it then shows in
+    the coupon discount info (`…__coupon--visible`, badge from `data-coupon-badge-template`, token `{{ coupon_code }}`).
+    The discounts that apply are listed from `data-discount-info-template` (tokens `{{ badge_content }}`,
+    `{{ label }}`, `{{ description }}`), the toggler folding them past two.
+
+    Not rendered: the stock `storefront-before/after-summary` component groups (Helse owns this markup).
+#}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set summary = summary is defined ? summary : helse_cart_summary(cart) %}
+{% set checkout_identifier = checkout_identifier|default(null) %}
+{% set checkout_step = checkout_step|default(null) %}
+{% set has_discounts = ibexa_storefront_are_discounts_enabled() %}
+{% set summary_item_path = '@ibexadesign/cart/component/summary/summary_item.html.twig' %}
+
+{% set tax_item_template = include(summary_item_path, {
+    item_attr: {class: 'cart-summary__row--tax ibexa-crt-summary__item--tax ibexa-store-maincart-summary__item--tax'},
+    label: '{{ label }}',
+    value: '{{ value }}',
+    is_template: true,
+}, with_context = false) %}
+
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('cart-summary ibexa-crt-summary ibexa-store-maincart-summary' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+    'data-tax-item-template': tax_item_template,
+    'data-tax-item-label-template': 'cart.tax'|trans({'%percentage%': '{{ percentage }}'}),
+    'data-net-price-template': 'cart.netPrice'|trans({'%price%': '{{ price }}'}),
+}) %}
+
+{% if checkout_identifier is not null and checkout_step is not null %}
+    {% set checkout_path = path('ibexa.checkout.step', {identifier: checkout_identifier, step: checkout_step}) %}
+{% else %}
+    {% set checkout_path = path('ibexa.checkout.init', {cartIdentifier: cart.getIdentifier()}) %}
+{% endif %}
+
+{% block component %}
+    <div{{ helpers.attributes(attr) }}>
+        {% block content %}
+            <h2 class="cart-summary__headline ibexa-crt-summary__headline ibexa-store-maincart-summary__headline">{{ 'cart.summary'|trans }}</h2>
+
+            <div class="cart-summary__items ibexa-crt-summary__items ibexa-store-maincart-summary__items">
+                {% include summary_item_path with {
+                    label: 'cart.subtotal'|trans,
+                    value: summary and summary.getTotalPrice() ? 'cart.netPrice'|trans({'%price%': summary.getTotalPrice().getMoney()|ibexa_format_price}) : '',
+                    item_attr: {class: 'cart-summary__row--subtotal ibexa-crt-summary__item--subtotal ibexa-store-maincart-summary__item--subtotal'},
+                } only %}
+                {% include summary_item_path with {
+                    label: 'cart.shipping'|trans,
+                    value: 'cart.shippingAtCheckout'|trans,
+                    item_attr: {class: 'cart-summary__row--shipping'},
+                } only %}
+                {% if has_discounts %}
+                    {% include summary_item_path with {
+                        label: 'cart.discount'|trans,
+                        item_attr: {class: 'cart-summary__row--discount ibexa-store-maincart-summary__item--discount'},
+                    } only %}
+                {% endif %}
+                {% for vat in summary ? summary.getVatCategorySummary() : [] %}
+                    {% include summary_item_path with {
+                        label: 'cart.tax'|trans({'%percentage%': vat.getVatCategory().getVatValue()}),
+                        value: vat.getSubtotal().getMoney()|ibexa_format_price,
+                        item_attr: {class: 'cart-summary__row--tax ibexa-crt-summary__item--tax ibexa-store-maincart-summary__item--tax'},
+                    } only %}
+                {% endfor %}
+                {% include summary_item_path with {
+                    label: 'cart.total'|trans,
+                    value: summary and summary.getTotalPriceInclVat() ? summary.getTotalPriceInclVat().getMoney()|ibexa_format_price : '',
+                    item_attr: {class: 'cart-summary__row--total ibexa-crt-summary__item--total ibexa-store-maincart-summary__item--total'},
+                } only %}
+            </div>
+
+            {% if has_discounts %}
+                <div class="cart-coupon ibexa-store-maincart-summary__coupons-container">
+                    <div class="cart-coupon__form ibexa-store-maincart-summary-coupon__input-container">
+                        <label class="sr-only" for="cart-coupon-code">{{ 'cart.promoCode'|trans }}</label>
+                        <input
+                            id="cart-coupon-code"
+                            class="helse-form__input cart-coupon__input ibexa-store-maincart-summary-coupon__input ibexa-store-input"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="{{ 'cart.promoCode'|trans }}"
+                            data-error-info-coupon-not-found="{{ 'cart.couponNotFound'|trans }}"
+                            data-error-info-general-error="{{ 'cart.couponError'|trans }}"
+                        />
+                        <button type="button" class="btn btn--secondary btn--md cart-coupon__apply ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart-summary-coupon__apply-btn">
+                            {{ 'cart.couponApply'|trans }}
+                        </button>
+                        <div class="cart-coupon__errors ibexa-store-errors" aria-live="polite">
+                            <div class="helse-form__error cart-coupon__error ibexa-store-maincart-summary-coupon__error ibexa-store-errors__item"></div>
+                        </div>
+                    </div>
+                    {% embed '@ibexadesign/storefront/component/discount/discount_info.html.twig' with {
+                        attr: {
+                            class: 'cart-coupon__applied ibexa-store-maincart-summary-coupon__coupon',
+                            'data-coupon-badge-template': 'cart.couponCode'|trans({'%coupon_code%': '{{ coupon_code }}'}),
+                        },
+                        size: 'small',
+                        type: 'coupon',
+                    } only %}
+                        {% trans_default_domain 'helse' %}
+                        {% block action_content %}
+                            <button type="button" class="btn btn--ghost btn--sm ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-maincart-summary-coupon__remove-btn">
+                                {{ 'cart.couponRemove'|trans }}
+                            </button>
+                        {% endblock %}
+                    {% endembed %}
+                </div>
+                <div
+                    class="cart-summary__discounts ibexa-store-maincart-summary__discounts-info-container"
+                    data-discount-info-template="{{ include('@ibexadesign/storefront/component/discount/discount_info.html.twig', {
+                        attr: {class: 'ibexa-store-maincart-summary__discounts-info'},
+                        size: 'small',
+                        badge_content: '{{ badge_content }}',
+                        label_content: '{{ label }}',
+                        description_content: '{{ description }}',
+                    }, with_context = false)|e('html_attr') }}"
+                ></div>
+                <button type="button" class="cart-summary__toggler ibexa-store-maincart-summary__discounts-info-toggler ibexa-store-maincart-summary__discounts-info-toggler--hidden">
+                    <span class="ibexa-store-maincart-summary__discounts-info-toggler-label ibexa-store-maincart-summary__discounts-info-toggler-label--show-more">{{ 'cart.showMore'|trans }}</span>
+                    <span class="ibexa-store-maincart-summary__discounts-info-toggler-label ibexa-store-maincart-summary__discounts-info-toggler-label--show-less">{{ 'cart.showLess'|trans }}</span>
+                    <span class="cart-summary__toggler-icon ibexa-store-maincart-summary__discounts-info-toggler-icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down'} only %}</span>
+                </button>
+            {% endif %}
+
+            <div class="cart-summary__actions ibexa-crt-summary__actions ibexa-store-maincart-summary__actions">
+                {% block actions %}
+                    <a href="{{ checkout_path }}" class="btn btn--primary btn--lg cart-summary__checkout ibexa-store-btn ibexa-store-btn--primary ibexa-store-maincart-summary__action ibexa-store-maincart-summary__action--go-to-checkout">
+                        {{ 'cart.goToCheckout'|trans }}
+                    </a>
+                    <a href="{{ ibexa_url(ibexa_get_product_catalog_root()) }}" class="btn btn--ghost btn--md cart-summary__continue ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart-summary__action ibexa-store-maincart-summary__action--continue-shopping">
+                        {{ 'cart.continueShopping'|trans }}
+                    </a>
+                {% endblock %}
+            </div>
+        {% endblock %}
+    </div>
+{% endblock %}

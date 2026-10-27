@@ -1,0 +1,9 @@
+{# Helse rewrite of the stock entry violation status: a danger status badge under a cart line holding why the entry
+   cannot be ordered. maincart.html.twig renders it with the `{{ content }}` token as the items container's
+   `data-entry-violation-status-template`; the cart script fills it with the violation message. #}
+{% extends '@ibexadesign/storefront/component/product_status/product_status.html.twig' %}
+{% set type = 'error' %}
+{% set attr = attr|default({}) %}
+{% set attr = attr|merge({
+    class: ('ibexa-store-maincart-item__entry-violation-status' ~ (attr.class|default('') ? ' ' ~ attr.class))|trim,
+}) %}
