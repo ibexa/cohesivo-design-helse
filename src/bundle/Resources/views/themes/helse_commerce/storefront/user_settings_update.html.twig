@@ -1,0 +1,12 @@
+{#
+    The settings form of the storefront siteaccess (`user_settings_update_view.full.default`): the account layout around
+    the Helse body (user/settings/update_body). `title` is the group's name.
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+
+{% block account_content %}
+    <section class="account-section" aria-labelledby="account-section-title">
+        <h2 class="account-section__title" id="account-section-title">{{ title }}</h2>
+        {% include '@ibexadesign/user/settings/update_body.html.twig' %}
+    </section>
+{% endblock %}

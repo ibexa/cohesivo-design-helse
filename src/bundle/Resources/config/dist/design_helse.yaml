@@ -160,6 +160,17 @@ parameters:
                 template: '@@IbexaFieldTypeQuery/content/contentquery.html.twig'
                 match: []
 
+    # The settings pages. The stock values are bundle paths (`@IbexaUser/user_settings/*`), which the design engine
+    # cannot override, so the setting points at Helse's templates. They are plain parameters (there is no semantic
+    # `user_settings` key) at the `default` scope, not `site_group`: the storefront group's own list
+    # (`storefront/user_settings_list`), the admin group's and the corporate group's keep answering ahead of it, while
+    # a `site_group` value would shadow the storefront's. The form is a view whose default rule resolves
+    # `templates.update` once at the default scope (`user_settings_update_view_defaults`), so the form needs this scope
+    # too; the storefront's own rule (its prepend) answers ahead of that default. The Site Factory groups, which the
+    # `ibexa.system` hash reaches by prepend, inherit these.
+    ibexa.site_access.config.default.user_settings.templates.list: '@@ibexadesign/user/settings/list.html.twig'
+    ibexa.site_access.config.default.user_settings.templates.update: '@@ibexadesign/user/settings/update.html.twig'
+
     # An embed the visitor may not read: core prints "Content #<id>: You do not have permission to view this
     # Content" in English. Helse shows the headless "unavailable" note (inline: nothing), keeping the cache tags.
     ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.content_denied:

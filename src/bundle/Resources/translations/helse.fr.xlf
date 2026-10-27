@@ -2798,6 +2798,30 @@
         <source>password.mail.footer</source>
         <target>Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail : votre mot de passe restera inchangé.</target>
       </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>settings.title</source>
+        <target>Paramètres</target>
+      </trans-unit>
+      <trans-unit id="settings.edit" resname="settings.edit">
+        <source>settings.edit</source>
+        <target>Modifier</target>
+      </trans-unit>
+      <trans-unit id="settings.password" resname="settings.password">
+        <source>settings.password</source>
+        <target>Mot de passe</target>
+      </trans-unit>
+      <trans-unit id="settings.empty" resname="settings.empty">
+        <source>settings.empty</source>
+        <target>Aucun paramètre n'est disponible.</target>
+      </trans-unit>
+      <trans-unit id="settings.save" resname="settings.save">
+        <source>settings.save</source>
+        <target>Enregistrer les paramètres</target>
+      </trans-unit>
+      <trans-unit id="settings.cancel" resname="settings.cancel">
+        <source>settings.cancel</source>
+        <target>Annuler</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

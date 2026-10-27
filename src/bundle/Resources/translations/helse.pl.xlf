@@ -2798,6 +2798,30 @@
         <source>password.mail.footer</source>
         <target>Jeśli nie prosisz o zresetowanie hasła, zignoruj tę wiadomość, a Twoje hasło pozostanie bez zmian.</target>
       </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>settings.title</source>
+        <target>Ustawienia</target>
+      </trans-unit>
+      <trans-unit id="settings.edit" resname="settings.edit">
+        <source>settings.edit</source>
+        <target>Edytuj</target>
+      </trans-unit>
+      <trans-unit id="settings.password" resname="settings.password">
+        <source>settings.password</source>
+        <target>Hasło</target>
+      </trans-unit>
+      <trans-unit id="settings.empty" resname="settings.empty">
+        <source>settings.empty</source>
+        <target>Brak dostępnych ustawień.</target>
+      </trans-unit>
+      <trans-unit id="settings.save" resname="settings.save">
+        <source>settings.save</source>
+        <target>Zapisz ustawienia</target>
+      </trans-unit>
+      <trans-unit id="settings.cancel" resname="settings.cancel">
+        <source>settings.cancel</source>
+        <target>Anuluj</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

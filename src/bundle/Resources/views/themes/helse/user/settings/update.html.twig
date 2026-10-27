@@ -1,0 +1,11 @@
+{#
+    The settings form of `en` (`user_settings.templates.update`): the card, titled with the group's name. The body is
+    user/settings/update_body.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+
+{% block auth_title %}{{ title }}{% endblock %}
+
+{% block auth_body %}
+    {% include '@ibexadesign/user/settings/update_body.html.twig' %}
+{% endblock %}

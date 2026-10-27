@@ -1,0 +1,12 @@
+{#
+    The settings list of `en` (`user_settings.templates.list`): the same card frame as the change-password page. The
+    body is user/settings/list_body, which the storefront and portal variants include in their own layouts.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block auth_title %}{{ 'settings.title'|trans }}{% endblock %}
+
+{% block auth_body %}
+    {% include '@ibexadesign/user/settings/list_body.html.twig' %}
+{% endblock %}

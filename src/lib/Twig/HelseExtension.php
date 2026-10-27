@@ -46,7 +46,23 @@ final class HelseExtension extends AbstractExtension
             new TwigFunction('helse_is_editorial', $this->isEditorial(...)),
             new TwigFunction('helse_route_exists', $this->routeExists(...)),
             new TwigFunction('helse_siteaccess_path', $this->siteAccessPath(...)),
+            new TwigFunction('helse_setting_value', $this->settingValue(...)),
         ];
+    }
+
+    /**
+     * The display value of a user setting (`$definition->getDisplayValue($value)`, the markup the definition formats), or
+     * null when the definition cannot show it. Some definitions look the value up in the repository (the dashboard
+     * setting loads the dashboard's location), and that throws for a visitor who may not read it: the settings page
+     * shows a dash for that row instead of answering 500, as it should for any user who reaches `/user/settings`.
+     */
+    public function settingValue(object $definition, string $value): ?string
+    {
+        try {
+            return $definition->getDisplayValue($value);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

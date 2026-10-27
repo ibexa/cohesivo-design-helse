@@ -1,0 +1,13 @@
+{#
+    The settings list of the storefront siteaccess (`user_settings.templates.list`): the account layout, so the account
+    menu stays, around the Helse body (user/settings/list_body).
+#}
+{% extends '@ibexadesign/storefront/account_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block account_content %}
+    <section class="account-section account-section--wide" aria-labelledby="account-section-title">
+        <h2 class="account-section__title" id="account-section-title">{{ 'settings.title'|trans }}</h2>
+        {% include '@ibexadesign/user/settings/list_body.html.twig' with {heading_level: 3} %}
+    </section>
+{% endblock %}

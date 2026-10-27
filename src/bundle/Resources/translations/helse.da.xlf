@@ -2798,6 +2798,30 @@
         <source>password.mail.footer</source>
         <target>Hvis du ikke har bedt om at nulstille din adgangskode, kan du ignorere denne e-mail. Din adgangskode forbliver den samme.</target>
       </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>settings.title</source>
+        <target>Indstillinger</target>
+      </trans-unit>
+      <trans-unit id="settings.edit" resname="settings.edit">
+        <source>settings.edit</source>
+        <target>Rediger</target>
+      </trans-unit>
+      <trans-unit id="settings.password" resname="settings.password">
+        <source>settings.password</source>
+        <target>Adgangskode</target>
+      </trans-unit>
+      <trans-unit id="settings.empty" resname="settings.empty">
+        <source>settings.empty</source>
+        <target>Der er ingen indstillinger tilgængelige.</target>
+      </trans-unit>
+      <trans-unit id="settings.save" resname="settings.save">
+        <source>settings.save</source>
+        <target>Gem indstillinger</target>
+      </trans-unit>
+      <trans-unit id="settings.cancel" resname="settings.cancel">
+        <source>settings.cancel</source>
+        <target>Annuller</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

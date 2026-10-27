@@ -1,0 +1,51 @@
+{#
+    The body of the settings list, shared by every page that shows it (user/settings/list in the auth-style card, the
+    storefront variant in the account layout, the portal variant in the portal layout). Variables of the stock
+    `UserSettingsController::listAction`: `grouped_settings` (groups with `identifier`, `name`, `description` and
+    `settings`; the names and descriptions are the setting definitions', translated by Ibexa), `value_definitions` (by
+    setting identifier; `getDisplayValue()` formats the value) and `can_change_password`.
+
+    Each group is a section: its name, its description, an Edit link to its form, and a definition list of its settings.
+    The group headings are `h2`, or `h<heading_level>` when the page has an `h2` of its own above.
+#}
+{% trans_default_domain 'helse' %}
+{% set level = heading_level|default(2) %}
+<div class="settings">
+    {% for group in grouped_settings %}
+        <section class="settings-group" aria-labelledby="settings-group-{{ group.identifier }}">
+            <div class="settings-group__head">
+                <h{{ level }} class="settings-group__title" id="settings-group-{{ group.identifier }}">{{ group.name }}</h{{ level }}>
+                {% if group.settings is not empty %}
+                    <a class="settings-group__edit" href="{{ path('ibexa.user_settings.update', {identifier: group.identifier}) }}">
+                        {{ 'settings.edit'|trans }}<span class="sr-only"> {{ group.name }}</span>
+                    </a>
+                {% endif %}
+            </div>
+            {% if group.description is not empty %}
+                <p class="settings-group__description">{{ group.description }}</p>
+            {% endif %}
+            {% if group.settings is not empty %}
+                <dl class="settings-list">
+                    {% for setting in group.settings %}
+                        <div class="settings-list__row">
+                            <dt class="settings-list__name">{{ setting.name }}</dt>
+                            {# The display value is the definition's own markup. Null: the definition cannot show it to this user. #}
+                            {% set shown = helse_setting_value(value_definitions[setting.identifier], setting.value) %}
+                            <dd class="settings-list__value">{% if shown is null %}&mdash;{% else %}{{ shown|raw }}{% endif %}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            {% endif %}
+        </section>
+    {% endfor %}
+    {% if can_change_password|default(false) %}
+        <section class="settings-group settings-group--password" aria-labelledby="settings-password-title">
+            <div class="settings-group__head">
+                <h{{ level }} class="settings-group__title" id="settings-password-title">{{ 'settings.password'|trans }}</h{{ level }}>
+                <a class="settings-group__edit" href="{{ path('ibexa.user_profile.change_password') }}">{{ 'password.change.title'|trans }}</a>
+            </div>
+        </section>
+    {% elseif grouped_settings is empty %}
+        <p class="settings__empty">{{ 'settings.empty'|trans }}</p>
+    {% endif %}
+</div>

@@ -2798,6 +2798,30 @@
         <source>password.mail.footer</source>
         <target>Se non hai richiesto la reimpostazione, ignora questa e-mail e la tua password resterà invariata.</target>
       </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>settings.title</source>
+        <target>Impostazioni</target>
+      </trans-unit>
+      <trans-unit id="settings.edit" resname="settings.edit">
+        <source>settings.edit</source>
+        <target>Modifica</target>
+      </trans-unit>
+      <trans-unit id="settings.password" resname="settings.password">
+        <source>settings.password</source>
+        <target>Password</target>
+      </trans-unit>
+      <trans-unit id="settings.empty" resname="settings.empty">
+        <source>settings.empty</source>
+        <target>Nessuna impostazione disponibile.</target>
+      </trans-unit>
+      <trans-unit id="settings.save" resname="settings.save">
+        <source>settings.save</source>
+        <target>Salva impostazioni</target>
+      </trans-unit>
+      <trans-unit id="settings.cancel" resname="settings.cancel">
+        <source>settings.cancel</source>
+        <target>Annulla</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

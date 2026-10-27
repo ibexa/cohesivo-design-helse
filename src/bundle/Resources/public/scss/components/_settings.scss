@@ -1,0 +1,122 @@
+// User settings (user/settings/*, storefront/user_settings_*): a section per settings group with a definition list of
+// its settings, and the form of one group. Headless has no account area: a new design from the Helse tokens.
+// - A group: a heading with the Edit link beside it, an optional description, then name/value rows.
+// - A row: name over value below 40rem, side by side from there.
+// - The form: the Helse form rows, then the save button and a cancel link.
+
+$_sm: 40rem;
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.settings__empty {
+    margin: 0;
+    color: var(--muted-foreground);
+}
+
+.settings-group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.settings-group__title {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-h4);
+    font-weight: 600;
+    line-height: var(--leading-h4);
+}
+
+.settings-group__edit {
+    flex-shrink: 0;
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.settings-group__description {
+    margin: var(--space-2) 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.settings-list {
+    margin: var(--space-4) 0 0;
+    border-top: 1px solid var(--border);
+}
+
+.settings-list__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+
+    @media (width >= $_sm) {
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--space-6);
+    }
+}
+
+.settings-list__name {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    @media (width >= $_sm) {
+        flex: 0 0 40%;
+    }
+}
+
+.settings-list__value {
+    margin: 0;
+    min-width: 0;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+}
+
+.settings-form__description {
+    margin: 0 0 var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.settings-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.settings-form__cancel {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+
+    &:hover {
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// The settings list shares the account page with the menu: wider than the form sections (28rem).
+.account-section--wide {
+    max-width: 40rem;
+}

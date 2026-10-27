@@ -2798,6 +2798,30 @@
         <source>password.mail.footer</source>
         <target>If you did not request a password reset, ignore this e-mail and your password will stay the same.</target>
       </trans-unit>
+      <trans-unit id="settings.title" resname="settings.title">
+        <source>settings.title</source>
+        <target>Settings</target>
+      </trans-unit>
+      <trans-unit id="settings.edit" resname="settings.edit">
+        <source>settings.edit</source>
+        <target>Edit</target>
+      </trans-unit>
+      <trans-unit id="settings.password" resname="settings.password">
+        <source>settings.password</source>
+        <target>Password</target>
+      </trans-unit>
+      <trans-unit id="settings.empty" resname="settings.empty">
+        <source>settings.empty</source>
+        <target>No settings are available.</target>
+      </trans-unit>
+      <trans-unit id="settings.save" resname="settings.save">
+        <source>settings.save</source>
+        <target>Save settings</target>
+      </trans-unit>
+      <trans-unit id="settings.cancel" resname="settings.cancel">
+        <source>settings.cancel</source>
+        <target>Cancel</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

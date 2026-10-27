@@ -140,4 +140,16 @@ final class DistConfigTest extends TestCase
             }
         }
     }
+
+    public function testUserSettingsPathsAreHelsesAtTheDefaultScope(): void
+    {
+        // Plain parameters: `user_settings` is not a semantic siteaccess key, so `ibexa.system` rejects it. The default
+        // scope, because the storefront group's list and the form view's default rule must keep working (see the file).
+        $parameters = self::config()['parameters'];
+
+        self::assertSame('@@ibexadesign/user/settings/list.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.list']);
+        self::assertSame('@@ibexadesign/user/settings/update.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.update']);
+        self::assertArrayNotHasKey('user_settings', self::config()['ibexa']['system']['site_group']);
+        self::assertArrayNotHasKey('user_settings_update_view', self::config()['ibexa']['system']['site_group']);
+    }
 }

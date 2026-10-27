@@ -137,6 +137,27 @@ final class HelseExtensionTest extends TestCase
         self::assertFalse($this->functions($this->withStack($stack))['helse_is_editorial']());
     }
 
+    public function testSettingValueIsTheDefinitionsDisplayValueOrNullWhenItThrows(): void
+    {
+        $extension = new HelseExtension(false, false);
+        $shows = new class() {
+            public function getDisplayValue(string $value): string
+            {
+                return 'shown:' . $value;
+            }
+        };
+        $throws = new class() {
+            public function getDisplayValue(string $value): string
+            {
+                throw new \RuntimeException('no read permission');
+            }
+        };
+
+        self::assertSame('shown:x', $extension->settingValue($shows, 'x'));
+        self::assertNull($extension->settingValue($throws, 'x'));
+        self::assertArrayHasKey('helse_setting_value', $this->functions($extension));
+    }
+
     public function testIsEditorialInPreviewOrDebug(): void
     {
         $stack = new RequestStack();

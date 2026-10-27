@@ -1,0 +1,25 @@
+{#
+    The body of a settings group form, shared like list_body. Variables of `UserSettingsController::updateAction`:
+    `form` (`identifier`, one subform per setting with its `value` widget, `update`) and `user_setting_group`. The label
+    of each field is the setting's own name (translated by Ibexa), so the stock labels of the `forms` domain are not
+    shown. The page puts the group's title above. The subforms are hand-drawn, so `setRendered` stops `form_end` from
+    drawing them again.
+#}
+{% trans_default_domain 'helse' %}
+{% form_theme form '@ibexadesign/form/form_theme.html.twig' %}
+{{ form_start(form, {attr: {class: 'helse-form settings-form'}}) }}
+    {{ form_errors(form) }}
+    {{ form_widget(form.identifier) }}
+    {% for setting in user_setting_group.settings %}
+        {% set sub = attribute(form, setting.identifier) %}
+        {% if setting.description is not empty %}
+            <p class="settings-form__description">{{ setting.description }}</p>
+        {% endif %}
+        {{ form_row(sub.value, {label: setting.name, translation_domain: false}) }}
+        {% do sub.setRendered() %}
+    {% endfor %}
+    <div class="settings-form__actions">
+        {{ form_row(form.update, {label: 'settings.save'|trans, translation_domain: false}) }}
+        <a class="settings-form__cancel" href="{{ path('ibexa.user_settings.list') }}">{{ 'settings.cancel'|trans }}</a>
+    </div>
+{{ form_end(form) }}
