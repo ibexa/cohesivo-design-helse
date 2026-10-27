@@ -2682,6 +2682,122 @@
         <source>address.phone</source>
         <target>Telefon</target>
       </trans-unit>
+      <trans-unit id="password.forgot.title" resname="password.forgot.title">
+        <source>password.forgot.title</source>
+        <target>Nulstil din adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.lead" resname="password.forgot.lead">
+        <source>password.forgot.lead</source>
+        <target>Indtast e-mailadressen til din konto, så sender vi dig et link til at vælge en ny adgangskode.</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.submit" resname="password.forgot.submit">
+        <source>password.forgot.submit</source>
+        <target>Send nulstillingslink</target>
+      </trans-unit>
+      <trans-unit id="password.migrationNotice" resname="password.migrationNotice">
+        <source>password.migrationNotice</source>
+        <target>Din adgangskode er udløbet. Nulstil den for at fortsætte.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.lead" resname="password.forgotLogin.lead">
+        <source>password.forgotLogin.lead</source>
+        <target>Denne e-mailadresse hører til flere konti. Indtast dit brugernavn i stedet.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.contact" resname="password.forgotLogin.contact">
+        <source>password.forgotLogin.contact</source>
+        <target>Hvis du ikke kan huske dit brugernavn, så kontakt websitets administrator.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.title" resname="password.forgotSuccess.title">
+        <source>password.forgotSuccess.title</source>
+        <target>Tjek din e-mail</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.lead" resname="password.forgotSuccess.lead">
+        <source>password.forgotSuccess.lead</source>
+        <target>Hvis der findes en konto med denne adresse, har vi sendt dig en vejledning til at nulstille din adgangskode.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.hint" resname="password.forgotSuccess.hint">
+        <source>password.forgotSuccess.hint</source>
+        <target>E-mailen kan være nogle minutter om at nå frem; tjek også din spammappe. Kun det nyeste link virker.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.title" resname="password.reset.title">
+        <source>password.reset.title</source>
+        <target>Vælg en ny adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.reset.lead" resname="password.reset.lead">
+        <source>password.reset.lead</source>
+        <target>Indtast en ny adgangskode til din konto.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.submit" resname="password.reset.submit">
+        <source>password.reset.submit</source>
+        <target>Gem adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.newPassword" resname="password.newPassword">
+        <source>password.newPassword</source>
+        <target>Ny adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.currentPassword" resname="password.currentPassword">
+        <source>password.currentPassword</source>
+        <target>Nuværende adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.title" resname="password.invalidLink.title">
+        <source>password.invalidLink.title</source>
+        <target>Linket er udløbet</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.lead" resname="password.invalidLink.lead">
+        <source>password.invalidLink.lead</source>
+        <target>Dette link er ikke længere gyldigt. Anmod om et nyt for at nulstille din adgangskode.</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.cta" resname="password.invalidLink.cta">
+        <source>password.invalidLink.cta</source>
+        <target>Anmod om et nyt link</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.title" resname="password.resetSuccess.title">
+        <source>password.resetSuccess.title</source>
+        <target>Adgangskoden er ændret</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.lead" resname="password.resetSuccess.lead">
+        <source>password.resetSuccess.lead</source>
+        <target>Din adgangskode er ændret. Du kan nu logge ind med den.</target>
+      </trans-unit>
+      <trans-unit id="password.change.title" resname="password.change.title">
+        <source>password.change.title</source>
+        <target>Skift adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.change.submit" resname="password.change.submit">
+        <source>password.change.submit</source>
+        <target>Skift adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.title" resname="password.changeSuccess.title">
+        <source>password.changeSuccess.title</source>
+        <target>Adgangskoden er ændret</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.lead" resname="password.changeSuccess.lead">
+        <source>password.changeSuccess.lead</source>
+        <target>Din adgangskode er ændret.</target>
+      </trans-unit>
+      <trans-unit id="password.backToLogin" resname="password.backToLogin">
+        <source>password.backToLogin</source>
+        <target>Tilbage til log ind</target>
+      </trans-unit>
+      <trans-unit id="password.mail.subject" resname="password.mail.subject">
+        <source>password.mail.subject</source>
+        <target>Nulstil din adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.mail.greeting" resname="password.mail.greeting">
+        <source>password.mail.greeting</source>
+        <target>Hej,</target>
+      </trans-unit>
+      <trans-unit id="password.mail.message" resname="password.mail.message">
+        <source>password.mail.message</source>
+        <target>Vi har modtaget en anmodning om at nulstille adgangskoden til din konto i kundeportalen. Vælg “Nulstil adgangskode” nedenfor for at vælge en ny.</target>
+      </trans-unit>
+      <trans-unit id="password.mail.button" resname="password.mail.button">
+        <source>password.mail.button</source>
+        <target>Nulstil adgangskode</target>
+      </trans-unit>
+      <trans-unit id="password.mail.footer" resname="password.mail.footer">
+        <source>password.mail.footer</source>
+        <target>Hvis du ikke har bedt om at nulstille din adgangskode, kan du ignorere denne e-mail. Din adgangskode forbliver den samme.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

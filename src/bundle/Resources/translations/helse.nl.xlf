@@ -2682,6 +2682,122 @@
         <source>address.phone</source>
         <target>Telefoon</target>
       </trans-unit>
+      <trans-unit id="password.forgot.title" resname="password.forgot.title">
+        <source>password.forgot.title</source>
+        <target>Wachtwoord opnieuw instellen</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.lead" resname="password.forgot.lead">
+        <source>password.forgot.lead</source>
+        <target>Vul het e-mailadres van je account in. We sturen je een link om een nieuw wachtwoord te kiezen.</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.submit" resname="password.forgot.submit">
+        <source>password.forgot.submit</source>
+        <target>Link versturen</target>
+      </trans-unit>
+      <trans-unit id="password.migrationNotice" resname="password.migrationNotice">
+        <source>password.migrationNotice</source>
+        <target>Je wachtwoord is verlopen. Stel het opnieuw in om verder te gaan.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.lead" resname="password.forgotLogin.lead">
+        <source>password.forgotLogin.lead</source>
+        <target>Dit e-mailadres hoort bij meerdere accounts. Vul in plaats daarvan je gebruikersnaam in.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.contact" resname="password.forgotLogin.contact">
+        <source>password.forgotLogin.contact</source>
+        <target>Weet je je gebruikersnaam niet meer, neem dan contact op met de beheerder van de site.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.title" resname="password.forgotSuccess.title">
+        <source>password.forgotSuccess.title</source>
+        <target>Controleer je e-mail</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.lead" resname="password.forgotSuccess.lead">
+        <source>password.forgotSuccess.lead</source>
+        <target>Als er een account bestaat voor dit adres, hebben we je instructies gestuurd om je wachtwoord opnieuw in te stellen.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.hint" resname="password.forgotSuccess.hint">
+        <source>password.forgotSuccess.hint</source>
+        <target>De e-mail kan enkele minuten duren; controleer ook je spammap. Alleen de nieuwste link werkt.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.title" resname="password.reset.title">
+        <source>password.reset.title</source>
+        <target>Kies een nieuw wachtwoord</target>
+      </trans-unit>
+      <trans-unit id="password.reset.lead" resname="password.reset.lead">
+        <source>password.reset.lead</source>
+        <target>Vul een nieuw wachtwoord in voor je account.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.submit" resname="password.reset.submit">
+        <source>password.reset.submit</source>
+        <target>Wachtwoord opslaan</target>
+      </trans-unit>
+      <trans-unit id="password.newPassword" resname="password.newPassword">
+        <source>password.newPassword</source>
+        <target>Nieuw wachtwoord</target>
+      </trans-unit>
+      <trans-unit id="password.currentPassword" resname="password.currentPassword">
+        <source>password.currentPassword</source>
+        <target>Huidig wachtwoord</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.title" resname="password.invalidLink.title">
+        <source>password.invalidLink.title</source>
+        <target>Deze link is verlopen</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.lead" resname="password.invalidLink.lead">
+        <source>password.invalidLink.lead</source>
+        <target>Deze link is niet meer geldig. Vraag een nieuwe aan om je wachtwoord opnieuw in te stellen.</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.cta" resname="password.invalidLink.cta">
+        <source>password.invalidLink.cta</source>
+        <target>Nieuwe link aanvragen</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.title" resname="password.resetSuccess.title">
+        <source>password.resetSuccess.title</source>
+        <target>Wachtwoord gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.lead" resname="password.resetSuccess.lead">
+        <source>password.resetSuccess.lead</source>
+        <target>Je wachtwoord is gewijzigd. Je kunt er nu mee inloggen.</target>
+      </trans-unit>
+      <trans-unit id="password.change.title" resname="password.change.title">
+        <source>password.change.title</source>
+        <target>Wachtwoord wijzigen</target>
+      </trans-unit>
+      <trans-unit id="password.change.submit" resname="password.change.submit">
+        <source>password.change.submit</source>
+        <target>Wachtwoord wijzigen</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.title" resname="password.changeSuccess.title">
+        <source>password.changeSuccess.title</source>
+        <target>Wachtwoord gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.lead" resname="password.changeSuccess.lead">
+        <source>password.changeSuccess.lead</source>
+        <target>Je wachtwoord is gewijzigd.</target>
+      </trans-unit>
+      <trans-unit id="password.backToLogin" resname="password.backToLogin">
+        <source>password.backToLogin</source>
+        <target>Terug naar inloggen</target>
+      </trans-unit>
+      <trans-unit id="password.mail.subject" resname="password.mail.subject">
+        <source>password.mail.subject</source>
+        <target>Wachtwoord opnieuw instellen</target>
+      </trans-unit>
+      <trans-unit id="password.mail.greeting" resname="password.mail.greeting">
+        <source>password.mail.greeting</source>
+        <target>Hallo,</target>
+      </trans-unit>
+      <trans-unit id="password.mail.message" resname="password.mail.message">
+        <source>password.mail.message</source>
+        <target>We hebben een verzoek ontvangen om het wachtwoord van je klantenportaalaccount opnieuw in te stellen. Kies hieronder ‘Wachtwoord opnieuw instellen’ om een nieuw wachtwoord te kiezen.</target>
+      </trans-unit>
+      <trans-unit id="password.mail.button" resname="password.mail.button">
+        <source>password.mail.button</source>
+        <target>Wachtwoord opnieuw instellen</target>
+      </trans-unit>
+      <trans-unit id="password.mail.footer" resname="password.mail.footer">
+        <source>password.mail.footer</source>
+        <target>Heb je dit niet aangevraagd, negeer deze e-mail dan. Je wachtwoord blijft hetzelfde.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -2682,6 +2682,122 @@
         <source>address.phone</source>
         <target>Téléphone</target>
       </trans-unit>
+      <trans-unit id="password.forgot.title" resname="password.forgot.title">
+        <source>password.forgot.title</source>
+        <target>Réinitialiser votre mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.lead" resname="password.forgot.lead">
+        <source>password.forgot.lead</source>
+        <target>Saisissez l'adresse e-mail de votre compte et nous vous enverrons un lien pour choisir un nouveau mot de passe.</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.submit" resname="password.forgot.submit">
+        <source>password.forgot.submit</source>
+        <target>Envoyer le lien</target>
+      </trans-unit>
+      <trans-unit id="password.migrationNotice" resname="password.migrationNotice">
+        <source>password.migrationNotice</source>
+        <target>Votre mot de passe a expiré. Réinitialisez-le pour continuer.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.lead" resname="password.forgotLogin.lead">
+        <source>password.forgotLogin.lead</source>
+        <target>Cette adresse e-mail est associée à plusieurs comptes. Saisissez plutôt votre nom d'utilisateur.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.contact" resname="password.forgotLogin.contact">
+        <source>password.forgotLogin.contact</source>
+        <target>Si vous ne vous souvenez plus de votre nom d'utilisateur, contactez l'administrateur du site.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.title" resname="password.forgotSuccess.title">
+        <source>password.forgotSuccess.title</source>
+        <target>Consultez votre messagerie</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.lead" resname="password.forgotSuccess.lead">
+        <source>password.forgotSuccess.lead</source>
+        <target>Si un compte existe pour cette adresse, nous vous avons envoyé les instructions pour réinitialiser votre mot de passe.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.hint" resname="password.forgotSuccess.hint">
+        <source>password.forgotSuccess.hint</source>
+        <target>L'e-mail peut mettre quelques minutes à arriver ; vérifiez aussi vos courriers indésirables. Seul le lien le plus récent fonctionne.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.title" resname="password.reset.title">
+        <source>password.reset.title</source>
+        <target>Choisir un nouveau mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.reset.lead" resname="password.reset.lead">
+        <source>password.reset.lead</source>
+        <target>Saisissez un nouveau mot de passe pour votre compte.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.submit" resname="password.reset.submit">
+        <source>password.reset.submit</source>
+        <target>Enregistrer le mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.newPassword" resname="password.newPassword">
+        <source>password.newPassword</source>
+        <target>Nouveau mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.currentPassword" resname="password.currentPassword">
+        <source>password.currentPassword</source>
+        <target>Mot de passe actuel</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.title" resname="password.invalidLink.title">
+        <source>password.invalidLink.title</source>
+        <target>Ce lien a expiré</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.lead" resname="password.invalidLink.lead">
+        <source>password.invalidLink.lead</source>
+        <target>Ce lien n'est plus valide. Demandez-en un nouveau pour réinitialiser votre mot de passe.</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.cta" resname="password.invalidLink.cta">
+        <source>password.invalidLink.cta</source>
+        <target>Demander un nouveau lien</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.title" resname="password.resetSuccess.title">
+        <source>password.resetSuccess.title</source>
+        <target>Mot de passe modifié</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.lead" resname="password.resetSuccess.lead">
+        <source>password.resetSuccess.lead</source>
+        <target>Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter avec.</target>
+      </trans-unit>
+      <trans-unit id="password.change.title" resname="password.change.title">
+        <source>password.change.title</source>
+        <target>Modifier le mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.change.submit" resname="password.change.submit">
+        <source>password.change.submit</source>
+        <target>Modifier le mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.title" resname="password.changeSuccess.title">
+        <source>password.changeSuccess.title</source>
+        <target>Mot de passe modifié</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.lead" resname="password.changeSuccess.lead">
+        <source>password.changeSuccess.lead</source>
+        <target>Votre mot de passe a été modifié.</target>
+      </trans-unit>
+      <trans-unit id="password.backToLogin" resname="password.backToLogin">
+        <source>password.backToLogin</source>
+        <target>Retour à la connexion</target>
+      </trans-unit>
+      <trans-unit id="password.mail.subject" resname="password.mail.subject">
+        <source>password.mail.subject</source>
+        <target>Réinitialiser votre mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.mail.greeting" resname="password.mail.greeting">
+        <source>password.mail.greeting</source>
+        <target>Bonjour,</target>
+      </trans-unit>
+      <trans-unit id="password.mail.message" resname="password.mail.message">
+        <source>password.mail.message</source>
+        <target>Nous avons reçu une demande de réinitialisation du mot de passe de votre compte du portail client. Choisissez « Réinitialiser le mot de passe » ci-dessous pour en définir un nouveau.</target>
+      </trans-unit>
+      <trans-unit id="password.mail.button" resname="password.mail.button">
+        <source>password.mail.button</source>
+        <target>Réinitialiser le mot de passe</target>
+      </trans-unit>
+      <trans-unit id="password.mail.footer" resname="password.mail.footer">
+        <source>password.mail.footer</source>
+        <target>Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail : votre mot de passe restera inchangé.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

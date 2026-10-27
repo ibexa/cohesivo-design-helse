@@ -2682,6 +2682,122 @@
         <source>address.phone</source>
         <target>Telefon</target>
       </trans-unit>
+      <trans-unit id="password.forgot.title" resname="password.forgot.title">
+        <source>password.forgot.title</source>
+        <target>Zresetuj hasło</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.lead" resname="password.forgot.lead">
+        <source>password.forgot.lead</source>
+        <target>Podaj adres e-mail swojego konta, a wyślemy Ci link do ustawienia nowego hasła.</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.submit" resname="password.forgot.submit">
+        <source>password.forgot.submit</source>
+        <target>Wyślij link</target>
+      </trans-unit>
+      <trans-unit id="password.migrationNotice" resname="password.migrationNotice">
+        <source>password.migrationNotice</source>
+        <target>Twoje hasło wygasło. Zresetuj je, aby kontynuować.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.lead" resname="password.forgotLogin.lead">
+        <source>password.forgotLogin.lead</source>
+        <target>Ten adres e-mail jest przypisany do kilku kont. Podaj zamiast niego nazwę użytkownika.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.contact" resname="password.forgotLogin.contact">
+        <source>password.forgotLogin.contact</source>
+        <target>Jeśli nie pamiętasz nazwy użytkownika, skontaktuj się z administratorem serwisu.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.title" resname="password.forgotSuccess.title">
+        <source>password.forgotSuccess.title</source>
+        <target>Sprawdź swoją skrzynkę</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.lead" resname="password.forgotSuccess.lead">
+        <source>password.forgotSuccess.lead</source>
+        <target>Jeśli istnieje konto z tym adresem, wysłaliśmy Ci instrukcję zresetowania hasła.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.hint" resname="password.forgotSuccess.hint">
+        <source>password.forgotSuccess.hint</source>
+        <target>Wiadomość może dotrzeć po kilku minutach; sprawdź też folder ze spamem. Działa tylko najnowszy link.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.title" resname="password.reset.title">
+        <source>password.reset.title</source>
+        <target>Ustaw nowe hasło</target>
+      </trans-unit>
+      <trans-unit id="password.reset.lead" resname="password.reset.lead">
+        <source>password.reset.lead</source>
+        <target>Podaj nowe hasło do swojego konta.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.submit" resname="password.reset.submit">
+        <source>password.reset.submit</source>
+        <target>Zapisz hasło</target>
+      </trans-unit>
+      <trans-unit id="password.newPassword" resname="password.newPassword">
+        <source>password.newPassword</source>
+        <target>Nowe hasło</target>
+      </trans-unit>
+      <trans-unit id="password.currentPassword" resname="password.currentPassword">
+        <source>password.currentPassword</source>
+        <target>Obecne hasło</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.title" resname="password.invalidLink.title">
+        <source>password.invalidLink.title</source>
+        <target>Ten link wygasł</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.lead" resname="password.invalidLink.lead">
+        <source>password.invalidLink.lead</source>
+        <target>Ten link jest już nieważny. Poproś o nowy, aby zresetować hasło.</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.cta" resname="password.invalidLink.cta">
+        <source>password.invalidLink.cta</source>
+        <target>Poproś o nowy link</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.title" resname="password.resetSuccess.title">
+        <source>password.resetSuccess.title</source>
+        <target>Hasło zostało zmienione</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.lead" resname="password.resetSuccess.lead">
+        <source>password.resetSuccess.lead</source>
+        <target>Twoje hasło zostało zmienione. Możesz się teraz nim zalogować.</target>
+      </trans-unit>
+      <trans-unit id="password.change.title" resname="password.change.title">
+        <source>password.change.title</source>
+        <target>Zmień hasło</target>
+      </trans-unit>
+      <trans-unit id="password.change.submit" resname="password.change.submit">
+        <source>password.change.submit</source>
+        <target>Zmień hasło</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.title" resname="password.changeSuccess.title">
+        <source>password.changeSuccess.title</source>
+        <target>Hasło zostało zmienione</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.lead" resname="password.changeSuccess.lead">
+        <source>password.changeSuccess.lead</source>
+        <target>Twoje hasło zostało zmienione.</target>
+      </trans-unit>
+      <trans-unit id="password.backToLogin" resname="password.backToLogin">
+        <source>password.backToLogin</source>
+        <target>Wróć do logowania</target>
+      </trans-unit>
+      <trans-unit id="password.mail.subject" resname="password.mail.subject">
+        <source>password.mail.subject</source>
+        <target>Zresetuj hasło</target>
+      </trans-unit>
+      <trans-unit id="password.mail.greeting" resname="password.mail.greeting">
+        <source>password.mail.greeting</source>
+        <target>Dzień dobry,</target>
+      </trans-unit>
+      <trans-unit id="password.mail.message" resname="password.mail.message">
+        <source>password.mail.message</source>
+        <target>Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta w portalu klienta. Wybierz poniżej „Zresetuj hasło”, aby ustawić nowe.</target>
+      </trans-unit>
+      <trans-unit id="password.mail.button" resname="password.mail.button">
+        <source>password.mail.button</source>
+        <target>Zresetuj hasło</target>
+      </trans-unit>
+      <trans-unit id="password.mail.footer" resname="password.mail.footer">
+        <source>password.mail.footer</source>
+        <target>Jeśli nie prosisz o zresetowanie hasła, zignoruj tę wiadomość, a Twoje hasło pozostanie bez zmian.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -2682,6 +2682,122 @@
         <source>address.phone</source>
         <target>Telefono</target>
       </trans-unit>
+      <trans-unit id="password.forgot.title" resname="password.forgot.title">
+        <source>password.forgot.title</source>
+        <target>Reimposta la password</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.lead" resname="password.forgot.lead">
+        <source>password.forgot.lead</source>
+        <target>Inserisci l'indirizzo e-mail del tuo account e ti invieremo un link per scegliere una nuova password.</target>
+      </trans-unit>
+      <trans-unit id="password.forgot.submit" resname="password.forgot.submit">
+        <source>password.forgot.submit</source>
+        <target>Invia il link</target>
+      </trans-unit>
+      <trans-unit id="password.migrationNotice" resname="password.migrationNotice">
+        <source>password.migrationNotice</source>
+        <target>La tua password è scaduta. Reimpostala per continuare.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.lead" resname="password.forgotLogin.lead">
+        <source>password.forgotLogin.lead</source>
+        <target>Questo indirizzo e-mail appartiene a più account. Inserisci invece il tuo nome utente.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotLogin.contact" resname="password.forgotLogin.contact">
+        <source>password.forgotLogin.contact</source>
+        <target>Se non ricordi il nome utente, contatta l'amministratore del sito.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.title" resname="password.forgotSuccess.title">
+        <source>password.forgotSuccess.title</source>
+        <target>Controlla la tua e-mail</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.lead" resname="password.forgotSuccess.lead">
+        <source>password.forgotSuccess.lead</source>
+        <target>Se esiste un account con questo indirizzo, ti abbiamo inviato le istruzioni per reimpostare la password.</target>
+      </trans-unit>
+      <trans-unit id="password.forgotSuccess.hint" resname="password.forgotSuccess.hint">
+        <source>password.forgotSuccess.hint</source>
+        <target>L'e-mail può impiegare qualche minuto; controlla anche la cartella dello spam. Funziona solo il link più recente.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.title" resname="password.reset.title">
+        <source>password.reset.title</source>
+        <target>Scegli una nuova password</target>
+      </trans-unit>
+      <trans-unit id="password.reset.lead" resname="password.reset.lead">
+        <source>password.reset.lead</source>
+        <target>Inserisci una nuova password per il tuo account.</target>
+      </trans-unit>
+      <trans-unit id="password.reset.submit" resname="password.reset.submit">
+        <source>password.reset.submit</source>
+        <target>Salva la password</target>
+      </trans-unit>
+      <trans-unit id="password.newPassword" resname="password.newPassword">
+        <source>password.newPassword</source>
+        <target>Nuova password</target>
+      </trans-unit>
+      <trans-unit id="password.currentPassword" resname="password.currentPassword">
+        <source>password.currentPassword</source>
+        <target>Password attuale</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.title" resname="password.invalidLink.title">
+        <source>password.invalidLink.title</source>
+        <target>Questo link è scaduto</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.lead" resname="password.invalidLink.lead">
+        <source>password.invalidLink.lead</source>
+        <target>Questo link non è più valido. Richiedine uno nuovo per reimpostare la password.</target>
+      </trans-unit>
+      <trans-unit id="password.invalidLink.cta" resname="password.invalidLink.cta">
+        <source>password.invalidLink.cta</source>
+        <target>Richiedi un nuovo link</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.title" resname="password.resetSuccess.title">
+        <source>password.resetSuccess.title</source>
+        <target>Password modificata</target>
+      </trans-unit>
+      <trans-unit id="password.resetSuccess.lead" resname="password.resetSuccess.lead">
+        <source>password.resetSuccess.lead</source>
+        <target>La tua password è stata modificata. Ora puoi accedere con la nuova password.</target>
+      </trans-unit>
+      <trans-unit id="password.change.title" resname="password.change.title">
+        <source>password.change.title</source>
+        <target>Cambia la password</target>
+      </trans-unit>
+      <trans-unit id="password.change.submit" resname="password.change.submit">
+        <source>password.change.submit</source>
+        <target>Cambia la password</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.title" resname="password.changeSuccess.title">
+        <source>password.changeSuccess.title</source>
+        <target>Password modificata</target>
+      </trans-unit>
+      <trans-unit id="password.changeSuccess.lead" resname="password.changeSuccess.lead">
+        <source>password.changeSuccess.lead</source>
+        <target>La tua password è stata modificata.</target>
+      </trans-unit>
+      <trans-unit id="password.backToLogin" resname="password.backToLogin">
+        <source>password.backToLogin</source>
+        <target>Torna all'accesso</target>
+      </trans-unit>
+      <trans-unit id="password.mail.subject" resname="password.mail.subject">
+        <source>password.mail.subject</source>
+        <target>Reimposta la password</target>
+      </trans-unit>
+      <trans-unit id="password.mail.greeting" resname="password.mail.greeting">
+        <source>password.mail.greeting</source>
+        <target>Buongiorno,</target>
+      </trans-unit>
+      <trans-unit id="password.mail.message" resname="password.mail.message">
+        <source>password.mail.message</source>
+        <target>Abbiamo ricevuto una richiesta di reimpostare la password del tuo account del portale clienti. Scegli «Reimposta la password» qui sotto per sceglierne una nuova.</target>
+      </trans-unit>
+      <trans-unit id="password.mail.button" resname="password.mail.button">
+        <source>password.mail.button</source>
+        <target>Reimposta la password</target>
+      </trans-unit>
+      <trans-unit id="password.mail.footer" resname="password.mail.footer">
+        <source>password.mail.footer</source>
+        <target>Se non hai richiesto la reimpostazione, ignora questa e-mail e la tua password resterà invariata.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

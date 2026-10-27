@@ -1,0 +1,22 @@
+{#
+    Choosing a new password from the mailed link (`user_reset_password.templates.form`). Variable:
+    `form_reset_user_password` (`new_password[first|second]`, `update`). Behind `security: false`.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block auth_title %}{{ 'password.reset.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'password.reset.lead'|trans }}{% endblock %}
+
+{% block auth_body %}
+    {% include '@ibexadesign/user/password_form.html.twig' with {
+        form: form_reset_user_password,
+        rows: [
+            {kind: 'password', field: form_reset_user_password.new_password.first, label: 'password.newPassword'|trans, autocomplete: 'new-password'},
+            {kind: 'password', field: form_reset_user_password.new_password.second, label: 'auth.confirmPassword'|trans, autocomplete: 'new-password'},
+            {kind: 'errors', field: form_reset_user_password.new_password},
+        ],
+        submit: form_reset_user_password.update,
+        submit_label: 'password.reset.submit'|trans,
+    } only %}
+{% endblock %}

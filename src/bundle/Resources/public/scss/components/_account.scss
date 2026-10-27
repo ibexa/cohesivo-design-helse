@@ -1,6 +1,7 @@
 // Account pages (helse_commerce storefront/account_layout and storefront/knp_menu/account_menu): the order history,
 // the order detail and the shopping lists. Headless has no account area: a new design from the Helse tokens.
 // - The page: the "My account" heading, then the menu beside the page.
+// - A section: a heading over a form (the change-password page).
 // - The menu: from 64rem a left column of links, the current one tinted; below 64rem a row of pills above the page,
 //   scrolling sideways when it is wider than the screen.
 // The storefront CSS is not loaded; the account script toggles no state class on the layout or the menu.
@@ -52,6 +53,20 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 .account__content {
     min-width: 0;
+}
+
+// A form section inside the page (the change-password page): a heading over a form no wider than the auth card.
+.account-section {
+    max-width: 28rem;
+}
+
+.account-section__title {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--leading-h2);
 }
 
 // Menu

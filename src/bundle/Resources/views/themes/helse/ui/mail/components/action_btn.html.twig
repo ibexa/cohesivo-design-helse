@@ -1,0 +1,8 @@
+{#
+    The button of a mail: `href` and `label` (`url` is accepted for `href`, which is what the stock mails pass), `style`
+    (optional). A pill in the Helse brand blue; inline styles, see base_mail_template.
+#}
+{% block mail_action_btn %}
+    {% set base_style = 'display: inline-block; padding: 14px 28px; font-family: \'Hanken Grotesk\', Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #ffffff; text-align: center; text-decoration: none; background-color: #1c75bc; border-radius: 999px;' %}
+    <a style="{{ base_style ~ style|default('') }}" href="{{ href|default(url|default('')) }}">{{ label }}</a>
+{% endblock mail_action_btn %}

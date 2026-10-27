@@ -1,0 +1,12 @@
+{#
+    One row of the mail's table (the admin-ui mail component's name and contract): `content` (rendered HTML) and
+    `style` (optional, appended to the cell's inline style). Inline styles on purpose, see base_mail_template.
+#}
+{% block mail_row %}
+    {% set base_style = 'width: 585px; padding: 0 48px 16px 48px; font-family: \'Hanken Grotesk\', Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #101828;' %}
+    <tr>
+        <td style="{{ base_style ~ style|default('') }}" class="helse-email-content">
+            {{ content|raw }}
+        </td>
+    </tr>
+{% endblock mail_row %}
