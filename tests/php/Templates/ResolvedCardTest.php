@@ -10,6 +10,7 @@ namespace Ibexa\Tests\DesignHelse\Templates;
 
 use Ibexa\Tests\DesignHelse\Twig\FakeContent;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * `content_card` in `resolved` mode, the port of headless ResolvedContentCard that the Page Builder blocks use.
@@ -17,6 +18,13 @@ use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 final class ResolvedCardTest extends TemplateTestCase
 {
     private const CARD = '@ibexadesign/components/content_card.html.twig';
+
+    private ?TranslatorInterface $translator = null;
+
+    protected function translator(): TranslatorInterface
+    {
+        return $this->translator ?? parent::translator();
+    }
 
     private static function date(string $iso): array
     {
@@ -29,6 +37,11 @@ final class ResolvedCardTest extends TemplateTestCase
             'title' => ['value' => 'Short headline'],
             'intro' => ['type' => 'ibexa_text', 'value' => 'The intro text.'],
         ] + $extra, ['name' => 'The full name of the article', 'locationId' => 42]);
+    }
+
+    private static function location(): object
+    {
+        return (object)['id' => 5, 'content' => self::article()];
     }
 
     private function resolved(FakeContent $content, array $context = []): string
@@ -52,7 +65,7 @@ final class ResolvedCardTest extends TemplateTestCase
 
     public function testTheEyebrowIsTheSectionLabelElseTheHumanisedIdentifier(): void
     {
-        $translator = new class() implements \Symfony\Contracts\Translation\TranslatorInterface {
+        $this->translator = new class() implements TranslatorInterface {
             public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
             {
                 return 'sectionEyebrow.job_post' === $id ? 'Job post label' : $id;
@@ -66,25 +79,8 @@ final class ResolvedCardTest extends TemplateTestCase
         $job = FakeContent::create('job_post', [], ['name' => 'Job', 'locationId' => 1]);
         $odd = FakeContent::create('project_information', [], ['name' => 'Info', 'locationId' => 2]);
 
-        $translated = (new class($translator) extends TemplateTestCase {
-            public function __construct(private readonly object $t)
-            {
-                parent::__construct('x');
-            }
-
-            protected function translator(): \Symfony\Contracts\Translation\TranslatorInterface
-            {
-                return $this->t;
-            }
-
-            public function go(string $t, array $c): string
-            {
-                return $this->render($t, $c);
-            }
-        });
-
-        self::assertMatchesRegularExpression('#Job post label\s*</span>#', $translated->go(self::CARD, ['content' => $job, 'mode' => 'resolved']));
-        self::assertMatchesRegularExpression('#Project information\s*</span>#', $translated->go(self::CARD, ['content' => $odd, 'mode' => 'resolved']));
+        self::assertMatchesRegularExpression('#Job post label\s*</span>#', $this->render(self::CARD, ['content' => $job, 'mode' => 'resolved']));
+        self::assertMatchesRegularExpression('#Project information\s*</span>#', $this->render(self::CARD, ['content' => $odd, 'mode' => 'resolved']));
     }
 
     public function testAContentTypeWithoutAKnownDateFieldUsesTheFirstDateField(): void
@@ -165,9 +161,8 @@ final class ResolvedCardTest extends TemplateTestCase
      */
     public static function blockCallers(): iterable
     {
-        $loc = (object)['id' => 5, 'content' => self::article()];
+        $loc = self::location();
         $item = ['content' => $loc->content, 'location' => $loc];
-        $ids = static fn (mixed $v): array => [$loc];
         yield 'card_grid' => ['@ibexadesign/components/card_grid.html.twig', ['items' => [$item]]];
         yield 'hero rail' => ['@ibexadesign/components/hero_collection.html.twig', ['items' => [$item, $item]]];
         yield 'cards_two_columns' => ['@ibexadesign/blocks/collection/cards_two_columns.html.twig', ['block_id' => 1, 'locationlist' => [['locationId' => 5]]]];
@@ -184,7 +179,7 @@ final class ResolvedCardTest extends TemplateTestCase
      */
     public function testEveryBlockCallerRendersResolvedCards(string $template, array $context): void
     {
-        $loc = (object)['id' => 5, 'content' => self::article()];
+        $loc = self::location();
         $html = $this->render($template, $context, [
             'helse_locations_from_ids' => static fn (mixed $ids): array => [$loc],
             'helse_content_from_id' => static fn (mixed $id): object => $loc->content,

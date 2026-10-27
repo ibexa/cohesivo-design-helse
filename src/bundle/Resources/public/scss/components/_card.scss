@@ -189,7 +189,6 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
     .card--rail & {
         justify-content: center;
-        gap: var(--space-1-5);
         padding: var(--space-4);
     }
 }
@@ -363,7 +362,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 }
 
-// A card that points nowhere (resolved content with no page): dimmed, no pill, a muted word in its place.
+// A card that points nowhere (resolved content with no page): dimmed, no pill, a muted word in its place. The 0.6
+// opacity is headless's own (`opacity-60` on the ResolvedContentCard wrapper), kept for parity.
 .card--unavailable {
     opacity: 0.6;
 }
