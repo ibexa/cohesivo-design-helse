@@ -85,23 +85,24 @@ final class ExperienceCatalogTest extends TemplateTestCase
         self::assertSame(3, substr_count($html, 'Name of '));
     }
 
-    public function testOnePillPerTypeAndTheSelectedOneIsPressed(): void
+    public function testOnePillPerTypeAndOnlyTheSelectedOneIsChecked(): void
     {
         $html = $this->listing(['A'], ['coaching']);
 
         self::assertStringContainsString('data-helse="catalog-filters"', $html);
         self::assertSame(3, substr_count($html, 'name="type[]"'));
-        self::assertSame(1, substr_count($html, 'aria-pressed="true"') - substr_count($html, 'name="availability" value="in" aria-pressed="true"'));
-        self::assertMatchesRegularExpression('/value="coaching"[^>]*aria-pressed="true"/', $html);
-        self::assertMatchesRegularExpression('/value="vitamins"[^>]*aria-pressed="false"/', $html);
+        self::assertMatchesRegularExpression('/value="coaching" checked>/', $html);
+        self::assertSame(1, substr_count($html, ' checked>'));
+        self::assertSame(1, substr_count($html, 'filter-pill--active'));
+        self::assertMatchesRegularExpression('/filter-pill filter-pill--active">\s*<input[^>]*value="coaching"/', $html);
         self::assertStringContainsString('Skin care', $html);
         self::assertStringContainsString('filter.apply', $html);
     }
 
     public function testTheAvailabilityPillFollowsTheFlag(): void
     {
-        self::assertMatchesRegularExpression('/name="availability" value="in"[^>]*aria-pressed="false"/', $this->listing(['A']));
-        self::assertMatchesRegularExpression('/name="availability" value="in"[^>]*aria-pressed="true"/', $this->listing(['A'], [], true));
+        self::assertDoesNotMatchRegularExpression('/name="availability" value="in"[^>]* checked/', $this->listing(['A']));
+        self::assertMatchesRegularExpression('/name="availability" value="in" checked>/', $this->listing(['A'], [], true));
     }
 
     public function testThereIsNoPriceFilterAndNoStorefrontMarkup(): void

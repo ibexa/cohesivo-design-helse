@@ -71,7 +71,7 @@
                                                             {% for type in product_types %}
                                                                 {% set pressed = type.identifier in selected %}
                                                                 <label class="filter-pill{{ pressed ? ' filter-pill--active' }}">
-                                                                    <input type="checkbox" class="filter-pill__input" name="type[]" value="{{ type.identifier }}" aria-pressed="{{ pressed ? 'true' : 'false' }}"{{ pressed ? ' checked' }}>
+                                                                    <input type="checkbox" class="filter-pill__input" name="type[]" value="{{ type.identifier }}"{{ pressed ? ' checked' }}>
                                                                     <span class="filter-pill__text">{{ type.name }}</span>
                                                                 </label>
                                                             {% endfor %}
@@ -85,7 +85,7 @@
                                                     <div class="filter-pills">
                                                         {% set in_stock = availability_only|default(false) %}
                                                         <label class="filter-pill{{ in_stock ? ' filter-pill--active' }}">
-                                                            <input type="checkbox" class="filter-pill__input" name="availability" value="in" aria-pressed="{{ in_stock ? 'true' : 'false' }}"{{ in_stock ? ' checked' }}>
+                                                            <input type="checkbox" class="filter-pill__input" name="availability" value="in"{{ in_stock ? ' checked' }}>
                                                             <span class="filter-pill__text">{{ 'product.inStock'|trans }}</span>
                                                         </label>
                                                     </div>

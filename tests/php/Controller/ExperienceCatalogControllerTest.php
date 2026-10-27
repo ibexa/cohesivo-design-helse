@@ -10,7 +10,6 @@ namespace Ibexa\Tests\DesignHelse\Controller;
 
 use Ibexa\Contracts\ProductCatalog\ProductServiceInterface;
 use Ibexa\Contracts\ProductCatalog\ProductTypeServiceInterface;
-use Ibexa\ProductCatalog\Local\Repository\Values\ProductList;
 use Ibexa\Contracts\ProductCatalog\Values\Product\ProductListInterface;
 use Ibexa\Contracts\ProductCatalog\Values\Product\ProductQuery;
 use Ibexa\Contracts\ProductCatalog\Values\Product\Query\Criterion\LogicalAnd;
@@ -21,6 +20,7 @@ use Ibexa\Contracts\ProductCatalog\Values\ProductType\ProductTypeListInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductType\ProductTypeQuery;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
 use Ibexa\DesignHelse\Controller\ExperienceCatalogController;
+use Ibexa\ProductCatalog\Local\Repository\Values\ProductList;
 use Ibexa\Tests\DesignHelse\Twig\ProductFixtures;
 use Pagerfanta\Pagerfanta;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ final class ExperienceCatalogControllerTest extends TestCase
             ProductFixtures::type('coaching', [], ''),
         ]);
         $types->method('findProductTypes')->willReturnCallback(function (?ProductTypeQuery $query) use ($list): ProductTypeListInterface {
-            self::assertGreaterThanOrEqual(50, $query?->getLimit());
+            self::assertSame(ExperienceCatalogController::TYPE_LIMIT, $query?->getLimit());
 
             return $list;
         });

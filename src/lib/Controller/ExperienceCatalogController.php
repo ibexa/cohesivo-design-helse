@@ -44,6 +44,9 @@ final class ExperienceCatalogController
 
     private const int MAX_TYPES = 50;
 
+    /** The most product types the filter lists; a catalog has a handful. */
+    public const int TYPE_LIMIT = 100;
+
     public function __construct(
         private readonly ProductServiceInterface $productService,
         private readonly ProductTypeServiceInterface $productTypeService,
@@ -120,7 +123,7 @@ final class ExperienceCatalogController
     private function productTypes(): array
     {
         $types = [];
-        foreach ($this->productTypeService->findProductTypes(new ProductTypeQuery(null, 0, 100))->getProductTypes() as $type) {
+        foreach ($this->productTypeService->findProductTypes(new ProductTypeQuery(null, 0, self::TYPE_LIMIT))->getProductTypes() as $type) {
             $types[] = [
                 'identifier' => $type->getIdentifier(),
                 'name' => ProductTypeLabel::for($type->getName(), $type->getIdentifier(), $this->translator),
