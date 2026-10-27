@@ -193,18 +193,20 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
 
 - `HELSE_TWIG_URL`: the Twig site, default `http://127.0.0.1:8000`.
 - `HELSE_HEADLESS_URL`: the headless app, default `http://localhost:5173`.
-- `HELSE_E2E_BUYER`, `HELSE_E2E_BUYER_PASSWORD`: a corporate member who owns seeded orders (on v6d `tom.wells`, also
-  `robin.burrows` or `emily.yates`; `liam.bradley` has none). Signs in on `en` through the login form.
-- `HELSE_E2E_CUSTOMER`, `HELSE_E2E_CUSTOMER_PASSWORD`: a storefront customer (`users/customers/*`, e.g.
-  `brandon.smith`). The customer role may log in only on the `site` siteaccess (every `en` page is a 403 for it, and
+- `HELSE_E2E_BUYER`, `HELSE_E2E_BUYER_PASSWORD`: a corporate member who owns seeded orders (the members of the
+  English demo company, see below; check in the back office that the one you pick has orders, as not every member
+  does). Signs in on `en` through the login form.
+- `HELSE_E2E_CUSTOMER`, `HELSE_E2E_CUSTOMER_PASSWORD`: a storefront customer (a `users/customers/*` login, see
+  below). The customer role may log in only on the `site` siteaccess (every `en` page is a 403 for it, and
   `/site/` itself too, as the role cannot read the root), so the customer checks run on `/site/…`. `/site/login` renders
   the Helse "not designed yet" page (the login page is Phase 5), so the tests post the stock login fields to
   `/site/login_check` (the CSRF check is the stateless same-origin one).
-- The demo passwords are never written to this repository. They are set by the vendor migrations named in
+- The demo logins and passwords are never written to this repository. They are set by the vendor migrations named in
   `docs/dev/phase-4-inventory.md` (Part C §3): customers in
-  `vendor/ibexa/prototype-content-structure/src/bundle/Resources/migrations/user_management/users/<login>.yaml`, corporate
-  members in `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml`. Export
-  them in your shell for the run only.
+  `vendor/ibexa/prototype-content-structure/src/bundle/Resources/migrations/user_management/users/*.yaml` (`metadata.login`
+  and `metadata.password`), corporate members in
+  `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml` (each member's `login`
+  and `password`). Export them in your shell for the run only.
 - `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance
@@ -226,7 +228,7 @@ headless paths are the same except home (`/en/` and `/en`) and:
 | id | Twig | Headless | Note |
 |----|------|----------|------|
 | home | `/en/` | `/en` | the body is a landing page, its Product collection block compared since Phase 4; `main` allows 0.16 (block cards, see `pages.mjs`) |
-| products | `/en/product-catalog` | `/en/products` | the storefront catalog; `/en/products` (the folder) redirects to it on Twig; `main` allows 0.7 (other products in each slot: 10 per page in the stock order against 12 by name) |
+| products | `/en/product-catalog` | `/en/products` | the storefront catalog; `/en/products` (the folder) redirects to it on Twig; its product grid and filter groups are hidden in both apps (below), the rest is compared at the default thresholds |
 | product | `/en/product-catalog/luminous-face-cream` | `/en/products/CRM437615348` | headless keys product pages by code |
 | product-variants | `/en/product-catalog/40-plus-multi-vitamins-for-men` | `/en/products/VIT13649130` | a base product with variants and a 4-image gallery |
 | person | `/en/about-us/our-teams/theodore-olson` | same | headless also answers `/our-team/…`; Twig redirects that alias |
@@ -240,7 +242,10 @@ smoke and a11y check it.
 Known differences handled in `parity.spec.mjs` (`KNOWN_DIFFERENCES`): the storefront's header actions (wish list,
 account, mini cart) on Twig and the saved-products link in headless are hidden, as the storefront cart and account
 have no headless counterpart; on product pages the price is hidden in both apps (GBP on the Twig `en` siteaccess,
-EUR in headless), and so are Twig's add to cart, the catalog's sort and currency controls, headless's saved-list
+EUR in headless), so are the related cards' prices, the catalog's product grid (other products in each slot: the
+stock sort and per-page limit against headless's 12 by name) and its filter groups and search field (each app shows
+what its filter configuration gives it: type, availability, price inputs and a query field against type with counts,
+category and a price slider), and so are Twig's add to cart, the catalog's sort and currency controls, headless's saved-list
 toggles (open to anonymous visitors there; on Twig with the wish list bundle the Save pill shows only to a signed-in
 customer) and its "Available in our stores" line; the footer tagline and the "built on" line differ by design (R9), so both apps get the same text (each selector must match exactly one element) and the elements are still compared, not masked, so their styling is checked; and a headless folder description band whose rich text renders nothing (News), which Twig leaves out.
 

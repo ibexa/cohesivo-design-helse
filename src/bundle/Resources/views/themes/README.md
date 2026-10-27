@@ -126,12 +126,15 @@ vendor/bin/phpunit tests/php/Templates/StorefrontHookContractTest.php
 ```
 
 A stock template the fixture gains and Helse does not ship yet goes in the test's `PENDING` list (empty since Phase 4).
+`storefront/layout.html.twig` is deliberately not in the fixture: Helse's copy is a bridge onto the pagelayout, not a
+rewrite, so it cannot carry the stock chrome classes. The storefront scripts' layout hooks (the notifications container,
+its `data-*` template, the modal wrapper) live in `layout/commerce_foot.html.twig` and are pinned by `PagelayoutTest`.
 
 **Storefront JavaScript (ruling).** Storefront pages run the storefront's own scripts from its Encore build
 (`encore_entry_script_tags('<entry>', null, 'storefront')`): `ibexa-storefront-js`, `ibexa-storefront-cart-js` and
 `ibexa-storefront-shopping-list-js` on every page when the storefront is installed (`layout/commerce_foot.html.twig`),
 and `ibexa-storefront-checkout-js`, `ibexa-storefront-account-js` and `ibexa-storefront-notice-card-js` only on their own
-pages. `ibexa-storefront-css`, `ibexa-storefront-product-list-js` and `ibexa-storefront-product-details-js` are never
+pages (the notice-card script also on the checkout pages, whose warnings are dismissable notice cards). `ibexa-storefront-css`, `ibexa-storefront-product-list-js` and `ibexa-storefront-product-details-js` are never
 loaded: Helse's own modules replace the catalog filters (`catalog-filters.js`), the gallery (`product-gallery.js`) and
 variant selection (links to `?variant=`). Reimplementing the cart, shopping list and checkout scripts against REST
 would have been weeks of work for no visible gain.

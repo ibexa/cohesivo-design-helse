@@ -118,39 +118,29 @@ export const pages = [
     },
     // Phase 4: the catalog and two product pages. On Twig the products folder (`/en/products`) redirects to the
     // storefront catalog, `/en/product-catalog`; headless product pages are keyed by product code.
-    // The price, add to cart, the sort and currency controls and the saved-list toggles are hidden in parity.spec.mjs.
-    {
-        id: 'products',
-        twigPath: '/en/product-catalog',
-        headlessPath: '/en/products',
-        regions: ['header', 'footer', 'main'],
-        // Not the same cards: the storefront lists 10 per page in its default search order (stock
-        // `product_list_limit`, no name sort), headless 12 by name, so from the first card on, each slot shows another
-        // product. The headless filter shell also has a Category group and a price slider with bounds, which the stock
-        // filter config and the stock variables do not give Twig (Task 8). Measured 0.147-0.224 (1440) and 0.465-0.672
-        // (390, one card per row: 10 against 12 cards).
-        maxRatio: { main: 0.7 },
-    },
+    // The data and storefront-only differences are hidden in parity.spec.mjs (KNOWN_DIFFERENCES): the product page
+    // price and the related cards' prices (GBP vs EUR), add to cart, the catalog's grid (other products per slot),
+    // filter groups (each app's filter configuration), sort and currency controls, and the saved-list toggles.
+    { id: 'products', twigPath: '/en/product-catalog', headlessPath: '/en/products', regions: ['header', 'footer', 'main'] },
     {
         id: 'product',
         twigPath: '/en/product-catalog/luminous-face-cream',
         headlessPath: '/en/products/CRM437615348',
         regions: ['header', 'footer', 'main'],
         // At 390 only: the headless specification table has `min-w-[24rem]` and scrolls sideways, so its rows wrap
-        // less than the Twig table, which fits the column (rows taller on Twig), and everything below shifts. The
-        // headless thumbnail items are also 9px taller (an inline button's line box). Measured 0.040-0.058 (390),
-        // 0.014-0.017 (1440).
-        maxRatio: { main: 0.07 },
+        // less than the Twig table, which fits the column (taller rows on Twig, up to 19px), and the headless
+        // thumbnail items are 9px taller (an inline button's line box); everything below shifts by those few pixels.
+        // Measured 0.040-0.059 (390), 0.014-0.017 (1440).
+        maxRatio: { main: 0.08 },
     },
     {
         id: 'product-variants',
         twigPath: '/en/product-catalog/40-plus-multi-vitamins-for-men',
         headlessPath: '/en/products/VIT13649130',
         regions: ['header', 'footer', 'main'],
-        // As `product` (the specification table is 19px taller on Twig at 390, the thumbnails 9px shorter), plus the
-        // related cards' "From" prices: headless takes the variants' EUR price, Twig the GBP one of the `en`
-        // siteaccess. Measured 0.058-0.076 (390), 0.017-0.021 (1440).
-        maxRatio: { main: 0.09 },
+        // The same cause as `product` (a longer page, so more shifted text). Measured 0.058-0.076 (390), 0.017-0.020
+        // (1440).
+        maxRatio: { main: 0.08 },
     },
     {
         id: 'not-found',

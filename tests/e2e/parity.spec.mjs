@@ -49,6 +49,18 @@ const KNOWN_DIFFERENCES = {
             '.product-hero__actions',
             // Sort and currency switcher: storefront form controls headless's catalog does not have.
             '.catalog-toolbar__controls',
+            // Catalog product grid: different products per slot (stock sort and per-page limit vs headless's 12 by
+            // name), so no card lines up. Hidden in both apps; the header band, filter shell, toolbar and pagination
+            // are compared.
+            '.catalog__products .listing-grid',
+            // Related cards' prices: GBP on the `en` siteaccess vs EUR in headless. Hidden in both apps.
+            '.product-related .price',
+            // Catalog filter groups and search field: each app shows what its own filter configuration gives it. The
+            // storefront's `product_list_filters` are type (no counts), availability and two price inputs (the stock
+            // variables have no price bounds), plus the query field; headless's facets are type with counts, category
+            // and a price slider with bounds. Hidden in both apps; the shell around them is compared.
+            '.filter-shell .filter-groups',
+            '.filter-shell .filter-search',
         ],
     },
     headless: {
@@ -63,9 +75,15 @@ const KNOWN_DIFFERENCES = {
             // The saved-list toggles on product cards and the product page: headless's localStorage list is open to
             // anonymous visitors; on Twig with the wish list bundle the Save pill shows only to a signed-in customer.
             'main button[aria-pressed]',
-            // See the Twig rules: the product page price (EUR here, GBP on Twig) and the line in place of add to cart.
-            'main p.text-h2.text-brand-600',
-            'main p:has(> a[href$="/about-us/stores"])',
+            // See the Twig rules: the product page price (EUR here, GBP on Twig) and the line in place of add to cart,
+            // both in the product hero's text column.
+            'main [class*="lg:col-span-6"] p.text-h2.text-brand-600',
+            'main [class*="lg:col-span-6"] p:has(> a[href$="/about-us/stores"])',
+            // See the Twig rules: the catalog grid (the one after the product count) and the related cards' prices.
+            'main p.mb-8 + [class*="lg:grid-cols-3"]',
+            'main [class*="lg:grid-cols-4"] span.text-body.font-semibold',
+            // See the Twig rules: the catalog filter groups (type, category, price slider).
+            'main [class*="sm:gap-x-6 sm:gap-y-6"]',
             // A folder description band whose rich text renders nothing: headless keeps the padded, empty band
             // (News); Twig leaves an empty description out (Review Focus 1), so there is nothing to compare.
             'main div.reveal:has(> div > div.prose:empty)',
