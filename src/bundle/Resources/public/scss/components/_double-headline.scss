@@ -58,5 +58,6 @@
 .double-headline__line {
     color: var(--muted-foreground);
     font-size: var(--text-lead);
+    line-height: var(--leading-lead);
     text-wrap: pretty;
 }

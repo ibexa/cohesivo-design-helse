@@ -17,15 +17,12 @@ export const pages = [
         twigPath: '/en/',
         headlessPath: '/en',
         regions: ['header', 'footer', 'main'],
-        // The block cards (hero rail, two-column collection) match headless ResolvedContentCard in height since Phase 5
-        // Task 15 (rail 430px and two-column collection 962px on both sides at 390). What is left is vertical
-        // misregistration, measured per band: the Twig page is 72px taller at 390 (6044 against 5972) and 56px at 1440.
-        // Of the 72px, 63 are the three "double headline" blocks, whose body line height is 36.96px (22.4px font)
-        // against headless's 34.72px (+24, +22, +17px at 390; +21, +16, +11px at 1440); the rest is the hero lead
-        // (+5px) and the targeting panel (+4px). Everything below the first double block is then shifted, which is
-        // what the ratio counts. Measured main 0.127-0.190 (the 390 dark run is the worst); before this task 0.105-0.144
-        // with a 15px gap at 390, because the shorter kind-mode rail cards happened to offset the double blocks.
-        maxRatio: { main: 0.20 },
+        // The block cards (hero rail, two-column collection) and the double-headline body (line height 1.55, as
+        // headless) match headless in height. What is left is a 9px gap (5981 against 5972 at 390, 4719 against 4710
+        // at 1440), measured per band: the hero lead is 5px taller (462 against 457 at 390) and the targeting panel
+        // 4px (591 against 587), which shifts the bands below by a few pixels. Measured main 0.054-0.092 (the 390 dark
+        // run is the worst); it was 0.105-0.144 before Task 15.
+        maxRatio: { main: 0.103 },
     },
     {
         id: 'about-us',
