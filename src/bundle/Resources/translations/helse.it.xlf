@@ -2902,6 +2902,178 @@
         <source>portal.contact.none</source>
         <target>Nessun membro è impostato come persona di contatto.</target>
       </trans-unit>
+      <trans-unit id="portal.members.title" resname="portal.members.title">
+        <source>portal.members.title</source>
+        <target>Membri</target>
+      </trans-unit>
+      <trans-unit id="portal.members.sections" resname="portal.members.sections">
+        <source>portal.members.sections</source>
+        <target>In questa pagina</target>
+      </trans-unit>
+      <trans-unit id="portal.members.activeUsers" resname="portal.members.activeUsers">
+        <source>portal.members.activeUsers</source>
+        <target>Utenti attivi</target>
+      </trans-unit>
+      <trans-unit id="portal.members.invitations" resname="portal.members.invitations">
+        <source>portal.members.invitations</source>
+        <target>Inviti</target>
+      </trans-unit>
+      <trans-unit id="portal.members.searchLabel" resname="portal.members.searchLabel">
+        <source>portal.members.searchLabel</source>
+        <target>Cerca membri</target>
+      </trans-unit>
+      <trans-unit id="portal.members.searchPlaceholder" resname="portal.members.searchPlaceholder">
+        <source>portal.members.searchPlaceholder</source>
+        <target>Cerca per nome</target>
+      </trans-unit>
+      <trans-unit id="portal.members.empty" resname="portal.members.empty">
+        <source>portal.members.empty</source>
+        <target>Nessun membro trovato</target>
+      </trans-unit>
+      <trans-unit id="portal.members.emptyText" resname="portal.members.emptyText">
+        <source>portal.members.emptyText</source>
+        <target>Prova con un altro nome.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.name" resname="portal.member.name">
+        <source>portal.member.name</source>
+        <target>Nome</target>
+      </trans-unit>
+      <trans-unit id="portal.member.role" resname="portal.member.role">
+        <source>portal.member.role</source>
+        <target>Ruolo</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status" resname="portal.member.status">
+        <source>portal.member.status</source>
+        <target>Stato</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status.active" resname="portal.member.status.active">
+        <source>portal.member.status.active</source>
+        <target>Attivo</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status.inactive" resname="portal.member.status.inactive">
+        <source>portal.member.status.inactive</source>
+        <target>Non attivo</target>
+      </trans-unit>
+      <trans-unit id="portal.member.edit" resname="portal.member.edit">
+        <source>portal.member.edit</source>
+        <target>Modifica</target>
+      </trans-unit>
+      <trans-unit id="portal.member.changeRole" resname="portal.member.changeRole">
+        <source>portal.member.changeRole</source>
+        <target>Cambia ruolo</target>
+      </trans-unit>
+      <trans-unit id="portal.member.newRole" resname="portal.member.newRole">
+        <source>portal.member.newRole</source>
+        <target>Nuovo ruolo</target>
+      </trans-unit>
+      <trans-unit id="portal.member.action.activate" resname="portal.member.action.activate">
+        <source>portal.member.action.activate</source>
+        <target>Attiva</target>
+      </trans-unit>
+      <trans-unit id="portal.member.action.deactivate" resname="portal.member.action.deactivate">
+        <source>portal.member.action.deactivate</source>
+        <target>Disattiva</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.title" resname="portal.member.activate.title">
+        <source>portal.member.activate.title</source>
+        <target>Attiva membro</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.question" resname="portal.member.activate.question">
+        <source>portal.member.activate.question</source>
+        <target>Vuoi attivare %username%?</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.note" resname="portal.member.activate.note">
+        <source>portal.member.activate.note</source>
+        <target>La persona potrà accedere di nuovo.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.confirm" resname="portal.member.activate.confirm">
+        <source>portal.member.activate.confirm</source>
+        <target>Attiva</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.title" resname="portal.member.deactivate.title">
+        <source>portal.member.deactivate.title</source>
+        <target>Disattiva membro</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.question" resname="portal.member.deactivate.question">
+        <source>portal.member.deactivate.question</source>
+        <target>Vuoi disattivare %username%?</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.note" resname="portal.member.deactivate.note">
+        <source>portal.member.deactivate.note</source>
+        <target>La persona non potrà più accedere. L'account viene conservato.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.confirm" resname="portal.member.deactivate.confirm">
+        <source>portal.member.deactivate.confirm</source>
+        <target>Disattiva</target>
+      </trans-unit>
+      <trans-unit id="portal.member.createTitle" resname="portal.member.createTitle">
+        <source>portal.member.createTitle</source>
+        <target>Aggiungi membro</target>
+      </trans-unit>
+      <trans-unit id="portal.member.editTitle" resname="portal.member.editTitle">
+        <source>portal.member.editTitle</source>
+        <target>Modifica %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.invite" resname="portal.invitations.invite">
+        <source>portal.invitations.invite</source>
+        <target>Invita un membro</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.lead" resname="portal.invitations.lead">
+        <source>portal.invitations.lead</source>
+        <target>Inserisci l'indirizzo e-mail della persona da invitare e scegli il suo ruolo.</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.email" resname="portal.invitations.email">
+        <source>portal.invitations.email</source>
+        <target>Indirizzo e-mail</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.role" resname="portal.invitations.role">
+        <source>portal.invitations.role</source>
+        <target>Ruolo</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.siteAccess" resname="portal.invitations.siteAccess">
+        <source>portal.invitations.siteAccess</source>
+        <target>Sito</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.send" resname="portal.invitations.send">
+        <source>portal.invitations.send</source>
+        <target>Invia invito</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.empty" resname="portal.invitations.empty">
+        <source>portal.invitations.empty</source>
+        <target>Nessun invito</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.emptyText" resname="portal.invitations.emptyText">
+        <source>portal.invitations.emptyText</source>
+        <target>Gli inviti che invii compariranno qui.</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.date" resname="portal.invitations.date">
+        <source>portal.invitations.date</source>
+        <target>Data dell'invito</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.pending" resname="portal.invitations.pending">
+        <source>portal.invitations.pending</source>
+        <target>In attesa</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.expired" resname="portal.invitations.expired">
+        <source>portal.invitations.expired</source>
+        <target>Scaduto</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.copyLink" resname="portal.invitations.copyLink">
+        <source>portal.invitations.copyLink</source>
+        <target>Copia link</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.copied" resname="portal.invitations.copied">
+        <source>portal.invitations.copied</source>
+        <target>Link copiato</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.resend" resname="portal.invitations.resend">
+        <source>portal.invitations.resend</source>
+        <target>Invia di nuovo</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.reinvite" resname="portal.invitations.reinvite">
+        <source>portal.invitations.reinvite</source>
+        <target>Invita di nuovo</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -237,6 +237,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 .portal-dialog {
     width: min(100% - 2 * var(--space-4), 30rem);
+    margin: auto;
     padding: var(--space-6);
     border: 1px solid var(--border);
     border-radius: var(--radius-2xl);
@@ -415,4 +416,86 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 // The portal landing page: a Page Builder layout in the column beside the menu.
 .portal-landing {
     min-width: 0;
+}
+
+// Members: two stacked sections, "Active users" and "Invitations", under a row of in-page links.
+.portal-members {
+    display: grid;
+    gap: var(--space-10);
+}
+
+.portal-members__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.portal-members__link {
+    padding: var(--space-1-5) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s $_ease;
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+}
+
+.portal-members__section {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    scroll-margin-top: var(--space-24);
+}
+
+.portal-members__section .portal-section__title {
+    margin-bottom: 0;
+}
+
+.portal-members__subtitle {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--text-h4);
+    font-weight: 600;
+}
+
+.portal-members__lead {
+    margin: 0 0 var(--space-4);
+    color: var(--muted-foreground);
+}
+
+.portal-members__invite {
+    display: grid;
+    gap: var(--space-4);
+}
+
+// The entry's e-mail and role: side by side from 40rem.
+.portal-members__entry {
+    display: grid;
+    gap: var(--space-4);
+
+    @media (width >= $_sm) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+// The stock resend and reinvite forms are posted by script; there is nothing to see.
+.portal-members__forms {
+    display: none;
+}
+
+.portal-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    > input {
+        flex: 1 1 14rem;
+        min-width: 0;
+    }
 }

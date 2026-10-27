@@ -1,0 +1,38 @@
+{#
+    The members page of the portal (`ibexa.corporate_account.customer_portal.members`). Variables of MembersView and its
+    subscriber: `company`, `members` (a Pagerfanta of Member), `invitations`, `members_search_form`, `change_role_form`,
+    `invitation_form`, `invitation_resend_form`, `invitation_reinvite_form`, `can_invite`, `can_assign_role_map` and
+    `can_edit_member_map` (member id => bool).
+    - Two stacked sections, "Active users" and "Invitations", each with an h2 and an in-page link at the top. The stock
+      admin-ui tabs are not reproduced. As in the stock page, the invitations are shown to who may invite only.
+    - The scripts are Helse's own (js/modules/portal-actions.js, `<dialog>`s), not corporate-account's, which need
+      admin-ui. The stock hook classes, data attributes and form names stay on the markup (tests/fixtures/portal-hooks.json).
+#}
+{% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block portal_title %}{{ 'portal.members.title'|trans }}{% endblock %}
+
+{% block portal_content %}
+    <div class="portal-members">
+        {% if can_invite %}
+            <nav class="portal-members__nav" aria-label="{{ 'portal.members.sections'|trans }}">
+                <a class="portal-members__link" href="#members-active">{{ 'portal.members.activeUsers'|trans }}</a>
+                <a class="portal-members__link" href="#members-invitations">{{ 'portal.members.invitations'|trans }}</a>
+            </nav>
+        {% endif %}
+
+        <section class="portal-members__section" aria-labelledby="members-active">
+            <h2 class="portal-section__title" id="members-active">{{ 'portal.members.activeUsers'|trans }}</h2>
+            {% include '@ibexadesign/customer_portal/members/members_active_users.html.twig' %}
+        </section>
+
+        {% if can_invite %}
+            <section class="portal-members__section" aria-labelledby="members-invitations">
+                <span id="ibexa-tab-invitation"></span>
+                <h2 class="portal-section__title" id="members-invitations">{{ 'portal.members.invitations'|trans }}</h2>
+                {% include '@ibexadesign/customer_portal/members/members_invitation.html.twig' %}
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

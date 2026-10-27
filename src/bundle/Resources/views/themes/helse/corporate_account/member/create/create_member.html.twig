@@ -1,0 +1,20 @@
+{#
+    Adding a member (`ibexa.corporate_account.customer_portal.create_member`; the portal controller renders it, the
+    stock one is in the admin theme): the member's content form in the portal edit card (customer_portal/edit_layout).
+    Variables: `form` (the stock member create form: `fieldsData`, `role`, `create`, `cancel`), `content_type`. Save is
+    the stock `create` button, which the controller needs to see clicked; Cancel links back to the members.
+#}
+{% set title = 'portal.member.createTitle'|trans({}, 'helse') %}
+{% set close_href = path('ibexa.corporate_account.customer_portal.members') %}
+{% set submit_name = 'create' %}
+{% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}
+
+{% block edit_fields %}
+    {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes) %}
+        {% if child.vars.name == 'role' %}
+            {{ form_row(child, {label: 'portal.member.role'|trans({}, 'helse'), translation_domain: false}) }}
+        {% else %}
+            {{ form_row(child) }}
+        {% endif %}
+    {% endfor %}
+{% endblock %}

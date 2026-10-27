@@ -2902,6 +2902,178 @@
         <source>portal.contact.none</source>
         <target>Der er ikke angivet et medlem som kontaktperson.</target>
       </trans-unit>
+      <trans-unit id="portal.members.title" resname="portal.members.title">
+        <source>portal.members.title</source>
+        <target>Medlemmer</target>
+      </trans-unit>
+      <trans-unit id="portal.members.sections" resname="portal.members.sections">
+        <source>portal.members.sections</source>
+        <target>På denne side</target>
+      </trans-unit>
+      <trans-unit id="portal.members.activeUsers" resname="portal.members.activeUsers">
+        <source>portal.members.activeUsers</source>
+        <target>Aktive brugere</target>
+      </trans-unit>
+      <trans-unit id="portal.members.invitations" resname="portal.members.invitations">
+        <source>portal.members.invitations</source>
+        <target>Invitationer</target>
+      </trans-unit>
+      <trans-unit id="portal.members.searchLabel" resname="portal.members.searchLabel">
+        <source>portal.members.searchLabel</source>
+        <target>Søg efter medlemmer</target>
+      </trans-unit>
+      <trans-unit id="portal.members.searchPlaceholder" resname="portal.members.searchPlaceholder">
+        <source>portal.members.searchPlaceholder</source>
+        <target>Søg efter navn</target>
+      </trans-unit>
+      <trans-unit id="portal.members.empty" resname="portal.members.empty">
+        <source>portal.members.empty</source>
+        <target>Ingen medlemmer fundet</target>
+      </trans-unit>
+      <trans-unit id="portal.members.emptyText" resname="portal.members.emptyText">
+        <source>portal.members.emptyText</source>
+        <target>Prøv et andet navn.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.name" resname="portal.member.name">
+        <source>portal.member.name</source>
+        <target>Navn</target>
+      </trans-unit>
+      <trans-unit id="portal.member.role" resname="portal.member.role">
+        <source>portal.member.role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status" resname="portal.member.status">
+        <source>portal.member.status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status.active" resname="portal.member.status.active">
+        <source>portal.member.status.active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="portal.member.status.inactive" resname="portal.member.status.inactive">
+        <source>portal.member.status.inactive</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="portal.member.edit" resname="portal.member.edit">
+        <source>portal.member.edit</source>
+        <target>Rediger</target>
+      </trans-unit>
+      <trans-unit id="portal.member.changeRole" resname="portal.member.changeRole">
+        <source>portal.member.changeRole</source>
+        <target>Skift rolle</target>
+      </trans-unit>
+      <trans-unit id="portal.member.newRole" resname="portal.member.newRole">
+        <source>portal.member.newRole</source>
+        <target>Ny rolle</target>
+      </trans-unit>
+      <trans-unit id="portal.member.action.activate" resname="portal.member.action.activate">
+        <source>portal.member.action.activate</source>
+        <target>Aktivér</target>
+      </trans-unit>
+      <trans-unit id="portal.member.action.deactivate" resname="portal.member.action.deactivate">
+        <source>portal.member.action.deactivate</source>
+        <target>Deaktivér</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.title" resname="portal.member.activate.title">
+        <source>portal.member.activate.title</source>
+        <target>Aktivér medlem</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.question" resname="portal.member.activate.question">
+        <source>portal.member.activate.question</source>
+        <target>Vil du aktivere %username%?</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.note" resname="portal.member.activate.note">
+        <source>portal.member.activate.note</source>
+        <target>Personen kan logge ind igen.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.activate.confirm" resname="portal.member.activate.confirm">
+        <source>portal.member.activate.confirm</source>
+        <target>Aktivér</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.title" resname="portal.member.deactivate.title">
+        <source>portal.member.deactivate.title</source>
+        <target>Deaktivér medlem</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.question" resname="portal.member.deactivate.question">
+        <source>portal.member.deactivate.question</source>
+        <target>Vil du deaktivere %username%?</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.note" resname="portal.member.deactivate.note">
+        <source>portal.member.deactivate.note</source>
+        <target>Personen kan ikke længere logge ind. Kontoen bevares.</target>
+      </trans-unit>
+      <trans-unit id="portal.member.deactivate.confirm" resname="portal.member.deactivate.confirm">
+        <source>portal.member.deactivate.confirm</source>
+        <target>Deaktivér</target>
+      </trans-unit>
+      <trans-unit id="portal.member.createTitle" resname="portal.member.createTitle">
+        <source>portal.member.createTitle</source>
+        <target>Tilføj medlem</target>
+      </trans-unit>
+      <trans-unit id="portal.member.editTitle" resname="portal.member.editTitle">
+        <source>portal.member.editTitle</source>
+        <target>Rediger %name%</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.invite" resname="portal.invitations.invite">
+        <source>portal.invitations.invite</source>
+        <target>Invitér et medlem</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.lead" resname="portal.invitations.lead">
+        <source>portal.invitations.lead</source>
+        <target>Indtast e-mailadressen på den person, du vil invitere, og vælg vedkommendes rolle.</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.email" resname="portal.invitations.email">
+        <source>portal.invitations.email</source>
+        <target>E-mailadresse</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.role" resname="portal.invitations.role">
+        <source>portal.invitations.role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.siteAccess" resname="portal.invitations.siteAccess">
+        <source>portal.invitations.siteAccess</source>
+        <target>Websted</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.send" resname="portal.invitations.send">
+        <source>portal.invitations.send</source>
+        <target>Send invitation</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.empty" resname="portal.invitations.empty">
+        <source>portal.invitations.empty</source>
+        <target>Ingen invitationer</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.emptyText" resname="portal.invitations.emptyText">
+        <source>portal.invitations.emptyText</source>
+        <target>De invitationer, du sender, vises her.</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.date" resname="portal.invitations.date">
+        <source>portal.invitations.date</source>
+        <target>Invitationsdato</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.pending" resname="portal.invitations.pending">
+        <source>portal.invitations.pending</source>
+        <target>Afventer</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.expired" resname="portal.invitations.expired">
+        <source>portal.invitations.expired</source>
+        <target>Udløbet</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.copyLink" resname="portal.invitations.copyLink">
+        <source>portal.invitations.copyLink</source>
+        <target>Kopiér link</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.copied" resname="portal.invitations.copied">
+        <source>portal.invitations.copied</source>
+        <target>Link kopieret</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.resend" resname="portal.invitations.resend">
+        <source>portal.invitations.resend</source>
+        <target>Send igen</target>
+      </trans-unit>
+      <trans-unit id="portal.invitations.reinvite" resname="portal.invitations.reinvite">
+        <source>portal.invitations.reinvite</source>
+        <target>Invitér igen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

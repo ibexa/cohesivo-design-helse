@@ -1,0 +1,20 @@
+{#
+    Editing a member (`ibexa.corporate_account.customer_portal.edit_member`): the member's content form in the portal edit
+    card (customer_portal/edit_layout). Variables: `form` (the stock member edit form: `fieldsData`, `role`, `update`,
+    `cancel`), `member`, `content_type`. Save is the stock `update` button, which the controller needs to see clicked;
+    Cancel links back to the members. The h1 names the member.
+#}
+{% set title = 'portal.member.editTitle'|trans({'%name%': member.getName()}, 'helse') %}
+{% set close_href = path('ibexa.corporate_account.customer_portal.members') %}
+{% set submit_name = 'update' %}
+{% extends '@ibexadesign/customer_portal/edit_layout.html.twig' %}
+
+{% block edit_fields %}
+    {% for child in form.children|filter(child => 'button' not in child.vars.block_prefixes) %}
+        {% if child.vars.name == 'role' %}
+            {{ form_row(child, {label: 'portal.member.role'|trans({}, 'helse'), translation_domain: false}) }}
+        {% else %}
+            {{ form_row(child) }}
+        {% endif %}
+    {% endfor %}
+{% endblock %}

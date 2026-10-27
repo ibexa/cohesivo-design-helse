@@ -1,0 +1,80 @@
+{#
+    The "Invitations" section, for who may invite (`can_invite`): the invite form (e-mails with a role) and the list of
+    invitations. Variables: `invitation_form` (the stock `invite_members` form: a collection `invitations` of entries with
+    `email` and `role`, `send`, and `siteAccess` when the install has several portal siteaccesses), `invitations`,
+    `invitation_resend_form`, `invitation_reinvite_form`.
+    - The form shows the entries the stock form holds (one), with no script to add more; it posts to the stock invite
+      route. The e-mail keeps the stock `ibexa-ca-invite-members__entry-email` class.
+    - A pending invitation is an accent pill, with "Copy link" (`data-link`, a button that js/modules/portal-actions.js
+      hides without the Clipboard API) and "Resend". An expired one is neutral, with "Reinvite". Both post the stock
+      forms `ibexa_user_invitation_resend-form` and `…_reinvite-form` (rendered below the list, the script fills the
+      `#<form name>` hash field and submits).
+#}
+{% trans_default_domain 'helse' %}
+{% form_theme invitation_form '@ibexadesign/form/form_theme.html.twig' %}
+<div class="portal-card ibexa-ca-invite-members">
+    <h3 class="portal-members__subtitle">{{ 'portal.invitations.invite'|trans }}</h3>
+    <p class="portal-members__lead">{{ 'portal.invitations.lead'|trans }}</p>
+    {{ form_start(invitation_form, {action: path('ibexa.corporate_account.customer_portal.company.invite'), attr: {class: 'helse-form portal-members__invite'}}) }}
+        {{ form_errors(invitation_form) }}
+        {% for entry in invitation_form.invitations %}
+            <div class="portal-members__entry">
+                {{ form_row(entry.email, {label: 'portal.invitations.email'|trans, translation_domain: false, attr: {class: 'ibexa-ca-invite-members__entry-email', autocomplete: 'email'}}) }}
+                {{ form_row(entry.role, {label: 'portal.invitations.role'|trans, translation_domain: false}) }}
+            </div>
+        {% endfor %}
+        {% if invitation_form.siteAccess is defined %}
+            {{ form_row(invitation_form.siteAccess, {label: 'portal.invitations.siteAccess'|trans, translation_domain: false}) }}
+        {% endif %}
+        <div class="portal-edit__actions">
+            {{ form_widget(invitation_form.send, {label: 'portal.invitations.send'|trans, translation_domain: false, attr: {class: 'btn btn--primary btn--md'}}) }}
+        </div>
+    {{ form_end(invitation_form) }}
+</div>
+
+{% set pending = invitations|slice(0) %}
+{% if pending is empty %}
+    {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.invitations.empty'|trans, body: 'portal.invitations.emptyText'|trans} only %}
+{% else %}
+    <table class="table ibexa-ca-invitation-table">
+        <thead class="table__head">
+            <tr>
+                <th scope="col" class="table__head-cell">{{ 'auth.email'|trans }}</th>
+                <th scope="col" class="table__head-cell">{{ 'portal.member.role'|trans }}</th>
+                <th scope="col" class="table__head-cell">{{ 'portal.invitations.date'|trans }}</th>
+                <th scope="col" class="table__head-cell">{{ 'portal.member.status'|trans }}</th>
+                <th scope="col" class="table__head-cell table__head-cell--end"><span class="sr-only">{{ 'order.actions'|trans }}</span></th>
+            </tr>
+        </thead>
+        <tbody class="table__body">
+            {% for invitation in pending %}
+                {% set expired = ibexa_is_invitation_expired(invitation) %}
+                <tr class="table__row">
+                    <td class="table__cell table__cell--title" data-label="{{ 'auth.email'|trans }}">{{ invitation.getEmail() }}</td>
+                    <td class="table__cell" data-label="{{ 'portal.member.role'|trans }}">{{ invitation.getRole().identifier|replace({'_': ' '})|capitalize }}</td>
+                    <td class="table__cell" data-label="{{ 'portal.invitations.date'|trans }}">{{ invitation.createdAt()|ibexa_short_date }}</td>
+                    <td class="table__cell" data-label="{{ 'portal.member.status'|trans }}">
+                        {% if expired %}
+                            <span class="status-badge status-badge--neutral">{{ 'portal.invitations.expired'|trans }}</span>
+                        {% else %}
+                            <span class="status-badge status-badge--accent">{{ 'portal.invitations.pending'|trans }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="table__cell table__cell--actions">
+                        {% if expired %}
+                            <button type="button" class="btn btn--ghost btn--sm ibexa-ca-invitation-table__reinvite-btn" data-invite-hash="{{ invitation.getHash() }}">{{ 'portal.invitations.reinvite'|trans }}<span class="sr-only"> {{ invitation.getEmail() }}</span></button>
+                        {% else %}
+                            <button type="button" class="btn btn--ghost btn--sm ibexa-ca-invitation-table__copy-link-btn" data-link="{{ url('ibexa.user.from_invite.register', {inviteHash: invitation.getHash(), siteaccess: invitation.getSiteAccessIdentifier()}) }}" data-copied-label="{{ 'portal.invitations.copied'|trans }}"><span data-copy-label>{{ 'portal.invitations.copyLink'|trans }}</span><span class="sr-only"> {{ invitation.getEmail() }}</span></button>
+                            <button type="button" class="btn btn--ghost btn--sm ibexa-ca-invitation-table__resend-btn" data-invite-hash="{{ invitation.getHash() }}">{{ 'portal.invitations.resend'|trans }}<span class="sr-only"> {{ invitation.getEmail() }}</span></button>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+<div class="portal-members__forms">
+    {{ form(invitation_resend_form, {action: path('ibexa.corporate_account.customer_portal.company.resend')}) }}
+    {{ form(invitation_reinvite_form, {action: path('ibexa.corporate_account.customer_portal.company.reinvite')}) }}
+</div>
