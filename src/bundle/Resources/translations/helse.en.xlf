@@ -1574,6 +1574,126 @@
         <source>currency.region</source>
         <target>Region: %region%</target>
       </trans-unit>
+      <trans-unit id="products.h1" resname="products.h1">
+        <source>products.h1</source>
+        <target>Products</target>
+      </trans-unit>
+      <trans-unit id="products.eyebrow" resname="products.eyebrow">
+        <source>products.eyebrow</source>
+        <target>Catalog</target>
+      </trans-unit>
+      <trans-unit id="products.lead" resname="products.lead">
+        <source>products.lead</source>
+        <target>Diagnostic systems, self-care medicine, vitamins and skin care — the full Helse range, from the lab to your home.</target>
+      </trans-unit>
+      <trans-unit id="products.emptyFiltered" resname="products.emptyFiltered">
+        <source>products.emptyFiltered</source>
+        <target>No products match these filters. Try clearing a filter to see more of the catalog.</target>
+      </trans-unit>
+      <trans-unit id="products.emptyAll" resname="products.emptyAll">
+        <source>products.emptyAll</source>
+        <target>No products are available right now. Check back soon.</target>
+      </trans-unit>
+      <trans-unit id="count.products" resname="count.products">
+        <source>count.products</source>
+        <target>%count% product|%count% products</target>
+      </trans-unit>
+      <trans-unit id="filter.heading" resname="filter.heading">
+        <source>filter.heading</source>
+        <target>Filters</target>
+      </trans-unit>
+      <trans-unit id="filter.toggleShow" resname="filter.toggleShow">
+        <source>filter.toggleShow</source>
+        <target>Show filters</target>
+      </trans-unit>
+      <trans-unit id="filter.toggleHide" resname="filter.toggleHide">
+        <source>filter.toggleHide</source>
+        <target>Hide filters</target>
+      </trans-unit>
+      <trans-unit id="filter.all" resname="filter.all">
+        <source>filter.all</source>
+        <target>All</target>
+      </trans-unit>
+      <trans-unit id="filter.typeLabel" resname="filter.typeLabel">
+        <source>filter.typeLabel</source>
+        <target>Type</target>
+      </trans-unit>
+      <trans-unit id="filter.categoryLabel" resname="filter.categoryLabel">
+        <source>filter.categoryLabel</source>
+        <target>Category</target>
+      </trans-unit>
+      <trans-unit id="filter.priceLabel" resname="filter.priceLabel">
+        <source>filter.priceLabel</source>
+        <target>Price</target>
+      </trans-unit>
+      <trans-unit id="filter.priceMinLabel" resname="filter.priceMinLabel">
+        <source>filter.priceMinLabel</source>
+        <target>Minimum price</target>
+      </trans-unit>
+      <trans-unit id="filter.priceMaxLabel" resname="filter.priceMaxLabel">
+        <source>filter.priceMaxLabel</source>
+        <target>Maximum price</target>
+      </trans-unit>
+      <trans-unit id="filter.active" resname="filter.active">
+        <source>filter.active</source>
+        <target>Active filters applied</target>
+      </trans-unit>
+      <trans-unit id="filter.clear" resname="filter.clear">
+        <source>filter.clear</source>
+        <target>Clear filters</target>
+      </trans-unit>
+      <trans-unit id="filter.activeBadge" resname="filter.activeBadge">
+        <source>filter.activeBadge</source>
+        <target>%count% active</target>
+      </trans-unit>
+      <trans-unit id="filter.updating" resname="filter.updating">
+        <source>filter.updating</source>
+        <target>Updating…</target>
+      </trans-unit>
+      <trans-unit id="filter.apply" resname="filter.apply">
+        <source>filter.apply</source>
+        <target>Apply filters</target>
+      </trans-unit>
+      <trans-unit id="filter.availabilityLabel" resname="filter.availabilityLabel">
+        <source>filter.availabilityLabel</source>
+        <target>Availability</target>
+      </trans-unit>
+      <trans-unit id="filter.searchLabel" resname="filter.searchLabel">
+        <source>filter.searchLabel</source>
+        <target>Search products</target>
+      </trans-unit>
+      <trans-unit id="filter.sortLabel" resname="filter.sortLabel">
+        <source>filter.sortLabel</source>
+        <target>Sort by</target>
+      </trans-unit>
+      <trans-unit id="filter.sortDefault" resname="filter.sortDefault">
+        <source>filter.sortDefault</source>
+        <target>Default</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.name_asc" resname="filter.sort.name_asc">
+        <source>filter.sort.name_asc</source>
+        <target>Name A–Z</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.name_desc" resname="filter.sort.name_desc">
+        <source>filter.sort.name_desc</source>
+        <target>Name Z–A</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.created_at_asc" resname="filter.sort.created_at_asc">
+        <source>filter.sort.created_at_asc</source>
+        <target>Oldest first</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.created_at_desc" resname="filter.sort.created_at_desc">
+        <source>filter.sort.created_at_desc</source>
+        <target>Newest first</target>
+      </trans-unit>
+      <trans-unit id="filter.showMore" resname="filter.showMore">
+        <source>filter.showMore</source>
+        <target>Show more</target>
+      </trans-unit>
+      <trans-unit id="filter.showLess" resname="filter.showLess">
+        <source>filter.showLess</source>
+        <target>Show less</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

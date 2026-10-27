@@ -1,0 +1,30 @@
+{#
+    Helse rewrite of the stock category page (`full.category`, a `product_category_tag`, rendered by the storefront
+    ListController with `category`, `products` and `search_form`): the catalog listing with the category's name as
+    the title and its rich text description as the lead, and the trail Home › Products › the category.
+    Not loaded: ibexa-storefront-product-list-js (see catalog.html.twig).
+#}
+{% extends no_layout|default(false) ? view_base_layout : page_layout|default('@ibexadesign/pagelayout.html.twig') %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme search_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/product_breadcrumbs.html.twig' with {name: category.name} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% embed '@ibexadesign/storefront/component/product_grid.html.twig' with {
+        title: category.name,
+        eyebrow: 'products.eyebrow'|trans,
+    } %}
+        {% block description %}
+            {% if not ibexa_field_is_empty(category.content, 'description') %}
+                <div class="prose listing-header__lead catalog__description ibexa-store-products-list__description">
+                    {{ ibexa_render_field(category.content, 'description') }}
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

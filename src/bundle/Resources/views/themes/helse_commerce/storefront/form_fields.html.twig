@@ -1,0 +1,227 @@
+{#
+    Helse rewrite of the stock storefront form theme (`@ibexadesign/storefront/form_fields.html.twig`), used by the
+    catalog filters, checkout and shopping-list forms. It extends the Phase 2 Helse form theme, so rows, labels, inputs,
+    selects and buttons look like every other Helse form, and adds what the stock theme adds, with its hook classes and
+    data attributes:
+    - the `ibexa-store-*` classes on labels, inputs, choices, selects, errors and buttons;
+    - the catalog filters: product type and availability as pill labels wrapping their checkbox or radio (headless
+      FilterShell pills, working without JavaScript as a GET form), the price filter as two labelled number inputs
+      after the active currency's symbol. A pill list longer than ten keeps the stock "show more" button and its
+      `ibexa-store-choice--more` items; js/modules/catalog-filters.js runs it (without JavaScript every pill shows);
+    - the address field widget, with the `data-*` attributes the storefront checkout script reads.
+    Labels are Helse keys: `producttype.*` for a product type with a key (else the PIM name), `filter.*` and
+    `product.inStock`/`outOfStock` for availability. A select takes `helse_placeholder` (the empty option's label,
+    default `field.select`) and `helse_choice_keys` (a key prefix the option values are appended to) as variables.
+#}
+{% extends '@ibexadesign/form/form_theme.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{# Errors: the Phase 2 error paragraphs (their ids are what form_row's aria-describedby names), in the stock wrapper. #}
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <div class="ibexa-store-errors">
+            {%- for error in errors -%}
+                <p id="{{ id }}_error{{ loop.index }}" class="helse-form__error ibexa-store-errors__item{{ compound and 'choice' not in block_prefixes ? ' helse-form__error--form' }}" role="alert">{{ error.message }}</p>
+            {%- endfor -%}
+        </div>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block checkbox_row -%}
+    <div class="helse-form__field helse-form__field--check ibexa-store-choice" data-helse="form-field">
+        {{- form_widget(form, {attr: attr|merge({class: (attr.class|default('') ~ ' ibexa-store-choice__input')|trim})}) -}}
+        {{- form_label(form, null, {label_attr: label_attr|merge({class: (label_attr.class|default('') ~ ' ibexa-store-choice__label')|trim})}) -}}
+        {{- block('helse_form_help') -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row -%}
+
+{# The label text of a choice option, translated as Symfony would. #}
+{%- block helse_choice_label -%}
+    {{- choice_translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, choice_translation_domain) -}}
+{%- endblock helse_choice_label -%}
+
+{# Radios and checkboxes: one label per option, wrapping its input (Phase 2), in the stock choice wrapper. #}
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: ('helse-form__options ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <div class="ibexa-store-choice">
+                <label class="helse-form__option" for="{{ child.vars.id }}">
+                    {{- form_widget(child, {attr: {class: 'ibexa-store-choice__input'}}) -}}
+                    <span class="ibexa-store-choice__label">{{ block('helse_choice_label') }}</span></label>
+            </div>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{# The catalog's filter pills. `pill_kind` (type | availability) picks the Helse labels. The pill is a <label> wrapping
+   a visually hidden input, so it is a real checkbox or radio for the form, the keyboard and assistive technology. #}
+{%- block helse_filter_pills -%}
+    {%- set visible_choice_count = 10 -%}
+    {%- set availability_keys = {'': 'filter.all', '1': 'product.inStock', '0': 'product.outOfStock'} -%}
+    <div id="{{ id }}" class="filter-pills">
+        {%- for child in form -%}
+            {%- set fallback = block('helse_choice_label') -%}
+            {%- if pill_kind == 'type' -%}
+                {%- set key = 'producttype.' ~ child.vars.value -%}
+                {%- set text = key|trans -%}
+                {%- set text = text == key ? fallback : text -%}
+            {%- else -%}
+                {%- set key = availability_keys[child.vars.value]|default(null) -%}
+                {%- set text = key ? key|trans : fallback -%}
+            {%- endif -%}
+            {%- set more = loop.index > visible_choice_count and not child.vars.checked -%}
+            <label class="filter-pill ibexa-store-choice{{ child.vars.checked ? ' filter-pill--active' }}{{ more ? ' ibexa-store-choice--more ibexa-store-choice--hidden' }}" for="{{ child.vars.id }}">
+                {{- form_widget(child, {attr: {class: 'filter-pill__input ibexa-store-choice__input'}}) -}}
+                <span class="filter-pill__text ibexa-store-choice__label">{{ text }}</span></label>
+        {%- endfor -%}
+        {%- if form.children|length > visible_choice_count -%}
+            <button type="button" class="filter-pills__more ibexa-store-btn ibexa-store-btn--ghost ibexa-store-btn--small ibexa-store-filter__more-btn" data-type-name="{{ name }}" data-show-more="{{ 'filter.showMore'|trans }}" data-show-less="{{ 'filter.showLess'|trans }}" aria-expanded="false" hidden>
+                {{- 'filter.showMore'|trans -}}
+            </button>
+        {%- endif -%}
+    </div>
+{%- endblock helse_filter_pills -%}
+
+{%- block catalog_criteria_product_type_widget -%}
+    {%- set pill_kind = 'type' -%}
+    {{- block('helse_filter_pills') -}}
+{%- endblock catalog_criteria_product_type_widget -%}
+
+{%- block catalog_criteria_product_availability_widget -%}
+    {%- set pill_kind = 'availability' -%}
+    {{- block('helse_filter_pills') -}}
+{%- endblock catalog_criteria_product_availability_widget -%}
+
+{# Phase 2's select, with the stock class, and the two variables described above. #}
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: ('helse-form__input helse-form__input--select ibexa-store-select ' ~ attr.class|default(''))|trim}) -%}
+    <select {{ block('widget_attributes') }}{% if multiple %} multiple="multiple"{% endif %}>
+        {%- if not multiple -%}
+            <option value=""{% if value is empty %} selected="selected"{% endif %}>{{ helse_placeholder|default('field.select'|trans) }}</option>
+        {%- endif -%}
+        {%- if preferred_choices|length > 0 -%}
+            {%- set options = preferred_choices -%}
+            {%- set render_preferred_choices = true -%}
+            {{- block('choice_widget_options') -}}
+        {%- endif -%}
+        {%- set options = choices -%}
+        {%- set render_preferred_choices = false -%}
+        {{- block('choice_widget_options') -}}
+    </select>
+{%- endblock choice_widget_collapsed -%}
+
+{%- block choice_widget_options -%}
+    {%- if helse_choice_keys|default(null) is null -%}
+        {{- parent() -}}
+    {%- else -%}
+        {%- for group_label, choice in options -%}
+            {%- if choice is iterable -%}
+                <optgroup label="{{ group_label }}">
+                    {%- set options = choice -%}
+                    {{- block('choice_widget_options') -}}
+                </optgroup>
+            {%- else -%}
+                <option value="{{ choice.value }}"{% if choice is selectedchoice(value) %} selected="selected"{% endif %}>{{ (helse_choice_keys ~ choice.value)|trans }}</option>
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endblock choice_widget_options -%}
+
+{# The price filter: two number inputs and a separator. The active currency is the only one, so its own field is
+   never shown. `price_bounds` ({min, max}, numbers), when the caller knows them, lets the script add the slider. #}
+{%- block catalog_filter_price_widget -%}
+    {%- set bounds = price_bounds|default(null) -%}
+    <div class="price-filter ibexa-store-price-filter" data-helse="price-filter"
+        {%- if bounds and bounds.min is defined and bounds.max is defined %} data-price-min="{{ bounds.min }}" data-price-max="{{ bounds.max }}"{% endif %}>
+        {{- form_widget(form.min_price) -}}
+        <span class="price-filter__separator ibexa-store-price-filter__separator" aria-hidden="true"></span>
+        {{- form_widget(form.max_price) -}}
+    </div>
+    {%- if form.currency is defined -%}{% do form.currency.setRendered() %}{%- endif -%}
+{%- endblock catalog_filter_price_widget -%}
+
+{%- block catalog_criteria_product_price_widget -%}
+    {%- set currency_symbol = ibexa_storefront_get_active_currency().getCode()|currency_symbol -%}
+    <div class="price-filter__field ibexa-store-price-filter__wrapper">
+        <label class="sr-only" for="{{ id }}">{{ (name == 'max_price' ? 'filter.priceMaxLabel' : 'filter.priceMinLabel')|trans }}</label>
+        <span class="price-filter__currency ibexa-store-price-filter__currency-container" aria-hidden="true"><span class="ibexa-store-price-filter__currency">{{ currency_symbol }}</span></span>
+        {{- form_widget(form, {attr: attr|merge({min: 0, inputmode: 'decimal', class: (attr.class|default('') ~ ' price-filter__input')|trim})}) -}}
+    </div>
+{%- endblock catalog_criteria_product_price_widget -%}
+
+{%- block form_label -%}
+    {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' ibexa-store-label ' ~ name)|trim}) -%}
+    {{- parent() -}}
+{%- endblock form_label -%}
+
+{%- block number_widget -%}
+    {%- set type = 'number' -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input ibexa-store-input--number')|trim}) -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock number_widget -%}
+
+{%- block search_widget -%}
+    {%- set type = 'search' -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input ibexa-store-input--search')|trim}) -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock search_widget -%}
+
+{%- block text_widget -%}
+    {%- set type = type|default('text') -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input')|trim}) -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock text_widget -%}
+
+{%- block datetime_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input')|trim}) -%}
+    {{- parent() -}}
+{%- endblock datetime_widget -%}
+
+{%- block password_widget -%}
+    {%- set type = type|default('password') -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input')|trim}) -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock password_widget -%}
+
+{%- block email_widget -%}
+    {%- set type = type|default('email') -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-input')|trim}) -%}
+    {{- block('form_widget_simple') -}}
+{%- endblock email_widget -%}
+
+{%- block submit_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ibexa-store-btn ibexa-store-btn--primary')|trim}) -%}
+    {{- parent() -}}
+{%- endblock submit_widget -%}
+
+{# The address field: its name and country, then the rest of its fields in the wrapper the checkout script reads. The
+   address and user field labels are left out, as in the stock theme. #}
+{%- block ibexa_fieldtype_address_label -%}{%- endblock ibexa_fieldtype_address_label -%}
+
+{%- block ezplatform_fieldtype_ibexa_user_label -%}{%- endblock ezplatform_fieldtype_ibexa_user_label -%}
+
+{%- block ibexa_fieldtype_address_widget -%}
+    {%- set main_form = form.parent.parent.parent -%}
+    {%- set content_form_value = main_form.vars.value -%}
+    {%- if content_form_value.parentGroups is defined -%}
+        {%- set parent_location_id = (content_form_value.getParentGroups()|first).versionInfo.contentInfo.mainLocationId -%}
+    {%- else -%}
+        {%- set parent_location_id = (content_form_value.getLocationStructs()|first).parentLocationId -%}
+    {%- endif -%}
+    <div class="ibexa-store-address">
+        {{- form_row(form.name) -}}
+        {{- form_row(form.country) -}}
+        <div
+            class="ibexa-store-address__fields-wrapper"
+            data-content-type-identifier="{{ content_form_value.contentType.identifier }}"
+            data-field-identifier="{{ form.parent.vars.name }}"
+            data-language-code="{{ content_form_value.mainLanguageCode }}"
+            data-form-name="{{ main_form.vars.name }}"
+            data-parent-location-id="{{ parent_location_id }}"
+        >
+            {{- form_widget(form) -}}
+        </div>
+    </div>
+{%- endblock ibexa_fieldtype_address_widget -%}

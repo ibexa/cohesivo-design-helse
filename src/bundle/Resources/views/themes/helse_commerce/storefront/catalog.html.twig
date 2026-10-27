@@ -1,0 +1,34 @@
+{#
+    Helse rewrite of the stock catalog page (`full.catalog`, the product catalog root, rendered by the storefront
+    ListController with `products`, `search_form` and the content view variables): the Helse listing
+    (component/product_grid.html.twig) under the headless /products header, with the trail Home › Products.
+    Not loaded: ibexa-storefront-product-list-js, the stock filter script. js/modules/catalog-filters.js replaces it.
+    The `search` block is the stock one: the stock storefront layout prints it in its header, the Helse layout (the
+    bridge onto the pagelayout) has its own search and does not.
+#}
+{% extends no_layout|default(false) ? view_base_layout : page_layout|default('@ibexadesign/pagelayout.html.twig') %}
+{% trans_default_domain 'helse' %}
+
+{% form_theme search_form '@ibexadesign/storefront/form_fields.html.twig' %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: ibexa_path(ibexa.rootLocation)},
+        {label: 'products.breadcrumb'|trans, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% include '@ibexadesign/storefront/component/product_grid.html.twig' with {
+        title: 'products.h1'|trans,
+        eyebrow: 'products.eyebrow'|trans,
+        lead: 'products.lead'|trans,
+    } %}
+{% endblock %}
+
+{% block search %}
+    <div class="ibexa-store-search">
+        {% include '@ibexadesign/storefront/component/product_search_query.html.twig' %}
+    </div>
+{% endblock %}

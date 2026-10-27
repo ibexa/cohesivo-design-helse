@@ -1,0 +1,141 @@
+{#
+    Helse rewrite of the stock product listing (catalog and category pages), after headless /products: the header band
+    (eyebrow, h1, lead, the accent rule), then the filter shell, the toolbar (count, sort, currency), the product
+    cards and the pagination. It keeps the stock block names, so a page can embed it and replace one (the category
+    page replaces `description`), and the stock `ibexa-store-products-list*` classes.
+
+    Params (the stock ones): title, description (optional), products (a Pagerfanta of products or product content),
+    search_form (the GET form `product_list`). Helse adds eyebrow and lead (already translated), and price_bounds
+    ({min, max}, optional: the slider's track; without it the price filter is its two inputs).
+
+    The filters are a plain GET form with a submit button: without JavaScript a visitor ticks pills and presses
+    "Apply"; js/modules/catalog-filters.js (bound to `data-helse="catalog-filters"`) folds the shell, submits on
+    change and hides the button. The stock product list script is never loaded. The stock form puts a `form`
+    attribute on every field (`form_attr`), so the sort select in the toolbar belongs to the form from outside it.
+
+    The cards are the Helse product card, rendered here (helse/components/product_card_grid.html.twig), not ESI
+    sub-requests per product as in the stock grid. Nothing user-specific is printed.
+#}
+{% trans_default_domain 'helse' %}
+{% set results = products.nbResults %}
+{% set form_id = search_form.vars.id %}
+{% set content_id = form_id ~ '-content' %}
+
+{# Active filters: the query and every filter with a value (the price group counts once, its currency never). #}
+{% set active = (search_form.query.vars.value|default('') ~ '') != '' ? 1 : 0 %}
+{% for filter in search_form.filters|default([]) %}
+    {% if 'choice' in filter.vars.block_prefixes or filter.children is empty %}
+        {% set is_set = filter.vars.value is not empty %}
+    {% else %}
+        {% set is_set = filter.children|filter((child, child_name) => child_name != 'currency' and child.vars.value is not empty)|length > 0 %}
+    {% endif %}
+    {% set active = active + (is_set ? 1 : 0) %}
+{% endfor %}
+
+{# The query parameters a pagination link keeps: everything but the page. #}
+{% set kept = app.request.query is defined ? app.request.query.all()|filter((value, key) => key != 'page') : {} %}
+
+<div class="catalog ibexa-store-products-list">
+    {% block header %}
+        <header class="listing-header catalog__header reveal">
+            <div class="container">
+                <div class="listing-header__inner">
+                    {% if eyebrow|default(null) %}<p class="listing-header__eyebrow">{{ eyebrow }}</p>{% endif %}
+                    <h1 class="listing-header__title ibexa-store-products-list__title">{{ title }}</h1>
+                    {% block description %}
+                        {% if description|default(null) %}
+                            <div class="prose-lead listing-header__lead ibexa-store-products-list__description">{{ description }}</div>
+                        {% elseif lead|default(null) %}
+                            <p class="prose-lead listing-header__lead ibexa-store-products-list__description">{{ lead }}</p>
+                        {% endif %}
+                    {% endblock %}
+                    <div class="listing-header__rule" aria-hidden="true"></div>
+                </div>
+            </div>
+        </header>
+    {% endblock %}
+
+    <div class="catalog__body">
+        <div class="container catalog__container" data-helse="catalog-filters">
+            {% block sidebar_wrapper %}
+                <div class="catalog__filters ibexa-store-products-list__aside">
+                    {% block sidebar %}
+                        {% block filters %}
+                            {{ form_start(search_form, {attr: {id: form_id, class: 'catalog__form ibexa-store-form'}}) }}
+                                <section class="filter-shell" aria-label="{{ 'filter.heading'|trans }}">
+                                    <div class="filter-shell__header">
+                                        <button type="button" class="filter-shell__toggle" data-helse-filter-toggle aria-expanded="true" aria-controls="{{ content_id }}"
+                                            aria-label="{{ 'filter.toggleHide'|trans }}" data-label-show="{{ 'filter.toggleShow'|trans }}" data-label-hide="{{ 'filter.toggleHide'|trans }}">
+                                            {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'filter-shell__chevron'} only %}
+                                            {{ 'filter.heading'|trans }}
+                                        </button>
+                                        {% if active > 0 %}
+                                            <span class="filter-shell__badge">{{ 'filter.activeBadge'|trans({'%count%': active}) }}</span>
+                                        {% endif %}
+                                        <span class="filter-shell__status" data-helse-filter-status data-label="{{ 'filter.updating'|trans }}" aria-live="polite"></span>
+                                        {% include '@ibexadesign/storefront/component/product_search_query.html.twig' with {form: search_form} only %}
+                                    </div>
+                                    <div class="filter-shell__fold">
+                                        <div id="{{ content_id }}" class="filter-shell__content">
+                                            <div class="filter-shell__inner">
+                                                {% include '@ibexadesign/storefront/component/product_search_filters.html.twig' with {filters: search_form.filters, price_bounds: price_bounds|default(null)} only %}
+                                                <div class="filter-shell__footer">
+                                                    {% if active > 0 %}
+                                                        <span class="filter-shell__active">{{ 'filter.active'|trans }}</span>
+                                                        <a class="filter-shell__clear" href="{{ app.request.baseUrl ~ app.request.pathInfo }}">{{ 'filter.clear'|trans }}</a>
+                                                    {% endif %}
+                                                    <button type="submit" class="btn btn--primary btn--md filter-shell__submit" data-helse-filter-submit>
+                                                        {{ 'filter.apply'|trans }}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            {{ form_end(search_form, {render_rest: false}) }}
+                        {% endblock %}
+                    {% endblock %}
+                </div>
+            {% endblock %}
+
+            <div class="catalog__content ibexa-store-products-list__content">
+                {% block products_actions %}
+                    <div class="catalog-toolbar ibexa-store-products-list__actions">
+                        {# Headless shows no count over the empty state. #}
+                        {% if results > 0 %}
+                            <p class="catalog-toolbar__count ibexa-store-products-list__results-title">{{ 'count.products'|trans({'%count%': results}) }}</p>
+                        {% endif %}
+                        <div class="catalog-toolbar__controls">
+                            <div class="ibexa-store-products-list__sorting">
+                                {% include '@ibexadesign/storefront/component/product_search_sort.html.twig' with {form: search_form} only %}
+                            </div>
+                            {% include '@ibexadesign/storefront/component/currency_switcher.html.twig' only %}
+                        </div>
+                    </div>
+                {% endblock %}
+
+                {% block products_wrapper %}
+                    <div class="catalog__products ibexa-store-products-list__products">
+                        {% block products %}
+                            {% if results > 0 %}
+                                {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products} only %}
+                            {% else %}
+                                {% include '@ibexadesign/components/empty_state.html.twig' with {body: (active > 0 ? 'products.emptyFiltered' : 'products.emptyAll')|trans} only %}
+                            {% endif %}
+                        {% endblock %}
+                    </div>
+                {% endblock %}
+
+                {% block pagination_wrapper %}
+                    {% if products.haveToPaginate() %}
+                        <div class="ibexa-store-pagination">
+                            {% block pagination %}
+                                {% include '@ibexadesign/components/pagination.html.twig' with {pager: products, route_params: kept} only %}
+                            {% endblock %}
+                        </div>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+</div>

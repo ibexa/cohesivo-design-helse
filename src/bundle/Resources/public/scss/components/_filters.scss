@@ -1,0 +1,501 @@
+// Catalog listing and its filters (helse_commerce storefront/component/product_grid.html.twig and the filter widgets of
+// storefront/form_fields.html.twig), ported from headless /products, FilterShell, ProductFilters and PriceRangeFilter.
+// The header band is .listing-header (_listing.scss); the grid is .listing-grid. js/modules/catalog-filters.js adds
+// `catalog-filters--enhanced` to the root once it runs, `--collapsed` while the shell is folded and `--pending`
+// while a filter submit is in flight.
+
+$_sm: 40rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+$_thumb: 1.125rem; // `18px`
+
+// `bg-background py-12 sm:py-16`
+.catalog__body {
+    padding-block: var(--space-12);
+    background-color: var(--background);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16);
+    }
+}
+
+// The category description is rich text in the lead's place.
+.catalog__description > :first-child {
+    margin-top: 0;
+}
+
+// FilterShell: `mb-8 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6`.
+.filter-shell {
+    margin-bottom: var(--space-8);
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+
+    @media (width >= $_sm) {
+        padding: var(--space-6);
+    }
+}
+
+.filter-shell__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+// `inline-flex items-center gap-2 text-small font-medium uppercase tracking-wider text-muted-foreground`
+.filter-shell__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 150ms $_ease;
+
+    &:hover {
+        color: var(--foreground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.filter-shell__chevron {
+    width: 0.875rem;
+    height: 0.875rem;
+    opacity: 0.6;
+    transition: transform 200ms $_ease;
+
+    .catalog-filters--collapsed & {
+        transform: rotate(-90deg);
+    }
+}
+
+// `rounded-full bg-surface-highlight px-2.5 py-0.5 text-[0.7rem] font-semibold`
+.filter-shell__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-0-5) var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-highlight);
+    color: var(--foreground);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+// The "Updating…" status, with the headless spinner drawn as a ring once a submit is pending.
+.filter-shell__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+
+    .catalog-filters--pending &::before {
+        content: '';
+        width: 0.875rem;
+        height: 0.875rem;
+        border: 2px solid currentcolor;
+        border-right-color: transparent;
+        border-radius: var(--radius-full);
+        animation: filter-spin 0.8s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+}
+
+@keyframes filter-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+// The search field in the header: its own row on a phone, beside the toggle from 40rem.
+.filter-search {
+    position: relative;
+    flex: 1 1 100%;
+    order: 1;
+
+    @media (width >= $_sm) {
+        flex: 0 1 18rem;
+        order: 0;
+    }
+}
+
+.filter-search__icon {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    display: inline-flex;
+    color: var(--ink-400);
+    pointer-events: none;
+    transform: translateY(-50%);
+
+    svg {
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
+.helse-form__input.filter-search__input {
+    padding-block: var(--space-1-5);
+    padding-left: var(--space-9);
+    border-radius: var(--radius-full);
+    font-size: var(--text-small);
+}
+
+// Fold: grid rows 1fr ↔ 0fr, 300 ms; the gap above the groups lives inside the clipped content so it folds with it.
+.filter-shell__fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 300ms ease-out;
+
+    .catalog-filters--collapsed & {
+        grid-template-rows: 0fr;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.filter-shell__content {
+    min-height: 0;
+    overflow: hidden;
+    transition: opacity 200ms $_ease;
+
+    .catalog-filters--pending & {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+}
+
+.filter-shell__inner {
+    padding-top: var(--space-4);
+}
+
+// `flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-6`
+.filter-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+
+    @media (width >= $_sm) {
+        flex-flow: row wrap;
+        gap: var(--space-6);
+    }
+}
+
+// The flex basis is a width, so it only applies once the groups sit in a row.
+.filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    @media (width >= $_sm) {
+        flex: 1 1 14rem;
+
+        &--product-type {
+            flex: 1.6 1 16rem;
+        }
+
+        &--product-price,
+        &--product-custom-price {
+            flex: 1.2 1 14rem;
+        }
+    }
+}
+
+// `mb-2.5 text-small font-semibold uppercase tracking-wider text-muted-foreground`
+.filter-group__label {
+    margin-bottom: var(--space-2-5);
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+// Pill: `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-small font-medium`, inactive
+// `bg-surface-muted text-muted-foreground`, active `bg-primary text-primary-foreground shadow-sm`. The input is the
+// checked state; `--active` is the server's copy of it, so the pill is right before the script runs.
+.filter-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-3-5);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-muted);
+    color: var(--muted-foreground-on-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+    cursor: pointer;
+    transition: background-color 150ms $_ease, color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-highlight);
+        color: var(--foreground);
+    }
+
+    &--active,
+    &:has(:checked) {
+        background-color: var(--primary);
+        box-shadow: var(--shadow-sm);
+        color: var(--primary-foreground);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            color: var(--primary-foreground);
+        }
+    }
+
+    &:has(:focus-visible) {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// Out of sight, still the focusable, checkable control.
+.helse-form__checkbox.filter-pill__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+// A long pill list folds after ten once the script can unfold it; without JavaScript every pill shows.
+.catalog-filters--enhanced .ibexa-store-choice--hidden {
+    display: none;
+}
+
+.filter-pills__more {
+    padding: var(--space-1-5) var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+// Two number inputs after the currency symbol, a short rule between them.
+.price-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.price-filter__field {
+    position: relative;
+    flex: 1 1 6rem;
+    max-width: 9rem;
+}
+
+.price-filter__currency {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+// `rounded-lg border border-border bg-surface px-3 py-1.5 text-small`, with room for the symbol.
+.helse-form__input.price-filter__input {
+    padding-block: var(--space-1-5);
+    padding-left: var(--space-7);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-small);
+}
+
+.price-filter__separator {
+    width: var(--space-3);
+    height: 1px;
+    background-color: var(--border-strong);
+}
+
+// The slider the script builds: a `h-1.5` track, the selected stretch in primary, two overlaid range inputs whose
+// thumbs alone take the pointer.
+.price-range {
+    position: relative;
+    flex: 1 1 100%;
+    height: $_thumb;
+    margin-top: var(--space-2);
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 0;
+        left: 0;
+        height: var(--space-1-5);
+        border-radius: var(--radius-full);
+        background: linear-gradient(
+            to right,
+            var(--surface-muted) var(--range-from, 0%),
+            var(--primary) var(--range-from, 0%),
+            var(--primary) var(--range-to, 100%),
+            var(--surface-muted) var(--range-to, 100%)
+        );
+        transform: translateY(-50%);
+    }
+}
+
+.price-range__thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: $_thumb;
+    margin: 0;
+    background: none;
+    pointer-events: none;
+    appearance: none;
+
+    &::-webkit-slider-thumb {
+        width: $_thumb;
+        height: $_thumb;
+        border: 2px solid var(--primary);
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        pointer-events: auto;
+        cursor: grab;
+        appearance: none;
+    }
+
+    &::-moz-range-thumb {
+        width: $_thumb;
+        height: $_thumb;
+        border: 2px solid var(--primary);
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        pointer-events: auto;
+        cursor: grab;
+    }
+
+    &::-moz-range-track {
+        background: none;
+    }
+}
+
+// `mt-5 flex items-center gap-3 border-t border-border pt-4`; the submit button sits at the end. Once the script hid
+// the button and no filter is active, the footer has nothing to show.
+.filter-shell__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+
+    &:not(:has(> :not([hidden]))) {
+        display: none;
+    }
+}
+
+.filter-shell__active {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+}
+
+// `text-small font-semibold text-primary underline decoration-2 underline-offset-4`
+.filter-shell__clear {
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+    transition: color 150ms $_ease;
+
+    &:hover {
+        color: var(--primary-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+.filter-shell__submit {
+    margin-left: auto;
+}
+
+// Toolbar: the count (`mb-8 text-small font-medium text-muted-foreground`) at the start, sort and currency at the end.
+.catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.catalog-toolbar__count {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: var(--leading-small);
+}
+
+.catalog-toolbar__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+}
+
+.catalog-sort {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.catalog-sort__label {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.helse-form__input.catalog-sort__select {
+    width: auto;
+    padding-block: var(--space-1-5);
+    border-radius: var(--radius-full);
+    font-size: var(--text-small);
+}

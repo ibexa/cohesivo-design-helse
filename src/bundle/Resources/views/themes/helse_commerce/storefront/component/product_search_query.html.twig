@@ -1,0 +1,9 @@
+{# Helse rewrite of the stock product search field: the catalog form's `query` as a search input with its icon, in the
+   filter shell's header (product_grid.html.twig). Params: form (the product list form; default `search_form`). The
+   field submits with Enter, as any form field does; it is part of the GET form, so it works without JavaScript. #}
+{% trans_default_domain 'helse' %}
+{% set form = form ?? search_form %}
+<div class="filter-search ibexa-store-form">
+    <span class="filter-search__icon" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'search'} only %}</span>
+    {{ form_widget(form.query, {attr: {class: 'filter-search__input', placeholder: 'filter.searchLabel'|trans, 'aria-label': 'filter.searchLabel'|trans}}) }}
+</div>

@@ -1,0 +1,31 @@
+{# Helse rewrite of the stock filter list: one group per configured filter (`storefront.product_list_filters`), a
+   fieldset named by its legend, as in headless ProductFilters (the type pills, availability pills, the price inputs;
+   the widgets come from storefront/form_fields.html.twig). A filter Helse has no label key for keeps its stock label.
+   Params: filters (the form's `filters` child), price_bounds (optional, see form_fields). #}
+{% trans_default_domain 'helse' %}
+{% set labels = {
+    product_type: 'filter.typeLabel',
+    product_availability: 'filter.availabilityLabel',
+    product_price: 'filter.priceLabel',
+    product_custom_price: 'filter.priceLabel',
+    product_category: 'filter.categoryLabel',
+} %}
+{% if filters is not empty %}
+    <div class="filter-groups ibexa-store-filters">
+        {% for filter in filters %}
+            {% set name = filter.vars.name %}
+            {% set stock_label = filter.vars.label|default(name) %}
+            {% set domain = filter.vars.translation_domain %}
+            <fieldset class="filter-group filter-group--{{ name|replace({'_': '-'}) }} ibexa-store-filter">
+                <legend class="filter-group__label ibexa-store-filter__label">
+                    <span class="ibexa-store-filter__toggler">
+                        {{- labels[name] is defined ? labels[name]|trans : (domain is same as(false) ? stock_label : stock_label|trans({}, domain)) -}}
+                    </span>
+                </legend>
+                <div class="filter-group__widget ibexa-store-filter__widget">
+                    {{ form_widget(filter, {price_bounds: price_bounds|default(null)}) }}
+                </div>
+            </fieldset>
+        {% endfor %}
+    </div>
+{% endif %}

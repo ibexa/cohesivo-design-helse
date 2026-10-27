@@ -1,0 +1,9 @@
+{# Helse rewrite of the stock sort select: a labelled select in the catalog toolbar, outside the filter <form> but in
+   its GET request through the field's `form` attribute. The options are Helse keys (`filter.sort.<value>`), the empty
+   one `filter.sortDefault`. js/modules/catalog-filters.js submits the form when it changes; without JavaScript the
+   filter shell's submit button sends it. Params: form (the product list form). #}
+{% trans_default_domain 'helse' %}
+<div class="catalog-sort ibexa-store-form">
+    <label class="catalog-sort__label" for="{{ form.sort.vars.id }}">{{ 'filter.sortLabel'|trans }}</label>
+    {{ form_widget(form.sort, {attr: {class: 'catalog-sort__select'}, helse_placeholder: 'filter.sortDefault'|trans, helse_choice_keys: 'filter.sort.'}) }}
+</div>
