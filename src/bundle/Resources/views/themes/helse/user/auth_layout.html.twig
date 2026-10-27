@@ -1,0 +1,42 @@
+{#
+    The page frame of every sign-in, registration and password page: the Helse pagelayout (full-width header, footer),
+    no breadcrumbs, `noindex`, and `components/auth_card` in a centred column. A page fills the blocks:
+    `auth_title` (the h1, also the page title), `auth_lead`, `auth_body` (the form) and `auth_footer` (links).
+    The blocks hold rendered text, passed to the card unescaped (escaping it again would turn an apostrophe into
+    `&amp;#039;`). A page with an error sets `auth_error` (a translated message) at the top level of its template.
+#}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+
+{# `page_title` is what layout/meta.html.twig puts before the site name. Captured, so the text the block already escaped
+   is not escaped again. #}
+{% set page_title %}{{ block('auth_title')|striptags|trim|raw }}{% endset %}
+
+{% block header_meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {# Captured, so the card gets them as safe markup (a variable would lose the flag `block()` output has). #}
+    {% set auth_title_html %}{{ block('auth_title') }}{% endset %}
+    {% set auth_lead_html %}{{ block('auth_lead') }}{% endset %}
+    <div class="auth">
+        <div class="container">
+            {% include '@ibexadesign/components/auth_card.html.twig' with {
+                title: auth_title_html,
+                lead: auth_lead_html,
+                error: auth_error|default(null),
+                body: block('auth_body'),
+                footer: block('auth_footer'),
+            } only %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block auth_title %}{% endblock %}
+{% block auth_lead %}{% endblock %}
+{% block auth_body %}{% endblock %}
+{% block auth_footer %}{% endblock %}

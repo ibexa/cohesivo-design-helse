@@ -11,6 +11,7 @@ import { init as initFormValidation } from './modules/form-validation.js';
 import { init as initMinicartCount } from './modules/minicart-count.js';
 import { init as initMobileNav } from './modules/mobile-nav.js';
 import { init as initNavProgress } from './modules/nav-progress.js';
+import { init as initPasswordToggle } from './modules/password-toggle.js';
 import { init as initProductGallery } from './modules/product-gallery.js';
 import { init as initQuantityStepper } from './modules/quantity-stepper.js';
 import { init as initReveal } from './modules/reveal.js';
@@ -21,7 +22,7 @@ import { init as initShoppingListSave } from './modules/shopping-list-save.js';
 import { init as initStyleguide } from './modules/styleguide.js';
 import { init as initThemeToggle } from './modules/theme-toggle.js';
 
-const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect, initSearchOverlay, initCopyButton, initCarousel, initProductGallery, initQuantityStepper, initMinicartCount, initCatalogFilters, initCartLines, initShoppingListSave, initSavedList, initSavedListShare];
+const modules = [initThemeToggle, initNavProgress, initMobileNav, initStyleguide, initReveal, initAccordion, initFormValidation, initFormRedirect, initSearchOverlay, initCopyButton, initCarousel, initProductGallery, initQuantityStepper, initMinicartCount, initCatalogFilters, initCartLines, initShoppingListSave, initSavedList, initSavedListShare, initPasswordToggle];
 
 // Later fragments (search overlay results, Page Builder preview refresh) call this with their new root.
 export const initAll = (root = document) => modules.forEach((init) => init(root));

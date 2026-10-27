@@ -1,0 +1,16 @@
+{# The card every sign-in, registration and password page sits in (_auth.scss).
+   `title`, `lead` (optional), `error` (optional, a translated message), `body` and `footer` (optional, rendered HTML).
+   The error is a `role="alert"` line above the form. #}
+<section class="auth-card" aria-labelledby="auth-card-title">
+    <h1 class="auth-card__title" id="auth-card-title">{{ title }}</h1>
+    {% if lead|default('')|trim %}
+        <p class="auth-card__lead">{{ lead }}</p>
+    {% endif %}
+    {% if error|default(null) %}
+        <p class="auth-card__error helse-form__error helse-form__error--form" role="alert">{{ error }}</p>
+    {% endif %}
+    <div class="auth-card__body">{{ body|raw }}</div>
+    {% if footer|default('')|trim %}
+        <div class="auth-card__footer">{{ footer|raw }}</div>
+    {% endif %}
+</section>

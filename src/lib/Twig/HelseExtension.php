@@ -13,6 +13,9 @@ use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\URILexer;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -29,6 +32,7 @@ final class HelseExtension extends AbstractExtension
         private readonly ?ContentPreviewHelper $previewHelper = null,
         private readonly bool $debug = false,
         private readonly ?ConfigResolverInterface $configResolver = null,
+        private readonly ?UrlGeneratorInterface $urlGenerator = null,
     ) {
     }
 
@@ -40,8 +44,30 @@ final class HelseExtension extends AbstractExtension
             new TwigFunction('helse_logo_source', fn (): string => $this->logoSource),
             new TwigFunction('helse_is_portal', $this->isPortal(...)),
             new TwigFunction('helse_is_editorial', $this->isEditorial(...)),
+            new TwigFunction('helse_route_exists', $this->routeExists(...)),
             new TwigFunction('helse_siteaccess_path', $this->siteAccessPath(...)),
         ];
+    }
+
+    /**
+     * Whether a route is defined, so a template can link to a page that only some installs have (`path()` throws for a
+     * route that is missing). A route that needs parameters exists.
+     */
+    public function routeExists(string $name): bool
+    {
+        if ($this->urlGenerator === null) {
+            return false;
+        }
+
+        try {
+            $this->urlGenerator->generate($name);
+        } catch (RouteNotFoundException) {
+            return false;
+        } catch (RoutingException) {
+            return true;
+        }
+
+        return true;
     }
 
     /**

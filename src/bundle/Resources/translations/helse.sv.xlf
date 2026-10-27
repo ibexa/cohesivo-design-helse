@@ -2566,6 +2566,50 @@
         <source>savedList.needsJs</source>
         <target>Den sparade listan behöver JavaScript. Aktivera det i webbläsaren för att se produkterna du har sparat.</target>
       </trans-unit>
+      <trans-unit id="auth.signIn.title" resname="auth.signIn.title">
+        <source>auth.signIn.title</source>
+        <target>Logga in</target>
+      </trans-unit>
+      <trans-unit id="auth.signIn.lead" resname="auth.signIn.lead">
+        <source>auth.signIn.lead</source>
+        <target>Välkommen tillbaka. Ange dina uppgifter för att fortsätta.</target>
+      </trans-unit>
+      <trans-unit id="auth.username" resname="auth.username">
+        <source>auth.username</source>
+        <target>Användarnamn eller e-postadress</target>
+      </trans-unit>
+      <trans-unit id="auth.password" resname="auth.password">
+        <source>auth.password</source>
+        <target>Lösenord</target>
+      </trans-unit>
+      <trans-unit id="auth.submit" resname="auth.submit">
+        <source>auth.submit</source>
+        <target>Logga in</target>
+      </trans-unit>
+      <trans-unit id="auth.forgot" resname="auth.forgot">
+        <source>auth.forgot</source>
+        <target>Har du glömt ditt lösenord?</target>
+      </trans-unit>
+      <trans-unit id="auth.noAccount" resname="auth.noAccount">
+        <source>auth.noAccount</source>
+        <target>Har du inget konto ännu?</target>
+      </trans-unit>
+      <trans-unit id="auth.register" resname="auth.register">
+        <source>auth.register</source>
+        <target>Skapa ett konto</target>
+      </trans-unit>
+      <trans-unit id="auth.applyBusiness" resname="auth.applyBusiness">
+        <source>auth.applyBusiness</source>
+        <target>Ansök om ett företagskonto</target>
+      </trans-unit>
+      <trans-unit id="auth.showPassword" resname="auth.showPassword">
+        <source>auth.showPassword</source>
+        <target>Visa lösenord</target>
+      </trans-unit>
+      <trans-unit id="auth.hidePassword" resname="auth.hidePassword">
+        <source>auth.hidePassword</source>
+        <target>Dölj lösenord</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

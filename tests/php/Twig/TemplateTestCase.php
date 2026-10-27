@@ -33,7 +33,8 @@ use Twig\TwigFunction;
  * ad-hoc child such as `{% extends '@ibexadesign/pagelayout.html.twig' %}…` under any name.
  *
  * Globals (overridable through `$context`):
- *  - app: `app.request.locale` = 'en', `app.request.uri` = 'https://example.test/en/listing'
+ *  - app: `app.request.locale` = 'en', `app.request.uri` = 'https://example.test/en/listing',
+ *    `app.request.hasPreviousSession()` false (so the pagelayout reads no flashes), `app.flashes` empty
  *  - ibexa: `ibexa.configResolver` = {@see self::configResolver()} with no parameters (tests override the whole
  *    `ibexa` global through `$context`). There is no `ibexa.rootLocation`: the themes read `helse_root_location()`
  *
@@ -61,7 +62,7 @@ use Twig\TwigFunction;
  *  - any `prototype_*` function: returns ''
  *  - helse_block_style: the real {@see PageBuilderExtension}
  *  - is_granted: false (an anonymous visitor)
- *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
+ *  - helse_has_storefront/helse_has_wishlist: false; helse_route_exists: true; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
  *    helse_project_information: no e-mail, no legal links; helse_root_location: an object with id 2 (tests pass
  *    `static fn () => null` for a visitor who cannot read the site root); helse_root_name: null (no root name, so
  *    the title falls back to the key); any other `helse_*`: ''
@@ -107,11 +108,30 @@ abstract class TemplateTestCase extends TestCase
         $filesystem->addPath($base . '/helse', 'ibexadesign');
         $loader = new ChainLoader([new ArrayLoader($templates), $filesystem]);
 
+        // A test that describes the request as a plain object gets the one method the pagelayout calls.
+        if (($context['app'] ?? null) instanceof \stdClass && ($context['app']->request ?? null) instanceof \stdClass) {
+            $context['app']->request = FakeRequest::from($context['app']->request);
+        }
+
         $twig = new Environment($loader, ['strict_variables' => true, 'cache' => false]);
         $twig->addExtension(new TranslationExtension($this->translator()));
         // Real, not stubbed: block templates must be tested against the actual style allow-list.
         $twig->addExtension(new PageBuilderExtension());
-        $twig->addGlobal('app', (object)['request' => (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/listing', 'uri' => 'https://example.test/en/listing']]);
+        $request = new class() {
+            public string $locale = 'en';
+
+            public string $baseUrl = '';
+
+            public string $pathInfo = '/en/listing';
+
+            public string $uri = 'https://example.test/en/listing';
+
+            public function hasPreviousSession(): bool
+            {
+                return false;
+            }
+        };
+        $twig->addGlobal('app', (object)['request' => $request, 'flashes' => []]);
         $twig->addGlobal('ibexa', (object)['configResolver' => self::configResolver()]);
 
         $route = static fn (string|object $name = '', array $params = []): string => match (true) {
@@ -144,6 +164,7 @@ abstract class TemplateTestCase extends TestCase
             'helse_has_wishlist' => static fn (): bool => false,
             // The real label, so a card shows what the saved-list rows show.
             'helse_product_type_label' => fn (object $summary): string => \Ibexa\DesignHelse\Commerce\ProductTypeLabel::for($summary->typeName, $summary->typeIdentifier, $this->translator()),
+            'helse_route_exists' => static fn (string $name): bool => true,
             'helse_is_portal' => static fn (): bool => false,
             'helse_is_editorial' => static fn (): bool => true,
             // Symfony's security check, compiled into the helse_commerce header actions; nobody is signed in.

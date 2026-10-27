@@ -1,0 +1,18 @@
+{#
+    The customer portal sign-in (`security.login_template` of the `corporate` group): the Helse sign-in page with the
+    portal's links, and the corporate-account hook classes on the fields and the button
+    (`ibexa-ca-login__input--name`, `ibexa-ca-login__input--password`, `ibexa-ca-login__btn--sign-in`), which its
+    scripts and the e2e tests find them by (tests/fixtures/portal-hooks.json). The portal's own login script is not
+    loaded: it only enables the button once both fields are filled, and the button is enabled here.
+#}
+{% extends '@ibexadesign/security/login.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% block login_name_class %} ibexa-ca-login__input ibexa-ca-login__input--name{% endblock %}{# helse:raw-ok #}
+{% block login_password_class %}ibexa-ca-login__input ibexa-ca-login__input--password{% endblock %}{# helse:raw-ok #}
+{% block login_submit_class %} ibexa-ca-login__btn ibexa-ca-login__btn--sign-in{% endblock %}{# helse:raw-ok #}
+
+{% block login_links %}
+    <p><a href="{{ path('ibexa.user.forgot_password') }}">{{ 'auth.forgot'|trans }}</a></p>
+    <p><a href="{{ path('ibexa.corporate_account.customer_portal.corporate_account.register') }}">{{ 'auth.applyBusiness'|trans }}</a></p>
+{% endblock %}

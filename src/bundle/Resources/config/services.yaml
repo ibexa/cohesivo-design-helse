@@ -8,6 +8,7 @@ services:
             $previewHelper: '@Ibexa\Core\Helper\ContentPreviewHelper'
             $debug: '%kernel.debug%'
             $configResolver: '@ibexa.config.resolver'
+            $urlGenerator: '@router'
         tags:
             - twig.extension
 

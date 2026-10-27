@@ -1,6 +1,8 @@
 // Notices and notifications of the storefront.
 // - The notice card (storefront/component/notice_card): an inline tinted card in the success or warning tone with a
 //   close button (ibexa-storefront-notice-card-js removes it).
+// - A flash message (components/flashes): the same card with a `--success`, `--danger` or `--neutral` tone (neutral
+//   is the plain card).
 // - Notifications (storefront/component/notifications/notification): toasts that store.notifications.ts appends to
 //   `.ibexa-store-notifications-container` (layout/commerce_foot.html.twig), tinted by the `--error` (default),
 //   `--success`, `--warning` or `--info` class it adds.
@@ -25,6 +27,11 @@ $_sm: 40rem;
     &--success {
         border-color: var(--success-500);
         background-color: var(--success-100);
+    }
+
+    &--danger {
+        border-color: var(--danger-500);
+        background-color: var(--danger-100);
     }
 
     &--warning {

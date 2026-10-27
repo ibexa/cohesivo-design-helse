@@ -46,7 +46,12 @@
 {# tabindex="-1": the skip link can move focus here without adding <main> to the Tab order.
    .page-transition sits here, not on <body>: its transform animation would make <body> the containing block
    for the position:fixed mobile backdrop and panel. Headless also animates page content only. #}
+{# Flash messages (settings saved, …) are read once, here: reading `app.flashes` empties the bag, so nothing else may
+   read it (the storefront toast container gets `[]`). Without a session there are none, and reading them anyway would
+   touch the session and make every anonymous page private. #}
+{% set helse_flashes = app.request.hasPreviousSession() ? app.flashes : [] %}
 <main id="main" tabindex="-1" class="main page-transition">
+{% include '@ibexadesign/components/flashes.html.twig' with {flashes: helse_flashes} only %}
 {% block content_header %}{% endblock %}
 {% block content %}
     {# `helse_root_location()` is the siteaccess tree root: the home page gets no trail. Without a root (null), every

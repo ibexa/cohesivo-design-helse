@@ -2566,6 +2566,50 @@
         <source>savedList.needsJs</source>
         <target>Zapisana lista wymaga JavaScriptu. Włącz go w przeglądarce, aby zobaczyć zapisane produkty.</target>
       </trans-unit>
+      <trans-unit id="auth.signIn.title" resname="auth.signIn.title">
+        <source>auth.signIn.title</source>
+        <target>Zaloguj się</target>
+      </trans-unit>
+      <trans-unit id="auth.signIn.lead" resname="auth.signIn.lead">
+        <source>auth.signIn.lead</source>
+        <target>Witaj ponownie. Podaj swoje dane, aby kontynuować.</target>
+      </trans-unit>
+      <trans-unit id="auth.username" resname="auth.username">
+        <source>auth.username</source>
+        <target>Nazwa użytkownika lub adres e-mail</target>
+      </trans-unit>
+      <trans-unit id="auth.password" resname="auth.password">
+        <source>auth.password</source>
+        <target>Hasło</target>
+      </trans-unit>
+      <trans-unit id="auth.submit" resname="auth.submit">
+        <source>auth.submit</source>
+        <target>Zaloguj się</target>
+      </trans-unit>
+      <trans-unit id="auth.forgot" resname="auth.forgot">
+        <source>auth.forgot</source>
+        <target>Nie pamiętasz hasła?</target>
+      </trans-unit>
+      <trans-unit id="auth.noAccount" resname="auth.noAccount">
+        <source>auth.noAccount</source>
+        <target>Nie masz jeszcze konta?</target>
+      </trans-unit>
+      <trans-unit id="auth.register" resname="auth.register">
+        <source>auth.register</source>
+        <target>Utwórz konto</target>
+      </trans-unit>
+      <trans-unit id="auth.applyBusiness" resname="auth.applyBusiness">
+        <source>auth.applyBusiness</source>
+        <target>Złóż wniosek o konto firmowe</target>
+      </trans-unit>
+      <trans-unit id="auth.showPassword" resname="auth.showPassword">
+        <source>auth.showPassword</source>
+        <target>Pokaż hasło</target>
+      </trans-unit>
+      <trans-unit id="auth.hidePassword" resname="auth.hidePassword">
+        <source>auth.hidePassword</source>
+        <target>Ukryj hasło</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

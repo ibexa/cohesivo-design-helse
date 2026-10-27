@@ -44,6 +44,35 @@ final class HelseExtensionTest extends TestCase
         self::assertSame('svg', $functions['helse_logo_source']());
     }
 
+    public function testRouteExistsAsksTheRouter(): void
+    {
+        $router = new class() implements \Symfony\Component\Routing\Generator\UrlGeneratorInterface {
+            public function setContext(\Symfony\Component\Routing\RequestContext $context): void
+            {
+            }
+
+            public function getContext(): \Symfony\Component\Routing\RequestContext
+            {
+                return new \Symfony\Component\Routing\RequestContext();
+            }
+
+            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            {
+                return match ($name) {
+                    'there' => '/there',
+                    'needs_params' => throw new \Symfony\Component\Routing\Exception\MissingMandatoryParametersException('id'),
+                    default => throw new \Symfony\Component\Routing\Exception\RouteNotFoundException($name),
+                };
+            }
+        };
+        $exists = $this->functions(new HelseExtension(false, false, 'svg', null, null, false, null, $router))['helse_route_exists'];
+
+        self::assertTrue($exists('there'));
+        self::assertTrue($exists('needs_params'));
+        self::assertFalse($exists('gone'));
+        self::assertFalse($this->functions(new HelseExtension(false, false))['helse_route_exists']('there'));
+    }
+
     private function extensionWithUriSiteAccess(): HelseExtension
     {
         $request = new Request();

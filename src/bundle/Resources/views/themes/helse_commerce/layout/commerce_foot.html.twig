@@ -13,12 +13,12 @@
     The three entries every stock storefront page loads are loaded here, on every page; page-specific entries
     (checkout, account, notice card) are added by their own pages.
 #}
-{# From the stock layout's `notifications_wrapper`: store.notifications.ts shows the flash messages through this template.
-   Flashes live in the session, so a visitor without one has none; reading `app.flashes` anyway would touch the session
-   and make every anonymous page private (uncacheable), which the stock layout only does on storefront pages. #}
+{# From the stock layout's `notifications_wrapper`: store.notifications.ts appends the toasts the storefront scripts raise
+   client-side (add to cart, shopping lists) through this template. Flash messages are not handed to it: the pagelayout
+   shows them once, server-side (components/flashes), with or without JavaScript, so `data-notifications` is empty. #}
 <div
     class="ibexa-store-notifications-container"
-    data-notifications="{{ (app.request.hasPreviousSession() ? app.flashes : [])|json_encode() }}"
+    data-notifications="[]"
     data-template="{{ include('@ibexadesign/storefront/component/notifications/notification.html.twig', {
         label: '{{ label }}',
         message: '{{ message }}',

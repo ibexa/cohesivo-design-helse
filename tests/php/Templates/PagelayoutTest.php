@@ -105,7 +105,14 @@ final class PagelayoutTest extends TemplateTestCase
 
     public function testHtmlLangComesFromRequestLocale(): void
     {
-        $html = $this->renderChild('', [], ['app' => (object)['request' => (object)['locale' => 'de_DE']]]);
+        $html = $this->renderChild('', [], ['app' => (object)['request' => new class() {
+            public string $locale = 'de_DE';
+
+            public function hasPreviousSession(): bool
+            {
+                return false;
+            }
+        }]]);
 
         self::assertStringContainsString('<html lang="de-DE">', $html);
     }
@@ -235,8 +242,56 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('<meta name="AnonymousUserId" content="10" />', $head);
 
         $body = substr($html, (int)strpos($html, '<body'));
-        self::assertMatchesRegularExpression('#<div\s+class="ibexa-store-notifications-container"\s+data-notifications="\{&quot;success&quot;:\[&quot;Saved&quot;\]\}"\s+data-template="&lt;p&gt;#', $body);
+        self::assertMatchesRegularExpression('#<div\s+class="ibexa-store-notifications-container"\s+data-notifications="\[\]"\s+data-template="&lt;p&gt;#', $body);
         self::assertStringContainsString('<div class="ibexa-store-modal-wrapper"></div>', $body);
+    }
+
+    public function testAFlashIsShownOnceServerSideAndNotHandedToTheStorefrontScript(): void
+    {
+        $html = $this->renderChild('', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
+
+        // One notice, above the page content; the toast container keeps its template for client-side messages only.
+        self::assertSame(1, substr_count($html, 'Saved'));
+        self::assertMatchesRegularExpression('#<main[^>]*>\s*<div class="flashes">.*notice--success.*Saved.*</main>#s', $html);
+        self::assertStringContainsString('data-notifications="[]"', $html);
+        self::assertStringContainsString('data-template="', $html);
+    }
+
+    public function testFlashesAreShownAboveTheContentWithoutTheStorefront(): void
+    {
+        $html = $this->renderChild('{% block content %}<p>page-body</p>{% endblock %}', $this->storefrontStubs(false), $this->storefrontContext());
+
+        self::assertMatchesRegularExpression('#notice--success.*Saved.*page-body#s', $html);
+    }
+
+    public function testNoFlashesNoContainer(): void
+    {
+        $html = $this->renderChild('');
+
+        self::assertStringNotContainsString('class="flashes"', $html);
+    }
+
+    public function testFlashesAreReadOnce(): void
+    {
+        $reads = 0;
+        $app = new class($this->storefrontContext()['app']->request, function () use (&$reads): array {
+            ++$reads;
+
+            return ['success' => ['Saved']];
+        }) {
+            public function __construct(public readonly object $request, private readonly \Closure $read)
+            {
+            }
+
+            public function getFlashes(): array
+            {
+                return ($this->read)();
+            }
+        };
+
+        $this->renderChild('', $this->storefrontStubs(true), ['app' => $app], $this->storefrontTemplates());
+
+        self::assertSame(1, $reads);
     }
 
     public function testFlashesAreNotReadWithoutASession(): void
@@ -319,7 +374,7 @@ final class PagelayoutTest extends TemplateTestCase
             . '{% block content %}<p>stock-content</p>{% endblock %}';
         $html = $this->render('page.html.twig', $this->storefrontContext(), $this->storefrontStubs(true), $this->storefrontTemplates() + ['page.html.twig' => $page]);
 
-        self::assertMatchesRegularExpression('#<main[^>]*>\s*<p>stock-content</p>\s*</main>#', $html);
+        self::assertMatchesRegularExpression('#<main[^>]*>(\s*<div class="flashes">.*?</div></div>)?\s*<p>stock-content</p>\s*</main>#s', $html);
         self::assertMatchesRegularExpression('#<link href="/stock-page.css">.*</head>#s', $html);
         self::assertMatchesRegularExpression('#</main>.*<script src="/stock-page.js"></script>.*</body>#s', $html);
         self::assertStringNotContainsString('stock-body-class', $html);

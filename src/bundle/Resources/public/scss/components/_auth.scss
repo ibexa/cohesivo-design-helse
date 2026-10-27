@@ -1,0 +1,148 @@
+// Sign-in, registration and password pages (user/auth_layout, components/auth_card, flashes, password_field).
+// Headless has no auth UI: a new design from the Helse tokens, reusing the form look (_form.scss).
+// - The page: a centred 28rem card on the page background.
+// - The card: the Helse surface and border, `--radius-xl`; the serif h1 takes the headless h2 size.
+// - Flash messages: notices (_notice.scss) in a container above the page content.
+// - The password field: the input with a show/hide button over its right edge (added by js/modules/password-toggle.js).
+
+$_sm: 40rem;
+$_card: 28rem;
+
+.auth {
+    padding-block: var(--space-10) var(--space-16);
+
+    @media (width >= $_sm) {
+        padding-block: var(--space-16) var(--space-24);
+    }
+}
+
+.auth-card {
+    width: 100%;
+    max-width: $_card;
+    margin-inline: auto;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+
+    @media (width >= $_sm) {
+        padding: var(--space-8);
+    }
+}
+
+.auth-card__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--leading-h2);
+}
+
+.auth-card__lead {
+    margin: var(--space-3) 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+}
+
+.auth-card__error {
+    margin: var(--space-5) 0 0;
+}
+
+.auth-card__body {
+    margin-top: var(--space-6);
+}
+
+.auth-card__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: var(--primary-text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: var(--primary-hover);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+    }
+}
+
+// The submit pill spans the card.
+.auth-form .helse-form__actions {
+    align-self: stretch;
+}
+
+.auth-form .helse-form__submit {
+    width: 100%;
+}
+
+// ---- Password field ----
+
+.password-field {
+    position: relative;
+    display: flex;
+}
+
+// Room for the toggle on the right; without the script the input keeps the form padding.
+.password-field__input {
+    &:has(~ .password-field__toggle) {
+        padding-right: var(--space-20);
+    }
+}
+
+.password-field__toggle {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--primary-text);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-small);
+    cursor: pointer;
+    transform: translateY(-50%);
+
+    &:hover {
+        background-color: var(--brand-50);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+// ---- Flash messages ----
+
+.flashes {
+    padding-top: var(--space-4);
+
+    .notice {
+        margin-block: 0 var(--space-3);
+    }
+}

@@ -1,0 +1,4 @@
+{# Prints `1` when the visitor may register (the stock storefront login asks the same function), `0` otherwise.
+   A partial of its own, because `ibexa_storefront_has_register_access()` exists only with the storefront and a template
+   that names an unknown function does not compile: the auth pages include this one behind `helse_has_storefront()`. #}
+{{- ibexa_storefront_has_register_access() ? '1' : '0' -}}

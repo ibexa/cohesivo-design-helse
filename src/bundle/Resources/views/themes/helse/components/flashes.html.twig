@@ -1,0 +1,13 @@
+{# Flash messages as notices above the page content, one per message. `flashes` is Symfony's flash bag
+   (`type => [message, …]`), read once by the pagelayout. The controllers translate their messages when they add them
+   (Ibexa's notification handler takes the domain, e.g. `ibexa_user_settings`), so the text is printed as it is.
+   Tone: `success`; `error` and `danger` are danger; any other type is neutral. `role="status"` is a polite live region,
+   which is what a message after a redirect needs. #}
+{% for type, messages in flashes %}
+    {% if loop.first %}<div class="flashes"><div class="container">{% endif %}
+    {% set tone = type == 'success' ? 'success' : (type in ['error', 'danger'] ? 'danger' : 'neutral') %}
+    {% for message in messages %}
+        <div class="notice notice--{{ tone }}" role="status"><div class="notice__content">{{ message }}</div></div>
+    {% endfor %}
+    {% if loop.last %}</div></div>{% endif %}
+{% endfor %}

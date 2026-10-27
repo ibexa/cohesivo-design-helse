@@ -1,0 +1,48 @@
+{#
+    The sign-in page (`security.login_template`; `user/login` and the portal's login build on it). Variables from the
+    login controller: `last_username`, `error` (an AuthenticationException). The form posts the stock fields and CSRF
+    token to `login_check`; the error text is Symfony's own translation of the exception's message key (`security` domain).
+    The three pages differ only in links (`login_links`) and in the classes the corporate-account hooks need on the portal.
+#}
+{% extends '@ibexadesign/user/auth_layout.html.twig' %}
+{% trans_default_domain 'helse' %}
+
+{% set auth_error = error|default(null) ? error.messageKey|trans(error.messageData|default({}), 'security') : null %}
+
+{% block auth_title %}{{ 'auth.signIn.title'|trans }}{% endblock %}
+{% block auth_lead %}{{ 'auth.signIn.lead'|trans }}{% endblock %}
+
+{% block auth_body %}
+    <form class="helse-form auth-form" action="{{ path('login_check') }}" method="post">
+        <div class="helse-form__field">
+            <label class="helse-form__label" for="username">{{ 'auth.username'|trans }}</label>
+            <input type="text" id="username" class="helse-form__input{% block login_name_class %}{% endblock %}" name="_username" value="{{ last_username|default('') }}" required autofocus autocomplete="username"{% if auth_error %} aria-invalid="true"{% endif %}>
+        </div>
+        {% set password_class %}{% block login_password_class %}{% endblock %}{% endset %}
+        {% include '@ibexadesign/components/password_field.html.twig' with {
+            name: '_password',
+            id: 'password',
+            label: 'auth.password'|trans,
+            autocomplete: 'current-password',
+            input_class: password_class|trim,
+        } only %}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <div class="helse-form__actions">
+            <button type="submit" class="btn btn--primary btn--md helse-form__submit{% block login_submit_class %}{% endblock %}">{{ 'auth.submit'|trans }}</button>
+        </div>
+    </form>
+{% endblock %}
+
+{% block auth_footer %}
+    {% block login_links %}
+        <p><a href="{{ path('ibexa.user.forgot_password') }}">{{ 'auth.forgot'|trans }}</a></p>
+        {# Register: the route must exist and, with the storefront, so must the stock register permission. #}
+        {% set can_register = helse_route_exists('ibexa.user.register') %}
+        {% if can_register and helse_has_storefront() %}
+            {% set can_register = include('@ibexadesign/storefront/security/register_access.html.twig')|trim == '1' %}
+        {% endif %}
+        {% if can_register %}
+            <p>{{ 'auth.noAccount'|trans }} <a href="{{ path('ibexa.user.register') }}">{{ 'auth.register'|trans }}</a></p>
+        {% endif %}
+    {% endblock %}
+{% endblock %}
