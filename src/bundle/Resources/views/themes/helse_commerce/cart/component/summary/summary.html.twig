@@ -26,6 +26,8 @@
 #}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{# Null when the catalog root is not set or not readable: "Continue shopping" then goes home. #}
+{% set catalog_root = ibexa_get_product_catalog_root() %}
 {% set summary = summary is defined ? summary : helse_cart_summary(cart) %}
 {% set checkout_identifier = checkout_identifier|default(null) %}
 {% set checkout_step = checkout_step|default(null) %}
@@ -147,7 +149,7 @@
                     <a href="{{ checkout_path }}" class="btn btn--primary btn--lg cart-summary__checkout ibexa-store-btn ibexa-store-btn--primary ibexa-store-maincart-summary__action ibexa-store-maincart-summary__action--go-to-checkout">
                         {{ 'cart.goToCheckout'|trans }}
                     </a>
-                    <a href="{{ ibexa_url(ibexa_get_product_catalog_root()) }}" class="btn btn--ghost btn--md cart-summary__continue ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart-summary__action ibexa-store-maincart-summary__action--continue-shopping">
+                    <a href="{{ catalog_root ? ibexa_url(catalog_root) : helpers.home_href() ~ '' }}" class="btn btn--ghost btn--md cart-summary__continue ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart-summary__action ibexa-store-maincart-summary__action--continue-shopping">
                         {{ 'cart.continueShopping'|trans }}
                     </a>
                 {% endblock %}

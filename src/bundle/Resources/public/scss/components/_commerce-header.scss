@@ -12,7 +12,8 @@ $_sm: 40rem;
 }
 
 // On a phone the bar holds the logo, theme, search, the three actions and the menu button; the account link moves
-// out first. The order list and login stay reachable from the cart and checkout pages.
+// out first, into the mobile slide-over's foot (helse_commerce layout/mobile_nav_actions.html.twig, styled in
+// components/_header.scss), which links to the order list or to the login page.
 .header-actions__account {
     @media (width < $_sm) {
         display: none;

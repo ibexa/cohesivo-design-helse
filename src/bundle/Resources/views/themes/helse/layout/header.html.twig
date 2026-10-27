@@ -86,8 +86,13 @@
         })) }}
     </nav>
 
-    {# A single-language install renders no switcher, so no empty bordered footer either. #}
-    {% if language_switcher is not empty %}
-        <div class="mobile-nav__foot">{{ language_switcher|raw }}</div>
+    {# The foot holds the extension point's actions (the storefront's account link) and the language switcher; with
+       neither (a single-language install without the storefront) there is no empty bordered footer. #}
+    {% set mobile_actions %}{% include '@ibexadesign/layout/mobile_nav_actions.html.twig' %}{% endset %}
+    {% if mobile_actions|trim is not empty or language_switcher is not empty %}
+        <div class="mobile-nav__foot">
+            {%- if mobile_actions|trim is not empty %}<div class="mobile-nav__actions">{{ mobile_actions|trim|raw }}</div>{% endif -%}
+            {{- language_switcher|raw -}}
+        </div>
     {% endif %}
 </div>

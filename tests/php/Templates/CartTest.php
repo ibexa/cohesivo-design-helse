@@ -310,6 +310,22 @@ final class CartTest extends TemplateTestCase
         self::assertStringContainsString('cart.emptyTitle', $html);
     }
 
+    /**
+     * `ibexa_get_product_catalog_root()` answers null when the catalog root is not set or not readable; the continue
+     * shopping links then go home instead of failing in `ibexa_url(null)`.
+     */
+    public function testWithoutACatalogRootTheContinueShoppingLinksGoHome(): void
+    {
+        $noRoot = ['ibexa_get_product_catalog_root' => static fn (): ?object => null];
+
+        $empty = $this->view(0, functions: $noRoot);
+        self::assertMatchesRegularExpression('#<a href="/location/2" class="[^"]*\bibexa-store-maincart__empty-continue-shopping-link\b[^"]*">\s*cart\.continueShopping\s*</a>#', $empty);
+
+        $full = $this->view(1, functions: $noRoot);
+        self::assertMatchesRegularExpression('#<a href="/location/2" class="[^"]*\bcart-summary__continue\b[^"]*">\s*cart\.continueShopping\s*</a>#', $full);
+        self::assertStringNotContainsString('/location/60', $full);
+    }
+
     public function testTheCheckoutButtonStartsACheckout(): void
     {
         $html = $this->view(1);

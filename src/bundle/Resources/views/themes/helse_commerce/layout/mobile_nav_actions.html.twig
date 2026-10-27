@@ -1,0 +1,12 @@
+{# The account link of the mobile slide-over: below 40rem the header bar has no room for the account icon
+   (components/_commerce-header.scss), so the menu carries it, with its label. It switches on the same security check
+   as the header's account icon and the stock user menu (`IS_AUTHENTICATED_REMEMBERED`): the order list when signed
+   in, else the login page. No user name is printed, so the HTML stays cacheable per user context. #}
+{% trans_default_domain 'helse' %}
+{% if helse_has_storefront() %}
+    {% set signed_in = is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+    <a href="{{ signed_in ? path('ibexa.storefront.order.list') : path('login') }}" class="mobile-nav__link mobile-nav__account" data-helse="mobile-nav-account">
+        {% include '@ibexadesign/components/icon.html.twig' with {name: 'user'} only %}
+        <span>{{ (signed_in ? 'account.myAccount' : 'account.signIn')|trans }}</span>
+    </a>
+{% endif %}

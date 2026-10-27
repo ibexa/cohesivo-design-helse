@@ -114,6 +114,42 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertStringNotContainsString('>7<', $html);
     }
 
+    /**
+     * Below 40rem the header bar hides its account icon (`_commerce-header.scss`), so the mobile slide-over's foot carries
+     * the same link: login for a visitor, the order list once signed in, on the same security check.
+     */
+    public function testTheMobileMenuOffersTheLoginToAnAnonymousVisitor(): void
+    {
+        $html = $this->render(self::HEADER, [], self::storefront());
+
+        self::assertSame(1, preg_match('#<div class="mobile-nav__foot">\s*<div class="mobile-nav__actions">(.*?)</div>#s', $html, $m));
+        self::assertMatchesRegularExpression('#<a href="login\?" class="mobile-nav__link mobile-nav__account" data-helse="mobile-nav-account">#', $m[1]);
+        self::assertStringContainsString('<span>account.signIn</span>', $m[1]);
+        self::assertStringNotContainsString('ibexa.storefront.order.list', $m[1]);
+    }
+
+    public function testTheMobileMenuOffersTheOrderListOnceSignedIn(): void
+    {
+        $granted = [];
+        $html = $this->render(self::HEADER, [], self::storefront(['is_granted' => static function (string $attribute) use (&$granted): bool {
+            $granted[] = $attribute;
+
+            return true;
+        }]));
+
+        self::assertMatchesRegularExpression('#<a href="ibexa.storefront.order.list\?" class="mobile-nav__link mobile-nav__account" data-helse="mobile-nav-account">\s*<svg[^>]*>.*?</svg>\s*<span>account.myAccount</span>#s', $html);
+        self::assertStringNotContainsString('class="mobile-nav__link mobile-nav__account" data-helse="mobile-nav-account">login', $html);
+        self::assertSame(['IS_AUTHENTICATED_REMEMBERED'], array_values(array_unique($granted)));
+    }
+
+    public function testWithoutTheStorefrontTheMobileMenuHasNoAccountLink(): void
+    {
+        $html = $this->render(self::HEADER, [], self::storefront(['helse_has_storefront' => static fn (): bool => false, 'helse_has_wishlist' => static fn (): bool => false]));
+
+        self::assertStringNotContainsString('mobile-nav-account', $html);
+        self::assertStringNotContainsString('mobile-nav__actions', $html);
+    }
+
     public function testTheHeaderNeverPrintsTheUserName(): void
     {
         $user = (object)['userId' => 14, 'login' => 'jane.customer', 'name' => 'Jane Customer'];

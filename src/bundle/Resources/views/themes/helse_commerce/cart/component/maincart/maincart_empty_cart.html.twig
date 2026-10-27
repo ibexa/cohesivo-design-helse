@@ -1,13 +1,16 @@
 {# Helse rewrite of the stock empty cart: the cart icon, a heading and a "Continue shopping" link to the product
-   catalog root (as in the stock one). maincart.html.twig shows it while the cart is empty; the cart script toggles
-   `ibexa-store-maincart__empty-cart-container--hidden` on its wrapper. #}
+   catalog root (as in the stock one), or home when there is no readable catalog root (`ibexa_get_product_catalog_root()`
+   answers null, as parts/product_breadcrumbs.html.twig handles it). maincart.html.twig shows it while the cart is
+   empty; the cart script toggles `ibexa-store-maincart__empty-cart-container--hidden` on its wrapper. #}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set catalog_root = ibexa_get_product_catalog_root() %}
 {% block empty_content %}
     <div class="cart-empty">
         <span class="cart-empty__icon" aria-hidden="true">{% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}</span>
         <h2 class="cart-empty__title ibexa-store-maincart__empty-cart-headline">{{ 'cart.emptyTitle'|trans }}</h2>
         <p class="cart-empty__text">{{ 'cart.emptyText'|trans }}</p>
-        <a href="{{ ibexa_url(ibexa_get_product_catalog_root()) }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart__empty-continue-shopping-link">
+        <a href="{{ catalog_root ? ibexa_url(catalog_root) : helpers.home_href() ~ '' }}" class="btn btn--secondary btn--md ibexa-store-btn ibexa-store-btn--outline-light ibexa-store-maincart__empty-continue-shopping-link">
             {{ 'cart.continueShopping'|trans }}
         </a>
     </div>

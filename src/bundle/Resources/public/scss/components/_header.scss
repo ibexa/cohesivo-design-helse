@@ -288,6 +288,17 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         padding: var(--space-4) var(--space-5);
         border-top: 1px solid var(--border);
     }
+
+    // The storefront's account link (layout/mobile_nav_actions), above the language switcher.
+    &__actions + * {
+        margin-top: var(--space-3);
+    }
+
+    &__account {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2-5);
+    }
 }
 
 :root:has(#mobile-nav-toggle:checked) {

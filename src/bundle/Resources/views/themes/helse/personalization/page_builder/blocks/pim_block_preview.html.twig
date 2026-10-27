@@ -1,11 +1,11 @@
 {# What the personalization blocks draw for their `recommendations`: a product card for an item that resolves to a
-   product (by `code`, else by `name`), else a plain tile with the item's name. An item that is neither (no product, no
+   product by its `code` (the name is a display name, never looked up as a code), else a plain tile with the item's name. An item that is neither (no product, no
    name) is left out, and nothing at all is drawn when nothing is left. #}
 {% trans_default_domain 'helse' %}
 {%- set cards = [] -%}
 {% for item in recommendations|default([]) %}
     {%- set item_name = ((item.name ?? item.title ?? '') ~ '')|trim -%}
-    {%- set product = helse_product(item.code ?? item.name ?? null) -%}
+    {%- set product = helse_product(item.code ?? null) -%}
     {%- set card = null -%}
     {% if product %}
         {%- set summary = helse_product_summary(product) -%}

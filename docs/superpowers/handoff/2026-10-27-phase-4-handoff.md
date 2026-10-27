@@ -1,6 +1,6 @@
 # design-helse — Phase 4 handoff (for writing the Phase 5 plan)
 
-Date: 2026-10-27 · Branch: `phase-4-catalog-storefront` (from `main` d575bfe; 14 tasks plus a controller-added 12b, each reviewed; final whole-branch review pending)
+Date: 2026-10-27 · Branch: `phase-4-catalog-storefront` (from `main` d575bfe; 14 tasks plus a controller-added 12b, each reviewed; the final whole-branch review is done, verdict "with fixes", and its fixes are applied in the final fix wave)
 
 ## Read first
 - Spec (binding): `docs/superpowers/specs/2026-10-23-design-helse-design.md`
@@ -27,6 +27,10 @@ Date: 2026-10-27 · Branch: `phase-4-catalog-storefront` (from `main` d575bfe; 1
 - **Parity: third-party map frames.** The store page's OpenStreetMap embed loads at the network's pace and was captured half drawn on one side (store 390 dark 0.032). `parity.spec.mjs` keeps `iframe[src*="openstreetmap.org"]` in the layout but unpainted in both apps (`UNPAINTED`); store is back to 0.010–0.020.
 - **Checkout done-step connector.** The styleguide's static checkout steps carry no stock hook class, so `_checkout.scss` also colours `.checkout-step--done .checkout-step__separator` (same rule as the stock `…separator--done`).
 - **Parity without loose limits (fix round 1).** The catalog's product grid (different products per slot: stock sort and per-page limit against headless) and its filter groups and search field (each app's filter configuration) are hidden in both apps, so the header band, filter shell, toolbar and pagination are compared at the default thresholds (0.0000–0.0003). The related cards' prices (GBP against EUR) are hidden in both apps. Product and product-variants share one limit, 0.08, for one cause (390 only: the headless specification table scrolls sideways, and its thumbnail items are 9px taller).
+- **Final review fix wave.**
+  - **Account on phones.** Below 40rem the header bar hides its account icon, and nothing replaced it (the old comment's "reachable from the cart and checkout pages" was false). A new extension point, `layout/mobile_nav_actions.html.twig` (empty in `helse`, the account link in `helse_commerce`), puts the same `IS_AUTHENTICATED_REMEMBERED`-switched link (login, or the order list once signed in) in the mobile slide-over's foot, above the language switcher. Template tests in CommerceChromeTest; checked at 390 and 1440 with Playwright.
+  - **Catalog root guards.** The cart's empty state and summary built "Continue shopping" from `ibexa_url(ibexa_get_product_catalog_root())`, which fails on a null root; both now go home without one (CartTest).
+  - **Recommendation previews resolve `code` only.** `pim_block_preview` also tried an item's `name` as a product code; a name is a display name, so a name-only item is now always the tile (CommerceBlocksTest).
 - **Stale notes cleared.** The `pages.mjs` home comment (measured 0.106–0.144 since Task 6) and `docs/dev-environment.md` (the product collection is compared, no longer hidden).
 
 ## Live verification on v6d (things earlier tasks could only unit-test)
@@ -93,7 +97,8 @@ The SDD ledger (`.superpowers/sdd/2026-10-26-design-helse-phase-4-catalog-storef
 6. **Price filter with the Legacy search engine** → 500 for any `min_price`/`max_price`: product-catalog has no Legacy handler for the `BasePrice` criterion (Solr and Elasticsearch only); stock templates do the same (T8).
 7. **Personalization** blocks are untested against a configured Personalization service (v6d has none); the `personalized` attribute list is passed through unverified (T6).
 8. **v6d data:** no product without an image or stock, variants priced only through the base (no live no-price variant), seeded orders with `billing_address: []` (T11), `en` shows GBP while headless shows EUR (product page price hidden in parity).
-9. Still open from Phase 3: the language switcher links (prototype-base `LanguageSwitcherExtension`), `content_view.teaser.default` typo (prototype-design-creamy), banner block `loadContent()` throwing, the stock `user` profile block's public fragment, Qualifio without Engage, v6d `DATABASE_URL`, anonymous `base.search` redirect, and the Phase 1–2 items listed there.
+9. **Shopping list "add all to cart" has no CSRF token.** The stock storefront posts `ibexa.storefront.shopping_list.add_to_cart` from a plain form with no token, and Helse keeps parity (`helse_commerce/shopping_list/view.html.twig`, the "Add all to cart" form): a cross-site form could add a signed-in customer's list to their cart. Fix upstream (a token on the form and a check in the controller); Helse can add the field once the controller checks it.
+10. Still open from Phase 3: the language switcher links (prototype-base `LanguageSwitcherExtension`), `content_view.teaser.default` typo (prototype-design-creamy), banner block `loadContent()` throwing, the stock `user` profile block's public fragment, Qualifio without Engage, v6d `DATABASE_URL`, anonymous `base.search` redirect, and the Phase 1–2 items listed there.
 
 ## Rows still missing (coverage matrix, `--siteaccess=en`, Task 14)
 Totals: helse 176 · stock 10 · bundle 2 · library 10 · alias 47 · missing 2. The full run exits 1 on these (expected); both scoped Phase 4 gates exit 0.
@@ -109,6 +114,11 @@ Totals: helse 176 · stock 10 · bundle 2 · library 10 · alias 47 · missing 2
 - **Experience-only catalog listing.** Without the storefront there is no catalog page (the listing controller is the storefront's); a Helse listing for Experience installs.
 - **`content_card` resolved mode** for block contexts (the remaining home `main` diff, Phase 3 handoff).
 - **R10**, and the language switcher upstream fix.
+
+Early in Phase 5 (small, decided by the final Phase 4 review):
+- Make `helse_has_wishlist()` require the storefront (today it only checks the shopping list bundle; T3 deferral).
+- Consolidate the duplicated product type label fallback (`components/product_card`, `components/product_hero`, `SavedListProductsController`) and the `DiscountStamp` original-price logic (`ProductExtension`, `CartExtension`).
+- Decide ESI vs a JS-fetched CSRF token (the `Cache-Control: private` ruling above).
 - Decide whether `/user/order` gets an upstream fix (upstream 1) and whether pages need to stay public without ESI (the CSRF ruling).
 
 ## Step 6 verification (Task 14)
@@ -173,6 +183,8 @@ Per-page parity (worst of 390×844 and 1440×900, light and dark; limits and the
 - `helse_root_location` guard regex misses `attribute(ibexa, 'rootLocation')`; the root-name memo is keyed by root id only, not languages (theoretical). (T12b)
 - ~~`helse_root_location` not memoised~~ (memoised in the T12b fix round); ~~inventory doc line 1237 stale~~ (refreshed in the T12b fix round). ~~`bookmark-filled` icon unused~~ (used by the saved-list toggle since T13). (T3, T12b)
 - Styleguide: the storefront parts are static copies of the `helse_commerce` markup and can drift from it; the `no_image` sample looks like every other card (no sample has an image); `_checkout.scss` carries a selector only the styleguide needs. (T14)
+- e2e: the headless catalog grid selector (`main p.mb-8 + [class*="lg:grid-cols-3"]`) also matches the headless search page, whose parity is skipped today; scope it if search parity is turned on. (T14)
+- `docs/dev/phase-4-inventory.md` still names the demo users: public vendor demo usernames with no passwords, kept on purpose as research data (committed docs elsewhere point at the migration files). (T14)
 - e2e: the a11y wish-list target signs in and overlaps the commerce project's customer test; the product pages' 0.08 cause (the headless table's `min-w-[24rem]`) could be met halfway by a matching minimum width; this handoff summarises command outputs instead of pasting them whole. (T14)
 
 ### Product data

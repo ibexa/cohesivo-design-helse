@@ -137,6 +137,29 @@ final class CommerceBlocksTest extends TemplateTestCase
         self::assertSame(3, substr_count($html, 'listing-grid__item'));
     }
 
+    /** A recommendation's name is a display name, never a product code: only `code` is resolved. */
+    public function testThePreviewResolvesOnlyTheCodeNeverTheName(): void
+    {
+        $asked = [];
+        $functions = self::functions();
+        $resolve = $functions['helse_product'];
+        $functions['helse_product'] = static function (mixed $subject) use (&$asked, $resolve): ?object {
+            $asked[] = $subject;
+
+            return $resolve($subject);
+        };
+
+        $html = $this->render(self::PREVIEW, ['recommendations' => [
+            (object)['name' => 'SOAP2'],
+            (object)['code' => 'SOAP1', 'name' => 'Soap'],
+        ]], $functions);
+
+        self::assertNotContains('SOAP2', $asked);
+        self::assertContains('SOAP1', $asked);
+        self::assertSame(1, substr_count($html, 'class="product-card '));
+        self::assertMatchesRegularExpression('#<article class="card[^"]*">.*SOAP2#s', $html, 'the name-only item is a tile');
+    }
+
     public function testThePreviewWithNoRecommendationsIsEmpty(): void
     {
         self::assertSame('', trim($this->render(self::PREVIEW, ['recommendations' => []], self::functions())));
