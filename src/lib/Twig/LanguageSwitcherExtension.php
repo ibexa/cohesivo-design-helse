@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
@@ -15,6 +16,7 @@ use Ibexa\Core\Helper\TranslationHelper;
 use Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGeneratorInterface;
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use Symfony\Cmf\Component\Routing\RouteObjectInterface;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -52,8 +54,9 @@ final class LanguageSwitcherExtension extends AbstractExtension
     /**
      * @return list<array{siteaccess: string, language: string, name: string, href: string, active: bool}>
      */
-    public function links(?Location $location): array
+    public function links(?object $location): array
     {
+        $location = $location instanceof Location ? $location : null;
         $translated = $location === null ? [] : $this->languageCodes($location);
         $current = $this->siteAccessService->getCurrent()?->name;
 
@@ -68,9 +71,8 @@ final class LanguageSwitcherExtension extends AbstractExtension
                 'siteaccess' => $siteAccess,
                 'language' => $language,
                 'name' => $this->name($siteAccess),
-                'href' => $location !== null && in_array($language, $translated, true)
-                    ? $this->aliasIn($location, $language)
-                    : '/' . $siteAccess . '/',
+                'href' => ($location !== null && in_array($language, $translated, true) ? $this->aliasIn($location, $language) : '')
+                    ?: '/' . $siteAccess . '/',
                 'active' => $siteAccess === $current,
             ];
         }
@@ -92,7 +94,17 @@ final class LanguageSwitcherExtension extends AbstractExtension
         }
     }
 
+    /** The alias in that language, or '' when the router has none (core's `ibexa_path` also answers '' for NotFoundException). */
     private function aliasIn(Location $location, string $language): string
+    {
+        try {
+            return $this->generateAlias($location, $language);
+        } catch (RouteNotFoundException|NotFoundException) {
+            return '';
+        }
+    }
+
+    private function generateAlias(Location $location, string $language): string
     {
         $reference = $this->routeReferenceGenerator->generate($location, ['language' => $language]);
         $route = $reference->getRoute();

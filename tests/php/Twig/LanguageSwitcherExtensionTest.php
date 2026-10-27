@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Twig;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
@@ -21,6 +22,8 @@ use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Ibexa\DesignHelse\Twig\LanguageSwitcherExtension;
 use PHPUnit\Framework\TestCase;
+use Symfony\Cmf\Component\Routing\RouteObjectInterface;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\TwigFunction;
 
@@ -67,6 +70,37 @@ final class LanguageSwitcherExtensionTest extends TestCase
         self::assertSame(['/en/', '/fr/', '/de/'], array_column($links, 'href'));
     }
 
+    public function testARouterThatCannotGenerateTheAliasFallsBackToTheRoot(): void
+    {
+        foreach ([new RouteNotFoundException('none'), new NotFoundException('UrlAlias', 'x')] as $error) {
+            $links = $this->extension('en', [], false, $error)->links(self::location());
+
+            self::assertSame(['/en/', '/fr/', '/de/'], array_column($links, 'href'));
+        }
+    }
+
+    public function testALanguageWithoutASiteaccessIsSkipped(): void
+    {
+        $links = $this->extension('en', [], false, null, ['eng-GB' => 'en'])->links(null);
+
+        self::assertSame(['en'], array_column($links, 'siteaccess'));
+    }
+
+    public function testARouteObjectIsPassedAsTheRouteObjectParameter(): void
+    {
+        $seen = [];
+        $links = $this->extension('en', [], false, null, null, $seen, true)->links(self::location());
+
+        self::assertSame('/en/about-us/our-mission', $links[0]['href']);
+        self::assertSame('', $seen[0]['name']);
+        self::assertInstanceOf(Location::class, $seen[0]['params'][RouteObjectInterface::ROUTE_OBJECT]);
+    }
+
+    public function testANonLocationIsTreatedAsNoLocation(): void
+    {
+        self::assertSame(['/en/', '/fr/', '/de/'], array_column($this->extension('en')->links(new \stdClass()), 'href'));
+    }
+
     public function testIsExposedAsATwigFunction(): void
     {
         $names = array_map(static fn (TwigFunction $f): string => $f->getName(), $this->extension('en')->getFunctions());
@@ -82,7 +116,7 @@ final class LanguageSwitcherExtensionTest extends TestCase
     /**
      * @param array<string, string> $names base_language_switcher.name by siteaccess
      */
-    private function extension(string $current, array $names = [], bool $versionFails = false): LanguageSwitcherExtension
+    private function extension(string $current, array $names = [], bool $versionFails = false, ?\Throwable $routerError = null, ?array $siteaccesses = null, array &$seen = [], bool $routeObject = false): LanguageSwitcherExtension
     {
         $contentService = $this->createMock(ContentService::class);
         $contentService->method('loadVersionInfo')->willReturnCallback(
@@ -96,7 +130,7 @@ final class LanguageSwitcherExtensionTest extends TestCase
 
         $translationHelper = $this->createMock(TranslationHelper::class);
         $translationHelper->method('getAvailableLanguages')->willReturn(array_keys(self::SITEACCESS));
-        $translationHelper->method('getTranslationSiteAccess')->willReturnCallback(static fn (string $code): ?string => self::SITEACCESS[$code] ?? null);
+        $translationHelper->method('getTranslationSiteAccess')->willReturnCallback(static fn (string $code): ?string => ($siteaccesses ?? self::SITEACCESS)[$code] ?? null);
 
         $configResolver = $this->createMock(ConfigResolverInterface::class);
         $configResolver->method('hasParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): bool => isset($names[$sa]));
@@ -105,13 +139,20 @@ final class LanguageSwitcherExtensionTest extends TestCase
         // The route reference carries the target siteaccess (what core's LanguageSwitchListener does for `language`).
         $routeReferences = $this->createMock(RouteReferenceGeneratorInterface::class);
         $routeReferences->method('generate')->willReturnCallback(
-            static fn (object $location, array $params): RouteReference => new RouteReference($location, ['siteaccess' => self::SITEACCESS[$params['language']]])
+            static fn (object $location, array $params): RouteReference => new RouteReference($routeObject ? $location : 'ibexa.url.alias', ['siteaccess' => self::SITEACCESS[$params['language']]])
         );
         $router = $this->createMock(UrlGeneratorInterface::class);
-        $router->method('generate')->willReturnCallback(static fn (string $name, array $params): string => match ($params['siteaccess']) {
-            'en' => '/en/about-us/our-mission',
-            'fr' => '/fr/about-us/nos-mission',
-            default => '/de/about-us/unser-auftrag',
+        $router->method('generate')->willReturnCallback(static function (string $name, array $params) use ($routerError, &$seen): string {
+            $seen[] = ['name' => $name, 'params' => $params];
+            if ($routerError !== null) {
+                throw $routerError;
+            }
+
+            return match ($params['siteaccess']) {
+                'en' => '/en/about-us/our-mission',
+                'fr' => '/fr/about-us/nos-mission',
+                default => '/de/about-us/unser-auftrag',
+            };
         });
 
         $siteAccesses = $this->createMock(SiteAccessServiceInterface::class);

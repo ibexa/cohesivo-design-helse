@@ -6,7 +6,7 @@
 {% if links|length > 1 %}
 <nav aria-label="{{ 'nav.language'|trans }}" class="language-switcher">
     {% for link in links %}
-        <a href="{{ link.href }}" class="language-switcher__link{{ link.active ? ' language-switcher__link--active' }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.name|length <= 3 ? link.name|upper : link.name }}</a>
+        <a href="{{ link.href }}" hreflang="{{ link.language }}" class="language-switcher__link{{ link.active ? ' language-switcher__link--active' }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.name|length <= 3 ? link.name|upper : link.name }}</a>
     {% endfor %}
 </nav>
 {% endif %}

@@ -25,6 +25,7 @@ final class LanguageSwitcherTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<a href="/fr/nos-mission"[^>]*aria-current="true"[^>]*>FR</a>#', $html);
         self::assertMatchesRegularExpression('#<a href="/de/"[^>]*>Deutsch</a>#', $html);
         self::assertSame(1, substr_count($html, 'aria-current'));
+        self::assertStringContainsString('<a href="/fr/nos-mission" hreflang="fre-FR"', $html);
     }
 
     public function testIsEmptyForASingleLanguage(): void
