@@ -281,9 +281,10 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   the back-office base controller, whose access check requires a logged-in user. The overlay's suggestions work
   anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
   `docs/dev-environment.md`).
-- The catalog listing (`/<siteaccess>/product-catalog`) is the storefront's: its controller and filter form come from
-  `ibexa/storefront`. An Experience install without the storefront has product views, cards and the commerce blocks,
-  but no catalog page (Phase 5).
+- The catalog listing (`/<siteaccess>/product-catalog`) is the storefront's when the storefront is installed: its
+  controller and filter form come from `ibexa/storefront`. An Experience install without the storefront gets Helse's
+  own listing (`ExperienceCatalogController`) on the catalog root, with type and availability filters, 12 products a
+  page sorted by name. That listing has no price filter, because the Legacy search engine cannot filter by price.
 - Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
   anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
   anonymous visitor; the route itself should require a login (an upstream fix).

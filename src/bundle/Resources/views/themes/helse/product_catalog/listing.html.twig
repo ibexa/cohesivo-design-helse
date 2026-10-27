@@ -1,0 +1,136 @@
+{#
+    The catalog root of an install without the storefront (`full.helse_catalog_root`, ExperienceCatalogController).
+    The same page as the storefront's catalog (helse_commerce storefront/component/product_grid.html.twig): the header
+    band (eyebrow, h1, lead, the accent rule), the filter shell, the count, the product cards and the pagination, but
+    with no storefront reference, so it renders on an Experience install.
+
+    Variables: products (a Pagerfanta of products), product_types (list of {identifier, name}), selected_types (list of
+    identifiers) and availability_only. The filters are a plain GET form with a submit button: a visitor ticks pills and
+    presses "Apply"; js/modules/catalog-filters.js (bound to `data-helse="catalog-filters"`) folds the shell, submits on
+    change and hides the button. There is no price filter (the Legacy engine cannot filter by price) and no sort: the
+    list is by name.
+#}
+{% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
+        {label: 'products.breadcrumb'|trans, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% set results = products.nbResults %}
+    {% set selected = selected_types|default([]) %}
+    {% set active = selected|length + (availability_only|default(false) ? 1 : 0) %}
+    {% set content_id = 'catalog-filters-content' %}
+    {# The query parameters a pagination link keeps: everything but the page. #}
+    {% set kept = app.request.query is defined ? app.request.query.all()|filter((value, key) => key != 'page') : {} %}
+
+    <div class="catalog">
+        <header class="listing-header catalog__header reveal">
+            <div class="container">
+                <div class="listing-header__inner">
+                    <p class="listing-header__eyebrow">{{ 'products.eyebrow'|trans }}</p>
+                    <h1 class="listing-header__title">{{ 'products.h1'|trans }}</h1>
+                    {# `.prose-lead` sizes and mutes the lead only on `.prose`, as helpers.prose() renders a listing lead. #}
+                    <div class="prose prose-lead listing-header__lead"><p>{{ 'products.lead'|trans }}</p></div>
+                    <div class="listing-header__rule" aria-hidden="true"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="catalog__body">
+            <div class="container catalog__container" data-helse="catalog-filters">
+                <div class="catalog__filters">
+                    <form method="get" action="{{ app.request.baseUrl ~ app.request.pathInfo }}" class="catalog__form">
+                        <section class="filter-shell" aria-label="{{ 'filter.heading'|trans }}">
+                            <div class="filter-shell__header">
+                                <button type="button" class="filter-shell__toggle" data-helse-filter-toggle aria-expanded="true" aria-controls="{{ content_id }}"
+                                    aria-label="{{ 'filter.toggleHide'|trans }}" data-label-show="{{ 'filter.toggleShow'|trans }}" data-label-hide="{{ 'filter.toggleHide'|trans }}" disabled>
+                                    {% include '@ibexadesign/components/icon.html.twig' with {name: 'chevron-down', class: 'filter-shell__chevron'} only %}
+                                    {{ 'filter.heading'|trans }}
+                                </button>
+                                {% if active > 0 %}
+                                    <span class="filter-shell__badge">{{ 'filter.activeBadge'|trans({'%count%': active}) }}</span>
+                                {% endif %}
+                                <span class="filter-shell__status" data-helse-filter-status data-label="{{ 'filter.updating'|trans }}" aria-live="polite"></span>
+                            </div>
+                            <div class="filter-shell__fold">
+                                <div id="{{ content_id }}" class="filter-shell__content">
+                                    <div class="filter-shell__inner">
+                                        <div class="filter-groups">
+                                            {% if product_types|default([]) is not empty %}
+                                                <fieldset class="filter-group filter-group--product-type">
+                                                    <legend class="filter-group__label"><span>{{ 'filter.typeLabel'|trans }}</span></legend>
+                                                    <div class="filter-group__widget">
+                                                        <div class="filter-pills">
+                                                            {% for type in product_types %}
+                                                                {% set pressed = type.identifier in selected %}
+                                                                <label class="filter-pill{{ pressed ? ' filter-pill--active' }}">
+                                                                    <input type="checkbox" class="filter-pill__input" name="type[]" value="{{ type.identifier }}" aria-pressed="{{ pressed ? 'true' : 'false' }}"{{ pressed ? ' checked' }}>
+                                                                    <span class="filter-pill__text">{{ type.name }}</span>
+                                                                </label>
+                                                            {% endfor %}
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
+                                            {% endif %}
+                                            <fieldset class="filter-group filter-group--product-availability">
+                                                <legend class="filter-group__label"><span>{{ 'filter.availabilityLabel'|trans }}</span></legend>
+                                                <div class="filter-group__widget">
+                                                    <div class="filter-pills">
+                                                        {% set in_stock = availability_only|default(false) %}
+                                                        <label class="filter-pill{{ in_stock ? ' filter-pill--active' }}">
+                                                            <input type="checkbox" class="filter-pill__input" name="availability" value="in" aria-pressed="{{ in_stock ? 'true' : 'false' }}"{{ in_stock ? ' checked' }}>
+                                                            <span class="filter-pill__text">{{ 'product.inStock'|trans }}</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+                                        </div>
+                                        <div class="filter-shell__footer">
+                                            {% if active > 0 %}
+                                                <span class="filter-shell__active">{{ 'filter.active'|trans }}</span>
+                                                <a class="filter-shell__clear" href="{{ app.request.baseUrl ~ app.request.pathInfo }}">{{ 'filter.clear'|trans }}</a>
+                                            {% endif %}
+                                            <button type="submit" class="btn btn--primary btn--md filter-shell__submit" data-helse-filter-submit>
+                                                {{ 'filter.apply'|trans }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </form>
+                </div>
+
+                <div class="catalog__content">
+                    {# Headless shows no count over the empty state. #}
+                    {% if results > 0 %}
+                        <div class="catalog-toolbar">
+                            <p class="catalog-toolbar__count">{{ 'count.products'|trans({'%count%': results}) }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="catalog__products">
+                        {% if results > 0 %}
+                            {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products} only %}
+                        {% else %}
+                            {% include '@ibexadesign/components/empty_state.html.twig' with {body: (active > 0 ? 'products.emptyFiltered' : 'products.emptyAll')|trans} only %}
+                        {% endif %}
+                    </div>
+
+                    {% if products.haveToPaginate() %}
+                        <div class="catalog__pagination">
+                            {% include '@ibexadesign/components/pagination.html.twig' with {pager: products, route_params: kept} only %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

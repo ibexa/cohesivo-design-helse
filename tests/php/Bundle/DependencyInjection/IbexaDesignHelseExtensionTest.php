@@ -223,6 +223,27 @@ final class IbexaDesignHelseExtensionTest extends TestCase
     /**
      * @param array<string, string> $bundles
      */
+    public function testTheCatalogRootRuleIsPrependedOnlyWithoutTheStorefront(): void
+    {
+        $without = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        (new IbexaDesignHelseExtension())->prepend($without);
+        $with = $this->containerWithBundles(self::STOREFRONT);
+        (new IbexaDesignHelseExtension())->prepend($with);
+
+        $rules = [];
+        foreach ($without->getExtensionConfig('ibexa') as $config) {
+            if (isset($config['system']['site_group']['content_view']['full']['helse_catalog_root'])) {
+                $rules[] = $config['system']['site_group']['content_view']['full']['helse_catalog_root'];
+            }
+        }
+        self::assertCount(1, $rules);
+        self::assertSame('Ibexa\\DesignHelse\\Controller\\ExperienceCatalogController::viewAction', $rules[0]['controller']);
+        self::assertSame('@ibexadesign/product_catalog/listing.html.twig', $rules[0]['template']);
+        self::assertSame(['@Ibexa\\Contracts\\ProductCatalog\\ViewMatcher\\LocationBased\\RootLocation' => true], $rules[0]['match']);
+
+        self::assertStringNotContainsString('helse_catalog_root', json_encode($with->getExtensionConfig('ibexa'), JSON_THROW_ON_ERROR));
+    }
+
     private function containerWithBundles(array $bundles): ContainerBuilder
     {
         $container = new ContainerBuilder();

@@ -1,0 +1,13 @@
+# Installs without the storefront: the catalog root (the product catalog's root location) lists its products through
+# Helse's own controller. Without this rule the root falls to `full.folder`, whose children query leaves products out.
+# Prepended only when the storefront is absent, which has its own `full.catalog` rule.
+ibexa:
+    system:
+        site_group:
+            content_view:
+                full:
+                    helse_catalog_root:
+                        controller: 'Ibexa\DesignHelse\Controller\ExperienceCatalogController::viewAction'
+                        template: '@ibexadesign/product_catalog/listing.html.twig'
+                        match:
+                            '@Ibexa\Contracts\ProductCatalog\ViewMatcher\LocationBased\RootLocation': true

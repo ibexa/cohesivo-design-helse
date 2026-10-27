@@ -55,6 +55,9 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
             $container->setParameter('ibexa.design_helse.front_groups', self::FRONT_GROUPS);
         }
         $this->prependFrontGroups($container);
+        if (!$hasStorefront) {
+            $this->prependCatalogRoot($container);
+        }
 
         $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
         $container->setParameter('ibexa.design_helse.has_wishlist', isset($bundles['IbexaShoppingListBundle']));
@@ -66,6 +69,19 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         // Fallback templates for not-yet-designed views.
         if (!$container->hasParameter('ibexa.design_helse.fallback_enabled')) {
             $container->setParameter('ibexa.design_helse.fallback_enabled', true);
+        }
+    }
+
+    /**
+     * Without the storefront nothing renders the catalog root's products (it would fall to `full.folder`), so Helse's
+     * own listing rule is prepended, which puts it in front of the `full.folder` rule of the default views.
+     */
+    private function prependCatalogRoot(ContainerBuilder $container): void
+    {
+        $file = __DIR__ . '/../Resources/config/prepend/catalog_experience.yaml';
+        $container->addResource(new FileResource($file));
+        foreach (Yaml::parseFile($file) as $extension => $config) {
+            $container->prependExtensionConfig($extension, $config);
         }
     }
 

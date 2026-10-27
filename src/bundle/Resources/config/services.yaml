@@ -139,6 +139,16 @@ services:
         tags:
             - controller.service_arguments
 
+    # The catalog root of installs without the storefront (prepend/catalog_experience.yaml). The service is registered
+    # always; the rule that routes to it is prepended only when the storefront is absent.
+    Ibexa\DesignHelse\Controller\ExperienceCatalogController:
+        arguments:
+            $productService: '@Ibexa\Contracts\ProductCatalog\ProductServiceInterface'
+            $productTypeService: '@Ibexa\Contracts\ProductCatalog\ProductTypeServiceInterface'
+            $translator: '@translator'
+        tags:
+            - controller.service_arguments
+
     Ibexa\DesignHelse\Controller\SavedListProductsController:
         arguments:
             $productService: '@Ibexa\Contracts\ProductCatalog\Local\LocalProductServiceInterface'
