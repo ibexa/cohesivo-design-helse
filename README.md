@@ -190,7 +190,15 @@ Ibexa's view configuration (prototype packages, project config) points at many `
 php bin/console helse:check:templates --siteaccess=en            # exit 1 if anything is missing
 php bin/console helse:check:templates --siteaccess=en --strict   # also fail on templates inherited from another theme
 php bin/console helse:check:templates --siteaccess=en --report=docs/coverage-matrix.md
+php bin/console helse:check:templates --siteaccess=en,site,corporate --report=docs/coverage-matrix.md   # one section per siteaccess; exit code is the worst
 ```
+
+`--siteaccess` takes a comma list. Ibexa's own console listener accepts only one name, so `SiteAccessListListener`
+takes the list out of the input first. Besides the view configuration, the gate lists every user page parameter
+(`user_registration`, `user_change_password`, `user_forgot_password*`, `user_reset_password`, `user_settings` templates),
+`user_invitation.templates.*` (reported `library`: a bundle path that is not themable, reached only from the admin
+invitation flow) and, with the corporate account bundle on a siteaccess whose design is `portal`, the portal pages as
+`portal.<template>` rows (the orders pages need the order management bundle).
 
 It resolves every template that the siteaccess' view configuration, block definitions and layouts reference, with the fallback switched off, and gives each a status:
 

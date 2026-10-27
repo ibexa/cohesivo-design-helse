@@ -241,4 +241,51 @@ final class TemplateReferenceCollectorTest extends TestCase
         );
         self::assertSame([], (new TemplateReferenceCollector(new ArrayConfigResolver([])))->collect('en'));
     }
+
+    public function testCollectsEveryUserPageParameterAndTheInvitationTemplates(): void
+    {
+        $parameters = [
+            'user_registration.templates.form' => '@ibexadesign/security/register.html.twig',
+            'user_registration.templates.confirmation' => '@ibexadesign/security/register_confirmation.html.twig',
+            'user_change_password.templates.success' => '@ibexadesign/security/change_password_success.html.twig',
+            'user_forgot_password.templates.form' => '@ibexadesign/user/forgot_password/index.html.twig',
+            'user_forgot_password.templates.mail' => '@IbexaUser/forgot_password/mail/forgot_user_password.html.twig',
+            'user_forgot_password_success.templates.form' => '@ibexadesign/user/forgot_password/success.html.twig',
+            'user_forgot_password_login.templates.form' => '@ibexadesign/user/forgot_password/with_login.html.twig',
+            'user_reset_password.templates.form' => '@ibexadesign/user/reset_password/index.html.twig',
+            'user_reset_password.templates.invalid_link' => '@ibexadesign/user/reset_password/invalid_link.html.twig',
+            'user_reset_password.templates.success' => '@ibexadesign/user/reset_password/success.html.twig',
+            'user_settings.templates.update' => '@IbexaUser/user_settings/update.html.twig',
+            'user_invitation.templates.form' => '@IbexaUser/invitation/form.html.twig',
+            'user_invitation.templates.mail' => '@IbexaUser/invitation/mail/user_invitation.html.twig',
+        ];
+
+        $collected = self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver($parameters)))->collect('en'));
+
+        self::assertSame($parameters, $collected);
+    }
+
+    public function testPortalRowsNeedTheCorporateBundleAndThePortalDesign(): void
+    {
+        $key = 'portal.customer_portal/members/members.html.twig';
+        $bundles = ['IbexaCorporateAccountBundle' => 'x'];
+
+        $withBundle = self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver(['design' => 'portal']), bundles: $bundles))->collect('en'));
+        self::assertSame('@ibexadesign/customer_portal/members/members.html.twig', $withBundle[$key]);
+        self::assertSame('@ibexadesign/corporate_account/member/create/create_member.html.twig', $withBundle['portal.corporate_account/member/create/create_member.html.twig']);
+        self::assertArrayNotHasKey('portal.customer_portal/orders/past_orders.html.twig', $withBundle);
+
+        self::assertArrayNotHasKey($key, self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver(['design' => 'portal'])))->collect('en')));
+        self::assertArrayNotHasKey($key, self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver(['design' => 'helse']), bundles: $bundles))->collect('en')));
+    }
+
+    public function testPortalOrdersRowsNeedTheOrderManagementBundle(): void
+    {
+        $bundles = ['IbexaCorporateAccountBundle' => 'x', 'IbexaOrderManagementBundle' => 'x'];
+
+        $sources = self::bySource((new TemplateReferenceCollector(new ArrayConfigResolver(['design' => 'portal']), bundles: $bundles))->collect('en'));
+
+        self::assertArrayHasKey('portal.customer_portal/orders/past_orders.html.twig', $sources);
+        self::assertArrayHasKey('portal.customer_portal/orders/pending_orders.html.twig', $sources);
+    }
 }

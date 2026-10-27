@@ -70,6 +70,8 @@ final class CheckTemplatesCommand extends Command
         'content_view_defaults.text_linked.*',
         'content_view_defaults.asset_image.*',
         'content_view_defaults.content_query_field.*',
+        // A bundle path the design engine cannot override, reached only from the admin invitation flow (not themable).
+        'user_invitation.templates.*',
     ];
 
     /**
@@ -129,6 +131,29 @@ final class CheckTemplatesCommand extends Command
         parent::__construct();
     }
 
+    /** @var list<string>|null */
+    private ?array $siteAccessList = null;
+
+    /**
+     * The siteaccesses of a comma list that SiteAccessListListener took out of `--siteaccess` (Ibexa accepts one name).
+     *
+     * @param list<string> $names
+     */
+    public function useSiteAccesses(array $names): void
+    {
+        $this->siteAccessList = $names;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function siteAccesses(?string $option): array
+    {
+        $names = $this->siteAccessList ?? self::list($option);
+
+        return $names === [] ? [$this->defaultSiteAccess] : $names;
+    }
+
     protected function configure(): void
     {
         $this
@@ -141,8 +166,8 @@ final class CheckTemplatesCommand extends Command
                 <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library, a default kept on purpose, a back-office view or a known upstream configuration defect; does not fail), <info>alias</info> (a block-only view type Helse draws with another view's template; the <info>resolved</info> column names it; does not fail), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
-                Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess.
-                With the storefront installed, rows <info>storefront.<template></info> list the templates that storefront controllers, Twig runtimes and form themes render by name (the cart, the checkout steps, order and shopping list pages, the status and discount badges, the storefront form themes); they are <info>stock</info> until Helse ships its own. <info>--only=storefront</info> checks just those.
+                Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess, or a comma-separated list (<info>--siteaccess=en,site,corporate</info>) to print one section per siteaccess; the exit code is the worst of them.
+                With the storefront installed, rows <info>storefront.<template></info> list the templates that storefront controllers, Twig runtimes and form themes render by name (the cart, the checkout steps, order and shopping list pages, the status and discount badges, the storefront form themes); they are <info>stock</info> until Helse ships its own. <info>--only=storefront</info> checks just those. Rows <info>portal.<template></info> list the corporate portal pages, on a siteaccess whose design is <info>portal</info>.
                 HELP);
     }
 
@@ -151,40 +176,47 @@ final class CheckTemplatesCommand extends Command
         // First thing: Twig's ChainLoader memoises exists(), so nothing may be resolved with fallbacks on.
         $this->fallbackLoader?->setEnabled(false);
 
-        $siteAccess = $input->hasOption('siteaccess') && is_string($input->getOption('siteaccess'))
-            ? $input->getOption('siteaccess')
-            : $this->defaultSiteAccess;
-
-        $allRows = $this->classify($this->collector->collect($siteAccess));
-        $rows = $this->filter($allRows, self::list($input->getOption('only')), self::list($input->getOption('except')));
-        $counts = array_count_values(array_column($rows, 'status')) + array_fill_keys(self::STATUSES, 0);
+        $option = $input->hasOption('siteaccess') ? $input->getOption('siteaccess') : null;
+        $siteAccesses = $this->siteAccesses(is_string($option) ? $option : null);
 
         $io = new SymfonyStyle($input, $output);
-        $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
-        $io->table(['source', 'template', 'status', 'resolved'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status'], $row['resolved']], $rows));
-        $io->writeln(sprintf(
-            'helse: %d, stock: %d, bundle: %d, library: %d, alias: %d, missing: %d',
-            $counts[self::HELSE],
-            $counts[self::STOCK],
-            $counts[self::BUNDLE],
-            $counts[self::LIBRARY],
-            $counts[self::ALIAS],
-            $counts[self::MISSING],
-        ));
-        // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
-        if (!$this->hasViewReferences($allRows)) {
-            $io->warning(sprintf('No content_view or location_view templates found for siteaccess "%s". Is the siteaccess name right?', $siteAccess));
+        $only = self::list($input->getOption('only'));
+        $except = self::list($input->getOption('except'));
+        $failed = false;
+        $sections = [];
+        foreach ($siteAccesses as $siteAccess) {
+            $allRows = $this->classify($this->collector->collect($siteAccess));
+            $rows = $this->filter($allRows, $only, $except);
+            $counts = array_count_values(array_column($rows, 'status')) + array_fill_keys(self::STATUSES, 0);
+            $sections[$siteAccess] = ['rows' => $rows, 'counts' => $counts];
+
+            $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
+            $io->table(['source', 'template', 'status', 'resolved'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status'], $row['resolved']], $rows));
+            $io->writeln(sprintf(
+                'helse: %d, stock: %d, bundle: %d, library: %d, alias: %d, missing: %d',
+                $counts[self::HELSE],
+                $counts[self::STOCK],
+                $counts[self::BUNDLE],
+                $counts[self::LIBRARY],
+                $counts[self::ALIAS],
+                $counts[self::MISSING],
+            ));
+            // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
+            if (!$this->hasViewReferences($allRows)) {
+                $io->warning(sprintf('No content_view or location_view templates found for siteaccess "%s". Is the siteaccess name right?', $siteAccess));
+            }
+
+            $failed = $failed
+                || $counts[self::MISSING] > 0
+                || $counts[self::BUNDLE] > 0
+                || ($input->getOption('strict') && $counts[self::STOCK] > 0);
         }
 
         $report = $input->getOption('report');
         if (is_string($report) && $report !== '') {
-            $this->writeReport($report, $siteAccess, $rows, $counts);
+            $this->writeReport($report, $sections);
             $io->writeln(sprintf('Coverage matrix written to %s', $report));
         }
-
-        $failed = $counts[self::MISSING] > 0
-            || $counts[self::BUNDLE] > 0
-            || ($input->getOption('strict') && $counts[self::STOCK] > 0);
 
         return $failed ? Command::FAILURE : Command::SUCCESS;
     }
@@ -347,36 +379,44 @@ final class CheckTemplatesCommand extends Command
     }
 
     /**
-     * @param list<array{source: string, template: string, status: string, resolved: string}> $rows
-     * @param array<string, int> $counts
+     * One siteaccess keeps the flat layout; several get a `Siteaccess` section each.
+     *
+     * @param array<string, array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>}> $sections
      */
-    private function writeReport(string $file, string $siteAccess, array $rows, array $counts): void
+    private function writeReport(string $file, array $sections): void
     {
+        $names = array_map('strval', array_keys($sections));
+        $multiple = count($sections) > 1;
         $lines = [
             '# Helse template coverage matrix',
             '',
-            sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, $siteAccess),
+            sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, implode(',', $names)),
             '',
             ...self::caseInsensitivityNote(),
-            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, and the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value), a back-office-only view, or a known upstream configuration defect (`content_view.teaser.default`, which prototype-design-creamy points at the non-design path `@ibexa/teaser/default.html.twig`); reported, does not fail. `alias`: a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view\'s template (`FallbackLoader::VIEW_TYPE_ALIASES`); the template it resolves to is in brackets; does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
-            '',
-            '| status | count |',
-            '| --- | ---: |',
+            '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value, and `user_invitation.templates.*`, a bundle path that is not themable and reached only from the admin invitation flow), a back-office-only view, or a known upstream configuration defect (`content_view.teaser.default`, which prototype-design-creamy points at the non-design path `@ibexa/teaser/default.html.twig`); reported, does not fail. `alias`: a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view\'s template (`FallbackLoader::VIEW_TYPE_ALIASES`); the template it resolves to is in brackets; does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',
         ];
-        foreach (self::STATUSES as $status) {
-            $lines[] = sprintf('| %s | %d |', $status, $counts[$status]);
-        }
 
-        $groups = [];
-        foreach ($rows as $row) {
-            $groups[self::group($row['source'])][] = $row;
-        }
-        ksort($groups);
+        foreach ($sections as $siteAccess => $section) {
+            $level = $multiple ? '###' : '##';
+            if ($multiple) {
+                array_push($lines, '', '## Siteaccess `' . $siteAccess . '`');
+            }
+            array_push($lines, '', '| status | count |', '| --- | ---: |');
+            foreach (self::STATUSES as $status) {
+                $lines[] = sprintf('| %s | %d |', $status, $section['counts'][$status]);
+            }
 
-        foreach ($groups as $group => $groupRows) {
-            array_push($lines, '', '## ' . $group, '', '| source | template | status |', '| --- | --- | --- |');
-            foreach ($groupRows as $row) {
-                $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status'] . ($row['resolved'] !== '' ? sprintf(' (`%s`)', $row['resolved']) : ''));
+            $groups = [];
+            foreach ($section['rows'] as $row) {
+                $groups[self::group($row['source'])][] = $row;
+            }
+            ksort($groups);
+
+            foreach ($groups as $group => $groupRows) {
+                array_push($lines, '', $level . ' ' . $group, '', '| source | template | status |', '| --- | --- | --- |');
+                foreach ($groupRows as $row) {
+                    $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status'] . ($row['resolved'] !== '' ? sprintf(' (`%s`)', $row['resolved']) : ''));
+                }
             }
         }
 
@@ -461,7 +501,7 @@ final class CheckTemplatesCommand extends Command
             in_array($segments[0], ['pagelayout', 'page_layout'], true) => 'pagelayout',
             str_ends_with($segments[0], '_view') => $segments[0] . '.' . ($segments[1] ?? ''),
             $segments[0] === 'content_view_defaults' => 'content_view_defaults.' . ($segments[1] ?? ''),
-            in_array($segments[0], ['block', 'layout', 'field_templates', 'richtext', 'storefront'], true) => $segments[0],
+            in_array($segments[0], ['block', 'layout', 'field_templates', 'richtext', 'storefront', 'portal'], true) => $segments[0],
             default => 'settings',
         };
     }

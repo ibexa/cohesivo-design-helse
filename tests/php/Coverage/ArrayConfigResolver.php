@@ -18,8 +18,9 @@ final class ArrayConfigResolver implements ConfigResolverInterface
 {
     /**
      * @param array<string, mixed> $parameters
+     * @param array<string, array<string, mixed>> $otherScopes parameters of further siteaccesses, by name
      */
-    public function __construct(private readonly array $parameters, private readonly string $scope = 'en')
+    public function __construct(private readonly array $parameters, private readonly string $scope = 'en', private readonly array $otherScopes = [])
     {
     }
 
@@ -29,12 +30,20 @@ final class ArrayConfigResolver implements ConfigResolverInterface
             throw new \LogicException(sprintf('No parameter "%s" in scope "%s".', $paramName, (string)$scope));
         }
 
-        return $this->parameters[$paramName];
+        return $this->scopeParameters((string)$scope)[$paramName];
     }
 
     public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
     {
-        return $scope === $this->scope && array_key_exists($paramName, $this->parameters);
+        return array_key_exists($paramName, $this->scopeParameters((string)$scope));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function scopeParameters(string $scope): array
+    {
+        return $scope === $this->scope ? $this->parameters : ($this->otherScopes[$scope] ?? []);
     }
 
     public function setDefaultNamespace(string $defaultNamespace): void

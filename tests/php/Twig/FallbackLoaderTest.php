@@ -68,6 +68,12 @@ final class FallbackLoaderTest extends TestCase
         yield 'security page' => ['@ibexadesign/security/register.html.twig', 'page'];
         yield 'security layout' => ['@ibexadesign/security/_security_layout.html.twig', 'page'];
         yield 'user page' => ['@ibexadesign/user/forgot_password/index.html.twig', 'page'];
+        yield 'portal page' => ['@ibexadesign/customer_portal/dashboard/dashboard.html.twig', 'page'];
+        yield 'portal admin page' => ['@ibexadesign/corporate_account/member/create/create_member.html.twig', 'page'];
+        yield 'storefront security page' => ['@ibexadesign/storefront/security/login.html.twig', 'page'];
+        yield 'storefront user page' => ['@ibexadesign/storefront/user_settings_list.html.twig', 'page'];
+        yield 'storefront mail stays any' => ['@ibexadesign/storefront/user/mail/reset.html.twig', 'any'];
+        yield 'storefront other stays any' => ['@ibexadesign/storefront/cart/thing.html.twig', 'any'];
         yield 'account page' => ['@ibexadesign/account/login/index.html.twig', 'page'];
         yield 'exception page' => ['@ibexadesign/exceptions/404.html.twig', 'page'];
         yield 'error page' => ['@ibexadesign/errors/500.html.twig', 'page'];

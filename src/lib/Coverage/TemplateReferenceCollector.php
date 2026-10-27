@@ -22,7 +22,8 @@ use Ibexa\FieldTypePage\Registry\LayoutDefinitionRegistry;
  * and the storefront's siteaccess-aware template settings, plus the field templates, the Helse-owned
  * `content_view_defaults` (the view types no `content_view` rule answers) and every rich text custom tag and style
  * (rendered from their global definitions, see richText()), and, with the storefront installed, the templates that
- * storefront controllers, Twig runtimes and form themes render by name (see storefront()). Templates that are only
+ * storefront controllers, Twig runtimes and form themes render by name (see storefront()), and, on a `portal` design with
+ * the corporate account bundle, the portal pages (see portal()). Templates that are only
  * reached through `include` or `extends` inside other templates are not configuration and are not listed.
  */
 final class TemplateReferenceCollector
@@ -36,8 +37,21 @@ final class TemplateReferenceCollector
     private const array TEMPLATE_PARAMETERS = [
         'security.login_template',
         'user_registration.templates.form',
+        'user_registration.templates.confirmation',
         'user_change_password.templates.form',
+        'user_change_password.templates.success',
+        'user_forgot_password.templates.form',
+        'user_forgot_password.templates.mail',
+        'user_forgot_password_success.templates.form',
+        'user_forgot_password_login.templates.form',
+        'user_reset_password.templates.form',
+        'user_reset_password.templates.invalid_link',
+        'user_reset_password.templates.success',
         'user_settings.templates.list',
+        'user_settings.templates.update',
+        // A bundle path by design (not themable, admin flow): the check reports these as `library`.
+        'user_invitation.templates.form',
+        'user_invitation.templates.mail',
     ];
 
     /**
@@ -72,7 +86,7 @@ final class TemplateReferenceCollector
      * - form themes: the storefront's (`form_theme … '@ibexadesign/storefront/form_fields.html.twig'`) and the order
      *   search form's. The stock quick order page also names `storefront/quick_order_form_fields.html.twig`, which exists
      *   nowhere (the real file is `cart/component/quick_order/…`), so it is not listed.
-     * Out of scope (Phase 5) and not listed: login, registration, password and user settings pages.
+     * The login, registration, password and user settings pages are collected from their siteaccess parameters.
      * `shopping_list/*` also need the shopping list bundle.
      */
     private const array STOREFRONT_TEMPLATES = [
@@ -99,6 +113,41 @@ final class TemplateReferenceCollector
         'shopping_list/update.html.twig',
         'shopping_list/add.html.twig',
         'shopping_list/no_default_list.html.twig',
+    ];
+
+    private const string CORPORATE_BUNDLE = 'IbexaCorporateAccountBundle';
+    private const string ORDER_MANAGEMENT_BUNDLE = 'IbexaOrderManagementBundle';
+    private const string PORTAL_DESIGN = 'portal';
+    private const string ORDERS_PREFIX = 'customer_portal/orders/';
+
+    /**
+     * `@ibexadesign/…` pages the corporate portal's controllers render by name (inventory B2, B3), each a page Helse
+     * has to take over on the `portal` design: every `customer_portal/**` page and the four admin-theme
+     * `corporate_account/**` leaf pages of the member and shipping address forms. The account pages (login,
+     * registration, passwords, settings) are not here: their siteaccess parameters name them. The orders pages need
+     * the order management bundle.
+     */
+    private const array PORTAL_TEMPLATES = [
+        'customer_portal/dashboard/dashboard.html.twig',
+        'customer_portal/full/landing_page.html.twig',
+        'customer_portal/members/members.html.twig',
+        'customer_portal/address_book/address_book.html.twig',
+        'customer_portal/contact/contact.html.twig',
+        'customer_portal/orders/past_orders.html.twig',
+        'customer_portal/orders/pending_orders.html.twig',
+        'customer_portal/pending_orders.html.twig',
+        'customer_portal/profile/my_profile.html.twig',
+        'customer_portal/profile/my_profile_edit.html.twig',
+        'customer_portal/edit/billing_address.html.twig',
+        'customer_portal/edit/shipping_address.html.twig',
+        'customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig',
+        'customer_portal/registration/registration.html.twig',
+        'customer_portal/registration/registration_confirmation.html.twig',
+        'customer_portal/registration/registration_wait.html.twig',
+        'corporate_account/member/create/create_member.html.twig',
+        'corporate_account/member/edit/edit_member.html.twig',
+        'corporate_account/shipping_address/create/create_shipping_address.html.twig',
+        'corporate_account/shipping_address/edit/edit_shipping_address.html.twig',
     ];
 
     public function __construct(
@@ -129,6 +178,7 @@ final class TemplateReferenceCollector
             ...$this->blocks(),
             ...$this->layouts(),
             ...$this->storefront(),
+            ...$this->portal($siteAccess),
         ];
     }
 
@@ -296,6 +346,28 @@ final class TemplateReferenceCollector
                 continue;
             }
             yield new TemplateReference('@ibexadesign/' . $template, 'storefront.' . $template);
+        }
+    }
+
+    /**
+     * Rows `portal.<template>`: the portal pages, for a siteaccess whose design is `portal`, with the corporate
+     * account bundle installed.
+     *
+     * @return iterable<TemplateReference>
+     */
+    private function portal(string $siteAccess): iterable
+    {
+        if (!isset($this->bundles[self::CORPORATE_BUNDLE]) || $this->parameter('design', $siteAccess) !== self::PORTAL_DESIGN) {
+            return;
+        }
+
+        foreach (self::PORTAL_TEMPLATES as $template) {
+            if (str_starts_with($template, self::ORDERS_PREFIX) || $template === 'customer_portal/pending_orders.html.twig') {
+                if (!isset($this->bundles[self::ORDER_MANAGEMENT_BUNDLE])) {
+                    continue;
+                }
+            }
+            yield new TemplateReference('@ibexadesign/' . $template, 'portal.' . $template);
         }
     }
 

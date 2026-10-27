@@ -47,11 +47,11 @@ final class CheckTemplatesCommandTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = [], array $bundles = []): CommandTester
+    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = [], array $bundles = [], array $otherScopes = []): CommandTester
     {
         $designLoader ??= $this->designLoader();
         $command = new CheckTemplatesCommand(
-            new TemplateReferenceCollector(new ArrayConfigResolver($parameters), bundles: $bundles),
+            new TemplateReferenceCollector(new ArrayConfigResolver($parameters, 'en', $otherScopes), bundles: $bundles),
             $designLoader,
             $fallbackLoader ?? new FallbackLoader($designLoader),
             'en',
@@ -82,6 +82,37 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('content_view.full.event', $display);
         self::assertStringContainsString('@ibexadesign/full/event.html.twig', $display);
         self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+missing/', $display);
+    }
+
+    public function testRunsEverySiteaccessOfACommaListAndFailsOnTheWorst(): void
+    {
+        $ok = ['pagelayout' => '@ibexadesign/pagelayout.html.twig'];
+        $tester = $this->tester($ok, otherScopes: ['corporate' => self::event()]);
+        $report = $this->tmp . '/matrix.md';
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en,corporate', '--report' => $report]));
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('Template coverage for siteaccess "en"', $display);
+        self::assertStringContainsString('Template coverage for siteaccess "corporate"', $display);
+        self::assertSame(2, substr_count($display, 'Template coverage for siteaccess'));
+        $matrix = (string)file_get_contents($report);
+        self::assertStringContainsString('Siteaccess `en`', $matrix);
+        self::assertStringContainsString('Siteaccess `corporate`', $matrix);
+
+        $tester = $this->tester($ok, otherScopes: ['corporate' => $ok]);
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en,corporate']));
+    }
+
+    public function testInvitationTemplatesAreLibraryAndDoNotFail(): void
+    {
+        mkdir($this->tmp . '/bundle/invitation', 0777, true);
+        file_put_contents($this->tmp . '/bundle/invitation/form.html.twig', 'form');
+        $designLoader = $this->designLoader();
+        $designLoader->addPath($this->tmp . '/bundle', 'IbexaUser');
+        $tester = $this->tester(['user_invitation.templates.form' => '@IbexaUser/invitation/form.html.twig'], $designLoader);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en']));
+        self::assertMatchesRegularExpression('/user_invitation\.templates\.form[\s|]+@IbexaUser\/invitation\/form\.html\.twig[\s|]+library/', $tester->getDisplay());
     }
 
     public function testOnlyAndExceptScopeTheRowsAndTheExitCode(): void

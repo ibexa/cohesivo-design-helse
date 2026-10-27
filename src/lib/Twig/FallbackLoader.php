@@ -94,6 +94,9 @@ final class FallbackLoader implements LoaderInterface
         'security' => 'page',
         'user' => 'page',
         'account' => 'page',
+        // Phase 5: the corporate portal's pages and the admin-theme pages its controllers render.
+        'customer_portal' => 'page',
+        'corporate_account' => 'page',
         'exceptions' => 'page',
         'errors' => 'page',
         'search' => 'page',
@@ -115,6 +118,16 @@ final class FallbackLoader implements LoaderInterface
         'fields/ibexa_richtext/' => 'richtext',
         // The prefix `ibexa/fieldtype-richtext` uses for `ezyoutube`, `eztwitter` and `ezfacebook`.
         'ibexa_richtext/' => 'richtext',
+    ];
+
+    /**
+     * Two-segment page prefixes under a directory that is not a page directory as a whole (`storefront/` also holds
+     * the cart partials): the storefront's login, registration, password and user settings pages. Mail names inside
+     * them keep `any`, like every page prefix.
+     */
+    private const array PAGE_PREFIXES = [
+        'storefront/security/',
+        'storefront/user',
     ];
 
     private const string DEFAULT_FALLBACK = 'any';
@@ -215,6 +228,11 @@ final class FallbackLoader implements LoaderInterface
         }
 
         $fallback = self::MAP[$directory] ?? self::DEFAULT_FALLBACK;
+        foreach (self::PAGE_PREFIXES as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                $fallback = 'page';
+            }
+        }
 
         return $fallback === 'page' && $this->isMail($path) ? self::DEFAULT_FALLBACK : $fallback;
     }
