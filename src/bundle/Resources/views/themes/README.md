@@ -26,7 +26,7 @@ A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_
 
 - `pagelayout.html.twig` keeps the block names Creamy used (`header_meta`, `header_styles`, `navigation`, `content`, `footer`, `footer_scripts_custom`, ...). Prototype-package and storefront templates extend `@ibexadesign/pagelayout.html.twig` and fill these blocks, so the names must not change.
 - `components/` are small reusable pieces taking explicit variables, included with `only`: `logo`, `icon`, `theme_toggle`, the card shell (`card`) and its content mapping (`content_card`), `image`, `listing_grid`, `section_heading`, `meta_row`, `tag_list`, `empty_state`, `pagination`, `qualifio_frame`, the Page Builder pieces (`featured_panel`, `hero_collection`, `card_grid`, `carousel`), and the shared readers in `_macros`.
-- `parts/` are templates that prototype-base calls by name (`parts/logo.html.twig` is what `prototype_logo()` renders, `parts/breadcrumbs.html.twig`, `parts/language_switcher.html.twig`).
+- `parts/` are templates that prototype-base calls by name (`parts/logo.html.twig` is what `prototype_logo()` renders, `parts/breadcrumbs.html.twig`) and `parts/language_switcher.html.twig`, which the header includes with the `links` of `helse_language_links()`.
 - `layouts/` and `blocks/` are the Page Builder layouts and blocks (below).
 - `_fallback/` is explained further down.
 

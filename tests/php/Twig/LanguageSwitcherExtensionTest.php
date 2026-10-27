@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\DesignHelse\Twig;
+
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\Repository;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
+use Ibexa\Core\Repository\Values\Content\VersionInfo;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Helper\TranslationHelper;
+use Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGeneratorInterface;
+use Ibexa\Core\MVC\Symfony\Routing\RouteReference;
+use Ibexa\Core\MVC\Symfony\SiteAccess;
+use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
+use Ibexa\Core\Repository\Values\Content\Location;
+use Ibexa\DesignHelse\Twig\LanguageSwitcherExtension;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\TwigFunction;
+
+/**
+ * Siteaccesses en (eng-GB), fr (fre-FR), de (ger-DE). The content is translated into fre-FR and eng-GB only.
+ */
+final class LanguageSwitcherExtensionTest extends TestCase
+{
+    private const SITEACCESS = ['eng-GB' => 'en', 'fre-FR' => 'fr', 'ger-DE' => 'de'];
+
+    public function testTranslatedLanguagesLinkToTheirAliasAndAMissingOneToTheSiteaccessRoot(): void
+    {
+        $links = $this->extension('fr')->links(self::location());
+
+        self::assertSame(
+            [
+                ['siteaccess' => 'en', 'language' => 'eng-GB', 'name' => 'en', 'href' => '/en/about-us/our-mission', 'active' => false],
+                ['siteaccess' => 'fr', 'language' => 'fre-FR', 'name' => 'fr', 'href' => '/fr/about-us/nos-mission', 'active' => true],
+                ['siteaccess' => 'de', 'language' => 'ger-DE', 'name' => 'de', 'href' => '/de/', 'active' => false],
+            ],
+            $links,
+        );
+    }
+
+    public function testWithoutALocationEveryEntryIsTheSiteaccessRoot(): void
+    {
+        $links = $this->extension('en')->links(null);
+
+        self::assertSame(['/en/', '/fr/', '/de/'], array_column($links, 'href'));
+        self::assertSame([true, false, false], array_column($links, 'active'));
+    }
+
+    public function testConfiguredSwitcherNameWinsOverTheSiteaccessName(): void
+    {
+        $links = $this->extension('en', ['fr' => 'Français'])->links(null);
+
+        self::assertSame(['en', 'Français', 'de'], array_column($links, 'name'));
+    }
+
+    public function testAnUnreadableVersionFallsBackToTheRoots(): void
+    {
+        $links = $this->extension('en', [], true)->links(self::location());
+
+        self::assertSame(['/en/', '/fr/', '/de/'], array_column($links, 'href'));
+    }
+
+    public function testIsExposedAsATwigFunction(): void
+    {
+        $names = array_map(static fn (TwigFunction $f): string => $f->getName(), $this->extension('en')->getFunctions());
+
+        self::assertSame(['helse_language_links'], $names);
+    }
+
+    private static function location(): Location
+    {
+        return new Location(['id' => 77, 'contentInfo' => new ContentInfo(['id' => 5])]);
+    }
+
+    /**
+     * @param array<string, string> $names base_language_switcher.name by siteaccess
+     */
+    private function extension(string $current, array $names = [], bool $versionFails = false): LanguageSwitcherExtension
+    {
+        $contentService = $this->createMock(ContentService::class);
+        $contentService->method('loadVersionInfo')->willReturnCallback(
+            static fn (): VersionInfo => $versionFails
+                ? throw new \RuntimeException('unreadable')
+                : new VersionInfo(['languageCodes' => ['fre-FR', 'eng-GB']])
+        );
+        $repository = $this->createMock(Repository::class);
+        $repository->method('sudo')->willReturnCallback(static fn (callable $cb): mixed => $cb($repository));
+        $repository->method('getContentService')->willReturn($contentService);
+
+        $translationHelper = $this->createMock(TranslationHelper::class);
+        $translationHelper->method('getAvailableLanguages')->willReturn(array_keys(self::SITEACCESS));
+        $translationHelper->method('getTranslationSiteAccess')->willReturnCallback(static fn (string $code): ?string => self::SITEACCESS[$code] ?? null);
+
+        $configResolver = $this->createMock(ConfigResolverInterface::class);
+        $configResolver->method('hasParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): bool => isset($names[$sa]));
+        $configResolver->method('getParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): string => $names[$sa]);
+
+        // The route reference carries the target siteaccess (what core's LanguageSwitchListener does for `language`).
+        $routeReferences = $this->createMock(RouteReferenceGeneratorInterface::class);
+        $routeReferences->method('generate')->willReturnCallback(
+            static fn (object $location, array $params): RouteReference => new RouteReference($location, ['siteaccess' => self::SITEACCESS[$params['language']]])
+        );
+        $router = $this->createMock(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturnCallback(static fn (string $name, array $params): string => match ($params['siteaccess']) {
+            'en' => '/en/about-us/our-mission',
+            'fr' => '/fr/about-us/nos-mission',
+            default => '/de/about-us/unser-auftrag',
+        });
+
+        $siteAccesses = $this->createMock(SiteAccessServiceInterface::class);
+        $siteAccesses->method('getCurrent')->willReturnCallback(static fn (): SiteAccess => new SiteAccess($current));
+
+        return new LanguageSwitcherExtension($repository, $translationHelper, $configResolver, $routeReferences, $router, $siteAccesses);
+    }
+}

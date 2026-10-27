@@ -218,9 +218,7 @@ final class HeaderTest extends TemplateTestCase
     public function testSingleSiteaccessRendersNoLanguageWrappers(): void
     {
         $html = $this->render('@ibexadesign/layout/header.html.twig', [], [
-            'prototype_language_switch' => fn (array $o): string => $this->render($o['template'], ['siteAccessList' => [
-                ['name' => 'en', 'uri' => '/en/', 'active' => true],
-            ]]),
+            'helse_language_links' => static fn (): array => [self::link('en', '/en/', true)],
         ]);
 
         self::assertStringNotContainsString('mobile-nav__foot', $html);
@@ -230,48 +228,32 @@ final class HeaderTest extends TemplateTestCase
     public function testTwoSiteaccessesRenderSwitcherInBarAndPanelFooter(): void
     {
         $html = $this->render('@ibexadesign/layout/header.html.twig', [], [
-            'prototype_language_switch' => fn (array $o): string => $this->render($o['template'], ['siteAccessList' => [
-                ['name' => 'en', 'uri' => '/en/', 'active' => true],
-                ['name' => 'fr', 'uri' => '/fr/', 'active' => false],
-            ]]),
+            'helse_language_links' => static fn (): array => [self::link('en', '/en/', true), self::link('fr', '/fr/', false)],
         ]);
 
         self::assertMatchesRegularExpression('#<div class="site-header__language">\s*<nav aria-label="nav.language"#', $html);
         self::assertMatchesRegularExpression('#<div class="mobile-nav__foot">\s*<nav aria-label="nav.language"#', $html);
     }
 
-    public function testHeaderDelegatesLanguageSwitcherToPrototypeBase(): void
+    public function testHeaderPassesTheCurrentLocationToTheLanguageLinks(): void
     {
-        $options = [];
-        $this->render('@ibexadesign/layout/header.html.twig', [], [
-            'prototype_language_switch' => static function (array $o) use (&$options): string {
-                $options[] = $o;
+        $passed = [];
+        $capture = static function (?object $location) use (&$passed): array {
+            $passed[] = $location;
 
-                return '';
-            },
-        ]);
+            return [];
+        };
+        $location = (object)['id' => 77];
 
-        self::assertCount(1, $options);
-        self::assertSame('@ibexadesign/parts/language_switcher.html.twig', $options[0]['template']);
+        $this->render('@ibexadesign/layout/header.html.twig', ['location' => $location], ['helse_language_links' => $capture]);
+        $this->render('@ibexadesign/layout/header.html.twig', [], ['helse_language_links' => $capture]);
+
+        self::assertSame([$location, null], $passed);
     }
 
-    public function testLanguageSwitcherMarksActiveSiteaccess(): void
+    private static function link(string $siteaccess, string $href, bool $active): array
     {
-        $html = $this->render('@ibexadesign/parts/language_switcher.html.twig', ['siteAccessList' => [
-            ['name' => 'en', 'uri' => '/en/about', 'active' => true],
-            ['name' => 'fr', 'uri' => '/fr/about', 'active' => false],
-        ]]);
-
-        self::assertStringContainsString('aria-label="nav.language"', $html);
-        self::assertMatchesRegularExpression('#<a href="/en/about"[^>]*aria-current="true"[^>]*>EN</a>#', $html);
-        self::assertMatchesRegularExpression('#<a href="/fr/about"(?![^>]*aria-current)[^>]*>FR</a>#', $html);
-    }
-
-    public function testLanguageSwitcherIsEmptyForASingleLanguage(): void
-    {
-        foreach ([[], [['name' => 'en', 'uri' => '/en/', 'active' => true]]] as $list) {
-            self::assertSame('', trim($this->render('@ibexadesign/parts/language_switcher.html.twig', ['siteAccessList' => $list])));
-        }
+        return ['siteaccess' => $siteaccess, 'language' => $siteaccess, 'name' => $siteaccess, 'href' => $href, 'active' => $active];
     }
 
     public function testThemeToggleHasBothIconsAndLabel(): void

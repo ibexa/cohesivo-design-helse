@@ -13,7 +13,7 @@
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}
 {# Rendered once, used in the bar (desktop) and in the slide-over footer (mobile). #}
-{% set language_switcher = prototype_language_switch({template: '@ibexadesign/parts/language_switcher.html.twig'})|default('')|trim %}
+{% set language_switcher = include('@ibexadesign/parts/language_switcher.html.twig', {links: helse_language_links(location|default(null))})|trim %}
 {% set menu_controller = 'Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction' %}
 <header class="site-header">
     <div class="container site-header__bar">

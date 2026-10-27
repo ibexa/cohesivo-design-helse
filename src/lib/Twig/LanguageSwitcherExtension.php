@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS
+ * @license MIT, see LICENSE
+ */
+declare(strict_types=1);
+
+namespace Ibexa\DesignHelse\Twig;
+
+use Ibexa\Contracts\Core\Repository\Repository;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Helper\TranslationHelper;
+use Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGeneratorInterface;
+use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
+use Symfony\Cmf\Component\Routing\RouteObjectInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Extension\AbstractExtension;
+use Twig\TwigFunction;
+
+/**
+ * `helse_language_links(location)`: the language switcher's entries, one per language the installation offers.
+ *
+ * Replaces prototype-base's `prototype_language_switch()` data. Upstream builds each link as `/<siteaccess>` plus the
+ * current request path, so a translated URL alias gives a 404 in the other languages (fix belongs upstream in
+ * prototype-base's LanguageSwitcherExtension). Here a link is the content's own alias in that language when the content
+ * has the translation (the `language` route parameter makes core's LanguageSwitchListener swap the siteaccess), and
+ * otherwise the root of that siteaccess, as the headless front does: never a dead link. Pages without a content
+ * location (controller pages) link to the siteaccess roots.
+ *
+ * The translation check runs with sudo(): which languages exist is site chrome, not content, and the result must not
+ * depend on the visitor (cacheable HTML).
+ */
+final class LanguageSwitcherExtension extends AbstractExtension
+{
+    public function __construct(
+        private readonly Repository $repository,
+        private readonly TranslationHelper $translationHelper,
+        private readonly ConfigResolverInterface $configResolver,
+        private readonly RouteReferenceGeneratorInterface $routeReferenceGenerator,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly SiteAccessServiceInterface $siteAccessService,
+    ) {
+    }
+
+    public function getFunctions(): array
+    {
+        return [new TwigFunction('helse_language_links', $this->links(...))];
+    }
+
+    /**
+     * @return list<array{siteaccess: string, language: string, name: string, href: string, active: bool}>
+     */
+    public function links(?Location $location): array
+    {
+        $translated = $location === null ? [] : $this->languageCodes($location);
+        $current = $this->siteAccessService->getCurrent()?->name;
+
+        $links = [];
+        foreach ($this->translationHelper->getAvailableLanguages() as $language) {
+            $siteAccess = $this->translationHelper->getTranslationSiteAccess($language);
+            if ($siteAccess === null) {
+                continue;
+            }
+
+            $links[] = [
+                'siteaccess' => $siteAccess,
+                'language' => $language,
+                'name' => $this->name($siteAccess),
+                'href' => $location !== null && in_array($language, $translated, true)
+                    ? $this->aliasIn($location, $language)
+                    : '/' . $siteAccess . '/',
+                'active' => $siteAccess === $current,
+            ];
+        }
+
+        return $links;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function languageCodes(Location $location): array
+    {
+        try {
+            return array_values($this->repository->sudo(
+                static fn (Repository $repository) => $repository->getContentService()->loadVersionInfo($location->getContentInfo())->languageCodes
+            ));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    private function aliasIn(Location $location, string $language): string
+    {
+        $reference = $this->routeReferenceGenerator->generate($location, ['language' => $language]);
+        $route = $reference->getRoute();
+        $parameters = $reference->getParams();
+        if (is_object($route)) {
+            $parameters[RouteObjectInterface::ROUTE_OBJECT] = $route;
+            $route = '';
+        }
+
+        return $this->urlGenerator->generate($route, $parameters);
+    }
+
+    /** `base_language_switcher.name` (prototype-base's setting) when configured, else the siteaccess name. */
+    private function name(string $siteAccess): string
+    {
+        return $this->configResolver->hasParameter('base_language_switcher.name', null, $siteAccess)
+            ? (string) $this->configResolver->getParameter('base_language_switcher.name', null, $siteAccess)
+            : $siteAccess;
+    }
+}

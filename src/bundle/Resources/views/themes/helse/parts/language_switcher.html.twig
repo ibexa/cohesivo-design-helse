@@ -1,12 +1,12 @@
-{# Rendered by prototype-base's prototype_language_switch() with `siteAccessList: [{name, uri, active}]`, one
-   entry per installed prototype-language-* siteaccess. `uri` keeps the current path on the target siteaccess.
-   A single language needs no switcher. Short siteaccess names (en, fr) are shown as codes like headless;
-   a longer `base_language_switcher.name` is shown as configured. #}
+{# The entries of helse_language_links(): one per language, each linking to the content's own URL in that language (or the
+   siteaccess root without that translation). `links` is [{siteaccess, language, name, href, active}].
+   A single language needs no switcher. Short names (en, fr) are shown as codes like headless; a longer
+   `base_language_switcher.name` is shown as configured. #}
 {% trans_default_domain 'helse' %}
-{% if siteAccessList|length > 1 %}
+{% if links|length > 1 %}
 <nav aria-label="{{ 'nav.language'|trans }}" class="language-switcher">
-    {% for siteAccess in siteAccessList %}
-        <a href="{{ siteAccess.uri }}" class="language-switcher__link{{ siteAccess.active ? ' language-switcher__link--active' }}"{% if siteAccess.active %} aria-current="true"{% endif %}>{{ siteAccess.name|length <= 3 ? siteAccess.name|upper : siteAccess.name }}</a>
+    {% for link in links %}
+        <a href="{{ link.href }}" class="language-switcher__link{{ link.active ? ' language-switcher__link--active' }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.name|length <= 3 ? link.name|upper : link.name }}</a>
     {% endfor %}
 </nav>
 {% endif %}

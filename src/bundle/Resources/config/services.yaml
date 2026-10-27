@@ -37,6 +37,19 @@ services:
             - twig.extension
             - { name: kernel.reset, method: reset }
 
+    # helse_language_links(location): the language switcher's entries, each linking to the content's own alias in that
+    # language (never the current path on another siteaccess, as prototype-base does).
+    Ibexa\DesignHelse\Twig\LanguageSwitcherExtension:
+        arguments:
+            $repository: '@Ibexa\Contracts\Core\Repository\Repository'
+            $translationHelper: '@Ibexa\Core\Helper\TranslationHelper'
+            $configResolver: '@ibexa.config.resolver'
+            $routeReferenceGenerator: '@Ibexa\Core\MVC\Symfony\Routing\Generator\RouteReferenceGenerator'
+            $urlGenerator: '@router'
+            $siteAccessService: '@Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface'
+        tags:
+            - twig.extension
+
     # The SEO renderer is optional: ibexa/seo is not a dependency of this package. The image extension is
     # prototype-base's implementation of prototype_image_field_value(), wrapped by helse_image_value().
     Ibexa\DesignHelse\Twig\ContentExtension:
