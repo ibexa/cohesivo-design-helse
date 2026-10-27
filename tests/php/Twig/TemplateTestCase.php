@@ -63,7 +63,8 @@ use Twig\TwigFunction;
  *  - is_granted: false (an anonymous visitor)
  *  - helse_has_storefront/helse_has_wishlist: false; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
  *    helse_project_information: no e-mail, no legal links; helse_root_location: an object with id 2 (tests pass
- *    `static fn () => null` for a visitor who cannot read the site root); any other `helse_*`: ''
+ *    `static fn () => null` for a visitor who cannot read the site root); helse_root_name: null (no root name, so
+ *    the title falls back to the key); any other `helse_*`: ''
  */
 abstract class TemplateTestCase extends TestCase
 {
@@ -147,6 +148,7 @@ abstract class TemplateTestCase extends TestCase
             'helse_siteaccess_path' => static fn (string $path): string => $path,
             'helse_project_information' => static fn (): array => ['email' => null, 'legal' => []],
             'helse_root_location' => static fn (): object => (object)['id' => 2],
+            'helse_root_name' => static fn (): ?string => null,
             'ibexa_render_field' => static fn (object $content, string $identifier, array $params = []): string => self::field($content, $identifier)?->html
                 ?? '<field:' . $identifier . '>',
             'ibexa_field' => static fn (object $content, string $identifier): ?object => self::field($content, $identifier),

@@ -1234,7 +1234,7 @@ Repo: `/Users/kamil/Work/Repositories/design-helse` (main @ d575bfe). All paths 
   - Main method: `protected function render(string $template, array $context = [], array $functions = [], array $templates = []): string`.
   - Loader: an `ArrayLoader` of `$templates`, then `@ibexadesign` → `themes/helse_commerce`, then `themes/helse`. **helse_commerce templates are already loadable in tests.**
   - Environment: `strict_variables`; translator is `IdentityTranslator` (assert keys); the real `PageBuilderExtension`.
-  - Globals: `app.request` (locale `en`) and `ibexa.rootLocation` / `configResolver`.
+  - Globals: `app.request` (locale `en`) and `ibexa.configResolver`. (Updated in Task 12b: the `ibexa.rootLocation` global is gone. The themes read `helse_root_location()` and `helse_root_name()`, and the harness stubs them as `{id: 2}` and null.)
   - Stubs: `path`/`url`/`ibexa_path` return route plus a sorted query; `prototype_*` return ''; `helse_has_storefront` and `helse_has_wishlist` return **false** (override through `$functions`); any other `helse_*` returns ''.
   - Hooks: `protected static configResolver(array $parameters = []): object`, `protected translator(): TranslatorInterface`, `protected configureTwig(Environment $twig): void`.
   - Content double: `Ibexa\Tests\DesignHelse\Twig\FakeContent::create(string $type, array $fields, array $opts = [])`. Fields take `type`, `value`, `html`, `empty`, `languageCode`; opts take `name`, `id`, `locationId`, `publishedDate`, `typeName`, `fieldSettings`. It throws on an undeclared field, as Ibexa does.

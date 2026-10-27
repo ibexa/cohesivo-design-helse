@@ -22,13 +22,16 @@ services:
         tags:
             - twig.extension
 
-    # helse_root_location(): the siteaccess root, loaded with sudo (customers usually cannot read it).
+    # helse_root_location() and helse_root_name(): the siteaccess root and its name, loaded with sudo (customers usually
+    # cannot read it). Memoised; kernel.reset clears the memo between requests.
     Ibexa\DesignHelse\Twig\SiteRootExtension:
         arguments:
             $repository: '@Ibexa\Contracts\Core\Repository\Repository'
             $configResolver: '@ibexa.config.resolver'
+            $translationHelper: '@Ibexa\Core\Helper\TranslationHelper'
         tags:
             - twig.extension
+            - { name: kernel.reset, method: reset }
 
     # The SEO renderer is optional: ibexa/seo is not a dependency of this package. The image extension is
     # prototype-base's implementation of prototype_image_field_value(), wrapped by helse_image_value().

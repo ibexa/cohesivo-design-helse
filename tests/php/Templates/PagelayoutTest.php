@@ -147,7 +147,10 @@ final class PagelayoutTest extends TemplateTestCase
     public function testTitleFallsBackToRootLocationNameBeforeTheKey(): void
     {
         $html = $this->render('@ibexadesign/layout/meta.html.twig', [], [
-            'helse_root_location' => static fn (): object => (object)['id' => 2, 'contentInfo' => (object)['name' => 'Root Name']],
+            'helse_root_name' => static fn (): ?string => 'Root Name',
+            // The name comes from helse_root_name() (resolved with sudo), never from ibexa_content_name(): that one
+            // throws for a visitor who cannot read the root.
+            'ibexa_content_name' => static fn (): never => throw new \LogicException('ibexa_content_name() must not name the root'),
         ]);
 
         self::assertStringContainsString('<title>Root Name</title>', $html);
@@ -421,7 +424,10 @@ final class PagelayoutTest extends TemplateTestCase
 
     public function testTitleSkipsTheRootNameWithoutARootLocation(): void
     {
-        $html = $this->render('@ibexadesign/layout/meta.html.twig', [], ['helse_root_location' => static fn (): ?object => null]);
+        $html = $this->render('@ibexadesign/layout/meta.html.twig', [], [
+            'helse_root_location' => static fn (): ?object => null,
+            'helse_root_name' => static fn (): ?string => null,
+        ]);
 
         self::assertStringContainsString('<title>meta.site_name_fallback</title>', $html);
     }
