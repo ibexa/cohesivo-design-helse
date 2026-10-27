@@ -19,6 +19,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 final readonly class ProductSummary
 {
     /**
+     * @param ?string $typeName the product type's name, for {@see ProductTypeLabel}
      * @param ?Content $content the base product's content, for `ibexa_path()`
      * @param ?Content $image the image content behind the product's `image` asset field
      * @param ?string $price formatted in the active currency; for a variant base, the lowest variant price
@@ -40,6 +41,7 @@ final readonly class ProductSummary
         public int $variantCount = 0,
         public ?string $availability = null,
         public ?int $stock = null,
+        public ?string $typeName = null,
     ) {
     }
 }

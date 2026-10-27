@@ -28,13 +28,16 @@ use Ibexa\Contracts\ProductCatalog\Values\Product\Query\SortClause\ProductName;
 use Ibexa\Contracts\ProductCatalog\Values\ProductInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductVariantInterface;
 use Ibexa\Core\FieldType\ImageAsset\Value as ImageAssetValue;
+use Ibexa\DesignHelse\Commerce\OriginalPrice;
 use Ibexa\DesignHelse\Commerce\ProductSummary;
+use Ibexa\DesignHelse\Commerce\ProductTypeLabel;
 use Ibexa\DesignHelse\Commerce\SpecRow;
 use Ibexa\DesignHelse\Commerce\VariantOption;
 use Ibexa\DesignHelse\Commerce\VariantSet;
 use Ibexa\ProductCatalog\Local\Repository\Attribute\ValueFormatterDispatcherInterface;
 use Ibexa\ProductCatalog\Money\IntlMoneyFactory;
 use Money\Money;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -55,9 +58,6 @@ final class ProductExtension extends AbstractExtension
     /** Finite stock at or below this is "low" (headless `lib/availability.ts`). */
     public const int LOW_STOCK_THRESHOLD = 10;
 
-    /** ibexa/discounts' price stamp; read only when that package is installed. */
-    private const string DISCOUNT_STAMP = 'Ibexa\\Discounts\\Value\\Price\\Stamp\\DiscountStamp';
-
     /** Headless fetches at most 100 variants per base product. */
     private const int VARIANT_LIMIT = 100;
 
@@ -73,6 +73,7 @@ final class ProductExtension extends AbstractExtension
         private readonly ContentService $contentService,
         private readonly ValueFormatterDispatcherInterface $attributeFormatter,
         private readonly IntlMoneyFactory $moneyFactory,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -81,6 +82,7 @@ final class ProductExtension extends AbstractExtension
         return [
             new TwigFunction('helse_product', $this->product(...)),
             new TwigFunction('helse_product_summary', $this->summary(...)),
+            new TwigFunction('helse_product_type_label', $this->typeLabel(...)),
             new TwigFunction('helse_product_variants', $this->variants(...)),
             new TwigFunction('helse_product_only_variant', $this->onlyVariant(...)),
             new TwigFunction('helse_product_images', $this->images(...)),
@@ -114,6 +116,20 @@ final class ProductExtension extends AbstractExtension
     }
 
     /**
+     * The product type label of a card, the product page and the saved list: see {@see ProductTypeLabel}.
+     */
+    public function typeLabel(ProductSummary|ProductInterface $subject): string
+    {
+        if ($subject instanceof ProductInterface) {
+            $type = $subject->getProductType();
+
+            return ProductTypeLabel::for($type->getName(), $type->getIdentifier(), $this->translator);
+        }
+
+        return ProductTypeLabel::for($subject->typeName, $subject->typeIdentifier, $this->translator);
+    }
+
+    /**
      * What a card shows. A base product with a variant selector (see {@see self::variants()}) shows the lowest variant
      * price as a "from" price, its variant count and the best availability of its variants (`in` > `low` > `out`).
      */
@@ -136,6 +152,7 @@ final class ProductExtension extends AbstractExtension
             code: $product->getCode(),
             name: $product->getName(),
             typeIdentifier: $product->getProductType()->getIdentifier(),
+            typeName: $product->getProductType()->getName(),
             content: $content,
             image: $content !== null ? $this->imageFieldTarget($content) : null,
             price: $price,
@@ -496,13 +513,9 @@ final class ProductExtension extends AbstractExtension
 
         // getNewestMoney() is on product-catalog's price values, not on PriceInterface.
         $money = method_exists($price, 'getNewestMoney') ? $price->getNewestMoney() : $price->getMoney();
-        $original = null;
-        if ($price instanceof PriceEnvelopeInterface && class_exists(self::DISCOUNT_STAMP)) {
-            $stamp = $price->last(self::DISCOUNT_STAMP);
-            if ($stamp !== null && $stamp->getOriginalPrice()->isSameCurrency($money) && $stamp->getOriginalPrice()->greaterThan($money)) {
-                $original = $stamp->getOriginalPrice();
-            }
-        }
+        $original = $price instanceof PriceEnvelopeInterface && class_exists(OriginalPrice::DISCOUNT_STAMP)
+            ? OriginalPrice::fromStamps($price->all(OriginalPrice::DISCOUNT_STAMP), $money)
+            : null;
 
         return [$money, $original];
     }

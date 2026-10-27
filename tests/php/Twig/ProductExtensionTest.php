@@ -192,6 +192,25 @@ final class ProductExtensionTest extends TestCase
         self::assertSame('£9.50', $summary->originalPrice);
     }
 
+    public function testTheSummaryCarriesTheTypeName(): void
+    {
+        $product = ProductFixtures::product('V1', ['type' => ProductFixtures::type('vitamins', [], 'Daily vitamins')]);
+
+        self::assertSame('Daily vitamins', $this->summary($product)->typeName);
+    }
+
+    public function testTheTypeLabelFunctionIsTheSharedLabel(): void
+    {
+        $functions = [];
+        foreach ($this->extension()->getFunctions() as $function) {
+            $functions[$function->getName()] = $function->getCallable();
+        }
+
+        self::assertSame('Daily vitamins', $functions['helse_product_type_label'](ProductFixtures::summary(['typeName' => 'Daily vitamins'])));
+        self::assertSame('Daily vitamins', $functions['helse_product_type_label'](ProductFixtures::product('V1', ['type' => ProductFixtures::type('vitamins', [], 'Daily vitamins')])));
+        self::assertSame('eyebrow.productDefault', $functions['helse_product_type_label'](ProductFixtures::summary(['typeName' => ''])));
+    }
+
     // Variants
 
     public function testVariantSetSelectsRequestedVariantOfThisProduct(): void
@@ -551,6 +570,7 @@ final class ProductExtensionTest extends TestCase
             $contentService,
             $formatter,
             $moneyFactory,
+            new \Symfony\Component\Translation\IdentityTranslator(),
         );
     }
 

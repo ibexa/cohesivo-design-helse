@@ -11,8 +11,7 @@
 {% set kind = variant|default('default') %}
 {% set shell = kind in ['wide', 'rail'] ? kind : 'default' %}
 {% set link = href|default(null) ?: (summary.content ? ibexa_path(summary.content) : null) %}
-{% set type_key = 'producttype.' ~ summary.typeIdentifier %}
-{% set type_label = type_key|trans %}
+{% set type_label = helse_product_type_label(summary) %}
 {% set has_meta = summary.price or summary.availability %}
 {% set hooks = hooks|default({}) %}
 <div class="product-card product-card--{{ kind }}">
@@ -23,7 +22,7 @@
         <div class="card__body{{ hooks.body|default('') ? ' ' ~ hooks.body }}">
             <span class="card__eyebrow card__eyebrow--accent{{ hooks.eyebrow|default('') ? ' ' ~ hooks.eyebrow }}">
                 <span class="card__eyebrow-icon">{% include '@ibexadesign/components/icon.html.twig' with {name: 'product'} only %}</span>
-                {{ type_label == type_key ? summary.typeIdentifier|replace({'_': ' '})|capitalize : type_label }}
+                {{ type_label }}
             </span>
             <h3 class="card__title{{ hooks.name|default('') ? ' ' ~ hooks.name }}">{% if link %}<a class="card__link{{ hooks.link|default('') ? ' ' ~ hooks.link }}" href="{{ link }}">{{ summary.name }}</a>{% else %}{{ summary.name }}{% endif %}</h3>
             {% if has_meta %}

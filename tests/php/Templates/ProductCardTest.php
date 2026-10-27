@@ -57,12 +57,19 @@ final class ProductCardTest extends TemplateTestCase
         self::assertStringNotContainsString('product.variantOptions', $html);
     }
 
-    public function testTheEyebrowFallsBackToTheHumanisedTypeWhenThereIsNoLabel(): void
+    public function testTheEyebrowShowsTheTypeName(): void
+    {
+        $html = $this->card(['typeName' => 'Skin care product']);
+
+        self::assertMatchesRegularExpression('#</svg>\s*</span>\s*Skin care product\s*</span>#', $html);
+    }
+
+    public function testTheEyebrowFallsBackToTheDefaultWhenTheTypeHasNeitherNameNorLabel(): void
     {
         // The identity translator returns the key, as for a product type with no `producttype.*` entry.
         $html = $this->card();
 
-        self::assertMatchesRegularExpression('#</svg>\s*</span>\s*Skin care product\s*</span>#', $html);
+        self::assertMatchesRegularExpression('#</svg>\s*</span>\s*eyebrow\.productDefault\s*</span>#', $html);
     }
 
     public function testNeitherPriceNorAvailabilityLeavesNoMeta(): void

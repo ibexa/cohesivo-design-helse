@@ -16,7 +16,6 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /**
@@ -50,7 +49,6 @@ final class SavedListProductsController
         private readonly ProductServiceInterface $productService,
         private readonly ProductExtension $products,
         private readonly Environment $twig,
-        private readonly TranslatorInterface $translator,
         ?LoggerInterface $logger = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
@@ -76,7 +74,7 @@ final class SavedListProductsController
                 continue;
             }
             $cards[$code] = $card;
-            $rows[] = ['code' => $code, 'name' => $summary->name, 'type' => $this->typeLabel($summary->typeIdentifier), 'price' => $summary->price];
+            $rows[] = ['code' => $code, 'name' => $summary->name, 'type' => $this->products->typeLabel($summary), 'price' => $summary->price];
         }
 
         $response = new JsonResponse(['cards' => (object)$cards, 'rows' => $rows, 'missing' => $missing]);
@@ -100,17 +98,5 @@ final class SavedListProductsController
         $codes = array_filter(array_map('trim', explode(',', $value)), static fn (string $code): bool => preg_match(self::CODE_PATTERN, $code) === 1);
 
         return array_slice(array_values(array_unique($codes)), 0, self::MAX_CODES);
-    }
-
-    /**
-     * The product type as the card's eyebrow shows it: the `producttype.<identifier>` label, else the identifier
-     * humanised (`skin_care_product` → "Skin care product").
-     */
-    private function typeLabel(string $identifier): string
-    {
-        $key = 'producttype.' . $identifier;
-        $label = $this->translator->trans($key, [], 'helse');
-
-        return $label !== $key ? $label : ucfirst(strtolower(str_replace('_', ' ', $identifier)));
     }
 }

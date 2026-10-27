@@ -26,8 +26,7 @@
 {% set original_price = selected ? selected.originalPrice : summary.originalPrice %}
 {% set availability = selected ? selected.availability : summary.availability %}
 {% set stock = selected ? selected.stock : summary.stock %}
-{% set type_key = 'producttype.' ~ summary.typeIdentifier %}
-{% set type_label = type_key|trans %}
+{% set type_label = helse_product_type_label(summary) %}
 {% set lead = ibexa_has_field(content, 'short_description') and content.getField('short_description').fieldTypeIdentifier == 'ibexa_richtext'
     ? helpers.prose(content, 'short_description', 'prose-lead product-hero__lead') ~ ''
     : '' %}
@@ -39,7 +38,7 @@
             </div>
             <div class="product-hero__identity{{ hooks.identity|default('') ? ' ' ~ hooks.identity }}">
                 <p class="product-hero__eyebrow">
-                    {{ type_label == type_key ? summary.typeIdentifier|replace({'_': ' '})|capitalize : type_label }}
+                    {{ type_label }}
                     <span class="product-hero__dot" aria-hidden="true"></span>
                     <span class="product-hero__code{{ hooks.code|default('') ? ' ' ~ hooks.code }}">{{ product.code }}</span>
                 </p>

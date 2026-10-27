@@ -278,6 +278,28 @@ final class CartExtensionTest extends TestCase
         self::assertNull($lines[1]->originalPrice);
     }
 
+    public function testStackedDiscountsKeepTheFirstOriginalUnitPrice(): void
+    {
+        self::defineDiscountStamp();
+        [, $summary] = $this->cartWith([['SOAP1', 'Cream', 1]]);
+        $second = new class implements PriceStampInterface {
+            public function getOriginalPrice(): Money
+            {
+                return Money::GBP(1100);
+            }
+
+            public function getNewPrice(): Money
+            {
+                return Money::GBP(1000);
+            }
+        };
+        $summary->entries[0]->price = self::envelope('10.00', '12.50')->with($second);
+
+        $lines = $this->cartExtension(static fn (object $c): object => $c)->lines(null, $summary->entries);
+
+        self::assertSame('1250', $lines[0]->originalPrice->getAmount());
+    }
+
     public function testNoCartHasNoLines(): void
     {
         self::assertSame([], $this->cartExtension(static fn (object $c): object => $c)->lines(null));

@@ -123,6 +123,7 @@ final class ProductPageTest extends TemplateTestCase
                 'code' => 'VIT13649130',
                 'name' => '40 Plus Multi-Vitamins for Men',
                 'typeIdentifier' => 'vitamins',
+                'typeName' => 'Vitamins',
                 'price' => $variants !== null ? '£16.00' : '£66.00',
                 'isFromPrice' => $variants !== null,
                 'variantCount' => count($variants ?? []),

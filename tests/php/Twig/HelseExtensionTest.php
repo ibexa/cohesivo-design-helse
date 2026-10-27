@@ -29,6 +29,13 @@ final class HelseExtensionTest extends TestCase
         self::assertSame('cms', $functions['helse_logo_source']());
     }
 
+    public function testTheWishListNeedsTheStorefrontToo(): void
+    {
+        self::assertFalse($this->functions(new HelseExtension(false, true))['helse_has_wishlist']());
+        self::assertFalse($this->functions(new HelseExtension(true, false))['helse_has_wishlist']());
+        self::assertTrue($this->functions(new HelseExtension(true, true))['helse_has_wishlist']());
+    }
+
     public function testLogoSourceDefaultsToSvg(): void
     {
         $functions = $this->functions(new HelseExtension(false, false));

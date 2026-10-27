@@ -88,6 +88,7 @@ final class SavedListProductsControllerTest extends TestCase
             new IntlMoneyFormatter(new \NumberFormatter('en_GB', \NumberFormatter::CURRENCY), new ISOCurrencies())
         );
 
+        $translator = new IdentityTranslator();
         $extension = new ProductExtension(
             $service,
             $prices,
@@ -96,12 +97,14 @@ final class SavedListProductsControllerTest extends TestCase
             $this->createStub(ContentService::class),
             $this->createStub(ValueFormatterDispatcherInterface::class),
             $moneyFactory,
+            $translator,
         );
         $twig = new Environment(new ArrayLoader([
-            '@ibexadesign/components/product_card.html.twig' => 'CARD[{{ summary.code }}|{{ summary.name }}]',
+            '@ibexadesign/components/product_card.html.twig' => 'CARD[{{ summary.code }}|{{ summary.name }}|{{ helse_product_type_label(summary) }}]',
         ]), ['strict_variables' => true]);
+        $twig->addExtension($extension);
 
-        return new SavedListProductsController($service, $extension, $twig, new IdentityTranslator());
+        return new SavedListProductsController($service, $extension, $twig);
     }
 
     public function testCodesAreDeduplicatedAndInvalidOnesAreNeverLookedUp(): void
@@ -109,7 +112,7 @@ final class SavedListProductsControllerTest extends TestCase
         $data = $this->call('codes=' . rawurlencode('A,A,<b>,B'));
 
         self::assertSame(['A', 'B'], $this->lookups);
-        self::assertSame(['A' => 'CARD[A|Alpha]', 'B' => 'CARD[B|Beta]'], $data['cards']);
+        self::assertSame(['A' => 'CARD[A|Alpha|Vitamins]', 'B' => 'CARD[B|Beta|Skin care product]'], $data['cards']);
     }
 
     public function testRowsCarryNameTypeAndFormattedPriceInCodeOrder(): void
@@ -120,6 +123,17 @@ final class SavedListProductsControllerTest extends TestCase
             ['code' => 'B', 'name' => 'Beta', 'type' => 'Skin care product', 'price' => null],
             ['code' => 'A', 'name' => 'Alpha', 'type' => 'Vitamins', 'price' => '£16.00'],
         ], $data['rows']);
+    }
+
+    public function testTheRowAndTheCardShowTheSameLabelForAnUnnamedType(): void
+    {
+        $this->products['C'] = ProductFixtures::product('C', ['name' => 'Gamma', 'type' => ProductFixtures::type('coaching', [], '')]);
+
+        $data = $this->call('codes=C');
+
+        // The identity translator has no `producttype.coaching`, so both fall back to the translated default.
+        self::assertSame('eyebrow.productDefault', $data['rows'][0]['type']);
+        self::assertSame('CARD[C|Gamma|eyebrow.productDefault]', $data['cards']['C']);
     }
 
     public function testAnUnknownCodeIsMissing(): void

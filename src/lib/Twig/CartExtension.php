@@ -15,6 +15,7 @@ use Ibexa\Contracts\ProductCatalog\Values\Price\PriceEnvelopeInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductVariantInterface;
 use Ibexa\DesignHelse\Commerce\CartLine;
+use Ibexa\DesignHelse\Commerce\OriginalPrice;
 use Ibexa\DesignHelse\Commerce\CartTotals;
 use Money\Money;
 use Psr\Log\LoggerInterface;
@@ -45,7 +46,6 @@ use Twig\TwigFunction;
  */
 final class CartExtension extends AbstractExtension
 {
-    private const string DISCOUNT_STAMP = 'Ibexa\\Discounts\\Value\\Price\\Stamp\\DiscountStamp';
 
     /**
      * @param \Closure(object): object $summaryFactory `CartSummaryFactory::createCartSummary()` of the cart bundle
@@ -183,11 +183,10 @@ final class CartExtension extends AbstractExtension
      */
     private static function originalPrice(object $price, object $money): ?Money
     {
-        if (!$price instanceof PriceEnvelopeInterface || !$money instanceof Money || !class_exists(self::DISCOUNT_STAMP)) {
+        if (!$price instanceof PriceEnvelopeInterface || !$money instanceof Money || !class_exists(OriginalPrice::DISCOUNT_STAMP)) {
             return null;
         }
-        $original = $price->last(self::DISCOUNT_STAMP)?->getOriginalPrice();
 
-        return $original !== null && $original->isSameCurrency($money) && $original->greaterThan($money) ? $original : null;
+        return OriginalPrice::fromStamps($price->all(OriginalPrice::DISCOUNT_STAMP), $money);
     }
 }

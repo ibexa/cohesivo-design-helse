@@ -36,7 +36,7 @@ final class HelseExtension extends AbstractExtension
     {
         return [
             new TwigFunction('helse_has_storefront', fn (): bool => $this->hasStorefront),
-            new TwigFunction('helse_has_wishlist', fn (): bool => $this->hasWishlist),
+            new TwigFunction('helse_has_wishlist', fn (): bool => $this->hasStorefront && $this->hasWishlist),
             new TwigFunction('helse_logo_source', fn (): string => $this->logoSource),
             new TwigFunction('helse_is_portal', $this->isPortal(...)),
             new TwigFunction('helse_is_editorial', $this->isEditorial(...)),

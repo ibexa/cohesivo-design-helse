@@ -61,6 +61,7 @@ services:
             $contentService: '@ibexa.api.service.content'
             $attributeFormatter: '@Ibexa\ProductCatalog\Local\Repository\Attribute\ValueFormatterDispatcherInterface'
             $moneyFactory: '@Ibexa\ProductCatalog\Money\IntlMoneyFactory'
+            $translator: '@translator'
         tags:
             - twig.extension
 
@@ -142,7 +143,6 @@ services:
             $productService: '@Ibexa\Contracts\ProductCatalog\Local\LocalProductServiceInterface'
             $products: '@Ibexa\DesignHelse\Twig\ProductExtension'
             $twig: '@twig'
-            $translator: '@translator'
             $logger: '@?logger'
         tags:
             - controller.service_arguments
