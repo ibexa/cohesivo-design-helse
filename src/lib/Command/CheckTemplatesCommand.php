@@ -18,6 +18,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Process\Process;
 use Twig\Loader\LoaderInterface;
 
 /**
@@ -49,6 +50,9 @@ final class CheckTemplatesCommand extends Command
     public const string MISSING = 'missing';
     public const string LIBRARY = 'library';
     public const string ALIAS = 'alias';
+
+    /** Prefix of the one stdout line `--format=json` prints, which `--siteaccesses` reads (other output is log noise). */
+    private const string JSON_MARKER = 'HELSE_CHECK_JSON ';
 
     private const string THEMES_DIR = __DIR__ . '/../../bundle/Resources/views/themes';
     private const array HELSE_THEMES = ['helse', 'helse_commerce'];
@@ -127,31 +131,10 @@ final class CheckTemplatesCommand extends Command
         private readonly string $projectDir,
         private readonly array $prospectThemes = [],
         private readonly ?string $twigDefaultPath = null,
+        /** @var (callable(list<string>): array{int, string})|null runs a console command line, returns exit code and stdout; null spawns a process */
+        private readonly mixed $runner = null,
     ) {
         parent::__construct();
-    }
-
-    /** @var list<string>|null */
-    private ?array $siteAccessList = null;
-
-    /**
-     * The siteaccesses of a comma list that SiteAccessListListener took out of `--siteaccess` (Ibexa accepts one name).
-     *
-     * @param list<string> $names
-     */
-    public function useSiteAccesses(array $names): void
-    {
-        $this->siteAccessList = $names;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function siteAccesses(?string $option): array
-    {
-        $names = $this->siteAccessList ?? self::list($option);
-
-        return $names === [] ? [$this->defaultSiteAccess] : $names;
     }
 
     protected function configure(): void
@@ -160,13 +143,15 @@ final class CheckTemplatesCommand extends Command
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write the coverage matrix as Markdown to this file')
             ->addOption('only', null, InputOption::VALUE_REQUIRED, 'Comma-separated source prefixes matched by whole dotted segments; keep only rows whose source is one of them or lies under one (content_view.card matches content_view.card.article, not content_view.card_dark; e.g. content_view.full,richtext)')
             ->addOption('except', null, InputOption::VALUE_REQUIRED, 'Comma-separated fnmatch globs; drop rows whose source matches one (e.g. "*product*")')
+            ->addOption('siteaccesses', null, InputOption::VALUE_REQUIRED, 'Comma-separated siteaccesses: runs this command once per siteaccess in its own process and prints one section for each (e.g. en,site,corporate)')
+            ->addOption('format', null, InputOption::VALUE_REQUIRED, 'Internal: "json" prints one machine-readable line for --siteaccesses to merge')
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Also fail when a template comes from another theme')
             ->setHelp(<<<'HELP'
                 Statuses: <info>helse</info> (a Helse theme, a prospect theme or an app-level templates/themes/helse* override ships it), <info>stock</info> (resolved in another theme of the design list),
                 <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library, a default kept on purpose, a back-office view or a known upstream configuration defect; does not fail), <info>alias</info> (a block-only view type Helse draws with another view's template; the <info>resolved</info> column names it; does not fail), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
-                Pass Ibexa's global <info>--siteaccess</info> option to check a specific siteaccess, or a comma-separated list (<info>--siteaccess=en,site,corporate</info>) to print one section per siteaccess; the exit code is the worst of them.
+                Pass Ibexa's global <info>--siteaccess</info> option to check one siteaccess, or <info>--siteaccesses=en,site,corporate</info> to run each in its own process (the design depends on the siteaccess the process starts in) and print one section per siteaccess; the exit code is the worst of them.
                 With the storefront installed, rows <info>storefront.<template></info> list the templates that storefront controllers, Twig runtimes and form themes render by name (the cart, the checkout steps, order and shopping list pages, the status and discount badges, the storefront form themes); they are <info>stock</info> until Helse ships its own. <info>--only=storefront</info> checks just those. Rows <info>portal.<template></info> list the corporate portal pages, on a siteaccess whose design is <info>portal</info>.
                 HELP);
     }
@@ -176,49 +161,126 @@ final class CheckTemplatesCommand extends Command
         // First thing: Twig's ChainLoader memoises exists(), so nothing may be resolved with fallbacks on.
         $this->fallbackLoader?->setEnabled(false);
 
-        $option = $input->hasOption('siteaccess') ? $input->getOption('siteaccess') : null;
-        $siteAccesses = $this->siteAccesses(is_string($option) ? $option : null);
-
         $io = new SymfonyStyle($input, $output);
-        $only = self::list($input->getOption('only'));
-        $except = self::list($input->getOption('except'));
+        $names = self::list($input->getOption('siteaccesses'));
         $failed = false;
         $sections = [];
-        foreach ($siteAccesses as $siteAccess) {
-            $allRows = $this->classify($this->collector->collect($siteAccess));
-            $rows = $this->filter($allRows, $only, $except);
-            $counts = array_count_values(array_column($rows, 'status')) + array_fill_keys(self::STATUSES, 0);
-            $sections[$siteAccess] = ['rows' => $rows, 'counts' => $counts];
 
-            $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
-            $io->table(['source', 'template', 'status', 'resolved'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status'], $row['resolved']], $rows));
-            $io->writeln(sprintf(
-                'helse: %d, stock: %d, bundle: %d, library: %d, alias: %d, missing: %d',
-                $counts[self::HELSE],
-                $counts[self::STOCK],
-                $counts[self::BUNDLE],
-                $counts[self::LIBRARY],
-                $counts[self::ALIAS],
-                $counts[self::MISSING],
-            ));
-            // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
-            if (!$this->hasViewReferences($allRows)) {
-                $io->warning(sprintf('No content_view or location_view templates found for siteaccess "%s". Is the siteaccess name right?', $siteAccess));
+        if ($names !== []) {
+            foreach ($names as $name) {
+                [$exitCode, $section] = $this->runSiteAccess($name, $input);
+                $failed = $failed || $exitCode !== Command::SUCCESS;
+                if ($section === null) {
+                    $io->error(sprintf('Checking siteaccess "%s" produced no result (exit code %d).', $name, $exitCode));
+                    $failed = true;
+                    continue;
+                }
+                $sections[$name] = $section;
+                $this->printSection($io, $name, $section);
             }
-
-            $failed = $failed
-                || $counts[self::MISSING] > 0
+        } else {
+            $option = $input->hasOption('siteaccess') ? $input->getOption('siteaccess') : null;
+            $siteAccess = is_string($option) && $option !== '' ? $option : $this->defaultSiteAccess;
+            $allRows = $this->classify($this->collector->collect($siteAccess));
+            $rows = $this->filter($allRows, self::list($input->getOption('only')), self::list($input->getOption('except')));
+            $counts = array_count_values(array_column($rows, 'status')) + array_fill_keys(self::STATUSES, 0);
+            $section = ['rows' => $rows, 'counts' => $counts, 'views' => $this->hasViewReferences($allRows)];
+            $sections[$siteAccess] = $section;
+            $failed = $counts[self::MISSING] > 0
                 || $counts[self::BUNDLE] > 0
                 || ($input->getOption('strict') && $counts[self::STOCK] > 0);
+
+            if ($input->getOption('format') === 'json') {
+                $output->writeln(self::JSON_MARKER . json_encode($section, \JSON_THROW_ON_ERROR));
+            } else {
+                $this->printSection($io, $siteAccess, $section);
+            }
         }
 
         $report = $input->getOption('report');
-        if (is_string($report) && $report !== '') {
+        if (is_string($report) && $report !== '' && $sections !== []) {
             $this->writeReport($report, $sections);
-            $io->writeln(sprintf('Coverage matrix written to %s', $report));
+            if ($input->getOption('format') !== 'json') {
+                $io->writeln(sprintf('Coverage matrix written to %s', $report));
+            }
         }
 
         return $failed ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    /**
+     * @param array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>, views: bool} $section
+     */
+    private function printSection(SymfonyStyle $io, string $siteAccess, array $section): void
+    {
+        $counts = $section['counts'];
+        $io->title(sprintf('Template coverage for siteaccess "%s"', $siteAccess));
+        $io->table(['source', 'template', 'status', 'resolved'], array_map(static fn (array $row): array => [$row['source'], $row['template'], $row['status'], $row['resolved']], $section['rows']));
+        $io->writeln(sprintf(
+            'helse: %d, stock: %d, bundle: %d, library: %d, alias: %d, missing: %d',
+            $counts[self::HELSE],
+            $counts[self::STOCK],
+            $counts[self::BUNDLE],
+            $counts[self::LIBRARY],
+            $counts[self::ALIAS],
+            $counts[self::MISSING],
+        ));
+        // Judged before filtering: a scoped run is not a sign of a wrong siteaccess name.
+        if (!$section['views']) {
+            $io->warning(sprintf('No content_view or location_view templates found for siteaccess "%s". Is the siteaccess name right?', $siteAccess));
+        }
+    }
+
+    /**
+     * Runs the check for one siteaccess in a process that starts in that siteaccess, so the design engine resolves
+     * `@ibexadesign/` against that siteaccess' design list, and nothing is memoised between siteaccesses.
+     *
+     * @return array{int, array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>, views: bool}|null}
+     */
+    private function runSiteAccess(string $siteAccess, InputInterface $input): array
+    {
+        $arguments = [self::NAME, '--siteaccess=' . $siteAccess, '--format=json'];
+        foreach (['only', 'except'] as $name) {
+            if (is_string($input->getOption($name)) && $input->getOption($name) !== '') {
+                $arguments[] = sprintf('--%s=%s', $name, $input->getOption($name));
+            }
+        }
+        if ($input->getOption('strict')) {
+            $arguments[] = '--strict';
+        }
+        $env = $input->hasParameterOption(['--env', '-e']) ? $input->getParameterOption(['--env', '-e']) : null;
+        if (is_string($env) && $env !== '') {
+            $arguments[] = '--env=' . $env;
+        }
+        if ($input->hasParameterOption('--no-debug')) {
+            $arguments[] = '--no-debug';
+        }
+
+        [$exitCode, $stdout] = ($this->runner ?? $this->processRunner(...))($arguments);
+        foreach (preg_split('/\R/', $stdout) ?: [] as $line) {
+            if (str_starts_with($line, self::JSON_MARKER)) {
+                $section = json_decode(substr($line, strlen(self::JSON_MARKER)), true);
+
+                return [$exitCode, is_array($section) && isset($section['rows'], $section['counts']) ? $section + ['views' => true] : null];
+            }
+        }
+
+        return [$exitCode === Command::SUCCESS ? Command::FAILURE : $exitCode, null];
+    }
+
+    /**
+     * @param list<string> $arguments console arguments after the script
+     *
+     * @return array{int, string}
+     */
+    private function processRunner(array $arguments): array
+    {
+        $console = is_file($this->projectDir . '/bin/console') ? $this->projectDir . '/bin/console' : (string)($_SERVER['argv'][0] ?? 'bin/console');
+        $process = new Process([\PHP_BINARY, $console, ...$arguments], $this->projectDir);
+        $process->setTimeout(null);
+        $process->run();
+
+        return [(int)$process->getExitCode(), $process->getOutput()];
     }
 
     /**
@@ -381,7 +443,7 @@ final class CheckTemplatesCommand extends Command
     /**
      * One siteaccess keeps the flat layout; several get a `Siteaccess` section each.
      *
-     * @param array<string, array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>}> $sections
+     * @param array<string, array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>, views?: bool}> $sections
      */
     private function writeReport(string $file, array $sections): void
     {
@@ -390,7 +452,7 @@ final class CheckTemplatesCommand extends Command
         $lines = [
             '# Helse template coverage matrix',
             '',
-            sprintf('Generated by `php bin/console %s --siteaccess=%s --report=…`. Do not edit by hand: re-run the command.', self::NAME, implode(',', $names)),
+            sprintf('Generated by `php bin/console %s %s --report=…`. Do not edit by hand: re-run the command.', self::NAME, count($names) > 1 ? '--siteaccesses=' . implode(',', $names) : '--siteaccess=' . ($names[0] ?? '')),
             '',
             ...self::caseInsensitivityNote(),
             '`helse`: a Helse theme ships the template, or a project override does (a prospect theme from `ibexa.design_helse.prospect_themes`, or app-level `templates/themes/helse*`). `stock`: resolved in another theme of the design list (storefront, standard). `bundle`: a bundle template outside any theme (not under `@ibexadesign/`, or not in a bundle\'s `views/themes/<theme>/` or the app-level `templates/themes/<theme>/` directory); it renders the bundle\'s unstyled markup inside a Helse page, so it fails the check like `missing`. `library`: a `bundle` template in a source that is not a page Helse restyles (other bundles\' `field_templates` block libraries, the `text_linked`, `asset_image` and `content_query_field` defaults that keep core\'s value, and `user_invitation.templates.*`, a bundle path that is not themable and reached only from the admin invitation flow), a back-office-only view, or a known upstream configuration defect (`content_view.teaser.default`, which prototype-design-creamy points at the non-design path `@ibexa/teaser/default.html.twig`); reported, does not fail. `alias`: a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view\'s template (`FallbackLoader::VIEW_TYPE_ALIASES`); the template it resolves to is in brackets; does not fail. `missing`: nothing resolves it; at runtime the styled `_fallback/` template renders instead.',

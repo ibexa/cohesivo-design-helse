@@ -99,11 +99,6 @@ services:
         tags:
             - console.command
 
-    # Takes a comma list out of --siteaccess before Ibexa's console listener rejects it.
-    Ibexa\DesignHelse\Command\SiteAccessListListener:
-        tags:
-            - kernel.event_subscriber
-
     # Both gates read the bundle's own templates and catalogues, so they need no services and also run in CI.
     Ibexa\DesignHelse\Command\CheckTranslationsCommand:
         tags:

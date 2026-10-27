@@ -47,17 +47,18 @@ final class CheckTemplatesCommandTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = [], array $bundles = [], array $otherScopes = []): CommandTester
+    private function tester(array $parameters, ?FilesystemLoader $designLoader = null, ?FallbackLoader $fallbackLoader = null, array $prospectThemes = [], array $bundles = [], ?callable $runner = null): CommandTester
     {
         $designLoader ??= $this->designLoader();
         $command = new CheckTemplatesCommand(
-            new TemplateReferenceCollector(new ArrayConfigResolver($parameters, 'en', $otherScopes), bundles: $bundles),
+            new TemplateReferenceCollector(new ArrayConfigResolver($parameters), bundles: $bundles),
             $designLoader,
             $fallbackLoader ?? new FallbackLoader($designLoader),
             'en',
             $this->tmp,
             $prospectThemes,
             $this->tmp . '/templates',
+            $runner,
         );
 
         // Ibexa's console adds `--siteaccess` to the application definition, not to each command.
@@ -84,23 +85,76 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertMatchesRegularExpression('/full\/event\.html\.twig[\s|]+missing/', $display);
     }
 
-    public function testRunsEverySiteaccessOfACommaListAndFailsOnTheWorst(): void
+    /**
+     * @param array<string, array{int, string}> $results exit code and stdout by siteaccess
+     * @param list<list<string>> $calls
+     */
+    private function runner(array $results, array &$calls = []): callable
     {
-        $ok = ['pagelayout' => '@ibexadesign/pagelayout.html.twig'];
-        $tester = $this->tester($ok, otherScopes: ['corporate' => self::event()]);
+        return static function (array $arguments) use ($results, &$calls): array {
+            $calls[] = $arguments;
+            preg_match('/^--siteaccess=(.+)$/m', implode("\n", $arguments), $match);
+
+            return $results[$match[1]];
+        };
+    }
+
+    private static function jsonLine(string $source, string $status): string
+    {
+        $counts = array_fill_keys(['helse', 'stock', 'bundle', 'library', 'alias', 'missing'], 0);
+        $counts[$status] = 1;
+        $row = ['source' => $source, 'template' => '@ibexadesign/x.html.twig', 'status' => $status, 'resolved' => ''];
+
+        return "noise from the log\nHELSE_CHECK_JSON " . json_encode(['rows' => [$row], 'counts' => $counts, 'views' => true]);
+    }
+
+    public function testSiteaccessesRunsOneProcessPerSiteaccessAndMergesTheSections(): void
+    {
+        $calls = [];
+        $tester = $this->tester([], runner: $this->runner([
+            'en' => [0, self::jsonLine('pagelayout', 'helse')],
+            'corporate' => [1, self::jsonLine('portal.x', 'missing')],
+        ], $calls));
         $report = $this->tmp . '/matrix.md';
 
-        self::assertSame(1, $tester->execute(['--siteaccess' => 'en,corporate', '--report' => $report]));
+        self::assertSame(1, $tester->execute(['--siteaccesses' => 'en,corporate', '--strict' => true, '--only' => 'a', '--except' => 'b', '--report' => $report]));
+
+        self::assertSame(['helse:check:templates', '--siteaccess=en', '--format=json', '--only=a', '--except=b', '--strict'], $calls[0]);
+        self::assertSame('--siteaccess=corporate', $calls[1][1]);
         $display = $tester->getDisplay();
-        self::assertStringContainsString('Template coverage for siteaccess "en"', $display);
-        self::assertStringContainsString('Template coverage for siteaccess "corporate"', $display);
         self::assertSame(2, substr_count($display, 'Template coverage for siteaccess'));
+        self::assertMatchesRegularExpression('/portal\.x[\s|]+@ibexadesign\/x\.html\.twig[\s|]+missing/', $display);
         $matrix = (string)file_get_contents($report);
         self::assertStringContainsString('Siteaccess `en`', $matrix);
         self::assertStringContainsString('Siteaccess `corporate`', $matrix);
+        self::assertStringContainsString('--siteaccesses=en,corporate', $matrix);
+    }
 
-        $tester = $this->tester($ok, otherScopes: ['corporate' => $ok]);
-        self::assertSame(0, $tester->execute(['--siteaccess' => 'en,corporate']));
+    public function testSiteaccessesExitsSuccessfullyWhenEveryRunDoes(): void
+    {
+        $tester = $this->tester([], runner: $this->runner(['en' => [0, self::jsonLine('a', 'helse')], 'site' => [0, self::jsonLine('b', 'stock')]]));
+
+        self::assertSame(0, $tester->execute(['--siteaccesses' => 'en,site']));
+    }
+
+    public function testSiteaccessesFailsWhenARunProducesNoResult(): void
+    {
+        $tester = $this->tester([], runner: $this->runner(['en' => [0, self::jsonLine('a', 'helse')], 'site' => [255, 'PHP Fatal error']]));
+
+        self::assertSame(1, $tester->execute(['--siteaccesses' => 'en,site']));
+        self::assertStringContainsString('produced no result', $tester->getDisplay());
+    }
+
+    public function testFormatJsonPrintsOneMarkedLineWithTheSectionOfTheSingleSiteaccess(): void
+    {
+        $tester = $this->tester(self::event());
+
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--format' => 'json']));
+        $lines = array_values(array_filter(explode("\n", $tester->getDisplay()), static fn (string $l): bool => str_starts_with($l, 'HELSE_CHECK_JSON ')));
+        self::assertCount(1, $lines);
+        $section = json_decode(substr($lines[0], strlen('HELSE_CHECK_JSON ')), true);
+        self::assertSame('content_view.full.event', $section['rows'][0]['source']);
+        self::assertSame(1, $section['counts']['missing']);
     }
 
     public function testInvitationTemplatesAreLibraryAndDoNotFail(): void
