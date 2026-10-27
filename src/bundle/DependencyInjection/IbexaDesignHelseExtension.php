@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Ibexa\Bundle\DesignHelse\DependencyInjection;
 
+use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\DesignListPass;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -18,6 +19,8 @@ use Symfony\Component\Yaml\Yaml;
 
 class IbexaDesignHelseExtension extends Extension implements PrependExtensionInterface
 {
+    private const array FRONT_GROUPS = ['corporate_group', 'site_factory_group_light', 'site_factory_group_dark', 'site_factory_group_color'];
+
     public function prepend(ContainerBuilder $container): void
     {
         /** @var array<string, class-string> $bundles */
@@ -45,6 +48,14 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
             $container->setParameter('ibexa.design_helse.prospect_themes', []);
         }
 
+        if (!$container->hasParameter('ibexa.design_helse.redefined_designs')) {
+            $container->setParameter('ibexa.design_helse.redefined_designs', DesignListPass::DESIGNS);
+        }
+        if (!$container->hasParameter('ibexa.design_helse.front_groups')) {
+            $container->setParameter('ibexa.design_helse.front_groups', self::FRONT_GROUPS);
+        }
+        $this->prependFrontGroups($container);
+
         $container->setParameter('ibexa.design_helse.has_storefront', $hasStorefront);
         $container->setParameter('ibexa.design_helse.has_wishlist', isset($bundles['IbexaShoppingListBundle']));
         $container->setParameter('ibexa.design_helse.has_seo', isset($bundles['IbexaSeoBundle']));
@@ -55,6 +66,35 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         // Fallback templates for not-yet-designed views.
         if (!$container->hasParameter('ibexa.design_helse.fallback_enabled')) {
             $container->setParameter('ibexa.design_helse.fallback_enabled', true);
+        }
+    }
+
+    /**
+     * The dist file scopes its hash to `site_group`. The front groups (corporate portal, Site Factory sites) get the same
+     * hash, so their image variations, field templates and content views are Helse's too. Groups the app does not
+     * configure are skipped, which keeps installs without corporate-account or Site Factory untouched.
+     */
+    private function prependFrontGroups(ContainerBuilder $container): void
+    {
+        $configured = [];
+        foreach ($container->getExtensionConfig('ibexa') as $config) {
+            foreach (array_keys((array)($config['siteaccess']['groups'] ?? [])) as $group) {
+                $configured[(string)$group] = true;
+            }
+        }
+
+        /** @var list<string> $frontGroups */
+        $frontGroups = array_values((array)$container->getParameter('ibexa.design_helse.front_groups'));
+        $groups = array_values(array_filter($frontGroups, static fn (string $group): bool => isset($configured[$group])));
+        if ($groups === []) {
+            return;
+        }
+
+        $file = __DIR__ . '/../Resources/config/dist/design_helse.yaml';
+        $container->addResource(new FileResource($file));
+        $hash = Yaml::parseFile($file)['ibexa']['system']['site_group'] ?? [];
+        foreach ($groups as $group) {
+            $container->prependExtensionConfig('ibexa', ['system' => [$group => $hash]]);
         }
     }
 

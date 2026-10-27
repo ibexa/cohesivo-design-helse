@@ -5,6 +5,9 @@ services:
             $hasWishlist: '%ibexa.design_helse.has_wishlist%'
             $logoSource: '%ibexa.design_helse.logo_source%'
             $requestStack: '@request_stack'
+            $previewHelper: '@Ibexa\Core\Helper\ContentPreviewHelper'
+            $debug: '%kernel.debug%'
+            $configResolver: '@ibexa.config.resolver'
         tags:
             - twig.extension
 

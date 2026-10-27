@@ -141,6 +141,56 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         }
     }
 
+    public function testFrontGroupsGetTheDistSiteGroupHashPrepended(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['corporate_group' => ['corporate'], 'other_group' => ['x']]]]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        $prepended = [];
+        foreach ($container->getExtensionConfig('ibexa') as $config) {
+            foreach (array_keys($config['system'] ?? []) as $group) {
+                $prepended[$group] = $config['system'][$group];
+            }
+        }
+        self::assertArrayHasKey('helse_card', $prepended['corporate_group']['image_variations']);
+        self::assertArrayNotHasKey('other_group', $prepended);
+        self::assertArrayNotHasKey('site_factory_group_light', $prepended);
+        self::assertSame(
+            ['corporate_group', 'site_factory_group_light', 'site_factory_group_dark', 'site_factory_group_color'],
+            $container->getParameter('ibexa.design_helse.front_groups')
+        );
+        self::assertSame(
+            ['portal', 'site_factory_design_light', 'site_factory_design_dark', 'site_factory_design_color'],
+            $container->getParameter('ibexa.design_helse.redefined_designs')
+        );
+    }
+
+    public function testNoFrontGroupsMeansNothingPrepended(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['site_group' => ['site']]]]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        foreach ($container->getExtensionConfig('ibexa') as $config) {
+            self::assertArrayNotHasKey('corporate_group', $config['system'] ?? []);
+        }
+    }
+
+    public function testProjectMayOverrideFrontGroupsAndRedefinedDesigns(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->setParameter('ibexa.design_helse.front_groups', ['mine']);
+        $container->setParameter('ibexa.design_helse.redefined_designs', []);
+        $container->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['corporate_group' => ['c'], 'mine' => ['m']]]]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        self::assertSame([], $container->getParameter('ibexa.design_helse.redefined_designs'));
+        $systems = array_merge(...array_map(static fn (array $c): array => array_keys($c['system'] ?? []), $container->getExtensionConfig('ibexa')));
+        self::assertContains('mine', $systems);
+        self::assertNotContains('corporate_group', $systems);
+    }
+
     /**
      * @param array<string, string> $bundles
      */

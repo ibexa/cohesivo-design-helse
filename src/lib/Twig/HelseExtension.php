@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\URILexer;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,6 +26,9 @@ final class HelseExtension extends AbstractExtension
         private readonly bool $hasWishlist,
         private readonly string $logoSource = 'svg',
         private readonly ?RequestStack $requestStack = null,
+        private readonly ?ContentPreviewHelper $previewHelper = null,
+        private readonly bool $debug = false,
+        private readonly ?ConfigResolverInterface $configResolver = null,
     ) {
     }
 
@@ -33,8 +38,29 @@ final class HelseExtension extends AbstractExtension
             new TwigFunction('helse_has_storefront', fn (): bool => $this->hasStorefront),
             new TwigFunction('helse_has_wishlist', fn (): bool => $this->hasWishlist),
             new TwigFunction('helse_logo_source', fn (): string => $this->logoSource),
+            new TwigFunction('helse_is_portal', $this->isPortal(...)),
+            new TwigFunction('helse_is_editorial', $this->isEditorial(...)),
             new TwigFunction('helse_siteaccess_path', $this->siteAccessPath(...)),
         ];
+    }
+
+    /**
+     * True on the corporate customer portal: the siteaccess' design is `portal`.
+     */
+    public function isPortal(): bool
+    {
+        return $this->configResolver?->hasParameter('design') === true && $this->configResolver->getParameter('design') === 'portal';
+    }
+
+    /**
+     * Editorial context (ruling R10): a visitor sees nothing where a block is missing, an editor sees a label.
+     * The main request is asked because blocks render in sub-requests, which do not carry the attribute.
+     */
+    public function isEditorial(): bool
+    {
+        return (bool)$this->requestStack?->getMainRequest()?->attributes->get('editorial_mode')
+            || $this->previewHelper?->isPreviewActive() === true
+            || $this->debug;
     }
 
     /**

@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\Matcher\URIElement;
 use Ibexa\DesignHelse\Twig\HelseExtension;
@@ -73,6 +75,80 @@ final class HelseExtensionTest extends TestCase
         $path = $this->functions(new HelseExtension(false, false))['helse_siteaccess_path'];
 
         self::assertSame('/privacy-policy', $path('/privacy-policy'));
+    }
+
+    public function testIsPortalFollowsTheDesign(): void
+    {
+        self::assertTrue($this->functions($this->withDesign('portal'))['helse_is_portal']());
+        self::assertFalse($this->functions($this->withDesign('helse'))['helse_is_portal']());
+        self::assertFalse($this->functions(new HelseExtension(false, false))['helse_is_portal']());
+    }
+
+    public function testIsEditorialLooksAtTheMainRequestOnly(): void
+    {
+        $main = new Request();
+        $main->attributes->set('editorial_mode', true);
+        $stack = new RequestStack();
+        $stack->push($main);
+        self::assertTrue($this->functions($this->withStack($stack))['helse_is_editorial']());
+
+        $plainMain = new Request();
+        $sub = new Request();
+        $sub->attributes->set('editorial_mode', true);
+        $stack = new RequestStack();
+        $stack->push($plainMain);
+        $stack->push($sub);
+        self::assertFalse($this->functions($this->withStack($stack))['helse_is_editorial']());
+    }
+
+    public function testIsEditorialInPreviewOrDebug(): void
+    {
+        $stack = new RequestStack();
+        $stack->push(new Request());
+        $preview = $this->createStub(ContentPreviewHelper::class);
+        $preview->method('isPreviewActive')->willReturn(true);
+        self::assertTrue($this->functions($this->withStack($stack, $preview))['helse_is_editorial']());
+
+        $off = $this->createStub(ContentPreviewHelper::class);
+        $off->method('isPreviewActive')->willReturn(false);
+        self::assertFalse($this->functions($this->withStack($stack, $off))['helse_is_editorial']());
+        self::assertTrue($this->functions($this->withStack($stack, $off, true))['helse_is_editorial']());
+        self::assertFalse($this->functions(new HelseExtension(false, false))['helse_is_editorial']());
+    }
+
+    private function withDesign(string $design): HelseExtension
+    {
+        $resolver = new class($design) implements ConfigResolverInterface {
+            public function __construct(private readonly string $design)
+            {
+            }
+
+            public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
+            {
+                return $this->design;
+            }
+
+            public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
+            {
+                return $paramName === 'design';
+            }
+
+            public function setDefaultNamespace(string $defaultNamespace): void
+            {
+            }
+
+            public function getDefaultNamespace(): string
+            {
+                return 'ibexa.site_access.config';
+            }
+        };
+
+        return new HelseExtension(false, false, 'svg', null, null, false, $resolver);
+    }
+
+    private function withStack(RequestStack $stack, ?ContentPreviewHelper $preview = null, bool $debug = false): HelseExtension
+    {
+        return new HelseExtension(false, false, 'svg', $stack, $preview, $debug);
     }
 
     /**

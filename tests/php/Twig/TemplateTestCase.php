@@ -142,6 +142,8 @@ abstract class TemplateTestCase extends TestCase
             'encore_entry_script_tags' => static fn (): string => '',
             'helse_has_storefront' => static fn (): bool => false,
             'helse_has_wishlist' => static fn (): bool => false,
+            'helse_is_portal' => static fn (): bool => false,
+            'helse_is_editorial' => static fn (): bool => true,
             // Symfony's security check, compiled into the helse_commerce header actions; nobody is signed in.
             'is_granted' => static fn (): bool => false,
             'helse_logo_source' => static fn (): string => 'svg',
