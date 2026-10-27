@@ -68,6 +68,8 @@ const bindCollapse = (root, win) => {
         root.classList.toggle('catalog-filters--collapsed', collapsed);
     };
 
+    // Without JavaScript the toggle cannot fold anything, so it is rendered disabled and enabled here.
+    toggle.disabled = false;
     apply(readCollapsed(win));
     toggle.addEventListener('click', () => {
         const collapsed = toggle.getAttribute('aria-expanded') === 'true';
@@ -77,7 +79,7 @@ const bindCollapse = (root, win) => {
     });
 };
 
-const pendingState = (root, content) => {
+const pendingState = (root, content, onReset) => {
     const status = root.querySelector('[data-helse-filter-status]');
     let delay = null;
     let safety = null;
@@ -92,6 +94,7 @@ const pendingState = (root, content) => {
         }
         root.classList.remove('catalog-filters--pending');
         content?.removeAttribute('aria-busy');
+        onReset?.();
     };
 
     const start = () => {
@@ -207,12 +210,21 @@ const bind = (root) => {
     const win = root.ownerDocument.defaultView;
     const content = root.querySelector('[data-helse-filter-toggle]')
         && root.ownerDocument.getElementById(root.querySelector('[data-helse-filter-toggle]').getAttribute('aria-controls') || '');
-    const pending = pendingState(root, content);
     let submitting = false;
+    const pending = pendingState(root, content, () => {
+        submitting = false;
+    });
     let debounce = null;
 
     const submit = () => {
         if (submitting) {
+            return;
+        }
+        // A field the browser refuses (a negative price, say) blocks the submit with no `submit` event: say why, and
+        // stay ready for the next change instead of latching.
+        if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+            form.reportValidity?.();
+
             return;
         }
         submitting = true;

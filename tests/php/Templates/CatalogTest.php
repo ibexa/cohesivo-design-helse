@@ -359,6 +359,21 @@ final class CatalogTest extends TemplateTestCase
         self::assertStringNotContainsString('products.lead', $html);
     }
 
+    public function testACategoryWhoseContentTypeHasNoDescriptionFieldRendersWithoutOne(): void
+    {
+        $category = (object)['name' => 'Vitamins', 'content' => FakeContent::create('tag', ['name' => ['value' => 'Vitamins']])];
+        $html = $this->page(self::CATEGORY, ['category' => $category, 'products' => self::products(['VIT1']), 'search_form' => self::form(), 'content' => null, 'location' => null]);
+
+        self::assertMatchesRegularExpression('/<h1 class="[^"]*\bibexa-store-products-list__title\b[^"]*">Vitamins<\/h1>/', $html);
+        self::assertStringNotContainsString('ibexa-store-products-list__description', $html);
+        self::assertSame(1, substr_count($html, 'class="product-card '));
+    }
+
+    public function testTheToggleIsDisabledUntilTheScriptRuns(): void
+    {
+        self::assertMatchesRegularExpression('/<button type="button"[^>]*data-helse-filter-toggle[^>]*\sdisabled>/', $this->catalog(self::products(['A']), self::form()));
+    }
+
     public function testTheFormThemeKeepsTheAddressFieldAttributes(): void
     {
         $data = new class() {

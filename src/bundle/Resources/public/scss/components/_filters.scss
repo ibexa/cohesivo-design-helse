@@ -61,7 +61,7 @@ $_thumb: 1.125rem; // `18px`
     cursor: pointer;
     transition: color 150ms $_ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
         color: var(--foreground);
     }
 
@@ -69,6 +69,15 @@ $_thumb: 1.125rem; // `18px`
         outline: 2px solid var(--ring);
         outline-offset: 2px;
     }
+}
+
+// Without JavaScript the toggle is a disabled label: no chevron, no pointer.
+.filter-shell__toggle:disabled {
+    cursor: default;
+}
+
+.filter-shell__toggle:disabled .filter-shell__chevron {
+    display: none;
 }
 
 .filter-shell__chevron {

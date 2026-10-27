@@ -12,7 +12,7 @@ const markup = ({ bounds = '' } = {}) => `
     <form id="product_list" name="product_list" method="get">
         <section class="filter-shell">
             <button type="button" data-helse-filter-toggle aria-expanded="true" aria-controls="filters-content"
-                aria-label="Hide filters" data-label-show="Show filters" data-label-hide="Hide filters">Filters</button>
+                aria-label="Hide filters" data-label-show="Show filters" data-label-hide="Hide filters" disabled>Filters</button>
             <input type="search" name="product_list[query]" form="product_list">
             <span data-helse-filter-status data-label="Updating…" aria-live="polite"></span>
             <div id="filters-content" class="filter-shell__content">
@@ -20,7 +20,7 @@ const markup = ({ bounds = '' } = {}) => `
                 <input type="radio" name="product_list[filters][product_availability]" value="" checked form="product_list">
                 <input type="radio" name="product_list[filters][product_availability]" value="1" form="product_list">
                 <div data-helse="price-filter"${bounds}>
-                    <input type="number" name="product_list[filters][product_price][min_price]" form="product_list">
+                    <input type="number" name="product_list[filters][product_price][min_price]" min="0" form="product_list">
                     <input type="number" name="product_list[filters][product_price][max_price]" form="product_list">
                 </div>
                 <button type="submit" data-helse-filter-submit>Apply</button>
@@ -108,7 +108,7 @@ test('a sort change outside the form, bound by its form attribute, submits it', 
     assert.equal(submits.length, 1);
 });
 
-test('a price input submits on Enter and on blur after an edit, not on its change event', () => {
+test('a price input submits on blur after an edit, not on its change event', () => {
     const { win, doc, submits, change } = setup();
     const min = doc.querySelector('input[name$="[min_price]"]');
 
@@ -273,4 +273,43 @@ test('the show more button of a long pill list unfolds and folds its extra pills
     button.click();
     assert.ok(extra.classList.contains('ibexa-store-choice--hidden'));
     assert.equal(button.textContent, 'Show more');
+});
+
+test('the toggle, disabled without JavaScript, is enabled by the script', () => {
+    const { toggle } = setup();
+
+    assert.equal(toggle.disabled, false);
+});
+
+test('an invalid field blocks the submit without latching: the next valid change submits once', () => {
+    const { win, doc, form, submits, change } = setup();
+    const min = doc.querySelector('input[name$="[min_price]"]');
+    let reported = 0;
+
+    form.reportValidity = () => {
+        reported += 1;
+
+        return false;
+    };
+    min.value = '-5';
+    change(doc.querySelector('input[type="checkbox"]'));
+    assert.equal(submits.length, 0, 'the browser would refuse it');
+    assert.equal(reported, 1, 'the invalid field is reported');
+    assert.equal(doc.querySelector('[data-helse="catalog-filters"]').classList.contains('catalog-filters--pending'), false);
+
+    min.value = '5';
+    change(doc.querySelector('select'));
+    assert.equal(submits.length, 1);
+    assert.equal(win.document.querySelector('input[type="checkbox"]').form, form);
+});
+
+test('the safety timeout releases the latch when a submit led nowhere', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc, submits, change } = setup();
+
+    change(doc.querySelector('input[type="checkbox"]'));
+    t.mock.timers.tick(8000);
+    change(doc.querySelector('select'));
+
+    assert.equal(submits.length, 2);
 });

@@ -20,7 +20,7 @@
         eyebrow: 'products.eyebrow'|trans,
     } %}
         {% block description %}
-            {% if not ibexa_field_is_empty(category.content, 'description') %}
+            {% if ibexa_has_field(category.content, 'description') and not ibexa_field_is_empty(category.content, 'description') %}
                 <div class="prose listing-header__lead catalog__description ibexa-store-products-list__description">
                     {{ ibexa_render_field(category.content, 'description') }}
                 </div>
