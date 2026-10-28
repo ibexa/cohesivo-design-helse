@@ -3360,15 +3360,19 @@
       </trans-unit>
       <trans-unit id="savedList.moved" resname="savedList.moved">
         <source>savedList.moved</source>
-        <target>%count% prodotti salvati sono stati spostati nella tua lista dei desideri.</target>
+        <target>%count% prodotto salvato è stato spostato nella tua lista dei desideri.|%count% prodotti salvati sono stati spostati nella tua lista dei desideri.</target>
       </trans-unit>
       <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
         <source>savedList.movedFull</source>
-        <target>%count% prodotti salvati sono stati spostati nella tua lista dei desideri. La tua lista dei desideri è piena, quindi %left% restano in Prodotti salvati.</target>
+        <target>La tua lista dei desideri è piena, quindi %count% prodotto resta in Prodotti salvati.|La tua lista dei desideri è piena, quindi %count% prodotti restano in Prodotti salvati.</target>
       </trans-unit>
       <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
         <source>savedList.movedLink</source>
         <target>Vedi la lista dei desideri</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedSavedLink" resname="savedList.movedSavedLink">
+        <source>savedList.movedSavedLink</source>
+        <target>Vedi i prodotti salvati</target>
       </trans-unit>
       <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
         <source>savedList.movedDismiss</source>

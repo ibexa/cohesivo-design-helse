@@ -119,8 +119,10 @@ or without the policy, gets the saved-list toggle (`components/saved_list_toggle
 **Saved products move into the account.** `layout/commerce_foot.html.twig` prints `layout/_saved_list_move.html.twig`
 inside `{% if helse_has_account_wishlist() %}`: the hook `[data-helse="saved-list-move"]` with `data-products-url`
 (`helse.saved_list_products`), `data-entries-url` (REST `ibexa.rest.shopping_list.add_to_default_entries`),
-`data-list-url` (`ibexa.storefront.shopping_list.default`), `data-text-moved` / `data-text-full` / `data-text-link`
-(`savedList.moved`, `savedList.movedFull`, `savedList.movedLink`), and its notice: the card
+`data-list-url` (`ibexa.storefront.shopping_list.default`), `data-saved-url` (`helse.saved_list`), `data-text-moved` /
+`data-text-full` / `data-text-link` / `data-text-saved-link` (`savedList.moved` and `savedList.movedFull`, plural
+messages counting what moved and what a full list kept back; `savedList.movedLink`, `savedList.movedSavedLink`), and
+its notice: the card
 `[data-saved-list-move-card]` (visually hidden until the script sets `data-open`) around the live region
 `[data-helse="saved-list-move-status"]` (`role="status"`, `aria-live="polite"`, always rendered and never `hidden`, so
 the text written into it is announced) and a `[data-saved-list-move-dismiss]` button labelled `savedList.movedDismiss`
@@ -130,8 +132,13 @@ visitor, so the page stays cacheable per user context. `saved-list-move.js` read
 code once), drops the codes the products endpoint reports missing, skips the codes the default list already holds
 (from the stock shopping-list service and its `ibexa-shopping-list:shopping-lists-data-changed` event), posts the rest
 with the layout's `CSRF-Token` and `SiteAccess` metas (on 406, one code at a time until the list is full), removes
-what moved from the browser, asks the stock service to reload its lists and shows the notice. On 401, 403, a network
-error or a missing CSRF meta nothing is removed and nothing is retried on that page. An override that drops the hook
+what moved from the browser, asks the stock service to reload its lists and shows the notice. When a full list keeps
+codes back (some or all), the notice says so and links to Saved products, and sessionStorage
+`helse.savedListMove.full` keeps later pages of the session from posting again while the browser list is unchanged.
+On 401, 403, a network error, a missing CSRF meta or stock lists that do not load within 10 s nothing else is removed
+(only codes reported missing are dropped) and nothing is retried on that page. Every run ends with
+`helse:saved-list-move-done` (`{moved, kept, dropped}`) on the document; the shared saved-list view shows its own
+"saved" line when nothing moved. An override that drops the hook
 turns the move off; one that keeps it must keep every attribute above.
 
 Product data reaches templates through `ProductExtension` (`helse_product`, `helse_product_summary`,

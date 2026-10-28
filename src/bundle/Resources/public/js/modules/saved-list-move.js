@@ -4,7 +4,9 @@
 // wish list (`helse_has_account_wishlist()`): no hook, no storage read, no request. It carries URLs and template strings
 // only (the page is cached per user context): `data-products-url` (helse.saved_list_products), `data-entries-url` (the
 // REST add-to-default-list route), `data-list-url` (the default wish list page), `data-text-moved` (`%count%`),
-// `data-text-full` (`%count%` moved, `%left%` kept) and `data-text-link`. The notice is the card
+// `data-text-full` (the list-is-full sentence, `%count%` kept), `data-text-link` (to the wish list), `data-saved-url`
+// (helse.saved_list) and `data-text-saved-link` (to Saved products, shown when codes stay behind). The count strings
+// may hold Symfony plural forms (`one|other`, Polish `one|few|many`), picked by `pluralize`. The notice is the card
 // `[data-saved-list-move-card]` (visually hidden until it has `data-open`) holding the live region
 // `[data-helse="saved-list-move-status"]` (`role="status"`, always rendered and never `hidden`, so the text written into
 // it is announced) and a `[data-saved-list-move-dismiss]` button (`hidden` while the card is closed).
@@ -18,9 +20,13 @@
 // 4. POST the rest in one batch; on 406 (the list is full) one code at a time in saved order until a 406;
 // 5. remove what moved from the store (read again first: a code saved in another tab meanwhile stays), announce
 //    `helse:saved-list-change` on the document, and ask the service to reload its lists so the Save pills follow;
-// 6. show the notice when anything moved.
-// Any other failure (401, 403, 5xx, network, no CSRF meta) leaves the store as it was and stops the move for this page:
-// the next page load tries again.
+// 6. show the notice when anything moved or a full list kept codes back (then with a link to Saved products, where
+//    they stay). The codes a full list kept back are remembered in sessionStorage (`helse.savedListMove.full`): while
+//    the store holds exactly those codes, later pages of the session make no request at all.
+// Any other failure (401, 403, 5xx, network, no CSRF meta, lists that do not load within 10 s) leaves the store as it
+// was (only codes reported missing are dropped) and stops the move for this page: the next page load tries again.
+// Every run of `init`'s runner ends with `helse:saved-list-move-done` on the document, detail `{moved, kept, dropped}`:
+// the shared saved-list view confirms the save itself when nothing moved.
 
 import { CHANGE_EVENT, readEntries, writeEntries, pluralize } from './saved-list.js';
 
@@ -28,6 +34,9 @@ const HOOK = '[data-helse="saved-list-move"]';
 const STATUS = '[data-helse="saved-list-move-status"]';
 const CHANGED = 'ibexa-shopping-list:shopping-lists-data-changed';
 const MOVE_REQUEST = 'helse:saved-list-move-request';
+const MOVE_DONE = 'helse:saved-list-move-done';
+const FULL_KEY = 'helse.savedListMove.full';
+const LISTS_TIMEOUT = 10000;
 const NOT_ACCEPTABLE = 406;
 const MAX_CODES = 100;
 
@@ -46,29 +55,61 @@ const listsOf = (service) => {
     return Array.isArray(lists) ? lists : null;
 };
 
-// The codes in the default wish list, once the stock service has loaded the lists. Listening starts before anything
-// else, so the first data-changed event is not missed while the products request runs.
-const accountCodes = (win) => new Promise((resolve) => {
+// The codes in the default wish list, once the stock service has loaded the lists; null when they have not loaded
+// within `timeout` ms (the service's GET failed, or its script is missing). Listening starts before anything else, so
+// the first data-changed event is not missed while the products request runs.
+const accountCodes = (win, timeout) => new Promise((resolve) => {
     const doc = win.document;
-    const done = (lists) => resolve(new Set((lists.find(isDefault)?.entries ?? []).map((entry) => entry.product?.code).filter(Boolean)));
     const current = listsOf(win.ibexaShoppingList);
+    const codesOf = (lists) => new Set((lists.find(isDefault)?.entries ?? []).map((entry) => entry.product?.code).filter(Boolean));
 
     if (current) {
-        done(current);
+        resolve(codesOf(current));
 
         return;
     }
+    let timer = null;
     const onChange = (event) => {
         const lists = listsOf(event.detail?.shoppingList ?? win.ibexaShoppingList);
 
         if (lists) {
             doc.body.removeEventListener(CHANGED, onChange);
-            done(lists);
+            win.clearTimeout(timer);
+            resolve(codesOf(lists));
         }
     };
 
     doc.body.addEventListener(CHANGED, onChange);
+    timer = win.setTimeout(() => {
+        doc.body.removeEventListener(CHANGED, onChange);
+        resolve(null);
+    }, timeout);
 });
+
+const sameCodes = (a, b) => a.length === b.length && a.every((code, i) => code === b[i]);
+
+// The store's codes (sorted) when a full list last kept codes back in this session; sessionStorage may throw.
+const rememberedFull = (win) => {
+    try {
+        const parsed = JSON.parse(win.sessionStorage.getItem(FULL_KEY) ?? 'null');
+
+        return Array.isArray(parsed) ? parsed : null;
+    } catch {
+        return null;
+    }
+};
+
+const rememberFull = (win, codes) => {
+    try {
+        if (codes.length > 0) {
+            win.sessionStorage.setItem(FULL_KEY, JSON.stringify([...codes].sort()));
+        } else {
+            win.sessionStorage.removeItem(FULL_KEY);
+        }
+    } catch {
+        // Without sessionStorage the next page tries again.
+    }
+};
 
 // `{resolved, missing}` from the products endpoint, or null when it fails.
 const resolve = async (win, url, codes) => {
@@ -128,7 +169,7 @@ const forget = (win, codes) => {
     }
 };
 
-// `kept` is the number left behind by a full list (0: the plain notice).
+// `moved`: the number that went into the wish list; `kept`: the number a full list left in Saved products.
 const showNotice = (hook, moved, kept) => {
     const status = hook.querySelector(STATUS);
     const card = status?.closest('[data-saved-list-move-card]') ?? null;
@@ -139,11 +180,24 @@ const showNotice = (hook, moved, kept) => {
     }
     const doc = hook.ownerDocument;
     const locale = doc.documentElement.lang || 'en';
-    const template = kept > 0 ? hook.dataset.textFull : hook.dataset.textMoved;
-    const link = doc.createElement('a');
+    const sentences = [];
+    const link = (href, text) => {
+        const anchor = doc.createElement('a');
 
-    link.href = hook.dataset.listUrl ?? '';
-    link.textContent = hook.dataset.textLink ?? '';
+        anchor.href = href ?? '';
+        anchor.textContent = text ?? '';
+
+        return anchor;
+    };
+    const links = [link(hook.dataset.listUrl, hook.dataset.textLink)];
+
+    if (moved > 0) {
+        sentences.push(pluralize(hook.dataset.textMoved ?? '', moved, locale));
+    }
+    if (kept > 0) {
+        sentences.push(pluralize(hook.dataset.textFull ?? '', kept, locale));
+        links.push(link(hook.dataset.savedUrl, hook.dataset.textSavedLink));
+    }
     if (dismiss && !dismissable.has(dismiss)) {
         dismissable.add(dismiss);
         dismiss.addEventListener('click', () => {
@@ -157,7 +211,7 @@ const showNotice = (hook, moved, kept) => {
     if (dismiss) {
         dismiss.hidden = false;
     }
-    status.replaceChildren(`${pluralize(template ?? '', moved, locale).replaceAll('%left%', String(kept))} `, link);
+    status.replaceChildren(`${sentences.join(' ')} `, ...links.flatMap((anchor, i) => (i === 0 ? [anchor] : [' ', anchor])));
 };
 
 const reloadLists = (win) => {
@@ -173,7 +227,7 @@ const reloadLists = (win) => {
     }
 };
 
-export async function move(win, hook) {
+export async function move(win, hook, { listsTimeout = LISTS_TIMEOUT } = {}) {
     const result = { moved: [], kept: [], dropped: [] };
 
     if (stopped.has(hook)) {
@@ -185,10 +239,16 @@ export async function move(win, hook) {
     if (entries.length === 0) {
         return result;
     }
-    const inAccount = accountCodes(win);
     // Once each: the REST endpoint rejects a whole batch that names a code twice (UniqueProductCodesInBatch), and two
     // tabs saving at once can leave a code twice in the store.
     const codes = [...new Set(entries.map((entry) => entry.code))];
+    const full = rememberedFull(win);
+
+    // A full list kept exactly these back earlier in the session: nothing has changed, so no request.
+    if (full && sameCodes(full, [...codes].sort())) {
+        return result;
+    }
+    const inAccount = accountCodes(win, listsTimeout);
     const products = await resolve(win, hook.dataset.productsUrl ?? '', codes);
 
     if (products === null) {
@@ -199,14 +259,22 @@ export async function move(win, hook) {
     result.dropped = codes.filter((code) => products.missing.has(code));
     if (result.dropped.length > 0) {
         forget(win, result.dropped);
+        // saved-list.js reads the store again, so a later write on this page does not bring them back.
+        win.document.dispatchEvent(new win.CustomEvent(CHANGE_EVENT));
     }
     const present = await inAccount;
+
+    if (present === null) {
+        stopped.add(hook);
+
+        return result;
+    }
     const wanted = codes.filter((code) => products.resolved.has(code) && !products.missing.has(code));
     const already = wanted.filter((code) => present.has(code));
     const toPost = wanted.filter((code) => !present.has(code));
     const token = meta(win.document, 'CSRF-Token');
 
-    let full = false;
+    let isFull = false;
 
     result.moved = [...already];
     if (toPost.length > 0) {
@@ -237,8 +305,8 @@ export async function move(win, hook) {
 
                 if (!ok(single)) {
                     result.kept = toPost.slice(i);
-                    full = single === NOT_ACCEPTABLE;
-                    if (!full) {
+                    isFull = single === NOT_ACCEPTABLE;
+                    if (!isFull) {
                         stopped.add(hook);
                     }
                     break;
@@ -251,13 +319,18 @@ export async function move(win, hook) {
             return { ...result, moved: [] };
         }
     }
-    if (result.moved.length === 0) {
-        return result;
+    const kept = isFull ? result.kept : [];
+
+    if (result.moved.length > 0) {
+        forget(win, result.moved);
+        win.document.dispatchEvent(new win.CustomEvent(CHANGE_EVENT));
+        reloadLists(win);
     }
-    forget(win, result.moved);
-    win.document.dispatchEvent(new win.CustomEvent(CHANGE_EVENT));
-    reloadLists(win);
-    showNotice(hook, result.moved.length, full ? result.kept.length : 0);
+    // After a full list, the store as it now is: later pages skip the move until it changes.
+    rememberFull(win, kept.length > 0 ? [...new Set(readEntries(win).map((entry) => entry.code))] : []);
+    if (result.moved.length > 0 || kept.length > 0) {
+        showNotice(hook, result.moved.length, kept.length);
+    }
 
     return result;
 }
@@ -274,13 +347,16 @@ const bindHook = (hook) => {
 
             return;
         }
-        running = move(win, hook).catch(() => {}).finally(() => {
-            running = null;
-            if (again) {
-                again = false;
-                run();
-            }
-        });
+        running = move(win, hook)
+            .catch(() => ({ moved: [], kept: [], dropped: [] }))
+            .then((result) => doc.dispatchEvent(new win.CustomEvent(MOVE_DONE, { detail: result })))
+            .finally(() => {
+                running = null;
+                if (again) {
+                    again = false;
+                    run();
+                }
+            });
     };
 
     doc.addEventListener(MOVE_REQUEST, run);

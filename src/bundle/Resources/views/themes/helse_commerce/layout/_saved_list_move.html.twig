@@ -2,7 +2,8 @@
    the codes in the browser's Saved products go into their default wish list and leave the browser. Included by
    layout/commerce_foot.html.twig inside `helse_has_account_wishlist()`, so a visitor without one (signed out, or no
    shopping-list policy) never reads the storage or calls the REST endpoint.
-   Caching: the hook carries URLs and template strings only; the counts and the notice are filled in by the script.
+   `savedList.moved` and `savedList.movedFull` are plural messages (`%count%`: moved, and kept by a full list); the
+   script picks the form. Caching: the hook carries URLs and template strings only; the counts and the notice are filled in by the script.
    The notice: the `role="status"` live region is always rendered, empty, so screen readers know it before the text
    arrives (content written into a region that was `hidden` is often not announced). Only the card around it is closed:
    without `data-open` it is visually hidden (still in the accessibility tree), and the dismiss button stays `hidden`
@@ -14,7 +15,9 @@
     data-list-url="{{ path('ibexa.storefront.shopping_list.default') }}"
     data-text-moved="{{ 'savedList.moved'|trans }}"
     data-text-full="{{ 'savedList.movedFull'|trans }}"
-    data-text-link="{{ 'savedList.movedLink'|trans }}">
+    data-text-link="{{ 'savedList.movedLink'|trans }}"
+    data-saved-url="{{ path('helse.saved_list') }}"
+    data-text-saved-link="{{ 'savedList.movedSavedLink'|trans }}">
     <div class="notice notice--success saved-list-move__card" data-saved-list-move-card>
         <div class="notice__content saved-list-move__message" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>
         <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="{{ 'savedList.movedDismiss'|trans }}" hidden>

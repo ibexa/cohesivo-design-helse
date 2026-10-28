@@ -17,7 +17,8 @@
 //   codes that resolved. The page writes the codes it shows into its `data-codes` and fires `helse:saved-list-change`
 //   for the share group (saved-list-share.js). With the move hook on the page (`[data-helse="saved-list-move"]`, a
 //   visitor with an account wish list), "Save these to my list" writes the codes to the store and asks the move
-//   (saved-list-move.js) to run with `helse:saved-list-move-request` on the document; the move's notice confirms it.
+//   (saved-list-move.js) to run with `helse:saved-list-move-request` on the document; the move's notice confirms it,
+//   or, when the run's `helse:saved-list-move-done` reports nothing moved, the page's own "saved" line does.
 //
 // `readEntries` / `writeEntries` are the storage helpers the move shares. When the move changes the store it fires
 // `helse:saved-list-change` on the document itself, and the toggles and the badge read the storage again.
@@ -32,6 +33,7 @@ const COUNT = '[data-helse="saved-list-count"]';
 const LIST = '[data-helse="saved-list"]';
 const MOVE = '[data-helse="saved-list-move"]';
 const MOVE_REQUEST = 'helse:saved-list-move-request';
+const MOVE_DONE = 'helse:saved-list-move-done';
 const MAX_CODES = 100;
 const CSV_NAME = 'saved-products.csv';
 
@@ -385,17 +387,26 @@ const bindList = (root, store) => {
         // Only codes that resolved here: a stale or made-up code in a shared link never reaches the visitor's list.
         merge(store, shown());
         mergeButton.hidden = true;
-        // With an account wish list the codes go on into it, and the move's notice is the confirmation.
+        const done = part('merged');
+        const confirm = () => {
+            if (done) {
+                done.hidden = false;
+            }
+        };
+
+        // With an account wish list the codes go on into it, and the move's notice is the confirmation; when the move
+        // moves nothing (stopped on this page, the lists did not load) the page confirms the save to Saved products.
         if (doc.querySelector(MOVE)) {
+            doc.addEventListener(MOVE_DONE, (event) => {
+                if ((event.detail?.moved ?? []).length === 0) {
+                    confirm();
+                }
+            }, { once: true });
             doc.dispatchEvent(new win.CustomEvent(MOVE_REQUEST));
 
             return;
         }
-        const done = part('merged');
-
-        if (done) {
-            done.hidden = false;
-        }
+        confirm();
     });
     render();
 };

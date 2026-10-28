@@ -248,8 +248,9 @@ customer who may edit shopping lists gets the account wish list (the Save pill, 
 the cart's move buttons); the Twig function `helse_has_account_wishlist()` decides. When such a customer signs in,
 the first page they load moves their Saved products into the default wish list (through the stock REST endpoint
 `POST /api/ibexa/v2/shopping-list/default/entries`, skipping codes that no longer exist or are already in the list) and
-shows a dismissible notice with a link to it; whatever does not fit a full list stays in the browser, and on any
-other failure nothing leaves the browser and the next page load tries again. Signing out does not copy the wish list
+shows a dismissible notice with a link to it; whatever does not fit a full list stays in the browser (the notice says
+so and links to Saved products; later pages of the session leave it alone until the browser list changes), and on any
+other failure nothing else leaves the browser and the next page load tries again. Signing out does not copy the wish list
 back into the browser.
 
 ## Build the assets

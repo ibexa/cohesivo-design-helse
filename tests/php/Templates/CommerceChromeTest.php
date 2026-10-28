@@ -460,6 +460,9 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertStringContainsString('data-text-moved="savedList.moved"', $html);
         self::assertStringContainsString('data-text-full="savedList.movedFull"', $html);
         self::assertStringContainsString('data-text-link="savedList.movedLink"', $html);
+        // A full list keeps codes in Saved products, which a customer with an account wish list has no header link to.
+        self::assertStringContainsString('data-saved-url="helse.saved_list?"', $html);
+        self::assertStringContainsString('data-text-saved-link="savedList.movedSavedLink"', $html);
         // The live region is always rendered and never hidden (text written into a hidden region is often not
         // announced); only the card around it is closed, and the dismiss button is hidden until it opens.
         self::assertMatchesRegularExpression('#<div class="[^"]*" data-saved-list-move-card>\s*<div class="[^"]*" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>#', $html);

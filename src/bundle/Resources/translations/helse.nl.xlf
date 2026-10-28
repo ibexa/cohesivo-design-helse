@@ -3360,15 +3360,19 @@
       </trans-unit>
       <trans-unit id="savedList.moved" resname="savedList.moved">
         <source>savedList.moved</source>
-        <target>%count% opgeslagen producten zijn naar je verlanglijst verplaatst.</target>
+        <target>%count% opgeslagen product is naar je verlanglijst verplaatst.|%count% opgeslagen producten zijn naar je verlanglijst verplaatst.</target>
       </trans-unit>
       <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
         <source>savedList.movedFull</source>
-        <target>%count% opgeslagen producten zijn naar je verlanglijst verplaatst. Je verlanglijst is vol, dus %left% blijven in Opgeslagen producten.</target>
+        <target>Je verlanglijst is vol, dus %count% product blijft in Opgeslagen producten.|Je verlanglijst is vol, dus %count% producten blijven in Opgeslagen producten.</target>
       </trans-unit>
       <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
         <source>savedList.movedLink</source>
         <target>Verlanglijst bekijken</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedSavedLink" resname="savedList.movedSavedLink">
+        <source>savedList.movedSavedLink</source>
+        <target>Opgeslagen producten bekijken</target>
       </trans-unit>
       <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
         <source>savedList.movedDismiss</source>

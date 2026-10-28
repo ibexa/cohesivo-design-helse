@@ -8,14 +8,18 @@ const CHANGED = 'ibexa-shopping-list:shopping-lists-data-changed';
 const PRODUCTS_URL = '/en/_helse/saved-list/products';
 const ENTRIES_URL = '/api/ibexa/v2/shopping-list/default/entries';
 const LIST_URL = '/en/user/shopping-list';
+const SAVED_URL = '/en/_helse/list';
+const FULL_KEY = 'helse.savedListMove.full';
 
 const METAS = '<meta name="CSRF-Token" content="tok-1"><meta name="SiteAccess" content="en">';
 
 const HOOK = `<div class="saved-list-move" data-helse="saved-list-move" data-products-url="${PRODUCTS_URL}"
     data-entries-url="${ENTRIES_URL}" data-list-url="${LIST_URL}"
-    data-text-moved="%count% saved products were moved to your wish list."
-    data-text-full="%count% saved products were moved to your wish list. Your wish list is full, so %left% stay in Saved products."
-    data-text-link="View wish list">
+    data-saved-url="${SAVED_URL}"
+    data-text-moved="%count% saved product was moved to your wish list.|%count% saved products were moved to your wish list."
+    data-text-full="Your wish list is full, so %count% saved product stays in Saved products.|Your wish list is full, so %count% saved products stay in Saved products."
+    data-text-link="View wish list"
+    data-text-saved-link="View Saved products">
     <div class="notice saved-list-move__card" data-saved-list-move-card>
         <div class="notice__content" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>
         <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="Dismiss" hidden></button>
@@ -155,7 +159,8 @@ test('moves the saved codes into the default list and empties the store', async 
     assert.equal(isOpen(win), true);
     assert.equal(card(win).querySelector('[data-saved-list-move-dismiss]').hidden, false);
     const message = status(win);
-    assert.match(message.textContent, /^2 saved products were moved to your wish list\./);
+    assert.match(message.textContent, /^2 saved products were moved to your wish list\. View wish list$/);
+    assert.equal(message.querySelectorAll('a').length, 1, 'no Saved products link when nothing stays behind');
     assert.equal(message.querySelector('a').getAttribute('href'), LIST_URL);
     assert.equal(message.querySelector('a').textContent, 'View wish list');
 
@@ -204,7 +209,100 @@ test('keeps what does not fit when the list is full', async () => {
     assert.deepEqual(result.moved, ['A']);
     assert.deepEqual(result.kept, ['B']);
     assert.deepEqual(stored(win), ['B']);
-    assert.match(status(win).textContent, /1 saved products were moved to your wish list\. Your wish list is full, so 1 stay in Saved products\./);
+    assert.match(status(win).textContent, /^1 saved product was moved to your wish list\. Your wish list is full, so 1 saved product stays in Saved products\./);
+    // What stays behind is reachable: a customer with an account wish list has no header link to Saved products.
+    assert.deepEqual([...status(win).querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent]), [[LIST_URL, 'View wish list'], [SAVED_URL, 'View Saved products']]);
+});
+
+test('the notice is singular for one moved product', async () => {
+    const { win, hook } = setup({ codes: ['A'] });
+
+    await move(win, hook);
+
+    assert.match(status(win).textContent, /^1 saved product was moved to your wish list\. View wish list$/);
+});
+
+test('when nothing fits it says the list is full and does not post again on the next page', async () => {
+    const options = { codes: ['A', 'B', 'C'], fetch: { post: () => 406 } };
+    const first = setup(options);
+    const result = await move(first.win, first.hook);
+
+    assert.deepEqual(posts(first.calls).map((call) => call.codes), [['A', 'B', 'C'], ['A']]);
+    assert.deepEqual(result.moved, []);
+    assert.deepEqual(result.kept, ['A', 'B', 'C']);
+    assert.deepEqual(stored(first.win), ['A', 'B', 'C']);
+    assert.equal(isOpen(first.win), true);
+    assert.match(status(first.win).textContent, /^Your wish list is full, so 3 saved products stay in Saved products\./);
+    assert.deepEqual([...status(first.win).querySelectorAll('a')].map((a) => a.getAttribute('href')), [LIST_URL, SAVED_URL]);
+    const remembered = first.win.sessionStorage.getItem(FULL_KEY);
+    assert.ok(remembered);
+
+    // The next page of the same session, the store unchanged: no request, no notice.
+    const next = setup(options);
+    next.win.sessionStorage.setItem(FULL_KEY, remembered);
+    await move(next.win, next.hook);
+
+    assert.deepEqual(next.calls, []);
+    assert.equal(isOpen(next.win), false);
+
+    // A product saved since: the move tries again.
+    const changed = setup({ ...options, codes: ['A', 'B', 'C', 'D'] });
+    changed.win.sessionStorage.setItem(FULL_KEY, remembered);
+    await move(changed.win, changed.hook);
+
+    assert.ok(posts(changed.calls).length > 0);
+});
+
+test('a sessionStorage that throws does not stop the full-list notice', async () => {
+    const { win, hook } = setup({ fetch: { post: () => 406 } });
+
+    Object.defineProperty(win, 'sessionStorage', { get() { throw new Error('SecurityError'); }, configurable: true });
+    await assert.doesNotReject(move(win, hook));
+
+    assert.equal(isOpen(win), true);
+});
+
+test('the store change is announced right after missing codes are dropped, even when the post fails', async () => {
+    const { win, hook } = setup({ codes: ['A', 'C'], fetch: { missing: ['C'], post: () => 403 } });
+    const changes = [];
+
+    win.document.addEventListener('helse:saved-list-change', () => changes.push(stored(win)));
+    await move(win, hook);
+
+    assert.deepEqual(changes, [['A']]);
+    assert.deepEqual(stored(win), ['A']);
+});
+
+test('lists that never load end the move like a failure', async () => {
+    const win = makeDom(METAS + HOOK);
+    const calls = fakeFetch(win);
+
+    fakeService(win);
+    store(win, ['A']);
+    const hook = win.document.querySelector('[data-helse="saved-list-move"]');
+    const result = await move(win, hook, { listsTimeout: 20 });
+
+    assert.deepEqual(result.moved, []);
+    assert.equal(posts(calls).length, 0);
+    assert.deepEqual(stored(win), ['A']);
+    // Stopped for the page: a second run makes no request.
+    const before = calls.length;
+    await move(win, hook, { listsTimeout: 20 });
+    assert.equal(calls.length, before);
+});
+
+test('every run announces its outcome, also a run that is stopped', async () => {
+    const { win } = setup({ fetch: { post: () => 403 } });
+    const outcomes = [];
+
+    win.document.addEventListener('helse:saved-list-move-done', (event) => outcomes.push(event.detail));
+    init(win.document);
+    await flush();
+    win.document.dispatchEvent(new win.CustomEvent('helse:saved-list-move-request'));
+    await flush();
+
+    assert.equal(outcomes.length, 2);
+    assert.ok(outcomes.every((outcome) => outcome.moved.length === 0));
 });
 
 const keepsEverything = async (name, options) => {
@@ -318,4 +416,14 @@ test('a code saved twice is posted once', async () => {
     assert.deepEqual(posts(calls).map((call) => call.codes), [['A', 'B']]);
     assert.deepEqual(result.moved, ['A', 'B']);
     assert.deepEqual(stored(win), []);
+});
+
+test('the notice picks the plural form of the page language', async () => {
+    const { win, hook } = setup({ codes: ['A', 'B', 'C', 'D', 'E'] });
+
+    win.document.documentElement.lang = 'pl';
+    hook.dataset.textMoved = '%count% produkt|%count% produkty|%count% produktów';
+    await move(win, hook);
+
+    assert.match(status(win).textContent, /^5 produktów /);
 });

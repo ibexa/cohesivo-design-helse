@@ -321,6 +321,24 @@ test('the shared view hands its codes to the move when the hook is present', asy
     assert.equal(doc.querySelector('[data-saved-list-merged]').hidden, true);
 });
 
+for (const [label, outcome, merged] of [
+    ['nothing moved (the move is stopped or failed): the page confirms the save itself', { moved: [], kept: [], dropped: [] }, false],
+    ['codes moved: the move notice is the confirmation', { moved: ['A1'], kept: [], dropped: [] }, true],
+]) {
+    test(`after the hand-off, ${label}`, async () => {
+        const win = makeDom(PAGE({ mode: 'shared', items: 'A1' }) + '<div data-helse="saved-list-move"></div>');
+        fakeFetch(win, { A1: { name: 'Alpha' } });
+        const doc = win.document;
+
+        init(doc);
+        await flush();
+        doc.querySelector('[data-saved-list-merge]').click();
+        doc.dispatchEvent(new win.CustomEvent('helse:saved-list-move-done', { detail: outcome }));
+
+        assert.equal(doc.querySelector('[data-saved-list-merged]').hidden, merged);
+    });
+}
+
 test('a change the move announces on the document refreshes the toggles and the count', () => {
     const win = makeDom(TOGGLE('A1') + COUNT);
 
