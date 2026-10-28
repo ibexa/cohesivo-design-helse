@@ -10,6 +10,8 @@
      per-network getter. The same siteaccess setting is read through the config resolver instead.
    - Configured legal paths are passed through helse_siteaccess_path(): `/privacy-policy` gets the current
      siteaccess URI prefix (`/en/privacy-policy`) so the link keeps the language; absolute URLs stay as they are.
+     A path that is no URL alias in the siteaccess' tree is left out (helse_path_resolves()): prototype-base's default
+     paths exist nowhere on the demo data, and the portal's tree has no project information item to replace them.
    - Tagline and copyright are translations, not the CMS `info`/`copyright` fields: those carry the
      vendor's brand and a frozen year (same rationale as headless).
    - Menu columns reuse prototype-base's MenuController like the header, so editors manage them in the tree. #}
@@ -39,7 +41,7 @@
 {% endfor %}
 {% if legal_links is empty %}
     {% for key in ['privacy', 'terms'] %}
-        {% if prototype_project_information_param_exists(key) %}
+        {% if prototype_project_information_param_exists(key) and helse_path_resolves(prototype_project_information_param(key)) %}
             {% set legal_links = legal_links|merge([{href: helse_siteaccess_path(prototype_project_information_param(key)), label: ('footer.' ~ key)|trans}]) %}
         {% endif %}
     {% endfor %}

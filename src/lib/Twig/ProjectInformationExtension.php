@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Twig;
 
+use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\Repository;
@@ -43,6 +44,7 @@ final class ProjectInformationExtension extends AbstractExtension
     {
         return [
             new TwigFunction('helse_project_information', $this->projectInformation(...)),
+            new TwigFunction('helse_path_resolves', $this->pathResolves(...)),
         ];
     }
 
@@ -143,5 +145,53 @@ final class ProjectInformationExtension extends AbstractExtension
         }
 
         return $location->isInvisible() ? null : $location;
+    }
+
+    /**
+     * Whether a configured legal path (prototype-base's `project_information.privacy` / `.terms` settings, used when the
+     * siteaccess has no `project_information` item) leads anywhere, so the footer never links to a 404. An absolute
+     * URL is not checked. A path is a URL alias inside the siteaccess' content tree: prototype-base's defaults
+     * (`/privacy-policy`, `/terms-and-conditions`) exist in no demo tree, and on the corporate portal, whose tree root
+     * has no `project_information` item, they were the only legal links. A Symfony route path is not looked up.
+     */
+    public function pathResolves(string $path): bool
+    {
+        $path = trim($path);
+        if ($path === '') {
+            return false;
+        }
+        if (preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $path) === 1) {
+            return true;
+        }
+
+        try {
+            $this->repository->getURLAliasService()->lookup($this->treeRootPrefix() . '/' . ltrim($path, '/'));
+        } catch (NotFoundException | InvalidArgumentException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The URL alias of the siteaccess' tree root without its trailing slash (`''` for the repository root, or when the
+     * root has no alias), as Ibexa prefixes a path inside the tree.
+     */
+    private function treeRootPrefix(): string
+    {
+        if (!$this->configResolver->hasParameter('content.tree_root.location_id')) {
+            return '';
+        }
+        $rootLocationId = (int) $this->configResolver->getParameter('content.tree_root.location_id');
+
+        try {
+            $alias = $this->repository->sudo(static fn (Repository $repository) => $repository->getURLAliasService()->reverseLookup(
+                $repository->getLocationService()->loadLocation($rootLocationId)
+            ));
+        } catch (NotFoundException | UnauthorizedException) {
+            return '';
+        }
+
+        return rtrim($alias->path, '/');
     }
 }

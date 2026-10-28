@@ -22,6 +22,8 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         return [
             'prototype_project_information_param' => static fn (string $key): string => $info[$key] ?? '',
             'prototype_project_information_param_exists' => static fn (string $key): bool => !empty($info[$key] ?? ''),
+            // Every configured path leads somewhere unless a test says otherwise.
+            'helse_path_resolves' => static fn (string $path): bool => true,
             'render' => static fn (): string => '',
         ];
     }
@@ -123,6 +125,18 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         self::assertStringContainsString('href="/privacy-policy"', $html);
         self::assertStringContainsString('footer.privacy', $html);
         self::assertStringNotContainsString('footer.terms', $html);
+    }
+
+    public function testAConfiguredLegalPathThatLeadsNowhereIsLeftOut(): void
+    {
+        // The portal: no project information item under its root, and prototype-base's default paths are no page there.
+        $functions = self::projectInformation(['privacy' => '/privacy-policy', 'terms' => 'https://x.test/t']);
+        $functions['helse_path_resolves'] = static fn (string $path): bool => str_starts_with($path, 'https://');
+        $html = $this->render('@ibexadesign/layout/footer.html.twig', self::context(), $functions);
+
+        self::assertStringNotContainsString('/privacy-policy', $html);
+        self::assertStringNotContainsString('footer.privacy', $html);
+        self::assertStringContainsString('href="https://x.test/t"', $html);
     }
 
     public function testFooterMenuColumnsComeFromTheMenuSubRequest(): void
