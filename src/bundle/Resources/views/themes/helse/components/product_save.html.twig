@@ -1,22 +1,11 @@
-{# The save control of a product. With the wish list bundle it is the add-to-shopping-list component's bare Save pill
-   (helse_commerce shopping_list/component/add_to_shopping_list, which renders nothing for a visitor who is not signed
-   in); without it, the saved-list toggle that modules/saved-list.js drives from localStorage. Params: summary
-   (ProductSummary), size: card (default, an icon button) | page (icon and label).
-   The toggle is printed unsaved (the page HTML is cached for everyone); the script presses it, swaps the label and
-   the accessible name from the `data-label-*` / `data-aria-*` attributes, and CSS swaps the outline bookmark for the
-   filled one on `aria-pressed`. #}
-{% trans_default_domain 'helse' %}
-{% if helse_has_wishlist() %}
+{# The save control of a product. A visitor with an account wish list (signed in and allowed to edit shopping lists,
+   helse_has_account_wishlist) gets the add-to-shopping-list component's bare Save pill (helse_commerce
+   shopping_list/component/add_to_shopping_list); everyone else, signed out or without the shopping-list policy, and
+   every install without the wish list bundle, gets the saved-list toggle (components/saved_list_toggle.html.twig)
+   that saves to the browser's Saved products. The pill alone would render nothing for them. Params: summary
+   (ProductSummary), size: card (default, an icon button) | page (icon and label). #}
+{% if helse_has_account_wishlist() %}
     {% include '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig' with {product_code: summary.code, product_name: summary.name, is_simple: true, size: size|default('card')} only %}
 {% else %}
-    {% set size = size|default('card') %}
-    <button type="button" class="save-toggle save-toggle--{{ size }}" data-helse="saved-list-toggle" data-code="{{ summary.code }}" aria-pressed="false" aria-label="{{ 'savedList.addAria'|trans({'%name%': summary.name}) }}"
-        data-label-add="{{ 'savedList.add'|trans }}" data-label-added="{{ 'savedList.added'|trans }}"
-        data-aria-add="{{ 'savedList.addAria'|trans({'%name%': summary.name}) }}" data-aria-remove="{{ 'savedList.removeAria'|trans({'%name%': summary.name}) }}">
-        <span class="save-toggle__icon" aria-hidden="true">
-            {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark', class: 'save-toggle__glyph save-toggle__glyph--off'} only -%}
-            {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled', class: 'save-toggle__glyph save-toggle__glyph--on'} only -%}
-        </span>
-        <span class="save-toggle__label{{ size == 'card' ? ' sr-only' }}" data-save-label>{{ 'savedList.add'|trans }}</span>
-    </button>
+    {% include '@ibexadesign/components/saved_list_toggle.html.twig' with {code: summary.code, name: summary.name, size: size|default('card')} only %}
 {% endif %}

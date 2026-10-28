@@ -5,8 +5,8 @@
     defaults to its token).
 
     The line: the thumbnail, the product name (linked to the product by js/modules/cart-lines.js, which knows the URLs),
-    the code, the availability, the quantity stepper with the unit price, the subtotal, the wish list button (with the
-    shopping list bundle) and the remove button.
+    the code, the availability, the quantity stepper with the unit price, the subtotal, the wish list button (an
+    account wish list) or the saved-list toggle (anyone else), and the remove button.
 
     Tokens the script replaces, all printed verbatim (see tests/php/Templates/CartTest.php): `{{ cart_entry_identifier }}`,
     `{{ cart_entry_quantity }}` (Maincart::renderItem), `{{ product_name }}`, `{{ product_code }}`,
@@ -102,18 +102,19 @@
             </div>
 
             <div class="cart-line__actions">
-                {% if helse_has_wishlist() %}
+                {% if helse_has_account_wishlist() %}
                     <button
                         type="button"
                         class="icon-button cart-line__action ibexa-store-btn ibexa-store-btn--ghost ibexa-store-maincart-item__wishlist-btn"
                         data-product-code="{{ product_code }}"
                         aria-label="{{ 'cart.moveToWishlist'|trans }}"
                         title="{{ 'cart.moveToWishlist'|trans }}"
-                        {% if not can_edit_shopping_list|default(false) %}disabled{% endif %}
                     >
                         <span class="cart__icon ibexa-store-maincart-item__wishlist-btn-img">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
                         <span class="cart__icon ibexa-store-maincart-item__wishlist-added-btn-img" hidden>{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled'} only %}</span>
                     </button>
+                {% else %}
+                    {% include '@ibexadesign/components/saved_list_toggle.html.twig' with {code: product_code, name: product_name, size: 'card'} only %}
                 {% endif %}
                 {% block remove_item_btn %}
                     <div class="ibexa-store-maincart-item__remove-btn-wrapper">

@@ -63,7 +63,7 @@ use Twig\TwigFunction;
  *  - helse_block_style: the real {@see PageBuilderExtension}
  *  - is_granted: false (an anonymous visitor)
  *  - helse_is_editorial: true (see the stub); override it with false for the visitor's view
- *  - helse_has_storefront/helse_has_wishlist: false; helse_route_exists: true; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
+ *  - helse_has_storefront/helse_has_wishlist/helse_has_account_wishlist: false; helse_route_exists: true; helse_logo_source: 'svg'; helse_siteaccess_path: identity;
  *    helse_project_information: no e-mail, no legal links; helse_root_location: an object with id 2 (tests pass
  *    `static fn () => null` for a visitor who cannot read the site root); helse_root_name: null (no root name, so
  *    the title falls back to the key); helse_language_links: no links (no switcher); any other `helse_*`: ''
@@ -163,6 +163,7 @@ abstract class TemplateTestCase extends TestCase
             'encore_entry_script_tags' => static fn (): string => '',
             'helse_has_storefront' => static fn (): bool => false,
             'helse_has_wishlist' => static fn (): bool => false,
+            'helse_has_account_wishlist' => static fn (): bool => false,
             // The real label, so a card shows what the saved-list rows show.
             'helse_product_type_label' => fn (object $summary): string => \Ibexa\DesignHelse\Commerce\ProductTypeLabel::for($summary->typeName, $summary->typeIdentifier, $this->translator()),
             'helse_route_exists' => static fn (string $name): bool => true,

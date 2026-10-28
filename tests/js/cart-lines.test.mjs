@@ -125,3 +125,17 @@ test('a page without a cart is left alone', () => {
 
     assert.doesNotThrow(() => init(win.document));
 });
+
+test('the saved-list toggle of an inserted line is bound, so a line saves to Saved products', async () => {
+    const { items } = setup();
+
+    items.insertAdjacentHTML('beforeend', `<div class="cart-line">
+        <button type="button" class="save-toggle save-toggle--card" data-helse="saved-list-toggle" data-code="SOAP1" aria-pressed="false" aria-label="Save"
+            data-label-add="Save" data-label-added="Saved" data-aria-add="Save" data-aria-remove="Remove"><span data-save-label>Save</span></button></div>`);
+    await flush();
+    const button = items.querySelector('[data-helse="saved-list-toggle"]');
+
+    button.click();
+
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+});

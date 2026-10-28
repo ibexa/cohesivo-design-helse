@@ -155,9 +155,9 @@ final class ProductCardTest extends TemplateTestCase
         self::assertGreaterThan(strpos($html, '</article>'), strpos($html, 'saved-list-toggle'), 'the toggle is a sibling of the card, not inside its link');
     }
 
-    public function testWithTheWishListTheSaveControlIsTheStockComponent(): void
+    public function testAnAccountWishListGivesTheSaveControlOfTheStockComponent(): void
     {
-        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true], 'default', [
+        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => true], 'default', [
             self::SHOPPING_LIST => 'STUB[{{ product_code }}|{{ is_simple ? "simple" : "full" }}]',
         ]);
 
@@ -165,10 +165,21 @@ final class ProductCardTest extends TemplateTestCase
         self::assertStringNotContainsString('saved-list-toggle', $html);
     }
 
+    public function testWithTheBundleButNoAccountWishListTheSaveControlIsTheSavedListToggle(): void
+    {
+        // A signed-out visitor, or a signed-in user without the shopping-list policy: the stock pill would render nothing.
+        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => false], 'default', [
+            self::SHOPPING_LIST => 'STUB[{{ product_code }}]',
+        ]);
+
+        self::assertStringContainsString('data-helse="saved-list-toggle" data-code="CRM437615348"', $html);
+        self::assertStringNotContainsString('STUB[', $html);
+    }
+
     public function testAWishListControlThatRendersNothingLeavesNoEmptyWrapper(): void
     {
         // The wish list's bare pill renders nothing for a visitor who is not signed in.
-        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true], 'default', [
+        $html = $this->card([], ['helse_has_wishlist' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => true], 'default', [
             self::SHOPPING_LIST => '{# nothing for an anonymous visitor #}',
         ]);
 

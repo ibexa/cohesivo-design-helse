@@ -159,6 +159,7 @@ final class CartTest extends TemplateTestCase
             'helse_cart_lines' => static fn (?object $cart, ?object $summary = null): array => $extension->lines($cart, $summary),
             'helse_has_storefront' => static fn (): bool => true,
             'helse_has_wishlist' => static fn (): bool => true,
+            'helse_has_account_wishlist' => static fn (): bool => true,
             'ibexa_storefront_are_discounts_enabled' => static fn (): bool => true,
             'ibexa_get_product_catalog_root' => static fn (): object => (object)['id' => 60],
             // Compiled into the storefront form theme's price filter, which the quick order page never renders.
@@ -220,15 +221,31 @@ final class CartTest extends TemplateTestCase
         self::assertStringNotContainsString('Luminous', $template, 'the template is the same for every line');
     }
 
-    public function testTheItemTemplateHasNoWishListButtonWithoutTheWishList(): void
+    public function testTheItemTemplateHasNoWishListButtonWithoutAnAccountWishList(): void
     {
         [$cart, $summary] = $this->cart(1);
+        // Signed out, or signed in without the shopping-list policy: the bundle is installed, the visitor has no list.
         $html = $this->render(self::MAINCART, ['cart' => $cart, 'checkout_identifier' => null, 'checkout_step' => null], $this->functions($summary, [
-            'helse_has_wishlist' => static fn (): bool => false,
+            'helse_has_account_wishlist' => static fn (): bool => false,
         ]));
 
-        self::assertStringNotContainsString('wishlist-btn', self::itemTemplate($html));
-        self::assertStringNotContainsString('ibexa-store-maincart__wishlist-btn', $html);
+        $template = self::itemTemplate($html);
+        self::assertStringNotContainsString('wishlist-btn', $template);
+        self::assertStringNotContainsString('disabled', $template);
+        self::assertMatchesRegularExpression('#<button[^>]*data-helse="saved-list-toggle" data-code="\{\{ product_code \}\}"#', $template);
+        self::assertStringContainsString('save-toggle--card', $template);
+        self::assertStringNotContainsString('ibexa-store-maincart__wishlist-btn', $html, 'no "move all" without an account wish list');
+    }
+
+    public function testAnAccountWishListKeepsTheStockButtonsWithoutADisabledBranch(): void
+    {
+        $html = $this->view(1);
+        $template = self::itemTemplate($html);
+
+        self::assertMatchesRegularExpression('#<button[^>]*ibexa-store-maincart-item__wishlist-btn[^>]*data-product-code="\{\{ product_code \}\}"#', $template);
+        self::assertStringNotContainsString('disabled', $template);
+        self::assertStringNotContainsString('saved-list-toggle', $template);
+        self::assertStringContainsString('ibexa-store-maincart__wishlist-btn', $html);
     }
 
     public function testTheLinesAreListedWithoutJavaScript(): void

@@ -209,8 +209,11 @@ templates they name are Helse's.
 `config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
 suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
 list) and `helse.saved_list_products` (`/<siteaccess>/_helse/saved-list/products`, the cards and rows the page loads).
-They serve the localStorage wish list that product cards use when the wish list bundle (`ibexa/shopping-list`) is not
-installed; with it, cards use the native wish list and the routes stay unused.
+They serve **Saved products**, the browser-local list (localStorage) that the Save buttons, the header heart and the
+cart lines use on every install: for a signed-out visitor, for a signed-in user without the shopping-list policy (an
+editor, a corporate member), and on installs without the wish list bundle (`ibexa/shopping-list`). Only a signed-in
+customer who may edit shopping lists gets the account wish list (the Save pill, the heart to `/user/shopping-list`,
+the cart's move buttons); the Twig function `helse_has_account_wishlist()` decides.
 
 ## Build the assets
 

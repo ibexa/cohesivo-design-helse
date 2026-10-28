@@ -14,8 +14,8 @@ use RecursiveIteratorIterator;
 
 /**
  * The `helse` theme must render on installs without the commerce bundles. Any reference to a storefront/cart
- * template or route is only allowed inside an `{% if helse_has_storefront() %}` / `{% if helse_has_wishlist() %}`
- * guard, otherwise Twig fails to compile or route on a content-only install.
+ * template or route is only allowed inside an `{% if helse_has_storefront() %}` / `{% if helse_has_wishlist() %}` /
+ * `{% if helse_has_account_wishlist() %}` guard, otherwise Twig fails to compile or route on a content-only install.
  */
 final class NoStorefrontReferencesTest extends TestCase
 {
@@ -29,7 +29,7 @@ final class NoStorefrontReferencesTest extends TestCase
         . '|ibexa-store-|ibexa-crt-|ibexa-sl-'
         . "|encore_entry_script_tags\\('ibexa-storefront#";
 
-    private const GUARD = '#^\{%-?\s*if\s+[^%]*\bhelse_has_(storefront|wishlist)\(\)#';
+    private const GUARD = '#^\{%-?\s*if\s+[^%]*\bhelse_has_(storefront|wishlist|account_wishlist)\(\)#';
 
     public function testEveryStorefrontReferenceIsGuarded(): void
     {
@@ -45,6 +45,13 @@ final class NoStorefrontReferencesTest extends TestCase
             self::assertSame([], self::unguardedReferences((string)file_get_contents($file->getPathname())), $file->getPathname());
         }
         self::assertGreaterThan(0, $checked);
+    }
+
+    public function testCheckerAcceptsTheAccountWishlistGuard(): void
+    {
+        $source = "{% if helse_has_account_wishlist() %}{% include '@ibexadesign/shopping_list/x.html.twig' %}{% endif %}";
+
+        self::assertSame([], self::unguardedReferences($source));
     }
 
     public function testCheckerAcceptsGuardedReference(): void

@@ -26,6 +26,17 @@ test('the portal admin signs in on /corporate/login and reaches the customer cen
     await expect(page.locator('nav.portal__menu [aria-current="page"]')).toHaveAttribute('href', '/corporate/customer-portal/members');
 });
 
+test("a signed-out portal visitor's heart opens Saved products", async ({ page }) => {
+    // Corporate is a storefront siteaccess where nobody has an account wish list while signed out (spec 2E): the heart
+    // is the saved list, not the shopping list. Only the heart is checked: the corporate siteaccess itself sends a
+    // signed-out visitor to its login for every page but the login, the saved list included.
+    const response = await page.goto(`${twigUrl}/corporate`);
+    expect(response.status()).toBe(200);
+    const heart = page.locator('a.saved-list-link');
+    await expect(heart).toHaveAttribute('href', /\/corporate\/_helse\/list$/);
+    await expect(page.locator('a.header-actions__wishlist')).toHaveCount(0);
+});
+
 test('every portal page answers 200 in the Helse chrome, with no fallback', async ({ page }) => {
     test.skip(!hasLogin(portalAdmin), missingLogin('HELSE_E2E_PORTAL_ADMIN'));
     await signInThroughTheForm(page, '/corporate', portalAdmin);

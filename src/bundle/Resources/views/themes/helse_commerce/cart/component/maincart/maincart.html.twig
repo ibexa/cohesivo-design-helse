@@ -3,8 +3,11 @@
     and the clear and "move all to wish list" buttons, the empty state, the lines, and the summary beside them from
     64rem (cart/component/summary/summary.html.twig).
 
-    Variables are the stock ones: cart, checkout_identifier, checkout_step, products_to_highlight_codes and
-    can_edit_shopping_list (set on every view by the storefront when shopping lists are installed).
+    Variables are the stock ones: cart, checkout_identifier, checkout_step, products_to_highlight_codes.
+
+    The wish list controls (the "move all" button here, a button on each line) are printed only for a visitor with an
+    account wish list (helse_has_account_wishlist); everyone else gets the saved-list toggle on each line (the
+    browser's Saved products) and no "move all".
 
     The storefront cart script (`StorefrontMaincart`, booted from `.ibexa-store-maincart`) owns the lines: it loads the
     cart over REST and renders one line per entry from the items container's `data-item-template`
@@ -28,8 +31,7 @@
 {% set summary = helse_cart_summary(cart) %}
 {% set lines = helse_cart_lines(cart, summary) %}
 {% set items_count = cart.getEntries()|length %}
-{% set has_wishlist = helse_has_wishlist() %}
-{% set can_edit_shopping_list = can_edit_shopping_list|default(false) %}
+{% set has_wishlist = helse_has_account_wishlist() %}
 
 {% set product_urls = [] %}
 {% for line in lines|filter(line => line.url) %}
@@ -48,7 +50,6 @@
     product_price_original_subtotal: '{{ product_price_original_subtotal }}',
     discount_name: '{{ discount_name }}',
     discount_badge: '{{ discount_badge }}',
-    can_edit_shopping_list: can_edit_shopping_list,
     is_template: true,
 }, with_context = false) %}
 {% set violation_template = include('@ibexadesign/cart/component/maincart/maincart_entry_violation_status.html.twig', {
@@ -80,7 +81,6 @@
                                     type="button"
                                     class="btn btn--ghost btn--sm cart__header-action ibexa-store-btn ibexa-store-btn--ghost ibexa-store-maincart__wishlist-btn"
                                     hidden="hidden"
-                                    {% if not can_edit_shopping_list %}disabled{% endif %}
                                 >
                                     <span class="cart__icon ibexa-store-maincart__wishlist-btn-img">{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark'} only %}</span>
                                     <span class="cart__icon ibexa-store-maincart__wishlist-added-btn-img" hidden>{% include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled'} only %}</span>

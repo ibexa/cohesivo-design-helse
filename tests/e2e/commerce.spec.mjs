@@ -140,6 +140,54 @@ test('a buyer sees their orders and opens one', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
+test("a guest's cart line saves to Saved products, with no wish list buttons", async ({ page }) => {
+    const errors = watchForErrors(page);
+    await guestAddsTheProduct(page);
+    await page.goto(`${twigUrl}/en/cart`);
+
+    const line = page.locator(LINE);
+    await expect(line).toHaveCount(1);
+    await expect(page.locator('.ibexa-store-maincart-item__wishlist-btn, .ibexa-store-maincart__wishlist-btn')).toHaveCount(0);
+    const toggle = line.locator(`[data-helse="saved-list-toggle"][data-code="${PRODUCT.code}"]`);
+    try {
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('[data-helse="saved-list-count"]').first()).toHaveText('1');
+    } finally {
+        await page.evaluate(() => window.localStorage.clear());
+    }
+    expect(errors).toEqual([]);
+});
+
+test('a signed-out visitor saves a product to Saved products', async ({ page }) => {
+    const errors = watchForErrors(page);
+    await page.goto(`${twigUrl}/en${PRODUCT.path}`);
+    const heart = page.locator('a.header-actions__wishlist, a.saved-list-link').first();
+    const badge = page.locator('[data-helse="saved-list-count"]').first();
+    const toggle = page.locator(`[data-helse="saved-list-toggle"][data-code="${PRODUCT.code}"].save-toggle--page`);
+
+    // No account wish list for a visitor who is signed out: the heart is Saved products and no shopping-list pill shows.
+    await expect(heart).toHaveAttribute('href', /\/en\/_helse\/list$/);
+    await expect(page.locator('[data-helse="shopping-list-pill"]')).toHaveCount(0);
+    await expect(badge).toBeHidden();
+    try {
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await expect(badge).toHaveText('1');
+
+        await page.goto(`${twigUrl}/en${PRODUCT.path}`);
+        await expect(heart).toHaveAttribute('href', /\/en\/_helse\/list$/);
+        await expect(badge).toHaveText('1');
+        await heart.click();
+        await page.waitForURL(/\/en\/_helse\/list$/);
+        await expect(page.locator('main')).toContainText(PRODUCT.code);
+    } finally {
+        // The list lives in the browser; leave it empty.
+        await page.evaluate(() => window.localStorage.clear());
+    }
+    expect(errors).toEqual([]);
+});
+
 test('a customer saves a product to the wish list and removes it', async ({ page }) => {
     test.skip(!hasLogin(customer), missingLogin('HELSE_E2E_CUSTOMER'));
     const errors = watchForErrors(page);

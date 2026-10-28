@@ -480,9 +480,19 @@ final class ProductPageTest extends TemplateTestCase
         self::assertStringContainsString('CART[VIT13649130|VIT13649130|single|enabled|product-hero__cart]', $html);
     }
 
+    public function testWithoutAnAccountWishListTheProductPageSavesToSavedProducts(): void
+    {
+        $shoppingList = '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig';
+
+        $html = $this->page([], ['helse_has_wishlist' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => false], [$shoppingList => 'LIST[{{ product_code }}]']);
+
+        self::assertMatchesRegularExpression('#<div class="product-hero__save"><button type="button" class="save-toggle save-toggle--page" data-helse="saved-list-toggle" data-code="VIT13649130"#', $html);
+        self::assertStringNotContainsString('LIST[', $html);
+    }
+
     public function testAWishListControlThatRendersNothingLeavesNoEmptyWrapper(): void
     {
-        $wishList = ['helse_has_wishlist' => static fn (): bool => true];
+        $wishList = ['helse_has_wishlist' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => true];
         $shoppingList = '@ibexadesign/shopping_list/component/add_to_shopping_list/add_to_shopping_list.html.twig';
 
         $empty = $this->page([], $wishList, [$shoppingList => '  ']);

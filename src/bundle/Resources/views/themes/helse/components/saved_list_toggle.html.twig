@@ -1,0 +1,18 @@
+{# The saved-list toggle: a bookmark button that modules/saved-list.js drives from localStorage (the visitor's Saved
+   products). Params: code (the product code), name (its name, for the accessible name), size: card (an icon button) |
+   page (icon and label). Included by product_save.html.twig and by the cart line, which prints it in the cart's item
+   template, so `code` and `name` may be the cart script's `{{ tokens }}`.
+   It is printed unsaved (the page HTML is cached for everyone); the script presses it, swaps the label and the
+   accessible name from the `data-label-*` / `data-aria-*` attributes, and CSS swaps the outline bookmark for the
+   filled one on `aria-pressed`. #}
+{% trans_default_domain 'helse' %}
+{% set size = size|default('card') %}
+<button type="button" class="save-toggle save-toggle--{{ size }}" data-helse="saved-list-toggle" data-code="{{ code }}" aria-pressed="false" aria-label="{{ 'savedList.addAria'|trans({'%name%': name}) }}"
+    data-label-add="{{ 'savedList.add'|trans }}" data-label-added="{{ 'savedList.added'|trans }}"
+    data-aria-add="{{ 'savedList.addAria'|trans({'%name%': name}) }}" data-aria-remove="{{ 'savedList.removeAria'|trans({'%name%': name}) }}">
+    <span class="save-toggle__icon" aria-hidden="true">
+        {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark', class: 'save-toggle__glyph save-toggle__glyph--off'} only -%}
+        {%- include '@ibexadesign/components/icon.html.twig' with {name: 'bookmark-filled', class: 'save-toggle__glyph save-toggle__glyph--on'} only -%}
+    </span>
+    <span class="save-toggle__label{{ size == 'card' ? ' sr-only' }}" data-save-label>{{ 'savedList.add'|trans }}</span>
+</button>

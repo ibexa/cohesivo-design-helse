@@ -109,7 +109,12 @@ In `helse/`, anything that exists only with the storefront (its routes, its Twig
 `@ibexadesign/{storefront,cart,checkout,shopping_list}/…` include, an `ibexa-store-*` / `ibexa-crt-*` / `ibexa-sl-*`
 class) sits inside `{% if helse_has_storefront() %}` or `{% if helse_has_wishlist() %}`. Twig resolves functions when it
 compiles a template, so an unguarded call breaks every product page of an Experience install; `NoStorefrontReferencesTest`
-fails on one. Without the wish list bundle, product cards show the saved-list toggle (localStorage, `helse.saved_list`).
+fails on one (`helse_has_account_wishlist()` counts as a wish list guard). The save controls follow the visitor, not the
+install: a visitor with an account wish list (`helse_has_account_wishlist()`: the bundle, signed in, shopping-list Edit
+policy) gets the stock Save pill, the heart to the shopping list and the cart's move buttons; everyone else, signed out
+or without the policy, gets the saved-list toggle (`components/saved_list_toggle.html.twig`, localStorage,
+`helse.saved_list`) and the heart to Saved products. A template that must differ for the two branches on
+`helse_has_account_wishlist()`, never on `helse_has_wishlist()` alone.
 
 Product data reaches templates through `ProductExtension` (`helse_product`, `helse_product_summary`,
 `helse_product_variants`, …): a `ProductSummary` with prices already formatted in the active currency, the availability

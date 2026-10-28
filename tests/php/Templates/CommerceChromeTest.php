@@ -41,6 +41,7 @@ final class CommerceChromeTest extends TemplateTestCase
         return $functions + [
             'helse_has_storefront' => static fn (): bool => true,
             'helse_has_wishlist' => static fn (): bool => true,
+            'helse_has_account_wishlist' => static fn (): bool => true,
             'is_granted' => static fn (string $attribute): bool => false,
             'ibexa_can_be_added_to_cart' => static fn (object $product): bool => true,
         ];
@@ -73,6 +74,34 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertSame(['IS_AUTHENTICATED_REMEMBERED'], $granted, 'the same check as the stock user menu');
     }
 
+    public function testAnAccountWishlistHeartOpensTheWishList(): void
+    {
+        $html = $this->actions();
+
+        self::assertStringContainsString('href="ibexa.storefront.shopping_list.default?"', $html);
+        self::assertStringNotContainsString('helse.saved_list', $html);
+        self::assertStringNotContainsString('saved-list-count', $html);
+    }
+
+    public function testASignedOutVisitorsHeartOpensSavedProducts(): void
+    {
+        $html = $this->actions(['helse_has_account_wishlist' => static fn (): bool => false]);
+
+        self::assertStringNotContainsString('ibexa.storefront.shopping_list.default', $html);
+        self::assertMatchesRegularExpression('#<a href="helse.saved_list\?" class="icon-button saved-list-link" aria-label="savedList.indicatorAria">#', $html);
+        self::assertStringContainsString('data-helse="saved-list-count"', $html);
+    }
+
+    public function testASignedInVisitorWithoutTheShoppingListPolicyKeepsSavedProducts(): void
+    {
+        // An editor or a corporate member: signed in, but helse_has_account_wishlist() is false.
+        $html = $this->actions(['is_granted' => static fn (): bool => true, 'helse_has_account_wishlist' => static fn (): bool => false]);
+
+        self::assertStringNotContainsString('shopping_list', $html);
+        self::assertStringContainsString('class="icon-button saved-list-link"', $html);
+        self::assertStringContainsString('href="ibexa.storefront.order.list?"', $html);
+    }
+
     public function testTheActionsAreTheWishListTheAccountAndTheMiniCartInThatOrder(): void
     {
         $html = $this->actions();
@@ -84,7 +113,7 @@ final class CommerceChromeTest extends TemplateTestCase
 
     public function testWithoutTheWishListTheSavedListLinkTakesItsPlace(): void
     {
-        $html = $this->actions(['helse_has_wishlist' => static fn (): bool => false]);
+        $html = $this->actions(['helse_has_wishlist' => static fn (): bool => false, 'helse_has_account_wishlist' => static fn (): bool => false]);
 
         self::assertStringNotContainsString('shopping_list', $html);
         self::assertMatchesRegularExpression('#<a href="helse.saved_list\?" class="icon-button saved-list-link" aria-label="savedList.indicatorAria">#', $html);

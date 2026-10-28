@@ -2,13 +2,15 @@
 // the cart: it renders a line per entry into the items container from its item template, and handles quantities,
 // removal and the summary. This module only adds what the stock markup did not need:
 // - each line the script inserts gets its product link (the script's REST data has no product URL; the page prints the
-//   code and URL pairs in `data-product-urls`) and its Helse quantity stepper (modules/quantity-stepper.js);
+//   code and URL pairs in `data-product-urls`), its Helse quantity stepper (modules/quantity-stepper.js) and, for a
+//   visitor without an account wish list, its saved-list toggle (modules/saved-list.js);
 // - the lines printed for a visitor without JavaScript (`[data-helse="cart-static-lines"]`) are removed as soon as the
 //   script renders the cart: when its first line is inserted, or on its first `ibexa-cart:cart-data-changed` on <body>
 //   (an emptied cart inserts no line), whichever comes first, so the cart never shows both lists for long, or neither;
 // - `data-enhanced` on the cart shows the controls that need the script (clear cart).
 
 import { init as initQuantityStepper } from './quantity-stepper.js';
+import { init as initSavedList } from './saved-list.js';
 
 const SELECTOR = '[data-helse="cart"]';
 const ITEMS = '.ibexa-crt-maincart__items-container';
@@ -33,6 +35,7 @@ const enhanceLine = (line, urls) => {
         }
     });
     initQuantityStepper(line);
+    initSavedList(line);
 };
 
 const bind = (cart) => {
