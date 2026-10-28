@@ -80,7 +80,8 @@ final class CheckTemplatesCommand extends Command
 
     /**
      * Sources (fnmatch globs) rendered only in the back office, whose `@ibexadesign/` template lives in the admin
-     * design, so the site design reports it `missing`: they are `library` however they resolve.
+     * design, so the site design reports it `missing` (or `stock` where the design lists the admin theme, as `portal`
+     * does): they are `library` however they resolve.
      * - `ezplatform_form_builder_content_name`: Form Builder's view type for a form's name in the submission list.
      */
     private const array BACK_OFFICE_SOURCES = [
@@ -304,7 +305,8 @@ final class CheckTemplatesCommand extends Command
             if ($status === self::BUNDLE && self::isLibrarySource($reference->source)) {
                 $status = self::LIBRARY;
             }
-            if (in_array($status, [self::BUNDLE, self::MISSING], true) && self::matches(self::BACK_OFFICE_SOURCES, $reference->source)) {
+            // `stock` too: on a siteaccess whose design lists the admin theme (the portal), the admin template answers.
+            if (in_array($status, [self::STOCK, self::BUNDLE, self::MISSING], true) && self::matches(self::BACK_OFFICE_SOURCES, $reference->source)) {
                 $status = self::LIBRARY;
             }
             if ($status === self::MISSING && (self::UPSTREAM_DEFECTS[$reference->source] ?? null) === $reference->template) {

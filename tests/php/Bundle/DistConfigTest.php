@@ -157,4 +157,14 @@ final class DistConfigTest extends TestCase
         self::assertArrayNotHasKey('user_settings', self::config()['ibexa']['system']['site_group']);
         self::assertArrayNotHasKey('user_settings_update_view', self::config()['ibexa']['system']['site_group']);
     }
+
+    public function testTheForgotPasswordMailIsHelsesAtTheDefaultScope(): void
+    {
+        $parameters = self::config()['parameters'];
+        $path = $parameters['ibexa.site_access.config.default.user_forgot_password.templates.mail'] ?? null;
+
+        self::assertSame('@@ibexadesign/user/forgot_password/mail.html.twig', $path);
+        self::assertFileExists(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/' . substr($path, strlen('@@ibexadesign/')));
+        self::assertArrayNotHasKey('user_forgot_password', self::config()['ibexa']['system']['site_group'], 'a group value would shadow nothing and hide the default');
+    }
 }

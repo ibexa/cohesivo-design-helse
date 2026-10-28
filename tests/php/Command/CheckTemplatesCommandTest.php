@@ -251,6 +251,20 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertMatchesRegularExpression('/content_name\.html\.twig[\s|]+library/', $tester->getDisplay());
     }
 
+    public function testFormBuilderContentNameIsLibraryWhenTheAdminThemeAnswersIt(): void
+    {
+        // The portal design lists the `admin` theme, which has the template: `stock`, which --strict would fail.
+        mkdir($this->tmp . '/vendor/ibexa/admin-ui/views/themes/admin/content', 0777, true);
+        file_put_contents($this->tmp . '/vendor/ibexa/admin-ui/views/themes/admin/content/content_name.html.twig', '');
+        $loader = $this->designLoader();
+        $loader->addPath($this->tmp . '/vendor/ibexa/admin-ui/views/themes/admin', 'ibexadesign');
+        $tester = $this->tester(['content_view' => ['ezplatform_form_builder_content_name' => ['content_name' => ['template' => '@ibexadesign/content/content_name.html.twig']]]], $loader);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+        self::assertMatchesRegularExpression('/content_name\.html\.twig[\s|]+library/', $tester->getDisplay());
+        self::assertStringContainsString('stock: 0', $tester->getDisplay());
+    }
+
     public function testTheKnownUpstreamTeaserTypoIsLibraryAndDoesNotFail(): void
     {
         // prototype_creamy_views.yaml points `teaser.default` at the non-design `@ibexa/` namespace (Ruling R4).

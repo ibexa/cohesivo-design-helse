@@ -359,12 +359,29 @@ final class PasswordPagesTest extends TemplateTestCase
         self::assertStringNotContainsString('<svg', $body);
     }
 
-    public function testThePortalMailRendersToo(): void
+    /**
+     * @dataProvider helseMails
+     */
+    public function testTheHelseMailsRenderTheResetLinkInHelseWords(string $template): void
     {
-        $mail = $this->twig()->load(self::PORTAL . 'forgot_password/mail.html.twig');
+        $mail = $this->twig()->load($template);
+        $context = ['hash_key' => 'abc'];
 
-        self::assertNotSame('', trim($mail->renderBlock('subject', ['hash_key' => 'abc'])));
-        self::assertStringContainsString('ibexa.user.reset_password?hashKey=abc', $mail->renderBlock('body', ['hash_key' => 'abc']));
+        self::assertSame('password.mail.subject', trim($mail->renderBlock('subject', $context)));
+        self::assertSame('', trim($mail->renderBlock('from', $context)));
+        $body = $mail->renderBlock('body', $context);
+        self::assertStringContainsString('ibexa.user.reset_password?hashKey=abc', $body);
+        foreach (['password.mail.greeting', 'password.mail.message', 'password.mail.button', 'password.mail.footer'] as $key) {
+            self::assertStringContainsString($key, $body, $key);
+        }
+        self::assertStringNotContainsString('forgot_user_password.mail', $body, 'no stock wording');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function helseMails(): iterable
+    {
+        yield 'site (user_forgot_password.templates.mail, default scope)' => ['@ibexadesign/user/forgot_password/mail.html.twig'];
+        yield 'portal (corporate group)' => [self::PORTAL . 'forgot_password/mail.html.twig'];
     }
 
     public function testTheMailBaseDeclaresEveryAdminBlock(): void

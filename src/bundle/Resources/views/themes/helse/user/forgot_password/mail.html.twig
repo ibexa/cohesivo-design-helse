@@ -1,0 +1,32 @@
+{#
+    The forgot-password mail (`user_forgot_password.templates.mail`, set at the default scope by config/dist/design_helse.yaml,
+    so every site siteaccess and the Site Factory sites send it; the admin and corporate groups keep their own). Helse's
+    mail base, Helse's own wording (`password.mail.*`). Variable: `hash_key`. The stock default is a bundle path
+    (`@IbexaUser/forgot_password/mail/forgot_user_password.html.twig`) that the design engine cannot override.
+#}
+{% extends '@ibexadesign/ui/mail/base_mail_template.html.twig' %}
+
+{% trans_default_domain 'helse' %}
+
+{%- block subject -%}
+    {{ 'password.mail.subject'|trans }}
+{%- endblock subject -%}
+
+{%- block mail_message_title_content -%}
+    {{ 'password.mail.greeting'|trans }}
+{%- endblock mail_message_title_content -%}
+
+{%- block mail_message_content -%}
+    {{ 'password.mail.message'|trans }}
+{%- endblock mail_message_content -%}
+
+{%- block mail_actions_content -%}
+    {% include '@ibexadesign/ui/mail/components/action_btn.html.twig' with {
+        href: url('ibexa.user.reset_password', {hashKey: hash_key}),
+        label: 'password.mail.button'|trans,
+    } only %}
+{%- endblock mail_actions_content -%}
+
+{%- block mail_footer_content -%}
+    {{ 'password.mail.footer'|trans }}
+{%- endblock mail_footer_content -%}
