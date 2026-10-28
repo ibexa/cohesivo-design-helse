@@ -183,6 +183,7 @@ final class CheckTemplatesCommand extends Command
         $names = array_values(array_unique(self::list($input->getOption('siteaccesses'))));
         $failed = false;
         $sections = [];
+        $failures = [];
 
         if ($names !== []) {
             foreach ($names as $name) {
@@ -191,6 +192,7 @@ final class CheckTemplatesCommand extends Command
                 if ($section === null) {
                     $io->error(sprintf('Checking siteaccess "%s" produced no result (exit code %d).', $name, $exitCode));
                     $io->writeln(sprintf('%s: failed', $name));
+                    $failures[] = $name;
                     $failed = true;
                     continue;
                 }
@@ -217,8 +219,8 @@ final class CheckTemplatesCommand extends Command
         }
 
         $report = $input->getOption('report');
-        if (is_string($report) && $report !== '' && $sections !== []) {
-            $this->writeReport($report, $sections);
+        if (is_string($report) && $report !== '' && ($sections !== [] || $failures !== [])) {
+            $this->writeReport($report, $sections, $failures);
             if ($input->getOption('format') !== 'json') {
                 $io->writeln(sprintf('Coverage matrix written to %s', $report));
             }
@@ -467,11 +469,12 @@ final class CheckTemplatesCommand extends Command
      * One siteaccess keeps the flat layout; several get a `Siteaccess` section each.
      *
      * @param array<string, array{rows: list<array{source: string, template: string, status: string, resolved: string}>, counts: array<string, int>, views?: bool}> $sections
+     * @param list<string> $failures siteaccesses whose run produced no result
      */
-    private function writeReport(string $file, array $sections): void
+    private function writeReport(string $file, array $sections, array $failures = []): void
     {
-        $names = array_map('strval', array_keys($sections));
-        $multiple = count($sections) > 1;
+        $names = [...array_map('strval', array_keys($sections)), ...$failures];
+        $multiple = count($names) > 1;
         $lines = [
             '# Helse template coverage matrix',
             '',
@@ -503,6 +506,10 @@ final class CheckTemplatesCommand extends Command
                     $lines[] = sprintf('| %s | `%s` | %s |', $row['source'], $row['template'], $row['status'] . ($row['resolved'] !== '' ? sprintf(' (`%s`)', $row['resolved']) : ''));
                 }
             }
+        }
+
+        foreach ($failures as $name) {
+            array_push($lines, '', '## Siteaccess `' . $name . '`', '', $name . ': failed');
         }
 
         foreach (self::INVENTORIES as $title => $glob) {

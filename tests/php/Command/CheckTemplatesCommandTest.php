@@ -164,6 +164,27 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringNotContainsString('en: failed', $tester->getDisplay());
     }
 
+    public function testTheReportFileListsAFailedSiteaccess(): void
+    {
+        $tester = $this->tester([], runner: $this->runner(['en' => [0, self::jsonLine('a', 'helse')], 'site' => [255, 'PHP Fatal error']]));
+        $report = $this->tmp . '/failed.md';
+
+        self::assertSame(1, $tester->execute(['--siteaccesses' => 'en,site', '--report' => $report]));
+        $matrix = (string)file_get_contents($report);
+        self::assertStringContainsString('Siteaccess `site`', $matrix);
+        self::assertStringContainsString('site: failed', $matrix);
+        self::assertStringNotContainsString('en: failed', $matrix);
+    }
+
+    public function testTheReportIsWrittenWhenEverySiteaccessFailed(): void
+    {
+        $tester = $this->tester([], runner: $this->runner(['site' => [255, 'PHP Fatal error']]));
+        $report = $this->tmp . '/all-failed.md';
+
+        self::assertSame(1, $tester->execute(['--siteaccesses' => 'site', '--report' => $report]));
+        self::assertStringContainsString('site: failed', (string)file_get_contents($report));
+    }
+
     public function testTheJsonMarkerIsPrintedRaw(): void
     {
         $tester = $this->tester(['content_view' => ['full' => ['event' => ['template' => '@ibexadesign/<info>x</info>.html.twig']]]]);
