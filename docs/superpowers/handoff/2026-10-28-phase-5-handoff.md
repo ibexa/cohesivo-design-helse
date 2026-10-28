@@ -38,6 +38,17 @@ Date: 2026-10-28 · Branch: `phase-5-accounts-portal-ship` (from `main` bdcdbd1;
 - **Experience filter form shared.** The listing's filter form is `product_catalog/_filters.html.twig`, included by the listing and the styleguide (`ExperienceCatalogTest` unchanged and green; `StyleguideTest` covers the styleguide's copy).
 - **Commerce styleguide test boundary.** `StyleguideTest::testCommerceSectionIsOnThePage` matched up to the last `</section>` of the page, which would have counted the new sections' product cards; it now stops at the Accounts section.
 
+## Final review fixes
+The whole-branch review (bdcdbd1..ef3b3e0) found two important issues, five minors and three promoted deferred minors. Each fix was test-first (RED, then GREEN); the full evidence is in the SDD folder's `final-fix-report.md` (not committed).
+- **Front groups lost core view defaults (important).** A group scope replaces the default scope's `content_view_defaults`, so the corporate group and the Site Factory groups had only `full`, `line`, `embed`, `embed-inline` and lost `text_linked`, `asset_image` and `content_query_field` (a regression for Site Factory against Phase 4). `FrontGroupDefaultsPass` now adds every key of the `site_group` hash the group lacks (`$merged += $helse`), keeping the group's own keys. Tests: `FrontGroupDefaultsPassTest::testCreatesTheHashWhenTheGroupHasNone` (all source keys), `…::testACorporateLikeHashKeepsItsKeysAndGainsTheMissingViewTypes`, `…::testBothPassesKeepEveryViewTypeOfTheSourceHash` (`FrontGroupDefaultsPass` then `UserTemplatesPass`). Gate: the three rows are now on `corporate` and every Site Factory access as on `en` (`library` 15 → 18; see Gate).
+- **Flashes in cacheable HTML (important).** The pagelayout read and printed the flash bag on every page, content views included. It no longer reads it (ruling below); `user/auth_layout`, `customer_portal/layout` (so every portal page) and the storefront `account_layout` (orders, shopping lists, the storefront settings and password pages) each read the bag once, only with a session, and render `components/flashes`. `commerce_foot` keeps `data-notifications="[]"`. The shopping-list add page's own `app.flashes('success')` loop, dead since the pagelayout emptied the bag first, is gone (the frame shows that flash). Tests: `PagelayoutTest::testThePagelayoutPrintsNoFlashAndTheStorefrontScriptGetsNone`, `…PrintsNoFlashWithoutTheStorefront`, `…NeverReadsTheFlashBag`; new `FlashFramesTest` (four frames: a flash renders once inside `<main>` above the page, the bag is read once, never without a session); `ShoppingListTest` (the add page's flash once, from the frame). README known limit added. Live: the settings round-trip shows "User settings 'location' updated." once on `/site/user/settings/list` (account_layout) and `/corporate/user/settings/list` (portal frame), gone after a reload; a content view in the same session has no `.flashes`.
+- **Stale mail comment.** `user/forgot_password/mail.html.twig` now says `UserTemplatesPass` sets it per Helse group, never at the default scope.
+- **README.** "Upgrading from Phase 4" (`rm -rf var/cache/prod` for the new constructor arguments and passes; copy `routes.yaml` and `design_helse.yaml` again; remove the three interim default-scope user parameters); §front_groups: the prepended `ibexa.system` hash comes from the bundle's dist file, not the project's copy (the view defaults and denied embeds come from the `site_group` parameters, which the copy defines); known limits: the Experience catalog root rule is prepended for `site_group` only.
+- **Dark Site Factory design without JavaScript.** `:root[data-default-theme="dark"]:not([data-theme="light"])` joins the explicit-dark selector list of `_dark.scss` (one token block, no new values) and of the four component rules that swap a raw light step in dark (`_richtext`, `_product`, `_theme-toggle`, `_styleguide`). Tests: `tokens.test.mjs` "the dark design is dark without JavaScript…" and "every explicit-dark component rule also selects the dark design…". Live: `/sf-dark/` with JavaScript off and the OS light has the dark page (`rgb(8, 26, 43)`), as with JavaScript; a stored light choice still gives light.
+- **T4: the password toggle** keeps the constant label "Show password" (`auth.showPassword`) and carries the state in `aria-pressed` only; `auth.hidePassword` is removed from the 10 catalogues and the review doc. Tests: `password-toggle.test.mjs` (label constant over two clicks; a hide label on the markup is ignored), `AuthPagesTest` (no `data-hide-label`). Live on `/en/login`.
+- **T11: address-book delete confirmation.** The per-card Delete and "Delete selected" forms are `data-helse="portal-confirm"`: `portal-actions.js` holds the submit, fills `#address-delete-dialog`'s title from the form's `data-confirm-title` and opens it; the dialog's confirm button posts the held stock `delete_address_form` (`form.submit()`), Cancel and Esc drop it. Without JavaScript (or without the dialog) the forms post at once. New keys `address.delete.confirmOne`, `address.delete.confirmSelected`, `address.delete.confirmNote` in the 10 catalogues and the review doc; the confirm button reuses `address.delete`. Tests: five jsdom cases in `portal-actions.test.mjs`, `PortalAddressesTest::testBothDeletesAskForConfirmationAndStillPostTheStockForms` and `…WithoutShippingAddressesThereIsNoDeleteDialog`. Live: the dialog opened and was cancelled (button and Esc) for a card and for "Delete selected"; no address was deleted.
+- **T9: dashboard total tile.** Hidden when `latest_orders` is empty, even with a non-null zero `OrdersSum`, so "no orders, no tiles" holds. Test: `PortalDashboardTest::testNoOrdersWithAZeroSumShowNoTotalTile`. Live: the demo company's customer center (no paid or confirmed orders) shows no tiles.
+
 ## Rebrand dry run (Step 1, on v6d)
 Followed README "Rebrand for a prospect" literally, then restored. Prospect theme `templates/themes/prospect/` with `components/logo.html.twig` (a text logo) and, after the fix, `layout/head_extra.html.twig` linking `public/prospect/prospect.css` (`@font-face` "Prospect Sans" from `@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2`, copied to `public/prospect/`, not committed; `--font-sans` and `--font-serif` set to it); `public/variables.scss` = `tests/e2e/fixtures/teal-variables.scss`; `ibexa.design_helse.prospect_themes: [prospect]` in `config/services.yaml`; `translations/helse.en.xlf` with `logo.title`/`logo.alt`.
 - Result (scripted Chrome): `/en/`, `/site/login`, `/corporate/login`, `/sf-color/` all 200, the prospect logo twice (header, footer), "Prospect Sans" loaded and on `body`, the teal brand (`--brand-600` = `color-mix(in oklch, #288790 87%, black)`, primary button `rgb(40, 135, 144)`), `/sf-color/` still `data-helse-variant="color"` with its tinted background, no page error. Design lists: `helse`, `portal` and the three Site Factory lists all had `prospect` in front (the variant themes first). The project translation changed `logo.title` for `en` only; `de` kept "Helse".
@@ -78,6 +89,11 @@ The SDD ledger is not committed, so every Phase 5 ruling is repeated here, each 
 - **T15: the double-headline line-height fix was folded into Task 15** (36.96px → headless 34.72px), the measured cause of most of the home gap. Cost: one SCSS line touching Phase 3 blocks.
 - **T16: the switcher's fallback name is the siteaccess label** (EN/FR/DE), as before and as headless. Cost: one line.
 
+**Final review (controller rulings)**
+- **Flashes render only in controller-page frames, never in the pagelayout.** The pagelayout also frames content views, which a shared cache may store, and a flash is one visitor's. The frames are `user/auth_layout`, `customer_portal/layout` and the storefront `account_layout`; each reads the bag once (`app.request.hasPreviousSession() ? app.flashes : []`). Cost: a flash added before a redirect to a content view, or to a controller page outside these frames, is not shown by Helse (the cart is not affected: it reads its own typed flashes, which the quick order, reorder and checkout redirects use); a project that needs one renders `components/flashes` in its own frame (README known limit).
+- **T9: the dashboard total tile follows the orders**, not the sum. Cost: a company whose sum is non-zero while its latest-orders list is empty (none paid or confirmed) sees no total.
+- **T11: one generic confirm contract** (`data-helse="portal-confirm"`, `data-confirm-dialog`, `data-confirm-title`, `[data-helse="portal-confirm-submit"]`) rather than address-specific code. Cost: none beyond three attributes per form.
+
 **Plan rulings (from the plan's constraints, unchanged)**: R10 (block/any fallbacks silent outside an editorial context; cost: a visitor sees a gap, not a label), CSRF without ESI (pages private without an ESI-capable cache; cost: as stock), anonymous `/user/order` (no Helse change; cost: none), portal content pages in the plain Helse chrome (cost: a reader leaves the menu on news), address JS without the storefront (cost: one country's field layout on Experience installs).
 
 **Task 18**
@@ -116,22 +132,24 @@ php bin/console helse:check:templates --siteaccesses=en,site,corporate --strict 
 # exit 0
 # en         helse: 193, stock: 0, bundle: 0, library: 19, alias: 47, missing: 0
 # site       helse: 196, stock: 0, bundle: 0, library: 19, alias: 47, missing: 0
-# corporate  helse: 208, stock: 0, bundle: 0, library: 15, alias: 22, missing: 0
+# corporate  helse: 208, stock: 0, bundle: 0, library: 18, alias: 22, missing: 0
 
 php bin/console helse:check:templates \
     --siteaccesses=4a06c1a6487374434bebab572f86d38dd94db2a2,783ab5daaa1cd7ae723c1fb04838d96dcf6bee31,e90ca87f9fa857626dd178a2787dc7f8b4376480 \
     --strict --except='dashboard*,richtext.custom_tag.seenthis' --env=prod
 # exit 0
-# sf-light   helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
-# sf-dark    helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
-# sf-color   helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
+# sf-light   helse: 190, stock: 0, bundle: 0, library: 18, alias: 40, missing: 0
+# sf-dark    helse: 190, stock: 0, bundle: 0, library: 18, alias: 40, missing: 0
+# sf-color   helse: 190, stock: 0, bundle: 0, library: 18, alias: 40, missing: 0
 
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md --env=prod
 # exit 0 (no missing, no bundle)
 # en         helse: 193, stock: 1, bundle: 0, library: 19, alias: 47, missing: 0
 # site       helse: 196, stock: 1, bundle: 0, library: 19, alias: 47, missing: 0
-# corporate  helse: 208, stock: 1, bundle: 0, library: 15, alias: 22, missing: 0
+# corporate  helse: 208, stock: 1, bundle: 0, library: 18, alias: 22, missing: 0
 ```
+
+(Re-run after the final review fixes.) `library` rose from 15 to 18 on `corporate` and the three Site Factory accesses: `content_view_defaults.{text_linked,asset_image,content_query_field}.default` are back (`FrontGroupDefaultsPass`), with the same templates and status as on `en`. Every other count is unchanged.
 
 (Re-run in fix round 1, after `UserTemplatesPass` and `STOCK_FIELD_LIBRARIES`.) In every strict run the `user_settings.templates.{list,update}`, `user_forgot_password.templates.mail` and Helse's own `field_templates` rows (`fields/ibexa_form_field`, `fields/content_fields`) are `helse` on all six siteaccesses. Before Task 18 each siteaccess had one `bundle` row (the forgot-password mail) and `corporate` a `stock` back-office row; each Site Factory access showed `helse 188, stock 8, bundle 1, library 8, alias 40`. The report's one `stock` row per siteaccess is the SeenThis rich text tag, the strict runs' named exception.
 
@@ -149,6 +167,8 @@ Run on 2026-10-28 from the repository root and on v6d (`APP_ENV=prod`).
 | `HELSE_V6D_DIR=/Users/kamil/Work/PoC/v6d npm run test:e2e` (logins exported for the run only, headless app on :5173) | **190 passed, 12 skipped, 0 failed** (6.0 min); smoke crawled 300 URLs (389 discovered) from 7 homes and the 8 auth pages |
 
 After fix round 1 (`UserTemplatesPass`, field libraries, buyer test, parity annotation), `--project=accounts --project=portal --project=smoke` ran again: 12 passed, 0 failed; parity `home` and `news*` (12 runs, headless restarted for it) passed.
+
+After the final review fixes: `vendor/bin/phpunit` `OK (1826 tests, 8082 assertions)`; `npm test` 297 pass, 0 fail; `npm run lint:scss` exit 0; `helse:check:translations` OK; `helse:lint:raw-text` OK (419 templates); `--project=accounts --project=portal` 9 passed, `--project=smoke` 3 passed (300 URLs), `--project=nojs` 13 passed, `--project=a11y` on the auth, portal and Site Factory targets 16 passed, 0 failed.
 
 Per project (the skips: parity `form` and `search`, 4 runs each; a11y and teal `search-results`, light and dark — the documented upstream blocks):
 
@@ -203,7 +223,6 @@ Earlier runs of Task 18 failed and were fixed (see "Fixed along the way"): run 1
 - A JS test name, an `assert.ok(win)` no-op and the other Phase 4 test items remain (Phase 4 handoff, "Plumbing, gate and tests").
 
 ### Accounts (login, registration, passwords, settings)
-- `password-toggle` sets `aria-pressed` and swaps the label text (contradictory screen-reader output; keep a constant label). (T4)
 - The login error is not linked to the input through `aria-describedby`; fieldset group errors are not referenced either. (T4, T5)
 - `flashes`: an empty-type container and `loop.first`/`loop.last` fragility; markup in a flash is escaped. (T4)
 - The portal login's class block has an inconsistent leading space; `helse_route_exists` generates a URL per call. (T4)
@@ -214,9 +233,9 @@ Earlier runs of Task 18 failed and were fixed (see "Fixed along the way"): run 1
 ### Portal
 - `portal-actions.js`: bulk delete binds checkboxes at init (delegate instead); a failed link copy is silent; `edit_layout`'s `submit_name` is unguarded. (T8)
 - The menu drops a linked parent with no displayed children; `display: contents` list semantics; a magic `4.5rem` header height; a long README line; stock leaves lack `<title>` text. (T8)
-- Dashboard: a £0.00 total tile with zero orders (the comment says no tiles); hidden role select errors invisible and the current role untested; `_billing_address` `is empty` hides a fields-only address, `fields.region` unguarded; `&bull;` placeholders read aloud; an unlabelled `<aside>`. (T9)
+- Dashboard: hidden role select errors invisible and the current role untested; `_billing_address` `is empty` hides a fields-only address, `fields.region` unguarded; `&bull;` placeholders read aloud; an unlabelled `<aside>`. (T9)
 - `_role_choice_theme` always emits an empty option on required selects and drops `multiple`/preferred/per-choice attributes; the invite form has a single entry (no add-more). (T10)
-- Address book: repeated Edit/Delete/Set-as-default names per card (add the address name in `sr-only`), an empty address title, no delete confirmation, `display: contents` on a form, a 1.25rem checkbox target; Spanish mixes formal and informal; an unexplained `helse:raw-ok` marker. (T11)
+- Address book: repeated Edit/Delete/Set-as-default names per card (add the address name in `sr-only`), an empty address title, `display: contents` on a form, a 1.25rem checkbox target; Spanish mixes formal and informal; an unexplained `helse:raw-ok` marker. (T11)
 - The orders page drops the stock invoice link (the dashboard keeps it: pick one); about 20 lines of row markup are duplicated between the dashboard and the orders base (a shared partial). (T12)
 
 ### Site Factory variants and tokens

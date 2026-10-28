@@ -938,7 +938,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | helse | 208 |
 | stock | 1 |
 | bundle | 0 |
-| library | 15 |
+| library | 18 |
 | alias | 22 |
 | missing | 0 |
 
@@ -1139,6 +1139,18 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | content_view.widget.product | `@ibexadesign/widget/product.html.twig` | helse |
 | content_view.widget.product_storefront | `@ibexadesign/widget/product.html.twig` | helse |
 
+### content_view_defaults.asset_image
+
+| source | template | status |
+| --- | --- | --- |
+| content_view_defaults.asset_image.default | `@IbexaCore/default/content/asset_image.html.twig` | library |
+
+### content_view_defaults.content_query_field
+
+| source | template | status |
+| --- | --- | --- |
+| content_view_defaults.content_query_field.default | `@IbexaFieldTypeQuery/content/contentquery.html.twig` | library |
+
 ### content_view_defaults.embed
 
 | source | template | status |
@@ -1166,6 +1178,12 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | source | template | status |
 | --- | --- | --- |
 | content_view_defaults.line.default | `@ibexadesign/line/default.html.twig` | helse |
+
+### content_view_defaults.text_linked
+
+| source | template | status |
+| --- | --- | --- |
+| content_view_defaults.text_linked.default | `@ibexadesign/default/content/text_linked.html.twig` | library |
 
 ### field_templates
 
