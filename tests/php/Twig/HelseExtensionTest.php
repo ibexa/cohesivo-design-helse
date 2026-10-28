@@ -12,11 +12,17 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\Matcher\URIElement;
+use Ibexa\Contracts\ProductCatalog\Permission\Policy\PolicyInterface;
+use Ibexa\Contracts\ProductCatalog\PermissionResolverInterface;
+use Ibexa\DesignHelse\Account\AccountWishlist;
 use Ibexa\DesignHelse\Twig\HelseExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\TwigFunction;
+
+require_once __DIR__ . '/../Account/Stub/ShoppingListPolicy.php';
 
 final class HelseExtensionTest extends TestCase
 {
@@ -34,6 +40,22 @@ final class HelseExtensionTest extends TestCase
         self::assertFalse($this->functions(new HelseExtension(false, true))['helse_has_wishlist']());
         self::assertFalse($this->functions(new HelseExtension(true, false))['helse_has_wishlist']());
         self::assertTrue($this->functions(new HelseExtension(true, true))['helse_has_wishlist']());
+    }
+
+    public function testWithoutTheWishlistServiceThereIsNoAccountWishlist(): void
+    {
+        self::assertFalse($this->functions(new HelseExtension(true, true))['helse_has_account_wishlist']());
+    }
+
+    public function testTheAccountWishlistNeedsTheStorefrontTheWishlistAndTheService(): void
+    {
+        $available = $this->accountWishlist(true);
+        $unavailable = $this->accountWishlist(false);
+
+        self::assertTrue($this->functions($this->extension(true, true, $available))['helse_has_account_wishlist']());
+        self::assertFalse($this->functions($this->extension(true, true, $unavailable))['helse_has_account_wishlist']());
+        self::assertFalse($this->functions($this->extension(false, true, $available))['helse_has_account_wishlist']());
+        self::assertFalse($this->functions($this->extension(true, false, $available))['helse_has_account_wishlist']());
     }
 
     public function testLogoSourceDefaultsToSvg(): void
@@ -233,5 +255,36 @@ final class HelseExtensionTest extends TestCase
         }
 
         return $map;
+    }
+
+    private function extension(bool $storefront, bool $wishlist, AccountWishlist $accountWishlist): HelseExtension
+    {
+        return new HelseExtension($storefront, $wishlist, 'svg', null, null, false, null, null, $accountWishlist);
+    }
+
+    private function accountWishlist(bool $available): AccountWishlist
+    {
+        $checker = new class($available) implements AuthorizationCheckerInterface {
+            public function __construct(private readonly bool $available)
+            {
+            }
+
+            public function isGranted(mixed $attribute, mixed $subject = null): bool
+            {
+                return $this->available;
+            }
+        };
+        $resolver = new class() implements PermissionResolverInterface {
+            public function canUser(PolicyInterface $policy): bool
+            {
+                return true;
+            }
+
+            public function assertPolicy(PolicyInterface $policy): void
+            {
+            }
+        };
+
+        return new AccountWishlist($checker, $resolver);
     }
 }

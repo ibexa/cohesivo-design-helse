@@ -167,5 +167,9 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         if (isset($bundles['IbexaStorefrontBundle'])) {
             $loader->load('services_storefront.yaml');
         }
+        // Whether the signed-in customer has an account shopping list needs the shopping list policies.
+        if (isset($bundles['IbexaShoppingListBundle'])) {
+            $loader->load('services_wishlist.yaml');
+        }
     }
 }

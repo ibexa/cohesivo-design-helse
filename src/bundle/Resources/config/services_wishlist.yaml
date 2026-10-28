@@ -1,0 +1,10 @@
+# Loaded only when ibexa/shopping-list is installed (IbexaDesignHelseExtension::load()).
+services:
+    # helse_has_account_wishlist(): signed in and allowed to edit shopping lists. product-catalog's resolver is the one
+    # the storefront's PermissionsViewSubscriber asks. Memoised; kernel.reset clears the memo between requests.
+    Ibexa\DesignHelse\Account\AccountWishlist:
+        arguments:
+            $authorizationChecker: '@security.authorization_checker'
+            $permissionResolver: '@Ibexa\Contracts\ProductCatalog\PermissionResolverInterface'
+        tags:
+            - { name: kernel.reset, method: reset }

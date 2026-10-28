@@ -14,6 +14,7 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\URILexer;
+use Ibexa\DesignHelse\Account\AccountWishlist;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -35,6 +36,7 @@ final class HelseExtension extends AbstractExtension
         private readonly bool $debug = false,
         private readonly ?ConfigResolverInterface $configResolver = null,
         private readonly ?UrlGeneratorInterface $urlGenerator = null,
+        private readonly ?AccountWishlist $accountWishlist = null,
     ) {
     }
 
@@ -43,6 +45,7 @@ final class HelseExtension extends AbstractExtension
         return [
             new TwigFunction('helse_has_storefront', fn (): bool => $this->hasStorefront),
             new TwigFunction('helse_has_wishlist', fn (): bool => $this->hasStorefront && $this->hasWishlist),
+            new TwigFunction('helse_has_account_wishlist', fn (): bool => $this->hasStorefront && $this->hasWishlist && $this->accountWishlist?->isAvailable() === true),
             new TwigFunction('helse_logo_source', fn (): string => $this->logoSource),
             new TwigFunction('helse_is_portal', $this->isPortal(...)),
             new TwigFunction('helse_is_editorial', $this->isEditorial(...)),

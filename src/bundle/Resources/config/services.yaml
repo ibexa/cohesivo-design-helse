@@ -9,6 +9,7 @@ services:
             $debug: '%kernel.debug%'
             $configResolver: '@ibexa.config.resolver'
             $urlGenerator: '@router'
+            $accountWishlist: '@?Ibexa\DesignHelse\Account\AccountWishlist'
         tags:
             - twig.extension
 
