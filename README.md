@@ -52,6 +52,29 @@ cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml 
 php bin/console cache:clear
 ```
 
+### Upgrading from Phase 4
+
+- **Delete the compiled container.** Phase 5 adds compiler passes and constructor arguments (`HelseExtension`,
+  `ProductExtension`, `StyleguideController`, the new `LanguageSwitcherExtension`). `cache:clear` boots the old
+  container first and can fail on it, so remove it before clearing:
+
+  ```bash
+  rm -rf var/cache/prod   # and var/cache/dev
+  php bin/console cache:clear --env=prod
+  ```
+
+- **Copy both dist files again.** `routes.yaml` now limits the styleguide route to the Helse siteaccesses
+  (`options.siteaccess_group_whitelist: [site_group]`), and `design_helse.yaml` changed (the view defaults and the
+  denied-embed templates the front groups take, and the user templates it no longer sets). Copy them over your
+  `config/routes/prototype_design_helse.yaml` and `config/packages/prototype_design_helse.yaml` as in the commands
+  above, then re-apply any local edits.
+- **Remove the old default-scope user parameters** if your copy of `design_helse.yaml` came from an interim Phase 5
+  build and still has them: `ibexa.site_access.config.default.user_settings.templates.list`,
+  `ibexa.site_access.config.default.user_settings.templates.update` and
+  `ibexa.site_access.config.default.user_forgot_password.templates.mail`. Helse now sets these per Helse group
+  (`UserTemplatesPass`); at the default scope they would reach siteaccesses of other designs, which have no Helse
+  templates.
+
 A project needs no `templates/themes/helse_commerce/` directory: the design engine registers an app-level theme
 directory only when it exists. If you delete one from an installed project, delete `var/cache/<env>/` as well:
 `cache:clear` boots the old container, which still lists the directory, and fails.
@@ -111,8 +134,17 @@ themes first:
   site_factory_group_color]`). Each group that exists in the project's `ibexa.siteaccess.groups` gets the shipped
   `site_group` configuration prepended (image variations, field templates, view rules), and `FrontGroupDefaultsPass`
   merges Helse's `full`, `line`, `embed` and `embed-inline` view defaults and the denied-embed templates over the
-  group's own hash, key by key, so corporate-account's `non_portal_page` stays. A group that does not exist (no
-  corporate account, no Site Factory) is skipped silently.
+  group's own hash, key by key, so corporate-account's `non_portal_page` stays; every other view type of the
+  `site_group` hash the group lacks (`text_linked`, `asset_image`, `content_query_field`) is added too, because a
+  group's hash hides the default scope's. A group that does not exist (no corporate account, no Site Factory) is
+  skipped silently.
+- **The front groups take the bundle's dist file, not your copy.** The `ibexa.system` hash prepended to them (image
+  variations, field templates, view rules) is read from the bundle's own
+  `vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml`, so edits to that part of your copied
+  `config/packages/prototype_design_helse.yaml` reach `site_group` only; configure a front group under its own name
+  (`ibexa.system.corporate_group`, `ibexa.system.site_factory_group_dark`, …) to change it. The view defaults and
+  denied-embed templates are the exception: `FrontGroupDefaultsPass` copies them from the `site_group` parameters,
+  which your copy defines.
 - Site Factory sites are created in the back office; each site's public access gets the group of its template. See
   `docs/dev-environment.md` for the matcher's host and path rules.
 
@@ -379,7 +411,9 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   controller and filter form come from `ibexa/storefront`. An Experience install without the storefront gets Helse's
   own listing (`ExperienceCatalogController`) on the catalog root, with type and availability filters, 12 products a
   page sorted by name. That listing has no price filter, because the Legacy search engine cannot filter by price, and
-  no sort.
+  no sort. That catalog root rule is prepended for `site_group` only: on a front group (the portal, a Site Factory
+  site) the catalog root renders as a folder unless the project adds the rule (`helse_catalog_root` in
+  `src/bundle/Resources/config/prepend/catalog_experience.yaml`) to that group.
 - Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
   anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
   anonymous visitor; the route itself should require a login (an upstream fix).

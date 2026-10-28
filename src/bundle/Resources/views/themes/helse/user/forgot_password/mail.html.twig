@@ -1,6 +1,7 @@
 {#
-    The forgot-password mail (`user_forgot_password.templates.mail`, set at the default scope by config/dist/design_helse.yaml,
-    so every site siteaccess and the Site Factory sites send it; the admin and corporate groups keep their own). Helse's
+    The forgot-password mail (`user_forgot_password.templates.mail`, set per Helse group by UserTemplatesPass, never at
+    the default scope: `site_group` and the Site Factory groups send it; the admin group and a group with its own value,
+    such as corporate-account's portal mail, keep theirs). Helse's
     mail base, Helse's own wording (`password.mail.*`). Variable: `hash_key`. The stock default is a bundle path
     (`@IbexaUser/forgot_password/mail/forgot_user_password.html.twig`) that the design engine cannot override.
 #}
