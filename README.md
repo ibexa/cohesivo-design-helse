@@ -19,7 +19,7 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | 4 | Catalog and storefront: product views, the product page (gallery, variants, availability, price), product cards, the catalog with filters, the commerce and personalization blocks, header cart and wish list, cart and quick order, checkout, order history and detail, shopping lists, and the saved list for installs without the wish list bundle | done |
 | 5 | Accounts, portal and polish: sign-in, registration, forgot/reset/change password and the password mail, user settings, the customer portal (dashboard, members and invitations, address book, profile, orders, business registration), the `portal` and Site Factory designs (light, dark, color), the Experience catalog listing, R10 (no fallback notes for visitors), the language switcher, the styleguide's Accounts, Portal, Catalog and Variants sections | done |
 
-Every configured template of the `en`, `site` and `corporate` siteaccesses and of the three Site Factory sites resolves to a Helse template or a documented library row (`docs/coverage-matrix.md`, regenerated in Phase 5). A view a project adds without a Helse template still renders a styled placeholder (see [Fallback loader](#fallback-loader)).
+Every configured template of the `en`, `site` and `corporate` siteaccesses and of the three Site Factory sites resolves to a Helse template, a documented `library` or `alias` row, or, for one row (the SeenThis connector's rich text tag), the connector's own stock template; nothing is `missing` or `bundle` (`docs/coverage-matrix.md`, regenerated in Phase 5). A view a project adds without a Helse template still renders a styled placeholder (see [Fallback loader](#fallback-loader)).
 
 ## Requirements
 
@@ -153,14 +153,18 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
 Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
 templates they name are Helse's.
 
-- **User settings and the password mail** (plain `parameters` at the `default` scope, because the stock values are
-  bundle paths the design engine cannot override): `user_settings.templates.list` → `@ibexadesign/user/settings/list.html.twig`,
-  `user_settings.templates.update` → `@ibexadesign/user/settings/update.html.twig` (there is no semantic `user_settings`
-  key, and the settings form view resolves `templates.update` once at the default scope), and
-  `user_forgot_password.templates.mail` → `@ibexadesign/user/forgot_password/mail.html.twig`. The admin, storefront
-  and corporate groups set their own values and keep them; the Site Factory groups inherit these. The other user
-  pages (login, registration, forgot and reset password, change password) need no setting: their configured names are
-  `@ibexadesign/…` paths the Helse themes answer.
+- **User settings and the password mail** are not in the shipped file. Their stock values are bundle paths the
+  design engine cannot override, and they are plain parameters, so a value at the `default` scope would reach the
+  siteaccesses of other designs too. The bundle sets them for the Helse groups only (`site_group` and the configured
+  front groups, `UserTemplatesPass`): `user_settings.templates.list` → `@ibexadesign/user/settings/list.html.twig`,
+  `user_settings.templates.update` → `@ibexadesign/user/settings/update.html.twig` and
+  `user_forgot_password.templates.mail` → `@ibexadesign/user/forgot_password/mail.html.twig`. A group that sets its own
+  value keeps it (corporate-account's portal pages and mail); a siteaccess that gets a value from another of its groups
+  keeps it too (the storefront group's settings list on `site`), and the group's other siteaccesses get Helse's at
+  their own scope. The settings form is a view whose default rule reads `templates.update` at the default scope only,
+  so each Helse group also gets a `user_settings_update_view` `full.default` rule (the portal's in the portal frame). The
+  other user pages (login, registration, forgot and reset password, change password) need no setting: their configured
+  names are `@ibexadesign/…` paths the Helse themes answer.
 
 `config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
 suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
@@ -269,18 +273,19 @@ named by its public access identifier, shown in the back office's Site managemen
 
 ```bash
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --strict \
-    --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis'
+    --except='dashboard*,richtext.custom_tag.seenthis'
 php bin/console helse:check:templates --siteaccesses=<sf-light>,<sf-dark>,<sf-color> --strict \
-    --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis'
+    --except='dashboard*,richtext.custom_tag.seenthis'
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md   # no missing, no bundle
 ```
 
-The `--strict` runs leave out three kinds of row, each `stock` for a reason: `dashboard*` (back-office dashboard
-blocks), `field_templates.*` (other bundles' field-type block libraries, for address, matrix, taxonomy, customer
-group, measurement, SEO and DAM preview fields, which the stock theme answers; Helse's own field template sits at
-priority 100 and wins every block it defines, and the unscoped report still lists every field template row) and
-`richtext.custom_tag.seenthis` (the SeenThis connector's rich text tag, the connector's own player markup; the Page
-Builder SeenThis block is Helse's).
+The `--strict` runs leave out two kinds of row: `dashboard*` (back-office dashboard blocks) and
+`richtext.custom_tag.seenthis` (the SeenThis connector's rich text tag, answered by the connector's own player markup
+in the stock theme; the Page Builder SeenThis block is Helse's). Other bundles' field-type block libraries that a stock
+theme answers (address, matrix, taxonomy, customer group, measurement, SEO, DAM preview:
+`CheckTemplatesCommand::STOCK_FIELD_LIBRARIES`, matched by source and template) are `library` rows: Helse's own field
+template sits at priority 100 and wins every block it defines, and its own field template rows stay `helse` and are
+checked like any other.
 
 `--siteaccess` is Ibexa's global option and takes one name. `--siteaccesses` takes a comma list and runs the command
 once per siteaccess in its own process (`--env`, `--strict`, `--only` and `--except` are passed on), because the design
@@ -298,7 +303,7 @@ It resolves every template that the siteaccess' view configuration, block defini
 | `helse` | a Helse theme ships it |
 | `stock` | another theme of the list answers (storefront, standard) |
 | `bundle` | a bundle template outside any theme: unstyled markup inside a Helse page; fails like `missing` |
-| `library` | a `bundle` template that is not a page Helse restyles (or a back-office-only view such as Form Builder's `ezplatform_form_builder_content_name`): another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; also a known upstream configuration defect (`CheckTemplatesCommand::UPSTREAM_DEFECTS`: `content_view.teaser.default` → `@ibexa/teaser/default.html.twig` in prototype-design-creamy, a path outside the design namespace that nothing can answer); reported, does not fail |
+| `library` | a `stock` field-type block library of another bundle (`STOCK_FIELD_LIBRARIES`: address, matrix, taxonomy, customer group, measurement, SEO, DAM preview), or a `bundle` template that is not a page Helse restyles (or a back-office-only view such as Form Builder's `ezplatform_form_builder_content_name`): another bundle's `field_templates` block library (taxonomy, DAM, query, Page Builder, rich text, core), or one of the `text_linked`, `asset_image` and `content_query_field` defaults kept on purpose; also a known upstream configuration defect (`CheckTemplatesCommand::UPSTREAM_DEFECTS`: `content_view.teaser.default` → `@ibexa/teaser/default.html.twig` in prototype-design-creamy, a path outside the design namespace that nothing can answer); reported, does not fail |
 | `alias` | a block-only view type (`card_tall`, `carousel`, `targeting`, …) that Helse draws with another view's template (`FallbackLoader::VIEW_TYPE_ALIASES`); the `resolved` column names it; does not fail |
 | `missing` | nothing answers it; at runtime the fallback renders |
 
@@ -344,7 +349,7 @@ php bin/console helse:check:templates --siteaccess=en \
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront)), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 

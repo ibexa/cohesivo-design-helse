@@ -184,8 +184,8 @@ when the route exists and, with the storefront, when the stock register permissi
 
 **Mails.** `ui/mail/base_mail_template.html.twig` declares every block of admin-ui's mail base (subject, from, body,
 the template and mail blocks), with inline styles from the token values (mail clients have no custom properties). The
-forgot-password mail is Helse's on every siteaccess (`user/forgot_password/mail.html.twig`, set at the default scope
-by `config/dist/design_helse.yaml`; the portal's extends it). The other `@IbexaUser` mails extend
+forgot-password mail is Helse's on the Helse siteaccesses (`user/forgot_password/mail.html.twig`, set per Helse group
+by `UserTemplatesPass`; the portal's extends it). The other `@IbexaUser` mails extend
 `@ibexadesign/ui/mail/base_mail_template.html.twig`, so they take the Helse frame with their stock wording.
 
 ## Customer portal (`helse`)

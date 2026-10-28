@@ -21,10 +21,12 @@ Date: 2026-10-28 · Branch: `phase-5-accounts-portal-ship` (from `main` bdcdbd1;
 - **Resolved cards (T15).** `content_card` `mode: 'resolved'` for block contexts; the double headline line height (home `main` limit 0.16 → 0.103).
 - **Language switcher (T16).** `helse_language_links()`: each translation's own URL, `hreflang` as a BCP 47 tag.
 - **R10 and polish (T17).** The `block` and `any` fallbacks render nothing outside an editorial context; the polish backlog.
-- **Task 18.** The rebrand dry run (README corrected, the `layout/head_extra.html.twig` extension point); the styleguide's Accounts, Portal, Catalog (Experience) and Variants sections; `accounts.spec.mjs` and `portal.spec.mjs` (projects `accounts`, `portal`), smoke from `/site/` and the three Site Factory homes and the auth pages with the stricter fallback rule, a11y on the auth pages, the portal and the Site Factory homes, three no-JS checks; the Helse forgot-password mail on every site siteaccess; the gate at exit 0 everywhere; the docs; this handoff.
+- **Task 18.** The rebrand dry run (README corrected, the `layout/head_extra.html.twig` extension point); the styleguide's Accounts, Portal, Catalog (Experience) and Variants sections; `accounts.spec.mjs` and `portal.spec.mjs` (projects `accounts`, `portal`), smoke from `/site/` and the three Site Factory homes and the auth pages with the stricter fallback rule, a11y on the auth pages, the portal and the Site Factory homes, three no-JS checks; the Helse forgot-password mail and settings paths set per Helse group (`UserTemplatesPass`, fix round 1); the stock field-type libraries classified `library`; the gate at exit 0 everywhere; the docs; this handoff.
 
 ## Fixed along the way (Task 18)
-- **No `bundle` row left: the forgot-password mail.** On `en`, `site` and every Site Factory site `user_forgot_password.templates.mail` was the stock default `@IbexaUser/forgot_password/mail/forgot_user_password.html.twig`, a bundle path (the gate's only `bundle` row). The portal's Helse mail moved to `user/forgot_password/mail.html.twig` (the portal's now extends it), and `design_helse.yaml` sets the parameter at the default scope, like the settings paths; the admin and corporate groups keep their own. Tests: `DistConfigTest::testTheForgotPasswordMailIsHelsesAtTheDefaultScope`, `PasswordPagesTest::testTheHelseMailsRenderTheResetLinkInHelseWords` (site and portal).
+- **No `bundle` row left: the forgot-password mail.** On `en`, `site` and every Site Factory site `user_forgot_password.templates.mail` was the stock default `@IbexaUser/forgot_password/mail/forgot_user_password.html.twig`, a bundle path (the gate's only `bundle` row). The portal's Helse mail moved to `user/forgot_password/mail.html.twig` (the portal's now extends it). Fix round 1 replaced the first approach (a default-scope parameter in `design_helse.yaml`, which would have reached siteaccesses of other designs, and would have made their forgot-password POST fail on a template their design lacks): the new compiler pass `UserTemplatesPass` sets this parameter and the two settings paths (until then default-scope too, Task 7) for `site_group` and the configured front groups only. A group that sets its own value keeps it (corporate). A siteaccess that gets a value from another of its groups keeps it (the storefront group's settings list on `site`; Ibexa takes the first group with a value, so a `site_group` value would have shadowed it); the group's other siteaccesses get Helse's at their own scope. The settings form's view, whose default rule reads the default scope only, gets a `user_settings_update_view` `full.default` rule per Helse group, extending Task 9's corporate rule (`prependSettingsUpdateViews`). The default scope is stock again on v6d. Tests: `UserTemplatesPassTest` (six cases, a group of another design gets nothing), `IbexaDesignHelseExtensionTest::testTheSettingsUpdateViewRuleGoesToHelseGroupsOnly`, `DistConfigTest::testNoHelseTemplateIsSetAtTheDefaultScope`, `PasswordPagesTest::testTheHelseMailsRenderTheResetLinkInHelseWords` (site and portal). Live: `en`, `site`, `corporate` and the color site resolve the expected list, update and mail templates; the update view is Helse's on `en` and the Site Factory sites, the storefront's on `site`, the portal's on `corporate`.
+- **Stock field-type libraries are `library` (fix round 1).** The first gate run excluded `field_templates.*` from `--strict`, which also hid Helse's own field template rows (`fields/ibexa_form_field`, `fields/content_fields`). `CheckTemplatesCommand::STOCK_FIELD_LIBRARIES` now classifies the seven other-bundle field-type libraries a stock theme answers as `library`, by source (`field_templates.*`) and template; any other stock field template stays `stock` (`CheckTemplatesCommandTest::testAStockFieldTypeLibraryIsLibraryButHelsesOwnFieldTemplateStaysHelse`, RED then GREEN). The strict gate excludes `dashboard*` and `richtext.custom_tag.seenthis` only.
+- **Buyer test (fix round 1).** `portal.spec.mjs`'s buyer test accepted any status below 500; on v6d a Company Buyer gets the members page (200, the table of members), which the test now asserts along with the absent actions.
 - **Back-office row on the portal.** `content_view.ezplatform_form_builder_content_name` (Form Builder's view for a form's name in the submission list) is `library` "however it resolves", the command's comment said, but only `bundle`/`missing` were reclassified; on `corporate`, whose design lists the `admin` theme, it was `stock` and failed `--strict`. `CheckTemplatesCommand` now reclassifies `stock` too (`CheckTemplatesCommandTest::testFormBuilderContentNameIsLibraryWhenTheAdminThemeAnswersIt`, RED then GREEN).
 - **Footer links to 404 on the portal.** Smoke from `/corporate/login` found `/corporate/privacy-policy` and `/corporate/terms-and-conditions` (404): the portal's tree root has no `project_information` item, so the footer fell back to prototype-base's default paths, which exist in no demo tree. New `helse_path_resolves()` (`ProjectInformationExtension`): a configured path is linked only when it is a URL alias inside the siteaccess' tree (absolute URLs are not checked). Tests: `ProjectInformationExtensionTest` (two cases), `FooterAndBreadcrumbsTest::testAConfiguredLegalPathThatLeadsNowhereIsLeftOut`. `en` and `site` keep their three relation links.
 - **Rebrand: a prospect stylesheet had nowhere to go.** README step 3 said "in a prospect theme stylesheet", but a theme holds templates only and the pagelayout had no extension point in `<head>`. New `layout/head_extra.html.twig` (empty in Helse), included after the Helse stylesheet outside every block (`PagelayoutTest`: two tests). The README now says where the font files and the stylesheet go and what the theme overrides.
@@ -43,7 +45,7 @@ Followed README "Rebrand for a prospect" literally, then restored. Prospect them
 - Restore: theme directory, `public/prospect/`, the project translation and the parameter removed, `docs/dev/helse-variables.scss` copied back to `public/variables.scss`, `var/cache/prod` deleted and rebuilt, assets rebuilt. Verified: `git status --short` of v6d identical to before the run, `md5` of `public/variables.scss` and `config/services.yaml` identical, `ibexa.design.list` `helse` = `[helse_commerce, helse, storefront, standard]`, no "prospect" in `/en/`, `/site/login`, `/corporate/login`, `/sf-color/`.
 
 ## State on the dev instance (v6d)
-- http://127.0.0.1:8000, `APP_ENV=prod`. `config/packages/prototype_design_helse.yaml` was refreshed from the package (the forgot-password mail parameter is its only change); `public/variables.scss` is the Helse file; assets rebuilt with `configName=ibexa yarn ibexa:dev`; cache rebuilt.
+- http://127.0.0.1:8000, `APP_ENV=prod`. `config/packages/prototype_design_helse.yaml` was refreshed from the package (it no longer sets any default-scope parameter; the user pages are set by `UserTemplatesPass`); `public/variables.scss` is the Helse file; assets rebuilt with `configName=ibexa yarn ibexa:dev`; cache rebuilt.
 - **Registered user:** none. No `phase5-register` user was created: v6d's Anonymous role lacks `content/create`, so every registration field renders disabled (stock too); the confirmation page and live error placement are covered by tests only (Task 5 ruling).
 - **Invitation:** the invitation Task 10 sent (`phase5-invite@helse.test`) was deleted again from `ibexa_user_invitation`; the table is as before Phase 5.
 - **Site Factory sites:** ids 1 Site Light (`/sf-light`, public access `4a06c1a6487374434bebab572f86d38dd94db2a2`, tree root 489), 2 Site Dark (`/sf-dark`, `783ab5daaa1cd7ae723c1fb04838d96dcf6bee31`, 491), 3 Site Color (`/sf-color`, `e90ca87f9fa857626dd178a2787dc7f8b4376480`, 493), created and fixed (host `127.0.0.1`, paths without a slash) by the user in the back office. Deleting a site in the back office undoes it. No v6d YAML was changed for Site Factory.
@@ -68,7 +70,7 @@ The SDD ledger is not committed, so every Phase 5 ruling is repeated here, each 
 - **T4: flashes print messages as stored** (no `|trans`): Ibexa's notification handler translates before the flash bag. Cost: an untranslated third-party flash, as with the old toasts.
 - **T5: no live registration.** v6d's Anonymous role lacks `content/create`; granting it is a security-relevant role change. Cost: the confirmation page and live error placement are verified by tests only.
 - **T6: the mail `from` block stays empty**: admin-ui's stock base declares it empty and a value would override the configured sender. Cost: one block to fill.
-- **T7: settings paths are parameters at the default scope** (`ibexa.site_access.config.default.user_settings.templates.{list,update}`), because `user_settings` is not a semantic key and the update view resolves `templates.update` at the default scope; admin, storefront and corporate keep their own. Cost: a project siteaccess without its own value gets Helse's settings pages. (Task 18 sets the forgot-password mail the same way.)
+- **T7: settings paths were parameters at the default scope** — **superseded in Task 18 fix round 1** (controller ruling: Helse-only template paths never sit at the default scope). They, and the forgot-password mail, are set per Helse group by `UserTemplatesPass`, with a `user_settings_update_view` rule per Helse group. Cost if wrong: a project siteaccess in `site_group` or a front group that wants the stock settings pages sets its own value at its siteaccess or group scope; a project group outside those gets the stock pages, never Helse's.
 - **T8: "Set as default" is a per-card stock POST form** (`company_update_default_shipping_address`), working without JS. Cost: one more click than a radio that submits itself.
 - **T12: the orders block reads the stock column id `total_value`** (the brief said `total`). Cost: none (unknown ids are skipped).
 - **T13: the color variant tints `--background` and `--surface-muted` only**; cards (`--surface`) and `--surface-highlight` stay untinted, keeping the elevation order. Cost: two more token lines and a contrast re-check.
@@ -79,8 +81,8 @@ The SDD ledger is not committed, so every Phase 5 ruling is repeated here, each 
 **Plan rulings (from the plan's constraints, unchanged)**: R10 (block/any fallbacks silent outside an editorial context; cost: a visitor sees a gap, not a label), CSRF without ESI (pages private without an ESI-capable cache; cost: as stock), anonymous `/user/order` (no Helse change; cost: none), portal content pages in the plain Helse chrome (cost: a reader leaves the menu on news), address JS without the storefront (cost: one country's field layout on Experience installs).
 
 **Task 18**
-- **The `--strict` gate leaves out `field_templates.*` and `richtext.custom_tag.seenthis`**, with `dashboard*`: other bundles' field-type block libraries answered by the stock theme (Helse's own field template is at priority 100; the unscoped report still lists every field template row), and the SeenThis connector's own rich text player. Cost: a stock field template that should be Helse's goes unflagged under `--strict` (the report shows it).
-- **The forgot-password mail is Helse's on every site siteaccess** (default scope), so its wording is Helse's `password.mail.*` instead of `ibexa_forgot_password`. Cost: a project that wants the stock wording sets the parameter back.
+- **Stock field-type libraries are `library` by source and template** (`STOCK_FIELD_LIBRARIES`: address, matrix, taxonomy, customer group, measurement, SEO, DAM preview); the strict gate excludes `dashboard*` and `richtext.custom_tag.seenthis` (the SeenThis connector's own player) only. Cost: a new third-party field template shows as `stock` and fails `--strict` until it is added to the list or styled.
+- **The forgot-password mail is Helse's on the Helse groups' siteaccesses** (`UserTemplatesPass`), so its wording is Helse's `password.mail.*` instead of `ibexa_forgot_password`. Cost: a project that wants the stock wording sets the parameter at its group or siteaccess scope.
 - **Legal links need a URL alias inside the tree.** A configured path that is a Symfony route, not an alias, is not linked. Cost: a partner with a route-based privacy page loses its footer link (use an absolute URL or a content relation).
 - **Smoke allows content fallbacks (`full|card|line|embed`) outside `<main>`** and fails any other fallback anywhere; inside `<main>` every marker still fails. Cost: none today (no marker on v6d).
 - **`MAX_URLS` 200 → 300** for seven crawl starts. Cost: about a minute of smoke time.
@@ -110,41 +112,43 @@ Run on v6d (`APP_ENV=prod`) on 2026-10-28 after the last template change, `cache
 
 ```bash
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --strict \
-    --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis' --env=prod
+    --except='dashboard*,richtext.custom_tag.seenthis' --env=prod
 # exit 0
-# en         helse: 189, stock: 0, bundle: 0, library: 7, alias: 47, missing: 0
-# site       helse: 193, stock: 0, bundle: 0, library: 7, alias: 47, missing: 0
-# corporate  helse: 205, stock: 0, bundle: 0, library: 3, alias: 22, missing: 0
+# en         helse: 193, stock: 0, bundle: 0, library: 19, alias: 47, missing: 0
+# site       helse: 196, stock: 0, bundle: 0, library: 19, alias: 47, missing: 0
+# corporate  helse: 208, stock: 0, bundle: 0, library: 15, alias: 22, missing: 0
 
 php bin/console helse:check:templates \
     --siteaccesses=4a06c1a6487374434bebab572f86d38dd94db2a2,783ab5daaa1cd7ae723c1fb04838d96dcf6bee31,e90ca87f9fa857626dd178a2787dc7f8b4376480 \
-    --strict --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis' --env=prod
+    --strict --except='dashboard*,richtext.custom_tag.seenthis' --env=prod
 # exit 0
-# sf-light   helse: 186, stock: 0, bundle: 0, library: 3, alias: 40, missing: 0
-# sf-dark    helse: 186, stock: 0, bundle: 0, library: 3, alias: 40, missing: 0
-# sf-color   helse: 186, stock: 0, bundle: 0, library: 3, alias: 40, missing: 0
+# sf-light   helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
+# sf-dark    helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
+# sf-color   helse: 190, stock: 0, bundle: 0, library: 15, alias: 40, missing: 0
 
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md --env=prod
 # exit 0 (no missing, no bundle)
-# en         helse: 192, stock: 8, bundle: 0, library: 12, alias: 47, missing: 0
-# site       helse: 196, stock: 8, bundle: 0, library: 12, alias: 47, missing: 0
-# corporate  helse: 208, stock: 8, bundle: 0, library: 8, alias: 22, missing: 0
+# en         helse: 193, stock: 1, bundle: 0, library: 19, alias: 47, missing: 0
+# site       helse: 196, stock: 1, bundle: 0, library: 19, alias: 47, missing: 0
+# corporate  helse: 208, stock: 1, bundle: 0, library: 15, alias: 22, missing: 0
 ```
 
-Before Task 18 each siteaccess had one `bundle` row (the forgot-password mail) and `corporate` a `stock` back-office row; each Site Factory access showed `helse 188, stock 8, bundle 1, library 8, alias 40` without the exceptions. The eight `stock` rows of the report are the seven other-bundle field template libraries (address, matrix, taxonomy, customer group, measurement, SEO, DAM preview) and the SeenThis rich text tag: the named exceptions of the `--strict` runs (Rulings, Task 18).
+(Re-run in fix round 1, after `UserTemplatesPass` and `STOCK_FIELD_LIBRARIES`.) In every strict run the `user_settings.templates.{list,update}`, `user_forgot_password.templates.mail` and Helse's own `field_templates` rows (`fields/ibexa_form_field`, `fields/content_fields`) are `helse` on all six siteaccesses. Before Task 18 each siteaccess had one `bundle` row (the forgot-password mail) and `corporate` a `stock` back-office row; each Site Factory access showed `helse 188, stock 8, bundle 1, library 8, alias 40`. The report's one `stock` row per siteaccess is the SeenThis rich text tag, the strict runs' named exception.
 
 ## Step 6 verification
 Run on 2026-10-28 from the repository root and on v6d (`APP_ENV=prod`).
 
 | Check | Result |
 |---|---|
-| `vendor/bin/phpunit` | `OK (1808 tests, 7991 assertions)` |
+| `vendor/bin/phpunit` | `OK (1815 tests, 8032 assertions)` (fix round 1; 1808 before it) |
 | `npm test` | `tests 289 · pass 289 · fail 0` |
 | `npm run lint:scss` | exit 0, no problems |
 | `php bin/console helse:check:translations` | `[OK] Every key exists in all locales.` |
 | `php bin/console helse:lint:raw-text` | `[OK] No literal UI text in 419 templates.` |
 | the gate runs | all three exit 0 (above) |
 | `HELSE_V6D_DIR=/Users/kamil/Work/PoC/v6d npm run test:e2e` (logins exported for the run only, headless app on :5173) | **190 passed, 12 skipped, 0 failed** (6.0 min); smoke crawled 300 URLs (389 discovered) from 7 homes and the 8 auth pages |
+
+After fix round 1 (`UserTemplatesPass`, field libraries, buyer test, parity annotation), `--project=accounts --project=portal --project=smoke` ran again: 12 passed, 0 failed; parity `home` and `news*` (12 runs, headless restarted for it) passed.
 
 Per project (the skips: parity `form` and `search`, 4 runs each; a11y and teal `search-results`, light and dark — the documented upstream blocks):
 

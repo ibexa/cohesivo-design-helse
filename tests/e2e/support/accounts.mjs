@@ -15,7 +15,7 @@ import { customer } from './storefront.mjs';
 export const portalAdmin = [process.env.HELSE_E2E_PORTAL_ADMIN, process.env.HELSE_E2E_PORTAL_ADMIN_PASSWORD];
 export const portalBuyer = [process.env.HELSE_E2E_PORTAL_BUYER, process.env.HELSE_E2E_PORTAL_BUYER_PASSWORD];
 
-/** The pages of the portal checked signed in, with the h1 each one shows. */
+/** The portal pages checked signed in (portal.spec.mjs). */
 export const PORTAL_PAGES = [
     { id: 'customer-center', path: '/corporate/customer-portal/customer-center' },
     { id: 'members', path: '/corporate/customer-portal/members' },

@@ -62,7 +62,7 @@ for (const [label, email] of [
         const errors = watchForErrors(page);
         await page.goto(`${twigUrl}/en/user/forgot-password`);
         await page.fill('input[name="user_password_forgot[email]"]', address);
-        await Promise.all([page.waitForNavigation(), page.locator('.auth-form [type=submit], form [type=submit]').first().click()]);
+        await Promise.all([page.waitForNavigation(), page.locator('.auth-form [type=submit]').click()]);
 
         await expect(page.locator('.auth-card__title')).toHaveText('Check your e-mail');
         await expect(page.locator('main')).not.toContainText(address);

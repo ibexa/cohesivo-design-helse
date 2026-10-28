@@ -101,7 +101,7 @@ const UNPAINTED = ['iframe[src*="openstreetmap.org"]'];
  * screenshotted at its old position. Scrolling the whole page once and waiting for the images fixes the layout.
  */
 async function settle(page) {
-    await page.evaluate(async () => {
+    const capped = await page.evaluate(async () => {
         const step = window.innerHeight;
         for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
             window.scrollTo(0, y);
@@ -114,13 +114,17 @@ async function settle(page) {
         // parallel workers (the home page timed out about one run in eight, Phase 5 Task 18); after 20 s the page is
         // captured as it is, and a missing image shows as a diff instead of a timeout.
         const pending = [...document.images].filter((img) => !img.complete && img.checkVisibility());
+        const timedOut = [];
         await Promise.all(
             pending.map(
                 (img) =>
                     new Promise((resolve) => {
                         img.addEventListener('load', resolve, { once: true });
                         img.addEventListener('error', resolve, { once: true });
-                        setTimeout(resolve, 20_000);
+                        setTimeout(() => {
+                            timedOut.push(img.currentSrc || img.src);
+                            resolve();
+                        }, 20_000);
                         if (img.loading === 'lazy') {
                             img.loading = 'eager';
                         }
@@ -128,7 +132,13 @@ async function settle(page) {
             ),
         );
         window.scrollTo(0, 0);
+
+        return [...new Set(timedOut)].filter((src) => pending.some((img) => (img.currentSrc || img.src) === src && !img.complete));
     });
+    // A capped image is named on the test, so a diff it causes can be told from a design difference.
+    for (const src of capped) {
+        test.info().annotations.push({ type: 'image-wait-capped', description: `${page.url()}: ${src}` });
+    }
     await page.waitForLoadState('networkidle');
 }
 

@@ -45,8 +45,11 @@ test('every portal page answers 200 in the Helse chrome, with no fallback', asyn
 test('a company buyer sees no member actions', async ({ page }) => {
     test.skip(!hasLogin(portalBuyer), missingLogin('HELSE_E2E_PORTAL_BUYER'));
     await signInThroughTheForm(page, '/corporate', portalBuyer);
+    // On v6d a Company Buyer may read the members page (200, the table of members), with no action of any kind.
     const response = await page.goto(`${twigUrl}/corporate/customer-portal/members`);
-    expect(response?.status()).toBeLessThan(500);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('table.members-table')).toBeVisible();
+    expect(await page.locator('table.members-table tbody tr').count()).toBeGreaterThan(0);
     for (const hook of ['.ibexa-ca-user-change-role-btn', '.ibexa-ca-user-status-change-btn', 'a[href*="/customer-portal/members/edit/"]', '.ibexa-ca-invite-members', '#members-invitations']) {
         await expect(page.locator(hook), hook).toHaveCount(0);
     }
