@@ -228,6 +228,17 @@ final class AuthPagesTest extends TemplateTestCase
         self::assertStringNotContainsString('auth-card__lead', $html);
         self::assertStringNotContainsString('role="alert"', $html);
         self::assertStringNotContainsString('auth-card__footer', $html);
+        self::assertStringContainsString('aria-labelledby="auth-card-title"', $html);
+        self::assertStringContainsString('<h1 class="auth-card__title" id="auth-card-title">T</h1>', $html);
+    }
+
+    public function testASecondCardOnAPageTakesItsOwnHeadingLevelAndId(): void
+    {
+        $html = $this->render('@ibexadesign/components/auth_card.html.twig', ['title' => 'T', 'body' => '', 'heading_level' => 3, 'title_id' => 'sg-auth']);
+
+        self::assertStringContainsString('aria-labelledby="sg-auth"', $html);
+        self::assertStringContainsString('<h3 class="auth-card__title" id="sg-auth">T</h3>', $html);
+        self::assertStringNotContainsString('<h1', $html);
     }
 
     public function testFlashesRenderOneNoticePerMessageWithATone(): void

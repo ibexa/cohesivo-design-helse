@@ -165,6 +165,27 @@ export const fallbackExemptions = [];
 //   data). It lives under the Forms folder (location 55), outside the site root, so no menu lists it.
 export const twigOnlyPages = [{ id: 'showcase', twigPath: '/en/forms/helse-block-showcase' }];
 
+// The sign-in and password pages of Review Focus 2 (behind `security: false` or before a login) on each kind of
+// siteaccess: smoke fetches them directly, as no menu links to all of them.
+export const authPages = [
+    '/en/login',
+    '/en/register',
+    '/en/user/forgot-password',
+    '/en/user/reset-password/abc',
+    '/site/login',
+    '/site/user/reset-password/abc',
+    '/corporate/login',
+    '/corporate/user/forgot-password',
+];
+
+// The three Site Factory sites on v6d (docs/dev-environment.md, "Site Factory"): one per Helse design. Smoke starts a
+// crawl at each home and a11y audits each home.
+export const siteFactorySites = [
+    { id: 'sf-light', path: '/sf-light/' },
+    { id: 'sf-dark', path: '/sf-dark/' },
+    { id: 'sf-color', path: '/sf-color/' },
+];
+
 export const viewports = [
     { name: '390x844', width: 390, height: 844 },
     { name: '1440x900', width: 1440, height: 900 },

@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pages, twigOnlyPages, twigUrl } from './pages.mjs';
+import { pages, siteFactorySites, twigOnlyPages, twigUrl } from './pages.mjs';
+import { portalAdmin, signInThroughTheForm } from './support/accounts.mjs';
 import { freeze, openThemedPage } from './support/browser.mjs';
 import {
     PRODUCT,
@@ -85,6 +86,41 @@ const TARGETS = [
     },
     // The styleguide's Commerce section alone, so a violation there is named by its own target.
     { id: 'styleguide-commerce', path: '/en/_helse/styleguide', include: 'section[aria-labelledby="sg-commerce"]' },
+    // Phase 5: the sign-in and password pages (the login with its error state), the portal signed in, and the home of
+    // each Site Factory site (light, the dark default and the color tint).
+    {
+        id: 'login-error',
+        path: '/en/login',
+        prepare: async (page) => {
+            await page.fill('#username', 'helse-e2e-nobody');
+            await page.fill('#password', 'not-the-password');
+            await Promise.all([page.waitForNavigation(), page.locator('.auth-form [type=submit]').click()]);
+            await expect(page.locator('.auth-card__error')).toBeVisible();
+        },
+    },
+    { id: 'register', path: '/en/register' },
+    { id: 'forgot-password', path: '/en/user/forgot-password' },
+    {
+        id: 'portal-customer-center',
+        path: '/corporate/login',
+        skip: hasLogin(portalAdmin) ? null : missingLogin('HELSE_E2E_PORTAL_ADMIN'),
+        prepare: async (page) => {
+            await signInThroughTheForm(page, '/corporate', portalAdmin);
+            await page.goto(`${twigUrl}/corporate/customer-portal/customer-center`);
+            await expect(page.locator('h1.portal__title')).toBeVisible();
+        },
+    },
+    {
+        id: 'portal-members',
+        path: '/corporate/login',
+        skip: hasLogin(portalAdmin) ? null : missingLogin('HELSE_E2E_PORTAL_ADMIN'),
+        prepare: async (page) => {
+            await signInThroughTheForm(page, '/corporate', portalAdmin);
+            await page.goto(`${twigUrl}/corporate/customer-portal/members`);
+            await expect(page.locator('table.members-table')).toBeVisible();
+        },
+    },
+    ...siteFactorySites.map((site) => ({ id: site.id, path: site.path })),
 ];
 const VIEWPORT = { width: 1440, height: 900 };
 const TEAL_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'teal-variables.scss');

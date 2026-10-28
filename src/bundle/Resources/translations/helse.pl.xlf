@@ -3190,6 +3190,134 @@
         <source>order.updated</source>
         <target>Zaktualizowano</target>
       </trans-unit>
+      <trans-unit id="styleguide.accounts.title" resname="styleguide.accounts.title">
+        <source>styleguide.accounts.title</source>
+        <target>Konta</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.intro" resname="styleguide.accounts.intro">
+        <source>styleguide.accounts.intro</source>
+        <target>Strony logowania, rejestracji i hasła oraz ustawienia użytkownika: karta logowania, pole hasła, komunikaty i lista ustawień.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.card" resname="styleguide.accounts.card">
+        <source>styleguide.accounts.card</source>
+        <target>Karta logowania</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.cardError" resname="styleguide.accounts.cardError">
+        <source>styleguide.accounts.cardError</source>
+        <target>Z błędem</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.passwordField" resname="styleguide.accounts.passwordField">
+        <source>styleguide.accounts.passwordField</source>
+        <target>Pole hasła</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.flashes" resname="styleguide.accounts.flashes">
+        <source>styleguide.accounts.flashes</source>
+        <target>Komunikaty</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.settings" resname="styleguide.accounts.settings">
+        <source>styleguide.accounts.settings</source>
+        <target>Lista ustawień</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.error" resname="styleguide.accounts.sample.error">
+        <source>styleguide.accounts.sample.error</source>
+        <target>Nazwa użytkownika lub hasło są nieprawidłowe.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.passwordError" resname="styleguide.accounts.sample.passwordError">
+        <source>styleguide.accounts.sample.passwordError</source>
+        <target>Hasła nie są zgodne.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.flashSuccess" resname="styleguide.accounts.sample.flashSuccess">
+        <source>styleguide.accounts.sample.flashSuccess</source>
+        <target>Twoje ustawienia zostały zapisane.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.flashInfo" resname="styleguide.accounts.sample.flashInfo">
+        <source>styleguide.accounts.sample.flashInfo</source>
+        <target>Twoje hasło wygaśnie za 7 dni.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.group" resname="styleguide.accounts.sample.group">
+        <source>styleguide.accounts.sample.group</source>
+        <target>Preferencje</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.groupDescription" resname="styleguide.accounts.sample.groupDescription">
+        <source>styleguide.accounts.sample.groupDescription</source>
+        <target>Jak wyświetlają się dla Ciebie daty i teksty.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.language" resname="styleguide.accounts.sample.language">
+        <source>styleguide.accounts.sample.language</source>
+        <target>Język</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.languageValue" resname="styleguide.accounts.sample.languageValue">
+        <source>styleguide.accounts.sample.languageValue</source>
+        <target>Angielski</target>
+      </trans-unit>
+      <trans-unit id="styleguide.accounts.sample.dateFormat" resname="styleguide.accounts.sample.dateFormat">
+        <source>styleguide.accounts.sample.dateFormat</source>
+        <target>Format daty</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.title" resname="styleguide.portal.title">
+        <source>styleguide.portal.title</source>
+        <target>Portal klienta</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.intro" resname="styleguide.portal.intro">
+        <source>styleguide.portal.intro</source>
+        <target>Strony portalu klienta z przykładowymi danymi: menu, kafelki pulpitu, tabela członków z akcjami, karta adresu i blok zamówień.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.menu" resname="styleguide.portal.menu">
+        <source>styleguide.portal.menu</source>
+        <target>Menu portalu</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.tiles" resname="styleguide.portal.tiles">
+        <source>styleguide.portal.tiles</source>
+        <target>Kafelki pulpitu</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.members" resname="styleguide.portal.members">
+        <source>styleguide.portal.members</source>
+        <target>Tabela członków</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.address" resname="styleguide.portal.address">
+        <source>styleguide.portal.address</source>
+        <target>Karta adresu</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.orders" resname="styleguide.portal.orders">
+        <source>styleguide.portal.orders</source>
+        <target>Blok zamówień</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.sample.addressName" resname="styleguide.portal.sample.addressName">
+        <source>styleguide.portal.sample.addressName</source>
+        <target>Siedziba główna</target>
+      </trans-unit>
+      <trans-unit id="styleguide.portal.sample.organization" resname="styleguide.portal.sample.organization">
+        <source>styleguide.portal.sample.organization</source>
+        <target>Organizacja</target>
+      </trans-unit>
+      <trans-unit id="styleguide.catalog.title" resname="styleguide.catalog.title">
+        <source>styleguide.catalog.title</source>
+        <target>Katalog (Experience)</target>
+      </trans-unit>
+      <trans-unit id="styleguide.catalog.intro" resname="styleguide.catalog.intro">
+        <source>styleguide.catalog.intro</source>
+        <target>Strona katalogu instalacji bez storefrontu: filtry typu i dostępności w formularzu GET oraz siatka produktów. Zastosuj wysyła filtry na tę stronę.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.variants.title" resname="styleguide.variants.title">
+        <source>styleguide.variants.title</source>
+        <target>Warianty Site Factory</target>
+      </trans-unit>
+      <trans-unit id="styleguide.variants.intro" resname="styleguide.variants.intro">
+        <source>styleguide.variants.intro</source>
+        <target>Projekt color barwi tło strony i wyciszone wypełnienia kolorem marki; karty pozostają bez zmian. Projekt dark tylko ustawia ciemny motyw jako domyślny.</target>
+      </trans-unit>
+      <trans-unit id="styleguide.variants.background" resname="styleguide.variants.background">
+        <source>styleguide.variants.background</source>
+        <target>Tło strony</target>
+      </trans-unit>
+      <trans-unit id="styleguide.variants.muted" resname="styleguide.variants.muted">
+        <source>styleguide.variants.muted</source>
+        <target>Wyciszone wypełnienie</target>
+      </trans-unit>
+      <trans-unit id="styleguide.variants.surface" resname="styleguide.variants.surface">
+        <source>styleguide.variants.surface</source>
+        <target>Karta</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -109,6 +109,10 @@ async function settle(page) {
         }
         // A lazy image that is not rendered (display: none, e.g. the blog index's compact lead card on a wide
         // screen) never loads, so only rendered images are waited for.
+        // A lazy image the fast scroll passed before it came near the viewport may not have started loading, so it
+        // is switched to eager. Each wait is capped: on v6d an image variation sometimes stalls on the server under four
+        // parallel workers (the home page timed out about one run in eight, Phase 5 Task 18); after 20 s the page is
+        // captured as it is, and a missing image shows as a diff instead of a timeout.
         const pending = [...document.images].filter((img) => !img.complete && img.checkVisibility());
         await Promise.all(
             pending.map(
@@ -116,6 +120,10 @@ async function settle(page) {
                     new Promise((resolve) => {
                         img.addEventListener('load', resolve, { once: true });
                         img.addEventListener('error', resolve, { once: true });
+                        setTimeout(resolve, 20_000);
+                        if (img.loading === 'lazy') {
+                            img.loading = 'eager';
+                        }
                     }),
             ),
         );

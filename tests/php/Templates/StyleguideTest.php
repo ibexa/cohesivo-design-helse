@@ -34,6 +34,8 @@ final class StyleguideTest extends TemplateTestCase
             'sizes' => TokenCatalogue::sizes(),
             'icons' => TokenCatalogue::icons(),
             'product_samples' => self::controller()->productSamples(),
+            'account_samples' => self::controller()->accountSamples(),
+            'portal_samples' => self::controller()->portalSamples(),
         ]);
     }
 
@@ -216,7 +218,7 @@ final class StyleguideTest extends TemplateTestCase
     public function testCommerceSectionIsOnThePage(): void
     {
         $html = $this->render_page();
-        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-commerce">(.*)</section>\s*</div>#s', $html, $m));
+        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="sg-commerce">(.*)</section>\s*(?=<section class="styleguide__section" aria-labelledby="sg-accounts">)#s', $html, $m));
         $section = $m[1];
 
         foreach (['sg-commerce', 'sg-commerce-cards', 'sg-commerce-availability', 'sg-commerce-prices', 'sg-commerce-variants', 'sg-commerce-filters', 'sg-commerce-quantity', 'sg-commerce-cart-line', 'sg-commerce-checkout-steps', 'sg-commerce-status', 'sg-commerce-saved-list'] as $id) {
@@ -270,6 +272,137 @@ final class StyleguideTest extends TemplateTestCase
         }
         self::assertStringContainsString('savedList.empty', $section);
         self::assertStringContainsString('savedList.emptyCta', $section);
+    }
+
+    /**
+     * Phase 5: the Accounts, Portal, Catalog (Experience) and Variants sections, in that order after Commerce and last
+     * on the page.
+     */
+    public function testPhaseFiveSectionsFollowCommerceInOrder(): void
+    {
+        $html = $this->render_page();
+        preg_match_all('#<section class="styleguide__section" aria-labelledby="([\w-]+)">#', $html, $m);
+
+        self::assertSame(['sg-commerce', 'sg-accounts', 'sg-portal', 'sg-catalog', 'sg-variants'], array_slice($m[1], -5));
+        foreach (['sg-accounts', 'sg-accounts-card', 'sg-accounts-password', 'sg-accounts-flashes', 'sg-accounts-settings', 'sg-portal', 'sg-portal-menu', 'sg-portal-tiles', 'sg-portal-members', 'sg-portal-address', 'sg-portal-orders', 'sg-catalog', 'sg-variants'] as $id) {
+            self::assertSame(1, substr_count($html, 'id="' . $id . '"'), $id);
+        }
+        self::assertSame(1, substr_count($html, '<h1'), 'the page keeps a single h1');
+    }
+
+    /** The auth kit's real templates: two cards (idle, error) under the page's h1, password fields, flashes, settings. */
+    public function testAccountsSectionUsesTheAuthKit(): void
+    {
+        $section = $this->section('sg-accounts', 'sg-portal');
+
+        self::assertSame(2, substr_count($section, '<section class="auth-card"'));
+        self::assertStringContainsString('<h4 class="auth-card__title" id="sg-auth-idle-title">auth.signIn.title</h4>', $section);
+        self::assertStringContainsString('<h4 class="auth-card__title" id="sg-auth-error-title">auth.signIn.title</h4>', $section);
+        self::assertSame(1, substr_count($section, 'class="auth-card__error helse-form__error helse-form__error--form" role="alert">styleguide.accounts.sample.error<'));
+        // The error card keeps the username, as the login page does.
+        self::assertMatchesRegularExpression('#id="sg-auth-error-username"[^>]*value="maria\.lind"[^>]*aria-invalid="true"#', $section);
+        self::assertSame(4, substr_count($section, 'data-helse="password-toggle"'), 'one per card, two samples');
+        self::assertStringContainsString('aria-describedby="sg-password-invalid_error1"', $section);
+        self::assertStringContainsString('<p id="sg-password-invalid_error1" class="helse-form__error" role="alert">styleguide.accounts.sample.passwordError</p>', $section);
+        self::assertStringNotContainsString('type="submit"', $section, 'the sample forms submit nowhere');
+
+        foreach (['success', 'danger', 'neutral'] as $tone) {
+            self::assertStringContainsString('<div class="notice notice--' . $tone . '" role="status">', $section, $tone);
+        }
+
+        self::assertStringContainsString('<section class="settings-group" aria-labelledby="settings-group-sg-preferences">', $section);
+        self::assertStringContainsString('<h4 class="settings-group__title" id="settings-group-sg-preferences">styleguide.accounts.sample.group</h4>', $section);
+        self::assertSame(2, substr_count($section, '<div class="settings-list__row">'));
+        self::assertStringContainsString('settings-group--password', $section);
+    }
+
+    /** Static portal markup from sample data, without the corporate-account hook classes. */
+    public function testPortalSectionShowsEveryPart(): void
+    {
+        $section = $this->section('sg-portal', 'sg-catalog');
+
+        self::assertStringContainsString('<nav class="portal__menu" aria-label="portal.menu">', $section);
+        self::assertSame(1, substr_count($section, 'aria-current="page"'));
+        self::assertSame(2, substr_count($section, 'class="portal-menu__group"'));
+        self::assertSame(2, substr_count($section, '<div class="portal-stat">'));
+
+        self::assertStringContainsString('<table class="table members-table">', $section);
+        self::assertStringContainsString('Maria Lind', $section);
+        self::assertStringContainsString('status-badge status-badge--success">portal.member.status.active', $section);
+        self::assertStringContainsString('status-badge status-badge--neutral">portal.member.status.inactive', $section);
+        self::assertStringContainsString('portal.member.action.deactivate', $section);
+        self::assertStringContainsString('portal.member.action.activate', $section);
+        self::assertSame(2, substr_count($section, 'portal.member.changeRole'));
+
+        self::assertStringContainsString('<article class="portal-card address-card address-card--default">', $section);
+        self::assertStringContainsString('Karl Johans gate 1<br>', $section);
+        self::assertStringContainsString('styleguide.portal.sample.addressName', $section);
+
+        self::assertStringContainsString('<div class="block block--orders">', $section);
+        self::assertSame(1, preg_match('#<div class="block block--orders">(.*?)</table>#s', $section, $orders));
+        self::assertSame(2, substr_count($orders[1], '<tr class="table__row">'));
+        self::assertStringContainsString('status-badge--accent">order.status.pending', $orders[1]);
+        self::assertStringContainsString('status-badge--success">order.status.completed', $orders[1]);
+
+        self::assertStringNotContainsString('ibexa-ca-', $section, 'no corporate-account hook class');
+        self::assertStringNotContainsString('<dialog', $section);
+    }
+
+    /** The Experience catalog's real filter form, a GET form to the page itself, and three sample cards. */
+    public function testCatalogSectionHasTheExperienceFilterForm(): void
+    {
+        $section = $this->section('sg-catalog', 'sg-variants');
+
+        self::assertSame(1, preg_match('#<form method="get" action="([^"]*)" class="catalog__form">#', $section, $form));
+        self::assertSame('/en/listing', $form[1], 'the page the form is on (the styleguide)');
+        self::assertSame(3, substr_count($section, 'name="type[]"'));
+        self::assertMatchesRegularExpression('#value="vitamins" checked#', $section);
+        self::assertStringContainsString('name="availability" value="in"', $section);
+        self::assertStringContainsString('aria-controls="sg-catalog-filters-content"', $section);
+        self::assertStringContainsString('<button type="submit" class="btn btn--primary btn--md filter-shell__submit" data-helse-filter-submit>', $section);
+        self::assertStringNotContainsString('data-helse="catalog-filters"', $section, 'no script submits on every click');
+        self::assertSame(3, substr_count($section, '<div class="product-card product-card--'));
+        self::assertStringContainsString('count.products', $section);
+    }
+
+    public function testVariantsSectionShowsTheThreeColorSurfaces(): void
+    {
+        $section = $this->section('sg-variants', null);
+
+        self::assertStringContainsString('class="styleguide-variants"', $section);
+        foreach (['--background', '--surface-muted', '--surface'] as $token) {
+            self::assertStringContainsString('<figure class="styleguide-variants__swatch" data-token="' . $token . '">', $section, $token);
+        }
+        self::assertSame(3, substr_count($section, '<figure'));
+    }
+
+    public function testAccountAndPortalSamplesAreFormattedData(): void
+    {
+        $account = self::controller()->accountSamples();
+        self::assertSame('sg-preferences', $account['grouped_settings'][0]['identifier']);
+        self::assertSame(['sg-language', 'sg-date-format'], array_keys($account['value_definitions']));
+        foreach ($account['grouped_settings'][0]['settings'] as $setting) {
+            self::assertTrue(method_exists($account['value_definitions'][$setting['identifier']], 'getDisplayValue'), $setting['identifier']);
+        }
+        self::assertSame('styleguide.accounts.sample.languageValue', $account['value_definitions']['sg-language']->getDisplayValue('en'));
+
+        $portal = self::controller()->portalSamples();
+        self::assertSame([true, false], array_column($portal['members'], 'active'));
+        self::assertSame(['company_admin', 'company_buyer'], array_column($portal['members'], 'role'));
+        self::assertSame(['pending', 'completed'], array_column($portal['orders'], 'status'));
+        self::assertSame($portal['orders'][0]['date'], $portal['last_order']);
+        self::assertMatchesRegularExpression('/€|EUR/', $portal['total']);
+        self::assertMatchesRegularExpression('/2026/', $portal['last_order'], 'formatted in PHP, never a DateTime');
+    }
+
+    /** The markup of one styleguide section, up to the next one (or the end of the page). */
+    private function section(string $id, ?string $next): string
+    {
+        $html = $this->render_page();
+        $end = $next === null ? '(?=</div>)' : '(?=<section class="styleguide__section" aria-labelledby="' . $next . '">)';
+        self::assertSame(1, preg_match('#<section class="styleguide__section" aria-labelledby="' . $id . '">(.*?)</section>\s*' . $end . '#s', $html, $m), $id);
+
+        return $m[1];
     }
 
     public function testProductSamplesCoverEveryState(): void

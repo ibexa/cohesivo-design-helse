@@ -17,9 +17,9 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | 2 | Content views: full, line, card, widget and embed views for every demo content type, field renderers, rich text (embeds, custom tags and styles), FAQ, Form Builder forms, search page and ⌘K overlay, error pages, reveal motion | done |
 | 3 | Page Builder: every layout, every non-commerce block view, the block-only view types (drawn with card and embed views), code copy button, carousel | done |
 | 4 | Catalog and storefront: product views, the product page (gallery, variants, availability, price), product cards, the catalog with filters, the commerce and personalization blocks, header cart and wish list, cart and quick order, checkout, order history and detail, shopping lists, and the saved list for installs without the wish list bundle | done |
-| 5 | Settings views and polish | coming |
+| 5 | Accounts, portal and polish: sign-in, registration, forgot/reset/change password and the password mail, user settings, the customer portal (dashboard, members and invitations, address book, profile, orders, business registration), the `portal` and Site Factory designs (light, dark, color), the Experience catalog listing, R10 (no fallback notes for visitors), the language switcher, the styleguide's Accounts, Portal, Catalog and Variants sections | done |
 
-Until Phase 5 ships, views without a Helse template (login, registration, user settings, the corporate portal) render a styled placeholder (see [Fallback loader](#fallback-loader)). `docs/coverage-matrix.md` lists what is still open.
+Every configured template of the `en`, `site` and `corporate` siteaccesses and of the three Site Factory sites resolves to a Helse template or a documented library row (`docs/coverage-matrix.md`, regenerated in Phase 5). A view a project adds without a Helse template still renders a styled placeholder (see [Fallback loader](#fallback-loader)).
 
 ## Requirements
 
@@ -78,7 +78,43 @@ ibexa:
             design: helse
 ```
 
-Check the result with `php bin/console debug:config ibexa_design_engine design_list`.
+Check the result with `php bin/console debug:container --parameter=ibexa.design.list --env=prod` (`debug:config
+ibexa_design_engine` crashes in the `prod` environment; it works with `--env=dev`).
+
+### The customer portal and Site Factory
+
+The corporate portal (`corporate_group`, design `portal`) and the three Site Factory designs keep their names, so
+their siteaccesses need no configuration: Helse rewrites their lists. `H` is the final `helse` list above, prospect
+themes first:
+
+| Design | List |
+|---|---|
+| `portal` | `H` without `storefront` and `standard`, then `corporate`, `admin`, then `storefront` (if installed), `standard` |
+| `site_factory_design_light` | `H` |
+| `site_factory_design_dark` | `[helse_variant_dark] + H` (dark is the default theme; a visitor's choice still wins) |
+| `site_factory_design_color` | `[helse_variant_color] + H` (the page and muted fills are tinted with the brand colour) |
+
+- **How the rewrite wins.** Ibexa's design lists append, so a prepended `portal` list would land in front of the one
+  prototype-corporate-portal defines and leave `creamy`, `base` and the `portal` theme in the chain. Helse rewrites the
+  `ibexa.design.list` parameter in a compiler pass (`DesignListPass`) after all configuration is merged and before
+  the design engine reads it. `base`, `creamy`, `creamy_commerce` and the `portal` theme never appear in these lists.
+- **`ibexa.design_helse.redefined_designs`** (a container parameter, default all four names) lists the designs Helse
+  rewrites. Leave a name out to keep your own list for that design:
+
+  ```yaml
+  # config/services.yaml
+  parameters:
+      ibexa.design_helse.redefined_designs: [site_factory_design_light, site_factory_design_dark, site_factory_design_color]
+  ```
+
+- **`ibexa.design_helse.front_groups`** (default `[corporate_group, site_factory_group_light, site_factory_group_dark,
+  site_factory_group_color]`). Each group that exists in the project's `ibexa.siteaccess.groups` gets the shipped
+  `site_group` configuration prepended (image variations, field templates, view rules), and `FrontGroupDefaultsPass`
+  merges Helse's `full`, `line`, `embed` and `embed-inline` view defaults and the denied-embed templates over the
+  group's own hash, key by key, so corporate-account's `non_portal_page` stays. A group that does not exist (no
+  corporate account, no Site Factory) is skipped silently.
+- Site Factory sites are created in the back office; each site's public access gets the group of its template. See
+  `docs/dev-environment.md` for the matcher's host and path rules.
 
 ## Shipped configuration
 
@@ -116,6 +152,15 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
 
 Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
 templates they name are Helse's.
+
+- **User settings and the password mail** (plain `parameters` at the `default` scope, because the stock values are
+  bundle paths the design engine cannot override): `user_settings.templates.list` → `@ibexadesign/user/settings/list.html.twig`,
+  `user_settings.templates.update` → `@ibexadesign/user/settings/update.html.twig` (there is no semantic `user_settings`
+  key, and the settings form view resolves `templates.update` once at the default scope), and
+  `user_forgot_password.templates.mail` → `@ibexadesign/user/forgot_password/mail.html.twig`. The admin, storefront
+  and corporate groups set their own values and keep them; the Site Factory groups inherit these. The other user
+  pages (login, registration, forgot and reset password, change password) need no setting: their configured names are
+  `@ibexadesign/…` paths the Helse themes answer.
 
 `config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
 suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
@@ -158,12 +203,31 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
 
 ## Rebrand for a prospect
 
-1. **Regenerate `public/variables.scss`** with the prospect's colours (prototype generator) and rebuild: `configName=ibexa yarn ibexa:dev`, `php bin/console cache:clear`.
+1. **Regenerate `public/variables.scss`** with the prospect's colours (prototype generator; keep the current file to
+   switch back) and rebuild: `configName=ibexa yarn ibexa:dev`, `php bin/console cache:clear` (`--env=prod` on a prod
+   instance). `tests/e2e/fixtures/teal-variables.scss` is the generator's default palette, a quick way to see a
+   rebrand.
 2. **Logo.** Either:
    - use the CMS logo: set the parameter `ibexa.design_helse.logo_source: cms` (in `config/services.yaml` under `parameters:`) and configure prototype-base's `base_logo` for the siteaccess (`location_id`, `remote_location_id` or `filepath`). Helse then calls `prototype_logo()`; or
    - add a prospect theme (below) containing `components/logo.html.twig`.
-3. **Fonts.** In a prospect theme stylesheet declare your `@font-face` and set `--font-sans` and `--font-serif` on `:root`. Helse's own fonts (Hanken Grotesk, Fraunces) are only the default values of those tokens.
-4. **Texts.** `logo.alt` and `logo.title` in the `helse` translation domain say "Helse". Override them in your project's `translations/helse.<locale>.xlf`, or the logo's alt text stays "Helse".
+3. **Fonts.** Put the font files and a stylesheet in your project's `public/` (for example `public/acme/acme.css` with
+   the `@font-face` rules, and `:root { --font-sans: "Acme Sans", …; --font-serif: …; }`), and load it from the
+   prospect theme (step 5) by overriding `layout/head_extra.html.twig`, the empty extension point at the end of the
+   page `<head>`, after the Helse stylesheet:
+
+   ```twig
+   {# templates/themes/acme/layout/head_extra.html.twig #}
+   <link rel="stylesheet" href="{{ asset('acme/acme.css') }}">
+   ```
+
+   No Encore build is needed for it. Helse's own fonts (Hanken Grotesk, Fraunces) are only the default values of those
+   tokens. Check the font's licence before you put it on a demo.
+4. **Texts.** The brand name is in a few keys of the `helse` translation domain: `logo.title`, `logo.alt`,
+   `nav.logoHome`, `meta.site_name_fallback`, `footer.tagline`, `footer.copyright`, `search.h1Fallback`,
+   `search.dialogTitle` and `products.lead`. Override the ones you need in your project's
+   `translations/helse.<locale>.xlf`, once per locale you show (a key you leave out keeps the Helse text; a locale you
+   leave out keeps every Helse text). The e-mail base (`ui/mail/base_mail_template.html.twig`) prints `logo.title` as
+   its wordmark in the Helse blue; a prospect theme overrides that template for other mail colours.
 5. **Prospect theme, if you need one.** Put templates in `templates/themes/acme/` in your project (Ibexa finds themes there) and list the theme in a container parameter:
 
    ```yaml
@@ -172,8 +236,14 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
        ibexa.design_helse.prospect_themes: [acme]
    ```
 
-   Helse puts those themes in front of its own, so the `helse` design becomes `[acme, helse_commerce, helse, storefront, standard]` (without storefront: `[acme, helse, standard]`). Anything in `templates/themes/acme/` (for example `components/logo.html.twig`) wins over the Helse file of the same path. Do not redefine `ibexa_design_engine.design_list.helse` yourself: Ibexa appends a project's list to the one the bundle prepends, so your theme would end up behind `helse` and never win. Confirm with `php bin/console debug:config ibexa_design_engine design_list`.
-6. Rebuild and clear the cache.
+   Helse puts those themes in front of its own, so the `helse` design becomes `[acme, helse_commerce, helse, storefront, standard]` (without storefront: `[acme, helse, standard]`), and so do the `portal` and Site Factory designs, which are built from it (the variant themes stay first). Anything in `templates/themes/acme/` (for example `components/logo.html.twig`) wins over the Helse file of the same path. Do not redefine `ibexa_design_engine.design_list.helse` yourself: Ibexa appends a project's list to the one the bundle prepends, so your theme would end up behind `helse` and never win. Confirm with `php bin/console debug:container --parameter=ibexa.design.list --env=prod`.
+6. Rebuild (`configName=ibexa yarn ibexa:dev`) and rebuild the container: after adding or removing a theme directory,
+   delete `var/cache/<env>/` rather than running `cache:clear`, which boots the old container first (it fails once a
+   directory it lists is gone). Check the home page, a login page (`/<siteaccess>/login`), the portal login and a Site
+   Factory site.
+
+To undo a rebrand: remove the theme directory, the `prospect_themes` parameter, the project's `helse` translations and
+the files under `public/`, put the generator file back, delete `var/cache/<env>/` and rebuild.
 
 ## Fallback loader
 
@@ -192,6 +262,25 @@ php bin/console helse:check:templates --siteaccess=en --strict   # also fail on 
 php bin/console helse:check:templates --siteaccess=en --report=docs/coverage-matrix.md
 php bin/console helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md   # one section per siteaccess; exit code is the worst
 ```
+
+The Phase 5 gate, which exits 0 on the demo instance (each Site Factory public access is a siteaccess of its own,
+named by its public access identifier, shown in the back office's Site management and stored in
+`ibexa_site_public_access`):
+
+```bash
+php bin/console helse:check:templates --siteaccesses=en,site,corporate --strict \
+    --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis'
+php bin/console helse:check:templates --siteaccesses=<sf-light>,<sf-dark>,<sf-color> --strict \
+    --except='dashboard*,field_templates.*,richtext.custom_tag.seenthis'
+php bin/console helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md   # no missing, no bundle
+```
+
+The `--strict` runs leave out three kinds of row, each `stock` for a reason: `dashboard*` (back-office dashboard
+blocks), `field_templates.*` (other bundles' field-type block libraries, for address, matrix, taxonomy, customer
+group, measurement, SEO and DAM preview fields, which the stock theme answers; Helse's own field template sits at
+priority 100 and wins every block it defines, and the unscoped report still lists every field template row) and
+`richtext.custom_tag.seenthis` (the SeenThis connector's rich text tag, the connector's own player markup; the Page
+Builder SeenThis block is Helse's).
 
 `--siteaccess` is Ibexa's global option and takes one name. `--siteaccesses` takes a comma list and runs the command
 once per siteaccess in its own process (`--env`, `--strict`, `--only` and `--except` are passed on), because the design
@@ -255,7 +344,7 @@ php bin/console helse:check:templates --siteaccess=en \
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront). Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront)), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -284,7 +373,8 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 - The catalog listing (`/<siteaccess>/product-catalog`) is the storefront's when the storefront is installed: its
   controller and filter form come from `ibexa/storefront`. An Experience install without the storefront gets Helse's
   own listing (`ExperienceCatalogController`) on the catalog root, with type and availability filters, 12 products a
-  page sorted by name. That listing has no price filter, because the Legacy search engine cannot filter by price.
+  page sorted by name. That listing has no price filter, because the Legacy search engine cannot filter by price, and
+  no sort.
 - Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
   anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
   anonymous visitor; the route itself should require a login (an upstream fix).
@@ -294,8 +384,18 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   the CSRF token rendered through an ESI fragment. Without an ESI-capable cache in front, that fragment renders inline
   and starts a session, so pages answer `Cache-Control: private`, as stock storefront pages do. Behind Varnish/Fastly
   or Symfony's HttpCache with ESI they stay public.
-- On the prototype data, storefront customers (`users/customers/*`) may log in only on the `site` siteaccess, and
-  `/site/login` renders the styled fallback, since the login page is Phase 5.
+- On the prototype data, storefront customers (`users/customers/*`) may log in only on the `site` siteaccess.
+- The registration address field gets the storefront's address script only when the storefront is installed. On an
+  Experience install the country select does not reload the address fields for the chosen country.
+- **CSRF and ESI.** The login, registration and password forms carry their stock CSRF fields, and the pagelayout prints
+  the stock `CSRF-Token` meta tag through the uncached ESI fragment when the storefront is installed. Without an
+  ESI-capable cache in front, pages answer `Cache-Control: private` (see above); there is no JavaScript-fetched token.
+- `/<siteaccess>/customer-portal/register` (corporate-account's business registration) answers 403 for every visitor
+  on the prototype data: an upstream permission setup, not a template; Helse's registration pages render when the
+  route is allowed.
+- The invitation pages (`user_invitation.templates.*`, `@IbexaUser/invitation/…`) are bundle paths the design engine
+  cannot override; they are reached only from an admin invitation and keep the stock markup (`library` in the gate).
+- The page `<head>` has an inline no-FOUC theme script; a strict Content-Security-Policy needs a hash or nonce for it.
 - With the Legacy search engine, a catalog price filter answers 500 (product-catalog has no Legacy handler for the
   `BasePrice` criterion; the stock templates do the same). Solr and Elasticsearch are not affected.
 - Page Builder blocks are ESI fragments. The `user` (profile) block's response is made private
@@ -316,7 +416,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess for errors and for Phase 2 content views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image and saved list notice, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, and the catalog, product, cart, checkout, wish list and order pages (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and Experience catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

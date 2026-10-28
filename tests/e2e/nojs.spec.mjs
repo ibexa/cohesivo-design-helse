@@ -142,3 +142,40 @@ test('the saved list page says it needs JavaScript', async ({ page }) => {
     await page.goto(`${twigUrl}/en/_helse/list`);
     await expect(page.locator('.saved-list__nojs')).toBeVisible();
 });
+
+// Phase 5: the sign-in pages and the Experience catalog filter without JavaScript.
+test('the login form posts natively and shows the error with the username kept', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/login`);
+    const form = page.locator('form.auth-form');
+    await expect(form).toHaveAttribute('method', /post/i);
+    await page.fill('#username', 'helse-e2e-nobody');
+    await page.fill('#password', 'not-the-password');
+
+    const [response] = await Promise.all([page.waitForNavigation(), form.locator('[type=submit]').click()]);
+    expect(new URL(response.url()).pathname).toBe('/en/login');
+    await expect(page.locator('.auth-card__error[role="alert"]')).toBeVisible();
+    await expect(page.locator('#username')).toHaveValue('helse-e2e-nobody');
+});
+
+test('the password field is a plain password input', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/login`);
+    const field = page.locator('[data-helse="password-toggle"]');
+    await expect(field.locator('input#password')).toHaveAttribute('type', 'password');
+    // The show/hide button is added by password-toggle.js only.
+    await expect(field.locator('button')).toHaveCount(0);
+    await page.fill('#password', 'typed');
+    await expect(page.locator('#password')).toHaveValue('typed');
+});
+
+test('the Experience catalog filter (styleguide sample) submits with Apply', async ({ page }) => {
+    await page.goto(`${twigUrl}/en/_helse/styleguide`);
+    const section = page.locator('section[aria-labelledby="sg-catalog"]');
+    await expect(section.locator('input[name="type[]"][value="vitamins"]')).toBeChecked();
+    await section.locator('label.filter-pill', { has: page.locator('input[value="coaching"]') }).click();
+    await expect(section.locator('input[value="coaching"]')).toBeChecked();
+
+    await Promise.all([page.waitForNavigation(), section.locator('[data-helse-filter-submit]').click()]);
+    const url = new URL(page.url());
+    expect(url.pathname).toBe('/en/_helse/styleguide');
+    expect(url.searchParams.getAll('type[]')).toEqual(['vitamins', 'coaching']);
+});

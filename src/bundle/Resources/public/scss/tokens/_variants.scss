@@ -29,22 +29,28 @@
     @return color-mix(in oklch, var(--brand-#{$step}) $amount, $base);
 }
 
-@mixin _color-dark {
+// The two token sets, also used by the styleguide's Variants panel (components/_styleguide.scss) to show the color
+// surfaces on a page of another design.
+@mixin color-light {
+    --background: #{_tint(50, 70%, map.get(semantic.$surfaces, background))};
+    --surface-muted: var(--brand-100);
+}
+
+@mixin color-dark {
     --background: #{_tint(900, 35%, map.get(dark.$surfaces, background))};
     --surface-muted: #{_tint(900, 35%, map.get(dark.$surfaces, surface-muted))};
 }
 
 :root[data-helse-variant="color"] {
-    --background: #{_tint(50, 70%, map.get(semantic.$surfaces, background))};
-    --surface-muted: var(--brand-100);
+    @include color-light;
 }
 
 @media (prefers-color-scheme: dark) {
     :root[data-helse-variant="color"]:not([data-theme="light"]) {
-        @include _color-dark;
+        @include color-dark;
     }
 }
 
 :root[data-helse-variant="color"][data-theme="dark"] {
-    @include _color-dark;
+    @include color-dark;
 }

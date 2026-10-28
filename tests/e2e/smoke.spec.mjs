@@ -3,9 +3,11 @@
  * @license MIT, see LICENSE
  */
 import { expect, test } from '@playwright/test';
-import { fallbackExemptions, twigOnlyPages, twigUrl } from './pages.mjs';
+import { authPages, fallbackExemptions, siteFactorySites, twigOnlyPages, twigUrl } from './pages.mjs';
 
-const MAX_URLS = 200;
+// Seven start points since Phase 5 (the switcher's homes, `/site/` and the three Site Factory sites), so the budget
+// is larger than Phase 4's 200 to reach past each home's first level.
+const MAX_URLS = 300;
 const CONCURRENCY = 4;
 const ERROR_MARKERS = ['Twig\\Error', 'An exception occurred'];
 // Not part of the site: back office, auth endpoints, REST and Symfony internals. Checkout is skipped because
@@ -18,7 +20,12 @@ const SKIP = [
     /^\/_(fragment|profiler|wdt)/,
     /^\/adminsearch/,
     /^\/([a-z]{2}\/)?checkout(\/|$)/,
+    // Upstream: corporate-account's business registration answers 403 on v6d for every visitor (README known limits).
+    /^\/corporate\/customer-portal\/register$/,
 ];
+
+// Homes no language switcher lists: the storefront customers' siteaccess and the three Site Factory sites.
+const EXTRA_HOMES = ['/site/', ...siteFactorySites.map((site) => site.path)];
 
 // The storefront catalog of each siteaccess with a storefront: no menu on v6d links to it, and the product pages are
 // reached from its cards.
@@ -26,18 +33,26 @@ const CATALOGS = ['/en/product-catalog', '/fr/product-catalog', '/de/product-cat
 
 const origin = new URL(twigUrl).origin;
 
+// The first path segments the FallbackLoader serves with the `full`, `card`, `line` and `embed` fallbacks: generic
+// but usable content (Ruling R10 keeps them for visitors). Any other fallback (page, block, layout, rich text, any) is
+// a page or partial with no Helse template.
+const CONTENT_FALLBACK = /^@ibexadesign\/(full|line|embed|embed_inline|card|card_tall|card_dark|postcard|teaser|carousel|collection|gallery|swiper)\//;
+
+const markers = (html) => [...new Set([...html.matchAll(/data-fallback-template="([^"]+)"/g)].map(([, name]) => name))];
+
 /**
- * The `data-fallback-template` markers inside <main> that are not exempt (pages.mjs): a Phase 2 content view that
- * fell through to the styled fallback. Markers in the chrome (header/footer) are not content views.
+ * The `data-fallback-template` markers a page must not have:
+ * - inside <main>, any marker that is not exempt (pages.mjs): a content view, layout or block that fell through to the
+ *   styled fallback;
+ * - anywhere on the page, a marker whose fallback is not one of `_fallback/full|card|line|embed`: a whole page or a
+ *   partial (the chrome included) with no Helse template.
  */
 function unexpectedFallbacks(html) {
     const main = html.match(/<main\b[\s\S]*<\/main>/i);
-    if (!main) {
-        return [];
-    }
-    const names = [...main[0].matchAll(/data-fallback-template="([^"]+)"/g)].map(([, name]) => name);
+    const inMain = main ? markers(main[0]).filter((name) => !fallbackExemptions.some((re) => re.test(name))) : [];
+    const anywhere = markers(html).filter((name) => !CONTENT_FALLBACK.test(name));
 
-    return [...new Set(names)].filter((name) => !fallbackExemptions.some((re) => re.test(name)));
+    return [...new Set([...inMain, ...anywhere])];
 }
 
 function sameOriginLinks(html, base) {
@@ -75,15 +90,17 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
     expect(switcher, 'language switcher on the home page').not.toBeNull();
     const seeds = sameOriginLinks(switcher[1], `${twigUrl}/`);
     expect(seeds.length).toBeGreaterThan(0);
-    // Pages no menu links to (the block showcase sits outside the site root, the catalogs) are crawled from directly,
-    // first.
-    const direct = [...twigOnlyPages.map((entry) => entry.twigPath), ...CATALOGS].map((p) => new URL(p, `${twigUrl}/`).href);
+    // Pages no menu links to (the block showcase sits outside the site root, the catalogs, the sign-in and password
+    // pages of every kind of siteaccess) are crawled from directly, first; then the homes the switcher does not list.
+    const direct = [...twigOnlyPages.map((entry) => entry.twigPath), ...CATALOGS, ...authPages].map((p) => new URL(p, `${twigUrl}/`).href);
+    const homes = EXTRA_HOMES.map((p) => new URL(p, `${twigUrl}/`).href).filter((url) => !seeds.includes(url));
 
-    const queue = [...direct, ...seeds];
+    const queue = [...direct, ...homes, ...seeds];
     const seen = new Set(queue);
     // First page that linked to each URL, so a failure names the template that produced the link.
     const referrer = new Map([
-        ...direct.map((url) => [url, 'smoke.spec.mjs direct start (twigOnlyPages, CATALOGS)']),
+        ...direct.map((url) => [url, 'smoke.spec.mjs direct start (twigOnlyPages, CATALOGS, authPages)']),
+        ...homes.map((url) => [url, 'smoke.spec.mjs direct start (EXTRA_HOMES)']),
         ...seeds.map((seed) => [seed, `${twigUrl}/ (language switcher)`]),
     ]);
     const failures = [];
@@ -117,7 +134,7 @@ test('crawl from each siteaccess home finds no errors', async ({ request }) => {
     }
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     test.info().annotations.push({ type: 'crawled', description: String(crawled) });
-    console.log(`[smoke] crawled ${crawled} URLs (${seen.size} discovered) from ${seeds.length} siteaccess homes`);
+    console.log(`[smoke] crawled ${crawled} URLs (${seen.size} discovered) from ${seeds.length + homes.length} siteaccess homes`);
     expect(failures, failures.join('\n')).toEqual([]);
 });
 
@@ -135,7 +152,7 @@ test('an unknown path is an intentional 404 with the Helse layout', async ({ req
 });
 
 test('the fallback check flags content views, layouts and blocks, product views included', () => {
-    const page = (name) => `<header data-fallback-template="@ibexadesign/x.html.twig"></header><main><div data-fallback-template="${name}"></div></main>`;
+    const page = (name) => `<header data-fallback-template="@ibexadesign/line/x.html.twig"></header><main><div data-fallback-template="${name}"></div></main>`;
     for (const name of [
         '@ibexadesign/card/article.html.twig',
         '@ibexadesign/blocks/collection/default.html.twig',
@@ -147,6 +164,16 @@ test('the fallback check flags content views, layouts and blocks, product views 
     ]) {
         expect(unexpectedFallbacks(page(name))).toEqual([name]);
     }
-    // Markers in the chrome are not content views.
-    expect(unexpectedFallbacks('<header data-fallback-template="@ibexadesign/x.html.twig"></header><main></main>')).toEqual([]);
+    // A content-view marker in the chrome is generic content, not a missing page.
+    expect(unexpectedFallbacks('<header data-fallback-template="@ibexadesign/card/x.html.twig"></header><main></main>')).toEqual([]);
+    // Anywhere on the page, a fallback other than full, card, line or embed fails: a whole page (login), a partial in
+    // the chrome, a block outside <main>.
+    for (const name of [
+        '@ibexadesign/security/login.html.twig',
+        '@ibexadesign/layout/header_extra.html.twig',
+        '@ibexadesign/blocks/orders.html.twig',
+        '@ibexadesign/customer_portal/members/members.html.twig',
+    ]) {
+        expect(unexpectedFallbacks(`<header data-fallback-template="${name}"></header><main></main>`)).toEqual([name]);
+    }
 });

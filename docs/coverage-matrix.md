@@ -10,12 +10,12 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | status | count |
 | --- | ---: |
-| helse | 176 |
-| stock | 10 |
-| bundle | 4 |
+| helse | 192 |
+| stock | 8 |
+| bundle | 0 |
 | library | 12 |
 | alias | 47 |
-| missing | 10 |
+| missing | 0 |
 
 ### block
 
@@ -42,7 +42,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.last_purchased.default | `@ibexadesign/personalization/page_builder/blocks/last_purchased.html.twig` | helse |
 | block.last_viewed.default | `@ibexadesign/personalization/page_builder/blocks/last_viewed.html.twig` | helse |
 | block.matrix_image_bottom.image_bottom | `@ibexadesign/blocks/matrix/matrix_text_top_image_bottom.html.twig` | helse |
-| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | stock |
+| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | helse |
 | block.personalized.default | `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig` | helse |
 | block.product_collection.default | `@ibexadesign/product_catalog/page_builder/blocks/product_collection.html.twig` | helse |
 | block.product_embed.default | `@ibexadesign/product_catalog/page_builder/blocks/product_embed.html.twig` | helse |
@@ -51,7 +51,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.recently_added.default | `@ibexadesign/personalization/page_builder/blocks/recently_added.html.twig` | helse |
 | block.richtext.default | `@ibexadesign/blocks/richtext.html.twig` | helse |
 | block.rss.default | `@ibexadesign/blocks/rss.html.twig` | helse |
-| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | stock |
+| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | helse |
 | block.schedule.default | `@ibexadesign/blocks/schedule/default.html.twig` | helse |
 | block.seenthis.teaser | `@ibexadesign/blocks/seenthis/default.html.twig` | helse |
 | block.tag.default | `@ibexadesign/blocks/tag.html.twig` | helse |
@@ -416,22 +416,22 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| security.login_template | `@ibexadesign/security/login.html.twig` | bundle |
-| user_change_password.templates.form | `@ibexadesign/security/change_password.html.twig` | missing |
-| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | missing |
-| user_forgot_password.templates.form | `@ibexadesign/user/forgot_password/index.html.twig` | missing |
-| user_forgot_password.templates.mail | `@IbexaUser/forgot_password/mail/forgot_user_password.html.twig` | bundle |
-| user_forgot_password_login.templates.form | `@ibexadesign/user/forgot_password/with_login.html.twig` | missing |
-| user_forgot_password_success.templates.form | `@ibexadesign/user/forgot_password/success.html.twig` | missing |
+| security.login_template | `@ibexadesign/security/login.html.twig` | helse |
+| user_change_password.templates.form | `@ibexadesign/security/change_password.html.twig` | helse |
+| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | helse |
+| user_forgot_password.templates.form | `@ibexadesign/user/forgot_password/index.html.twig` | helse |
+| user_forgot_password.templates.mail | `@ibexadesign/user/forgot_password/mail.html.twig` | helse |
+| user_forgot_password_login.templates.form | `@ibexadesign/user/forgot_password/with_login.html.twig` | helse |
+| user_forgot_password_success.templates.form | `@ibexadesign/user/forgot_password/success.html.twig` | helse |
 | user_invitation.templates.form | `@IbexaUser/invitation/form.html.twig` | library |
 | user_invitation.templates.mail | `@IbexaUser/invitation/mail/user_invitation.html.twig` | library |
-| user_registration.templates.confirmation | `@ibexadesign/security/register_confirmation.html.twig` | missing |
-| user_registration.templates.form | `@ibexadesign/security/register.html.twig` | missing |
-| user_reset_password.templates.form | `@ibexadesign/user/reset_password/index.html.twig` | missing |
-| user_reset_password.templates.invalid_link | `@ibexadesign/user/reset_password/invalid_link.html.twig` | missing |
-| user_reset_password.templates.success | `@ibexadesign/user/reset_password/success.html.twig` | missing |
-| user_settings.templates.list | `@IbexaUser/user_settings/list.html.twig` | bundle |
-| user_settings.templates.update | `@IbexaUser/user_settings/update.html.twig` | bundle |
+| user_registration.templates.confirmation | `@ibexadesign/security/register_confirmation.html.twig` | helse |
+| user_registration.templates.form | `@ibexadesign/security/register.html.twig` | helse |
+| user_reset_password.templates.form | `@ibexadesign/user/reset_password/index.html.twig` | helse |
+| user_reset_password.templates.invalid_link | `@ibexadesign/user/reset_password/invalid_link.html.twig` | helse |
+| user_reset_password.templates.success | `@ibexadesign/user/reset_password/success.html.twig` | helse |
+| user_settings.templates.list | `@ibexadesign/user/settings/list.html.twig` | helse |
+| user_settings.templates.update | `@ibexadesign/user/settings/update.html.twig` | helse |
 
 ### storefront
 
@@ -465,12 +465,12 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | status | count |
 | --- | ---: |
-| helse | 179 |
-| stock | 12 |
-| bundle | 2 |
+| helse | 196 |
+| stock | 8 |
+| bundle | 0 |
 | library | 12 |
 | alias | 47 |
-| missing | 11 |
+| missing | 0 |
 
 ### block
 
@@ -497,7 +497,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.last_purchased.default | `@ibexadesign/personalization/page_builder/blocks/last_purchased.html.twig` | helse |
 | block.last_viewed.default | `@ibexadesign/personalization/page_builder/blocks/last_viewed.html.twig` | helse |
 | block.matrix_image_bottom.image_bottom | `@ibexadesign/blocks/matrix/matrix_text_top_image_bottom.html.twig` | helse |
-| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | stock |
+| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | helse |
 | block.personalized.default | `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig` | helse |
 | block.product_collection.default | `@ibexadesign/product_catalog/page_builder/blocks/product_collection.html.twig` | helse |
 | block.product_embed.default | `@ibexadesign/product_catalog/page_builder/blocks/product_embed.html.twig` | helse |
@@ -506,7 +506,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.recently_added.default | `@ibexadesign/personalization/page_builder/blocks/recently_added.html.twig` | helse |
 | block.richtext.default | `@ibexadesign/blocks/richtext.html.twig` | helse |
 | block.rss.default | `@ibexadesign/blocks/rss.html.twig` | helse |
-| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | stock |
+| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | helse |
 | block.schedule.default | `@ibexadesign/blocks/schedule/default.html.twig` | helse |
 | block.seenthis.teaser | `@ibexadesign/blocks/seenthis/default.html.twig` | helse |
 | block.tag.default | `@ibexadesign/blocks/tag.html.twig` | helse |
@@ -874,22 +874,22 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| security.login_template | `@ibexadesign/user/login.html.twig` | missing |
-| user_change_password.templates.form | `@ibexadesign/storefront/user/change_password.html.twig` | stock |
-| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | missing |
-| user_forgot_password.templates.form | `@ibexadesign/user/forgot_password/index.html.twig` | missing |
-| user_forgot_password.templates.mail | `@IbexaUser/forgot_password/mail/forgot_user_password.html.twig` | bundle |
-| user_forgot_password_login.templates.form | `@ibexadesign/user/forgot_password/with_login.html.twig` | missing |
-| user_forgot_password_success.templates.form | `@ibexadesign/user/forgot_password/success.html.twig` | missing |
+| security.login_template | `@ibexadesign/user/login.html.twig` | helse |
+| user_change_password.templates.form | `@ibexadesign/storefront/user/change_password.html.twig` | helse |
+| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | helse |
+| user_forgot_password.templates.form | `@ibexadesign/user/forgot_password/index.html.twig` | helse |
+| user_forgot_password.templates.mail | `@ibexadesign/user/forgot_password/mail.html.twig` | helse |
+| user_forgot_password_login.templates.form | `@ibexadesign/user/forgot_password/with_login.html.twig` | helse |
+| user_forgot_password_success.templates.form | `@ibexadesign/user/forgot_password/success.html.twig` | helse |
 | user_invitation.templates.form | `@IbexaUser/invitation/form.html.twig` | library |
 | user_invitation.templates.mail | `@IbexaUser/invitation/mail/user_invitation.html.twig` | library |
-| user_registration.templates.confirmation | `@ibexadesign/user/register/register_confirmation.html.twig` | missing |
-| user_registration.templates.form | `@ibexadesign/storefront/security/register.html.twig` | stock |
-| user_reset_password.templates.form | `@ibexadesign/user/reset_password/index.html.twig` | missing |
-| user_reset_password.templates.invalid_link | `@ibexadesign/user/reset_password/invalid_link.html.twig` | missing |
-| user_reset_password.templates.success | `@ibexadesign/user/reset_password/success.html.twig` | missing |
-| user_settings.templates.list | `@ibexadesign/storefront/user_settings_list.html.twig` | missing |
-| user_settings.templates.update | `@IbexaUser/user_settings/update.html.twig` | bundle |
+| user_registration.templates.confirmation | `@ibexadesign/user/register/register_confirmation.html.twig` | helse |
+| user_registration.templates.form | `@ibexadesign/storefront/security/register.html.twig` | helse |
+| user_reset_password.templates.form | `@ibexadesign/user/reset_password/index.html.twig` | helse |
+| user_reset_password.templates.invalid_link | `@ibexadesign/user/reset_password/invalid_link.html.twig` | helse |
+| user_reset_password.templates.success | `@ibexadesign/user/reset_password/success.html.twig` | helse |
+| user_settings.templates.list | `@ibexadesign/storefront/user_settings_list.html.twig` | helse |
+| user_settings.templates.update | `@ibexadesign/user/settings/update.html.twig` | helse |
 
 ### storefront
 
@@ -923,18 +923,18 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| user_settings_update_view.full.default | `@ibexadesign/storefront/user_settings_update.html.twig` | missing |
+| user_settings_update_view.full.default | `@ibexadesign/storefront/user_settings_update.html.twig` | helse |
 
 ## Siteaccess `corporate`
 
 | status | count |
 | --- | ---: |
-| helse | 168 |
-| stock | 44 |
-| bundle | 1 |
-| library | 7 |
+| helse | 208 |
+| stock | 8 |
+| bundle | 0 |
+| library | 8 |
 | alias | 22 |
-| missing | 3 |
+| missing | 0 |
 
 ### block
 
@@ -961,7 +961,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.last_purchased.default | `@ibexadesign/personalization/page_builder/blocks/last_purchased.html.twig` | helse |
 | block.last_viewed.default | `@ibexadesign/personalization/page_builder/blocks/last_viewed.html.twig` | helse |
 | block.matrix_image_bottom.image_bottom | `@ibexadesign/blocks/matrix/matrix_text_top_image_bottom.html.twig` | helse |
-| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | stock |
+| block.orders.default | `@ibexadesign/page_builder/blocks/orders.html.twig` | helse |
 | block.personalized.default | `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig` | helse |
 | block.product_collection.default | `@ibexadesign/product_catalog/page_builder/blocks/product_collection.html.twig` | helse |
 | block.product_embed.default | `@ibexadesign/product_catalog/page_builder/blocks/product_embed.html.twig` | helse |
@@ -970,7 +970,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | block.recently_added.default | `@ibexadesign/personalization/page_builder/blocks/recently_added.html.twig` | helse |
 | block.richtext.default | `@ibexadesign/blocks/richtext.html.twig` | helse |
 | block.rss.default | `@ibexadesign/blocks/rss.html.twig` | helse |
-| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | stock |
+| block.sales_rep.default | `@ibexadesign/customer_portal/page_builder/blocks/sales_rep.html.twig` | helse |
 | block.schedule.default | `@ibexadesign/blocks/schedule/default.html.twig` | helse |
 | block.seenthis.teaser | `@ibexadesign/blocks/seenthis/default.html.twig` | helse |
 | block.tag.default | `@ibexadesign/blocks/tag.html.twig` | helse |
@@ -1041,7 +1041,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| content_view.ezplatform_form_builder_content_name.content_name | `@ibexadesign/content/content_name.html.twig` | stock |
+| content_view.ezplatform_form_builder_content_name.content_name | `@ibexadesign/content/content_name.html.twig` | library |
 
 ### content_view.full
 
@@ -1139,7 +1139,7 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | --- | --- | --- |
 | content_view_defaults.embed.default | `@ibexadesign/embed/default.html.twig` | helse |
 | content_view_defaults.embed.image | `@ibexadesign/embed/image.html.twig` | helse |
-| content_view_defaults.embed.non_portal_page | `@ibexadesign/default/content/embed.html.twig` | bundle |
+| content_view_defaults.embed.non_portal_page | `@ibexadesign/default/content/embed.html.twig` | helse |
 
 ### content_view_defaults.embed-inline
 
@@ -1151,9 +1151,9 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| content_view_defaults.full.customer_portal_page | `@ibexadesign/customer_portal/full/landing_page.html.twig` | stock |
+| content_view_defaults.full.customer_portal_page | `@ibexadesign/customer_portal/full/landing_page.html.twig` | helse |
 | content_view_defaults.full.default | `@ibexadesign/full/default.html.twig` | helse |
-| content_view_defaults.full.non_portal_page | `@ibexadesign/customer_portal/layout_with_menu.html.twig` | stock |
+| content_view_defaults.full.non_portal_page | `@ibexadesign/customer_portal/layout_with_menu.html.twig` | helse |
 
 ### content_view_defaults.line
 
@@ -1207,26 +1207,26 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| portal.corporate_account/member/create/create_member.html.twig | `@ibexadesign/corporate_account/member/create/create_member.html.twig` | stock |
-| portal.corporate_account/member/edit/edit_member.html.twig | `@ibexadesign/corporate_account/member/edit/edit_member.html.twig` | stock |
-| portal.corporate_account/shipping_address/create/create_shipping_address.html.twig | `@ibexadesign/corporate_account/shipping_address/create/create_shipping_address.html.twig` | stock |
-| portal.corporate_account/shipping_address/edit/edit_shipping_address.html.twig | `@ibexadesign/corporate_account/shipping_address/edit/edit_shipping_address.html.twig` | stock |
-| portal.customer_portal/address_book/address_book.html.twig | `@ibexadesign/customer_portal/address_book/address_book.html.twig` | stock |
-| portal.customer_portal/contact/contact.html.twig | `@ibexadesign/customer_portal/contact/contact.html.twig` | stock |
-| portal.customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig | `@ibexadesign/customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig` | stock |
-| portal.customer_portal/dashboard/dashboard.html.twig | `@ibexadesign/customer_portal/dashboard/dashboard.html.twig` | stock |
-| portal.customer_portal/edit/billing_address.html.twig | `@ibexadesign/customer_portal/edit/billing_address.html.twig` | stock |
-| portal.customer_portal/edit/shipping_address.html.twig | `@ibexadesign/customer_portal/edit/shipping_address.html.twig` | stock |
-| portal.customer_portal/full/landing_page.html.twig | `@ibexadesign/customer_portal/full/landing_page.html.twig` | stock |
-| portal.customer_portal/members/members.html.twig | `@ibexadesign/customer_portal/members/members.html.twig` | stock |
-| portal.customer_portal/orders/past_orders.html.twig | `@ibexadesign/customer_portal/orders/past_orders.html.twig` | stock |
-| portal.customer_portal/orders/pending_orders.html.twig | `@ibexadesign/customer_portal/orders/pending_orders.html.twig` | stock |
-| portal.customer_portal/pending_orders.html.twig | `@ibexadesign/customer_portal/pending_orders.html.twig` | stock |
-| portal.customer_portal/profile/my_profile.html.twig | `@ibexadesign/customer_portal/profile/my_profile.html.twig` | stock |
-| portal.customer_portal/profile/my_profile_edit.html.twig | `@ibexadesign/customer_portal/profile/my_profile_edit.html.twig` | stock |
-| portal.customer_portal/registration/registration.html.twig | `@ibexadesign/customer_portal/registration/registration.html.twig` | stock |
-| portal.customer_portal/registration/registration_confirmation.html.twig | `@ibexadesign/customer_portal/registration/registration_confirmation.html.twig` | stock |
-| portal.customer_portal/registration/registration_wait.html.twig | `@ibexadesign/customer_portal/registration/registration_wait.html.twig` | stock |
+| portal.corporate_account/member/create/create_member.html.twig | `@ibexadesign/corporate_account/member/create/create_member.html.twig` | helse |
+| portal.corporate_account/member/edit/edit_member.html.twig | `@ibexadesign/corporate_account/member/edit/edit_member.html.twig` | helse |
+| portal.corporate_account/shipping_address/create/create_shipping_address.html.twig | `@ibexadesign/corporate_account/shipping_address/create/create_shipping_address.html.twig` | helse |
+| portal.corporate_account/shipping_address/edit/edit_shipping_address.html.twig | `@ibexadesign/corporate_account/shipping_address/edit/edit_shipping_address.html.twig` | helse |
+| portal.customer_portal/address_book/address_book.html.twig | `@ibexadesign/customer_portal/address_book/address_book.html.twig` | helse |
+| portal.customer_portal/contact/contact.html.twig | `@ibexadesign/customer_portal/contact/contact.html.twig` | helse |
+| portal.customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig | `@ibexadesign/customer_portal/corporate_account_application/create/create_corporate_account_application.html.twig` | helse |
+| portal.customer_portal/dashboard/dashboard.html.twig | `@ibexadesign/customer_portal/dashboard/dashboard.html.twig` | helse |
+| portal.customer_portal/edit/billing_address.html.twig | `@ibexadesign/customer_portal/edit/billing_address.html.twig` | helse |
+| portal.customer_portal/edit/shipping_address.html.twig | `@ibexadesign/customer_portal/edit/shipping_address.html.twig` | helse |
+| portal.customer_portal/full/landing_page.html.twig | `@ibexadesign/customer_portal/full/landing_page.html.twig` | helse |
+| portal.customer_portal/members/members.html.twig | `@ibexadesign/customer_portal/members/members.html.twig` | helse |
+| portal.customer_portal/orders/past_orders.html.twig | `@ibexadesign/customer_portal/orders/past_orders.html.twig` | helse |
+| portal.customer_portal/orders/pending_orders.html.twig | `@ibexadesign/customer_portal/orders/pending_orders.html.twig` | helse |
+| portal.customer_portal/pending_orders.html.twig | `@ibexadesign/customer_portal/pending_orders.html.twig` | helse |
+| portal.customer_portal/profile/my_profile.html.twig | `@ibexadesign/customer_portal/profile/my_profile.html.twig` | helse |
+| portal.customer_portal/profile/my_profile_edit.html.twig | `@ibexadesign/customer_portal/profile/my_profile_edit.html.twig` | helse |
+| portal.customer_portal/registration/registration.html.twig | `@ibexadesign/customer_portal/registration/registration.html.twig` | helse |
+| portal.customer_portal/registration/registration_confirmation.html.twig | `@ibexadesign/customer_portal/registration/registration_confirmation.html.twig` | helse |
+| portal.customer_portal/registration/registration_wait.html.twig | `@ibexadesign/customer_portal/registration/registration_wait.html.twig` | helse |
 
 ### richtext
 
@@ -1256,22 +1256,22 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 
 | source | template | status |
 | --- | --- | --- |
-| security.login_template | `@ibexadesign/customer_portal/account/login/index.html.twig` | stock |
-| user_change_password.templates.form | `@ibexadesign/customer_portal/account/change_password/index.html.twig` | stock |
-| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | missing |
-| user_forgot_password.templates.form | `@ibexadesign/customer_portal/account/forgot_password/index.html.twig` | stock |
-| user_forgot_password.templates.mail | `@ibexadesign/customer_portal/account/forgot_password/mail.html.twig` | stock |
-| user_forgot_password_login.templates.form | `@ibexadesign/customer_portal/account/forgot_password/index_with_login.html.twig` | stock |
-| user_forgot_password_success.templates.form | `@ibexadesign/customer_portal/account/forgot_password/confirmation_page.html.twig` | stock |
+| security.login_template | `@ibexadesign/customer_portal/account/login/index.html.twig` | helse |
+| user_change_password.templates.form | `@ibexadesign/customer_portal/account/change_password/index.html.twig` | helse |
+| user_change_password.templates.success | `@ibexadesign/security/change_password_success.html.twig` | helse |
+| user_forgot_password.templates.form | `@ibexadesign/customer_portal/account/forgot_password/index.html.twig` | helse |
+| user_forgot_password.templates.mail | `@ibexadesign/customer_portal/account/forgot_password/mail.html.twig` | helse |
+| user_forgot_password_login.templates.form | `@ibexadesign/customer_portal/account/forgot_password/index_with_login.html.twig` | helse |
+| user_forgot_password_success.templates.form | `@ibexadesign/customer_portal/account/forgot_password/confirmation_page.html.twig` | helse |
 | user_invitation.templates.form | `@IbexaUser/invitation/form.html.twig` | library |
 | user_invitation.templates.mail | `@IbexaUser/invitation/mail/user_invitation.html.twig` | library |
-| user_registration.templates.confirmation | `@ibexadesign/customer_portal/account/register/register_confirmation.html.twig` | stock |
-| user_registration.templates.form | `@ibexadesign/customer_portal/account/register/index.html.twig` | stock |
-| user_reset_password.templates.form | `@ibexadesign/customer_portal/account/reset_password/index.html.twig` | stock |
-| user_reset_password.templates.invalid_link | `@ibexadesign/customer_portal/account/reset_password/invalid_link_page.html.twig` | stock |
-| user_reset_password.templates.success | `@ibexadesign/customer_portal/account/reset_password/confirmation_page.html.twig` | stock |
-| user_settings.templates.list | `@ibexadesign/customer_portal/account/settings/list.html.twig` | missing |
-| user_settings.templates.update | `@ibexadesign/customer_portal/account/settings/update.html.twig` | missing |
+| user_registration.templates.confirmation | `@ibexadesign/customer_portal/account/register/register_confirmation.html.twig` | helse |
+| user_registration.templates.form | `@ibexadesign/customer_portal/account/register/index.html.twig` | helse |
+| user_reset_password.templates.form | `@ibexadesign/customer_portal/account/reset_password/index.html.twig` | helse |
+| user_reset_password.templates.invalid_link | `@ibexadesign/customer_portal/account/reset_password/invalid_link_page.html.twig` | helse |
+| user_reset_password.templates.success | `@ibexadesign/customer_portal/account/reset_password/confirmation_page.html.twig` | helse |
+| user_settings.templates.list | `@ibexadesign/customer_portal/account/settings/list.html.twig` | helse |
+| user_settings.templates.update | `@ibexadesign/customer_portal/account/settings/update.html.twig` | helse |
 
 ### storefront
 
@@ -1300,6 +1300,12 @@ This report was generated on a case-insensitive filesystem (macOS), where `@ibex
 | storefront.storefront/order/search_form_fields.html.twig | `@ibexadesign/storefront/order/search_form_fields.html.twig` | helse |
 | storefront.storefront/product_card.html.twig | `@ibexadesign/storefront/product_card.html.twig` | helse |
 | storefront.storefront/quick_order.html.twig | `@ibexadesign/storefront/quick_order.html.twig` | helse |
+
+### user_settings_update_view.full
+
+| source | template | status |
+| --- | --- | --- |
+| user_settings_update_view.full.default | `@ibexadesign/customer_portal/account/settings/update.html.twig` | helse |
 
 ## Creamy theme inventory
 
@@ -1373,10 +1379,10 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `collection/blog_post.html.twig` | absent |  |
 | `collection/default.html.twig` | absent |  |
 | `customer_portal/account/base.html.twig` | absent |  |
-| `customer_portal/layout.html.twig` | absent |  |
-| `customer_portal/orders/base.html.twig` | absent |  |
-| `customer_portal/registration/registration.html.twig` | absent |  |
-| `customer_portal/registration/registration_confirmation.html.twig` | absent |  |
+| `customer_portal/layout.html.twig` | present | helse |
+| `customer_portal/orders/base.html.twig` | present | helse_commerce |
+| `customer_portal/registration/registration.html.twig` | present | helse |
+| `customer_portal/registration/registration_confirmation.html.twig` | present | helse |
 | `embed/article.html.twig` | present | helse |
 | `embed/audio.html.twig` | present | helse |
 | `embed/blog_post.html.twig` | present | helse |
@@ -1457,11 +1463,11 @@ Every template path of the Creamy theme(s), relative to the theme root, and whet
 | `product_catalog/page_builder/blocks/catalog.html.twig` | present | helse |
 | `product_catalog/page_builder/blocks/product_collection.html.twig` | present | helse |
 | `security/_security_layout.html.twig` | absent |  |
-| `security/change_password.html.twig` | absent |  |
-| `security/change_password_success.html.twig` | absent |  |
-| `security/login.html.twig` | absent |  |
-| `security/register.html.twig` | absent |  |
-| `security/register_confirmation.html.twig` | absent |  |
+| `security/change_password.html.twig` | present | helse |
+| `security/change_password_success.html.twig` | present | helse |
+| `security/login.html.twig` | present | helse |
+| `security/register.html.twig` | present | helse |
+| `security/register_confirmation.html.twig` | present | helse |
 | `security/reset.html.twig` | absent |  |
 | `security_pagelayout.html.twig` | absent |  |
 | `swiper/article.html.twig` | absent |  |
@@ -1577,5 +1583,5 @@ Every template path of the Storefront theme(s), relative to the theme root, and 
 | `storefront/quick_order.html.twig` | present | helse_commerce |
 | `storefront/security/layout.html.twig` | absent |  |
 | `storefront/security/login.html.twig` | absent |  |
-| `storefront/security/register.html.twig` | absent |  |
-| `storefront/user/change_password.html.twig` | absent |  |
+| `storefront/security/register.html.twig` | present | helse_commerce |
+| `storefront/user/change_password.html.twig` | present | helse_commerce |

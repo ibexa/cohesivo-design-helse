@@ -16,9 +16,14 @@ with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
 | `helse_commerce` | `helse_commerce/` | Full rewrites of the stock storefront templates (Phase 4), see [Storefront](#storefront-helse_commerce) |
 | `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, the content views (`full/`, `line/`, `card/`, `widget/`, `embed/`, `embed_inline/`), `fields/`, `field_type/` and `ibexa_richtext/` (field renderers, rich text), `form/` and `form_builder/` (Form Builder), `exceptions/` (error pages), `styleguide/`, `_fallback/` |
 | `storefront` | (ibexa/storefront) | Stock storefront templates, inherited |
+| `helse_variant_dark`, `helse_variant_color` | `helse_variant_dark/`, `helse_variant_color/` | One file each (`layout/design_variant.html.twig`), first in the Site Factory dark and color designs, see [Site Factory designs](#site-factory-designs-helse_variant_dark-helse_variant_color) |
 | `standard` | (ibexa/core) | Ibexa's default templates, last resort |
 
 `base`, `creamy` and `creamy_commerce` are deliberately absent: Helse is self-contained and does not depend on another design's markup.
+
+The `portal` and Site Factory designs are built from the final `helse` list by `DesignListPass` (root README, "The
+customer portal and Site Factory"): `portal` is that list with `corporate` and `admin` before `storefront` and
+`standard`; the Site Factory lists are that list, with a variant theme in front for dark and color.
 
 A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_themes: [acme]` and templates in `templates/themes/acme/`; the extension then puts `acme` in front of the lists above. Redefining `design_list.helse` in project config would not work: Ibexa appends it to the prepended list, which leaves the project theme behind `helse`. See the root README.
 
@@ -147,7 +152,51 @@ onto the pagelayout's, so a stock storefront page Helse does not rewrite still r
 `UserId`, `CartIdentifier`, `ActiveCurrencyCode`, `AnonymousUserId`); nothing else user-specific is printed into
 cacheable HTML (the mini cart count is a literal `0` that the cart script fills).
 
+## Accounts (`helse`, `helse_commerce`)
+
+**Theme placement.** Every sign-in, registration and password page is in `helse/`, because an Experience install has
+them too: `security/**` (login, registration and its confirmation, change password and its success page),
+`user/**` (the `import`/storefront login, the auth layout, forgot and reset password, the settings pages), `ui/mail/**`
+(the mail base and its components) and the portal's own variants under `customer_portal/account/**`. Only the
+storefront's own pages are in `helse_commerce/`: `storefront/security/**` (registration with the storefront's address
+and register permission), `storefront/user/**` (change password in the account layout) and
+`storefront/user_settings_{list,update}.html.twig`.
+
+**The auth kit.** Each page extends `user/auth_layout.html.twig`, which extends the pagelayout (full-width header, no
+breadcrumbs, `<meta name="robots" content="noindex">`) and renders `components/auth_card.html.twig` from the blocks
+`auth_title` (the h1 and page title), `auth_lead`, `auth_body`, `auth_footer`, with `auth_error` set at the top of a
+page that has one. The pieces:
+
+- `components/auth_card.html.twig`: the card; `error` is a `role="alert"` line above the form. `heading_level` and
+  `title_id` let a page with several cards (the styleguide) keep one h1.
+- `components/password_field.html.twig`: a labelled password input that is plain without JavaScript;
+  `js/modules/password-toggle.js` adds the show/hide button.
+- `components/flashes.html.twig`: the flash bag as notices above the page content (success, danger, neutral), read
+  once by the pagelayout.
+- `user/password_form.html.twig` and `form/content_form_fields.html.twig`: the stock forms with Helse labels; the
+  field names and CSRF fields are the stock ones, so the stock controllers handle every post.
+
+The login error is the exception's message key translated in Symfony's `security` domain (all ten locales); the
+username stays in the field. Pages behind `security: false` (forgot and reset password, the invitation's
+registration) read nothing about the visitor: the header renders the anonymous state. The register link shows only
+when the route exists and, with the storefront, when the stock register permission allows it
+(`storefront/security/register_access.html.twig`, inside a `helse_has_storefront()` guard).
+
+**Mails.** `ui/mail/base_mail_template.html.twig` declares every block of admin-ui's mail base (subject, from, body,
+the template and mail blocks), with inline styles from the token values (mail clients have no custom properties). The
+forgot-password mail is Helse's on every siteaccess (`user/forgot_password/mail.html.twig`, set at the default scope
+by `config/dist/design_helse.yaml`; the portal's extends it). The other `@IbexaUser` mails extend
+`@ibexadesign/ui/mail/base_mail_template.html.twig`, so they take the Helse frame with their stock wording.
+
 ## Customer portal (`helse`)
+
+**Theme placement.** The portal pages are in `helse/`, because the corporate account bundle does not need the
+storefront: `customer_portal/**` (the frame, the menu, the dashboard, members and invitations, the address book, the
+profile, the contact page, the business registration and the portal's account pages) and `corporate_account/**` (the
+member and shipping address forms), plus the `sales_rep` block (`customer_portal/page_builder/blocks/`). The order
+pages need the order management bundle and the storefront, so they are in `helse_commerce/`:
+`customer_portal/orders/**`, `customer_portal/pending_orders.html.twig` and the Page Builder `orders` block
+(`page_builder/blocks/orders.html.twig`).
 
 **Frame.** Every portal page extends `customer_portal/layout_with_menu.html.twig`, which extends
 `customer_portal/layout.html.twig`, which extends the pagelayout. `customer_portal/layout.html.twig` is a bridge, as
@@ -175,7 +224,7 @@ php tests/tools/portal-hooks.php <ibexa-dir>    # writes tests/fixtures/portal-h
 vendor/bin/phpunit tests/php/Templates/PortalHookContractTest.php
 ```
 
-The stock pages Helse does not rewrite yet are the test's `PENDING` list.
+The stock pages Helse does not rewrite yet are the test's `PENDING` list (empty since Phase 5).
 
 ## Site Factory designs (`helse_variant_dark`, `helse_variant_color`)
 

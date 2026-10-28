@@ -43,11 +43,12 @@ changes.
 ## Verifying the design list
 
 ```bash
-php bin/console debug:config ibexa_design_engine design_list
+php bin/console debug:container --parameter=ibexa.design.list --env=prod --format=json
 ```
 
-Expected with the storefront installed: `helse: [helse_commerce, helse, storefront, standard]`. If `debug:config`
-fails in the `prod` environment, run it with `--env=dev`.
+Expected with the storefront installed: `helse: [helse_commerce, helse, storefront, standard]`, and the `portal` and
+`site_factory_design_*` lists built from it (README, "The customer portal and Site Factory"). `debug:config
+ibexa_design_engine design_list` crashes in the `prod` environment; it works with `--env=dev`.
 
 ## Styleguide and search suggestion routes
 
@@ -177,15 +178,17 @@ DATABASE_URL="mysql://root:local@127.0.0.1:3306/v6d?serverVersion=mariadb-10.11.
 
 ## End-to-end checks (Playwright)
 
-`tests/e2e/` holds five specs, run against the live Twig site and the headless Next.js app:
+`tests/e2e/` holds seven specs, run against the live Twig site and the headless Next.js app:
 
 | Spec | What it checks |
 |------|----------------|
 | `parity.spec.mjs` | Header (`banner`), footer (`contentinfo`) and page body (`main`) of each page in `tests/e2e/pages.mjs`, at 390×844 and 1440×900, light and dark: Twig vs headless screenshots compared with pixelmatch; fails above 0.02 (chrome) or 0.03 (`main`), or a page's own `maxRatio`, whose cause is written next to it. Images go to `tests/e2e/output/` (git-ignored). |
-| `smoke.spec.mjs` | Crawls up to 200 same-origin URLs, starting with the Twig-only pages of `pages.mjs` (the block showcase) and the `en`, `fr` and `de` catalogs (`/<sa>/product-catalog`), then each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, or any `data-fallback-template` marker inside `<main>` (`fallbackExemptions` in `pages.mjs` is empty since Phase 4). Checkout URLs are not crawled (a `GET /checkout/init/…` writes a checkout). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
-| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible; a catalog type filter submits with the Apply button and the URL carries it; a variant option is a link that reloads the page with the variant's price; the product page shows its main image; `/en/_helse/list` shows its `<noscript>` notice. |
-| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page, the block showcase, the styleguide with the ⌘K overlay open on a query, the catalog, a product page, a product's gallery lightbox, the cart with one line, the checkout address step, the wish list (signed-in customer, `site`), the order list (signed-in buyer) and the styleguide's Commerce section, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below); the signed-in targets are skipped without their logins. |
+| `smoke.spec.mjs` | Crawls up to 300 same-origin URLs, starting with the Twig-only pages of `pages.mjs` (the block showcase), the `en`, `fr` and `de` catalogs (`/<sa>/product-catalog`) and the sign-in and password pages of `authPages` (`/en/login`, `/en/register`, `/en/user/forgot-password`, `/en/user/reset-password/abc`, `/site/login`, `/site/user/reset-password/abc`, `/corporate/login`, `/corporate/user/forgot-password`), then `/site/` and the three Site Factory homes, then each siteaccess home in the language switcher; fails on HTTP ≥ 400, a Twig/exception error page, any `data-fallback-template` marker inside `<main>` (`fallbackExemptions` in `pages.mjs` is empty since Phase 4), or, anywhere on the page, a marker whose fallback is not `_fallback/full`, `card`, `line` or `embed` (a page or partial without a Helse template). Checkout URLs are not crawled (a `GET /checkout/init/…` writes a checkout), nor `/corporate/customer-portal/register` (403 upstream). Plus one intentional 404 that must be the Helse error page with its stylesheet. |
+| `nojs.spec.mjs` | With JavaScript off: the mobile menu opens and closes through its labels and its links navigate; `prefers-color-scheme: dark` gives a dark background; a styleguide FAQ item opens through `<summary>`; an empty "Apply to a job" form posts natively and shows the server's inline errors; the search icon is a link to `/en/search` and following it leaves the page; `.reveal` content on `/en/news` is visible; a catalog type filter submits with the Apply button and the URL carries it; a variant option is a link that reloads the page with the variant's price; the product page shows its main image; `/en/_helse/list` shows its `<noscript>` notice; the `/en/login` form posts and shows the error with the username kept; the password field is a plain password input; the styleguide's Experience catalog filter submits with Apply. |
+| `a11y.spec.mjs` | axe on home, the styleguide, an article, the contact form, the 404 page, the block showcase, the styleguide with the ⌘K overlay open on a query, the catalog, a product page, a product's gallery lightbox, the cart with one line, the checkout address step, the wish list (signed-in customer, `site`), the order list (signed-in buyer), the styleguide's Commerce section, `/en/login` with its error, `/en/register`, `/en/user/forgot-password`, the portal's customer center and members (signed-in portal admin) and the home of each Site Factory site, light and dark, no serious/critical violations; then the same on the generator's default teal palette. The search results page is skipped (anonymous visitors are redirected to the login page, see below); the signed-in targets are skipped without their logins. |
 | `commerce.spec.mjs` | The storefront flows on Helse markup, one at a time (project `commerce`, 1 worker): a guest adds `SOAP287859` from its page and the mini cart shows 1; in the cart, +1 changes the line subtotal and removing the line shows the empty state; a guest goes through the checkout (address, standard shipping, bank transfer) to the summary without paying; `HELSE_E2E_BUYER` sees at least one order and opens it (HTTP 200, lines visible); `HELSE_E2E_CUSTOMER` saves the product to the wish list on `site` and removes it. The last two are skipped with a message when their logins are not set. |
+| `accounts.spec.mjs` | The sign-in and password pages (project `accounts`, 1 worker): a wrong password on `/en/login` shows the error and keeps the username; `HELSE_E2E_CUSTOMER` signs in through the `/site/login` form and the header's account link is the order list; forgot password for an unknown e-mail and for the customer's e-mail (read at runtime from the customer's vendor migration, through `HELSE_V6D_DIR`) both reach the success page; `/en/user/reset-password/abc` is the invalid-link page; signed in, `/site/user/change-password` and `/site/user/settings/list` render (nothing is submitted). |
+| `portal.spec.mjs` | The customer portal, signed in (project `portal`, 1 worker): `HELSE_E2E_PORTAL_ADMIN` signs in on `/corporate/login` and reaches the customer center through the header; the customer center, members, address book, my profile and past orders answer 200 in the Helse chrome with the portal menu, one h1 and no `data-fallback-template`; `HELSE_E2E_PORTAL_BUYER` sees no member action (role, status, edit, invitations). Skipped with a message without the logins. |
 
 Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
 
@@ -198,15 +201,21 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
   does). Signs in on `en` through the login form.
 - `HELSE_E2E_CUSTOMER`, `HELSE_E2E_CUSTOMER_PASSWORD`: a storefront customer (a `users/customers/*` login, see
   below). The customer role may log in only on the `site` siteaccess (every `en` page is a 403 for it, and
-  `/site/` itself too, as the role cannot read the root), so the customer checks run on `/site/…`. `/site/login` renders
-  the Helse "not designed yet" page (the login page is Phase 5), so the tests post the stock login fields to
-  `/site/login_check` (the CSRF check is the stateless same-origin one).
+  `/site/` itself too, as the role cannot read the root), so the customer checks run on `/site/…`. `/site/login` is
+  the Helse sign-in page (Phase 5): `accounts.spec.mjs` signs in through its form; the commerce and a11y checks still
+  post the stock login fields to `/site/login_check` (the CSRF check is the stateless same-origin one).
+- `HELSE_E2E_PORTAL_ADMIN`, `HELSE_E2E_PORTAL_ADMIN_PASSWORD`: the company admin of the English demo company (the
+  member whose migration reference is `ref__user__admin__*`: Corporate Access and Company Admin roles).
+  `HELSE_E2E_PORTAL_BUYER`, `HELSE_E2E_PORTAL_BUYER_PASSWORD`: one of its Company Buyers (`ref__user__buyer__*`). Both
+  sign in on `/corporate/login`. Read them from the same `company.yaml` as the buyer (below; `docs/dev/phase-5-inventory.md`,
+  B5).
 - The demo logins and passwords are never written to this repository. They are set by the vendor migrations named in
   `docs/dev/phase-4-inventory.md` (Part C §3): customers in
   `vendor/ibexa/prototype-content-structure/src/bundle/Resources/migrations/user_management/users/*.yaml` (`metadata.login`
   and `metadata.password`), corporate members in
   `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml` (each member's `login`
-  and `password`). Export them in your shell for the run only.
+  and `password`). Export them in your shell for the run only. `HELSE_E2E_BUYER` must own orders: in Phase 5 the
+  second `ref__user__buyer__*` member did (`ibexa_order_buyer_user` lists the owners).
 - `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, and so by any run that includes it (global setup fails when it is unset, unless `--project` names other projects only), which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance
@@ -269,6 +278,7 @@ page stays public). The e2e checks do not depend on page caching.
 ```bash
 HELSE_V6D_DIR=<ibexa-dir> npm run test:e2e   # all projects; the teal a11y run goes last
 npx playwright test --project=commerce                     # the storefront flows only
+npx playwright test --project=accounts --project=portal    # sign-in, password and portal pages
 npm run test:parity                                        # parity only
 npx playwright test --project=a11y-teal --no-deps          # teal run alone
 ```
@@ -284,6 +294,13 @@ npx playwright test --project=a11y-teal --no-deps          # teal run alone
   request through a dev-env kernel in a script (`new Kernel('dev', true)`, `handle($request, 1, false)`), since the
   server logs to stderr and not to `var/log/prod.log`.
 
+- Workers stalling after a cache clear (Phase 5 Task 18): twice, the first concurrent run after
+  `cache:clear --env=prod` (smoke's four crawl workers) left every PHP worker of the local server waiting for about 16
+  minutes, so the crawl hit its 10-minute timeout; the same crawl, run again with a warm cache, took a minute. The
+  stalled requests were ordinary pages (`/de/product-catalog/<product>`, a store) that answer in under a second alone
+  and in parallel. The cause was not found; it looks like the cache warming of several requests waiting on each other.
+  Warm the cache with a few sequential requests (`curl` the homes and a catalog) before an e2e run.
+
 ## Site Factory (v6d)
 
 Site Factory is already enabled on v6d by prototype-site-factory's dist config: `prototype_site_factory.yaml`
@@ -296,8 +313,8 @@ and the SF group defaults with
 `debug:container --parameter=ibexa.site_access.config.site_factory_group_dark.content_view_defaults --env=prod`
 (Helse's `@ibexadesign/full/default.html.twig`, from the front-group prepend).
 
-Sites are created in the back office (Site management, `/admin/site/create`) with a public access per site, for
-example `127.0.0.1:8000/sf-dark`; deleting the site in the back office undoes it. A new SF siteaccess is only
+Sites are created in the back office (Site management, `/admin/site/create`) with a public access per site: host
+`127.0.0.1` and path `sf-dark` (see below: no port, no leading slash); deleting the site in the back office undoes it. A new SF siteaccess is only
 reachable by anonymous visitors once Site Factory has added it to the `Anonymous` role's `user/login` limitation
 (`update_roles`), which happens on site creation; a siteaccess added to an SF group by hand redirects to its login page.
 The `admin` user's password is not set by the vendor migrations (`password: null` in `amy.yaml`), so a back-office
@@ -317,8 +334,13 @@ It also compares the stored path with the first path element, which has no slash
 (`HostnameWithOptionalPort`) accepts a port all the same. A site saved with a port or a leading slash never matches:
 `/sf-light/` falls through to the default siteaccess `en` and answers its 404 page (`<meta name="SiteAccess"
 content="en">`). The three sites above were saved as `127.0.0.1:8000` and `/sf-light`, `/sf-dark`, `/sf-color`.
-Fix them in the back office (Site management, edit the site, public access). The new siteaccesses are already in
-Anonymous's `user/login` limitation, and the tree roots are published and visible.
+They were fixed in the back office (Site management, edit the site, public access) on 2026-10-27: host `127.0.0.1`,
+paths `sf-light`, `sf-dark`, `sf-color`. Since then `/sf-light/`, `/sf-dark/` and `/sf-color/` answer 200 with
+`<meta name="SiteAccess">` naming the public access identifier; the dark site's `<html>` carries
+`data-helse-variant="dark" data-default-theme="dark"`, the color site's `data-helse-variant="color"`. The new
+siteaccesses are in Anonymous's `user/login` limitation, and the tree roots are published and visible. The gate runs
+on each public access as a siteaccess of its own (`helse:check:templates --siteaccesses=<id>,<id>,<id>`, README
+"Finding gaps"); smoke starts a crawl at each home and a11y audits each home.
 
 ## Anonymous `/en/search` redirects to `/en/login` (cause found, not fixed on the instance)
 
