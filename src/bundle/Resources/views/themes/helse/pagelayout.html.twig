@@ -28,6 +28,9 @@
 
     {% block header_styles_custom %}{% endblock %}
 
+    {# A prospect theme's stylesheet (fonts, token overrides), after Helse's so it wins; outside any block. #}
+    {% include '@ibexadesign/layout/head_extra.html.twig' %}
+
     {% block header_scripts %}{% endblock %}
 
     {% block header_scripts_custom %}{% endblock %}

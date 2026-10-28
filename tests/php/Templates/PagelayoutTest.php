@@ -45,6 +45,26 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertLessThan($styles, $script);
     }
 
+    public function testAProspectThemeAddsItsStylesheetAfterHelsesEvenWhenAPageOverridesTheStyles(): void
+    {
+        $prospect = ['@ibexadesign/layout/head_extra.html.twig' => '<link rel="stylesheet" href="/prospect.css">'];
+        $styles = ['encore_entry_link_tags' => static fn (string $entry): string => '<link rel="stylesheet" href="/build/' . $entry . '.css">'];
+
+        $html = $this->renderChild('', $styles, [], $prospect);
+        self::assertLessThan(strpos($html, '/prospect.css'), strpos($html, 'helse-styles.css'));
+        self::assertLessThan(strpos($html, '</head>'), strpos($html, '/prospect.css'));
+
+        $html = $this->renderChild('{% block header_styles %}<link rel="stylesheet" href="/page.css">{% endblock %}', $styles, [], $prospect);
+        self::assertStringContainsString('/prospect.css', $html);
+    }
+
+    public function testTheHeadExtensionPointIsEmptyInHelse(): void
+    {
+        $source = (string)file_get_contents(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/layout/head_extra.html.twig');
+
+        self::assertSame('', trim((string)preg_replace('/\{#.*?#\}/s', '', $source)));
+    }
+
     public function testScriptsEntryIsLoaded(): void
     {
         $html = $this->renderChild('', [
