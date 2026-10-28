@@ -8,8 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Controller;
 
-use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignHelse\Commerce\ProductSummary;
+use Ibexa\DesignHelse\SiteAccess\HelseDesign;
 use Ibexa\DesignHelse\Styleguide\TokenCatalogue;
 use DateTimeImmutable;
 use IntlDateFormatter;
@@ -37,15 +37,18 @@ final class StyleguideController
     public function __construct(
         private readonly Environment $twig,
         private readonly TranslatorInterface $translator,
-        private readonly ?ConfigResolverInterface $configResolver = null,
-        /** @var array<string, list<string>> `ibexa.design.list`: design name => theme names, in lookup order */
-        private readonly array $designList = [],
+        private readonly ?HelseDesign $helseDesign = null,
     ) {
     }
 
+    /**
+     * The route is whitelisted to `site_group`, but a project can put a siteaccess of its own into that group with
+     * another design; the page would then render with a stranger's pagelayout. Without a HelseDesign (a bare
+     * container) the page is served.
+     */
     public function __invoke(): Response
     {
-        if (!$this->designHasAHelseTheme()) {
+        if ($this->helseDesign !== null && !$this->helseDesign->isActive()) {
             throw new NotFoundHttpException();
         }
 
@@ -64,22 +67,6 @@ final class StyleguideController
             'account_samples' => $this->accountSamples(),
             'portal_samples' => $this->portalSamples(),
         ]));
-    }
-
-    /**
-     * The route is whitelisted to `site_group`, but a project can put a siteaccess of its own into that group with
-     * another design; the page would then render with a stranger's pagelayout. Unknown (no resolver, no design list)
-     * counts as fine, so a bare container still serves it.
-     */
-    private function designHasAHelseTheme(): bool
-    {
-        if ($this->configResolver === null || $this->designList === [] || !$this->configResolver->hasParameter('design')) {
-            return true;
-        }
-
-        $themes = $this->designList[$this->configResolver->getParameter('design')] ?? [];
-
-        return array_filter($themes, static fn (string $theme): bool => str_starts_with($theme, 'helse')) !== [];
     }
 
     /**

@@ -124,13 +124,18 @@ services:
         tags:
             - console.command
 
+    # Whether the siteaccess's design has a Helse theme; the styleguide route and the account gate ask it.
+    Ibexa\DesignHelse\SiteAccess\HelseDesign:
+        arguments:
+            $configResolver: '@ibexa.config.resolver'
+            $designList: '%ibexa.design.list%'
+
     # A plain invokable controller: the route in config/dist/routes.yaml points at the class name.
     Ibexa\DesignHelse\Controller\StyleguideController:
         arguments:
             $twig: '@twig'
             $translator: '@translator'
-            $configResolver: '@ibexa.config.resolver'
-            $designList: '%ibexa.design.list%'
+            $helseDesign: '@Ibexa\DesignHelse\SiteAccess\HelseDesign'
         tags:
             - controller.service_arguments
 

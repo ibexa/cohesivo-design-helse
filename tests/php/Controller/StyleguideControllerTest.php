@@ -8,8 +8,9 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\DesignHelse\Controller;
 
-use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignHelse\Controller\StyleguideController;
+use Ibexa\DesignHelse\SiteAccess\HelseDesign;
+use Ibexa\Tests\DesignHelse\SiteAccess\HelseDesignTest;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -21,36 +22,10 @@ final class StyleguideControllerTest extends TestCase
 {
     private static function controller(string $design, array $designList): StyleguideController
     {
-        $resolver = new class($design) implements ConfigResolverInterface {
-            public function __construct(private readonly string $design)
-            {
-            }
-
-            public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
-            {
-                return $this->design;
-            }
-
-            public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
-            {
-                return $paramName === 'design';
-            }
-
-            public function setDefaultNamespace(string $defaultNamespace): void
-            {
-            }
-
-            public function getDefaultNamespace(): string
-            {
-                return 'ibexa.site_access.config';
-            }
-        };
-
         return new StyleguideController(
             new Environment(new ArrayLoader(['@ibexadesign/styleguide/index.html.twig' => 'styleguide'])),
             new IdentityTranslator(),
-            $resolver,
-            $designList,
+            new HelseDesign(HelseDesignTest::resolver($design), $designList),
         );
     }
 

@@ -198,6 +198,14 @@ templates they name are Helse's.
   other user pages (login, registration, forgot and reset password, change password) need no setting: their configured
   names are `@ibexadesign/…` paths the Helse themes answer.
 
+- **My account requires sign-in.** With the storefront installed, a signed-out visitor who opens an account page
+  (the order list and order pages, the default shopping list, the `/shopping-list` pages, change password and
+  settings) is sent to the sign-in page and back to that page afterwards (`AccountGateSubscriber`; the Helse login
+  form posts no `_target_path`, so Symfony's saved target path is used). Only page loads (GET/HEAD, not XHR) on a
+  siteaccess whose design has a Helse theme are gated; REST, XHR, POSTs and the portal's pages are untouched.
+  Switch it off with `ibexa.design_helse.account_requires_login: false` (in `config/services.yaml`) to get the stock
+  behaviour back (an empty order list with an in-page sign-in note).
+
 `config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
 suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
 list) and `helse.saved_list_products` (`/<siteaccess>/_helse/saved-list/products`, the cards and rows the page loads).

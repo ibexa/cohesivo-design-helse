@@ -70,6 +70,10 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         if (!$container->hasParameter('ibexa.design_helse.fallback_enabled')) {
             $container->setParameter('ibexa.design_helse.fallback_enabled', true);
         }
+        // A signed-out visitor on a My account page is sent to sign in (AccountGateSubscriber); false keeps the stock behaviour.
+        if (!$container->hasParameter('ibexa.design_helse.account_requires_login')) {
+            $container->setParameter('ibexa.design_helse.account_requires_login', true);
+        }
     }
 
     /**

@@ -7,3 +7,12 @@ services:
             $authorizationChecker: '@security.authorization_checker'
         tags:
             - kernel.event_subscriber
+
+    # My account pages need a sign-in (spec 2C); the route list is the storefront's, shopping list's and user's.
+    Ibexa\DesignHelse\Account\AccountGateSubscriber:
+        arguments:
+            $authorizationChecker: '@security.authorization_checker'
+            $helseDesign: '@Ibexa\DesignHelse\SiteAccess\HelseDesign'
+            $enabled: '%ibexa.design_helse.account_requires_login%'
+        tags:
+            - kernel.event_subscriber
