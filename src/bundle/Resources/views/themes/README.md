@@ -124,9 +124,10 @@ inside `{% if helse_has_account_wishlist() %}`: the hook `[data-helse="saved-lis
 `[data-saved-list-move-card]` (visually hidden until the script sets `data-open`) around the live region
 `[data-helse="saved-list-move-status"]` (`role="status"`, `aria-live="polite"`, always rendered and never `hidden`, so
 the text written into it is announced) and a `[data-saved-list-move-dismiss]` button labelled `savedList.movedDismiss`
-(`hidden` while the card is closed). It carries URLs and template strings only,
-nothing about the visitor, so the page stays cacheable per user context. `saved-list-move.js` reads the browser's
-Saved products (each code once), drops the codes the products endpoint reports missing, skips the codes the default list already holds
+(`hidden` while the card is closed; the reset's `[hidden] { display: none !important }` beats `.notice__close`'s
+`display: flex`, so it is neither shown nor focusable). It carries URLs and template strings only, nothing about the
+visitor, so the page stays cacheable per user context. `saved-list-move.js` reads the browser's Saved products (each
+code once), drops the codes the products endpoint reports missing, skips the codes the default list already holds
 (from the stock shopping-list service and its `ibexa-shopping-list:shopping-lists-data-changed` event), posts the rest
 with the layout's `CSRF-Token` and `SiteAccess` metas (on 406, one code at a time until the list is full), removes
 what moved from the browser, asks the stock service to reload its lists and shows the notice. On 401, 403, a network

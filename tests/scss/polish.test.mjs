@@ -50,3 +50,16 @@ test('the form-level error (the login error) is foreground text on the danger fi
     assert.match(rule[1], /color:\s*var\(--foreground\)/);
     assert.match(rule[1], /background-color:\s*var\(--danger-100\)/);
 });
+
+// The move notice's dismiss button (helse_commerce layout/_saved_list_move) is `hidden` while the card is closed, but
+// `.notice__close` sets `display: flex`; only an `!important` [hidden] rule keeps it out of the tab order and the
+// accessibility tree (the closed card is clipped, not display: none, so its live region is still announced).
+test('the [hidden] reset is !important, so a hidden notice close button stays hidden', () => {
+    assert.match(read('base/_reset.scss'), /\[hidden\][^{]*\{\s*display:\s*none\s*!important;\s*\}/);
+    assert.match(read('components/_notice.scss'), /\.notice__close\s*\{[^}]*display:\s*flex/, 'the rule it has to beat');
+    const card = read('components/_saved-list.scss').match(/\.saved-list-move__card\s*\{([\s\S]*?)\n\}/);
+
+    assert.ok(card, '.saved-list-move__card not found');
+    assert.match(card[1], /&:not\(\[data-open\]\)\s*\{[^}]*clip-path:\s*inset\(50%\)/);
+    assert.doesNotMatch(card[1], /display:\s*none/, 'the closed card keeps its live region in the accessibility tree');
+});
