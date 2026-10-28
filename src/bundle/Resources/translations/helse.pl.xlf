@@ -3118,6 +3118,18 @@
         <source>address.deleteSelected</source>
         <target>Usuń zaznaczone</target>
       </trans-unit>
+      <trans-unit id="address.delete.confirmOne" resname="address.delete.confirmOne">
+        <source>address.delete.confirmOne</source>
+        <target>Usunąć %name%?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmSelected" resname="address.delete.confirmSelected">
+        <source>address.delete.confirmSelected</source>
+        <target>Usunąć wybrane adresy?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmNote" resname="address.delete.confirmNote">
+        <source>address.delete.confirmNote</source>
+        <target>Tej operacji nie można cofnąć.</target>
+      </trans-unit>
       <trans-unit id="address.select" resname="address.select">
         <source>address.select</source>
         <target>Zaznacz %name%</target>

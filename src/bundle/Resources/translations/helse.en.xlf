@@ -3118,6 +3118,18 @@
         <source>address.deleteSelected</source>
         <target>Delete selected</target>
       </trans-unit>
+      <trans-unit id="address.delete.confirmOne" resname="address.delete.confirmOne">
+        <source>address.delete.confirmOne</source>
+        <target>Delete %name%?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmSelected" resname="address.delete.confirmSelected">
+        <source>address.delete.confirmSelected</source>
+        <target>Delete the selected addresses?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmNote" resname="address.delete.confirmNote">
+        <source>address.delete.confirmNote</source>
+        <target>This cannot be undone.</target>
+      </trans-unit>
       <trans-unit id="address.select" resname="address.select">
         <source>address.select</source>
         <target>Select %name%</target>

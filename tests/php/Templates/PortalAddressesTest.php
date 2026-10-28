@@ -212,6 +212,35 @@ final class PortalAddressesTest extends TemplateTestCase
         self::assertStringContainsString('name="shipping_address_item_delete[address_book_items][1]" value="6"', $html);
     }
 
+    /**
+     * Both deletes ask first through one `<dialog>` (js/modules/portal-actions.js, `data-helse="portal-confirm"`), yet
+     * stay plain stock posts: without the script the dialog is never opened and the forms post at once.
+     */
+    public function testBothDeletesAskForConfirmationAndStillPostTheStockForms(): void
+    {
+        $html = $this->book([self::row(5, 'Oslo', 'Street 1'), self::row(6, 'Bergen', 'Street 2')], 5);
+
+        preg_match_all('#<form method="post"[^>]*class="address-card__delete"[^>]*>#', $html, $cards);
+        self::assertCount(2, $cards[0]);
+        foreach ($cards[0] as $form) {
+            self::assertStringContainsString('data-helse="portal-confirm"', $form);
+            self::assertStringContainsString('data-confirm-dialog="address-delete-dialog"', $form);
+            // `%name%` is the card's title (the identity translator prints the bare key).
+            self::assertStringContainsString('data-confirm-title="address.delete.confirmOne"', $form);
+        }
+        self::assertMatchesRegularExpression('#<form[^>]*id="address-bulk-delete"[^>]*data-helse="portal-confirm"[^>]*data-confirm-dialog="address-delete-dialog"[^>]*data-confirm-title="address.delete.confirmSelected"#', $html);
+        // A submit button still posts each form directly; the dialog is closed until the script opens it.
+        self::assertSame(2, preg_match_all('#<form method="post"[^>]*class="address-card__delete"[^>]*>.*?<button type="submit"#s', $html));
+        self::assertMatchesRegularExpression('#<dialog id="address-delete-dialog" class="portal-dialog" aria-labelledby="address-delete-title">\s*<h3 class="portal-dialog__title" id="address-delete-title"></h3>\s*<p class="portal-note">address.delete.confirmNote</p>#', $html);
+        self::assertStringNotContainsString('<dialog id="address-delete-dialog" open', $html);
+        self::assertMatchesRegularExpression('#<button type="button" class="btn btn--ghost btn--md" data-helse="portal-dialog-close">portal.cancel</button>\s*<button type="button" class="btn btn--danger btn--md" data-helse="portal-confirm-submit">address.delete</button>#', $html);
+    }
+
+    public function testWithoutShippingAddressesThereIsNoDeleteDialog(): void
+    {
+        self::assertStringNotContainsString('address-delete-dialog', $this->book([]));
+    }
+
     public function testSetAsDefaultIsAPerCardButtonPostingTheStockForm(): void
     {
         $html = $this->book([self::row(5, 'Oslo', 'Street 1'), self::row(6, 'Bergen', 'Street 2'), self::row(7, 'Tromso', 'Street 3')], 6);

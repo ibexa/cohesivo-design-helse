@@ -171,6 +171,103 @@ test('bulk delete is enabled only while a row is checked', () => {
     assert.ok(button.disabled);
 });
 
+const ADDRESS_DELETE = `
+<button type="submit" form="address-bulk-delete" class="ibexa-ca-bulk-delete__delete-btn">Delete selected</button>
+<form method="post" action="/corporate/customer-portal/address-book/delete" id="address-bulk-delete" class="ibexa-ca-bulk-delete"
+    data-helse="portal-confirm" data-confirm-dialog="address-delete" data-confirm-title="Delete the selected addresses?">
+    <input type="hidden" name="shipping_address_item_delete[_token]" value="t">
+</form>
+<input type="checkbox" form="address-bulk-delete" name="shipping_address_item_delete[address_book_items][0]" value="5" class="ibexa-ca-bulk-delete__checkbox" checked>
+<form method="post" action="/corporate/customer-portal/address-book/delete" class="address-card__delete"
+    data-helse="portal-confirm" data-confirm-dialog="address-delete" data-confirm-title="Delete Oslo?">
+    <input type="hidden" name="shipping_address_item_delete[address_book_items][0]" value="5">
+    <button type="submit" id="delete-5">Delete</button>
+</form>
+<dialog id="address-delete" class="portal-dialog">
+    <h2 class="portal-dialog__title"></h2>
+    <p class="portal-note">This cannot be undone.</p>
+    <div class="portal-dialog__form">
+        <button type="button" data-helse="portal-dialog-close">Cancel</button>
+        <button type="button" data-helse="portal-confirm-submit">Delete</button>
+    </div>
+</dialog>`;
+
+const addressDelete = () => {
+    const win = makeDom(ADDRESS_DELETE);
+    init(win.document);
+    const doc = win.document;
+    const card = doc.querySelector('.address-card__delete');
+    const bulk = doc.getElementById('address-bulk-delete');
+    card.submit = mock.fn();
+    bulk.submit = mock.fn();
+
+    return { win, doc, card, bulk, dialog: doc.getElementById('address-delete') };
+};
+
+test('a card\'s Delete asks first: the dialog names the address and nothing is posted yet', () => {
+    const { doc, card, dialog } = addressDelete();
+
+    doc.getElementById('delete-5').click();
+
+    assert.ok(dialog.open);
+    assert.equal(dialog.querySelector('.portal-dialog__title').textContent, 'Delete Oslo?');
+    assert.equal(card.submit.mock.callCount(), 0);
+});
+
+test('confirming posts the stock delete form that asked, once', () => {
+    const { doc, card, bulk, dialog } = addressDelete();
+
+    doc.getElementById('delete-5').click();
+    dialog.querySelector('[data-helse="portal-confirm-submit"]').click();
+
+    assert.equal(card.submit.mock.callCount(), 1);
+    assert.equal(bulk.submit.mock.callCount(), 0);
+    assert.ok(!dialog.open);
+});
+
+test('"Delete selected" asks first with its own title and confirming posts the bulk form', () => {
+    const { doc, card, bulk, dialog } = addressDelete();
+
+    doc.querySelector('.ibexa-ca-bulk-delete__delete-btn').click();
+    assert.ok(dialog.open);
+    assert.equal(dialog.querySelector('.portal-dialog__title').textContent, 'Delete the selected addresses?');
+    assert.equal(bulk.submit.mock.callCount(), 0);
+
+    dialog.querySelector('[data-helse="portal-confirm-submit"]').click();
+    assert.equal(bulk.submit.mock.callCount(), 1);
+    assert.equal(card.submit.mock.callCount(), 0);
+});
+
+test('cancelling a delete posts nothing, and a later confirm posts only the form asked then', () => {
+    const { doc, card, bulk, dialog } = addressDelete();
+
+    doc.getElementById('delete-5').click();
+    dialog.querySelector('[data-helse="portal-dialog-close"]').click();
+    assert.ok(!dialog.open);
+    assert.equal(card.submit.mock.callCount(), 0);
+
+    doc.querySelector('.ibexa-ca-bulk-delete__delete-btn').click();
+    dialog.querySelector('[data-helse="portal-confirm-submit"]').click();
+    assert.equal(card.submit.mock.callCount(), 0);
+    assert.equal(bulk.submit.mock.callCount(), 1);
+});
+
+test('without the dialog a delete form posts at once, as without the script', () => {
+    const win = makeDom('<form method="post" data-helse="portal-confirm" data-confirm-dialog="missing"><button type="submit">Delete</button></form>');
+    init(win.document);
+    const form = win.document.querySelector('form');
+    const held = [];
+    // Runs after the module's listener: the post goes ahead when that listener did not hold it.
+    form.addEventListener('submit', (event) => {
+        held.push(event.defaultPrevented);
+        event.preventDefault();
+    });
+
+    form.querySelector('button').click();
+
+    assert.deepEqual(held, [false]);
+});
+
 test('the default address needs no script: a radio change posts nothing', () => {
     // The address book posts the stock default-address form from a per-card "Set as default" button, without JS.
     const win = makeDom(`<input type="radio" name="updateDefaultShippingAddress" value="31">

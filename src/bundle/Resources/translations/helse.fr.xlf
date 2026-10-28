@@ -3118,6 +3118,18 @@
         <source>address.deleteSelected</source>
         <target>Supprimer la sélection</target>
       </trans-unit>
+      <trans-unit id="address.delete.confirmOne" resname="address.delete.confirmOne">
+        <source>address.delete.confirmOne</source>
+        <target>Supprimer %name% ?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmSelected" resname="address.delete.confirmSelected">
+        <source>address.delete.confirmSelected</source>
+        <target>Supprimer les adresses sélectionnées ?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmNote" resname="address.delete.confirmNote">
+        <source>address.delete.confirmNote</source>
+        <target>Cette action est irréversible.</target>
+      </trans-unit>
       <trans-unit id="address.select" resname="address.select">
         <source>address.select</source>
         <target>Sélectionner %name%</target>

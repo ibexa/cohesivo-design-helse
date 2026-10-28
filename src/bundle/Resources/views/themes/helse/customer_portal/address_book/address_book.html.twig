@@ -11,6 +11,9 @@
     - "Delete" is the stock `delete_address_form` posted for that one address. The cards also carry the stock bulk-delete
       hooks: a checkbox each (`form` points at the bulk form) and "Delete selected" (`.ibexa-ca-bulk-delete__delete-btn`,
       enabled by js/modules/portal-actions.js while a box is checked).
+    - Both deletes ask first: their forms are `data-helse="portal-confirm"`, so portal-actions.js holds the post and opens
+      `#address-delete-dialog` with the form's `data-confirm-title`; its confirm button posts the held form. Without
+      JavaScript the dialog never opens and the forms post at once.
     - A company without shipping addresses gets an empty state; the "Add address" button is always there.
 #}
 {% extends '@ibexadesign/customer_portal/layout_with_menu.html.twig' %}
@@ -49,7 +52,13 @@
                     {{ form_widget(default_shipping_form.company) }}
                     {{ form_widget(default_shipping_form.address) }}
                 {{ form_end(default_shipping_form) }}
-                {{ form_start(delete_address_form, {action: delete_action, attr: {class: 'ibexa-ca-bulk-delete', id: 'address-bulk-delete'}}) }}
+                {{ form_start(delete_address_form, {action: delete_action, attr: {
+                    class: 'ibexa-ca-bulk-delete',
+                    id: 'address-bulk-delete',
+                    'data-helse': 'portal-confirm',
+                    'data-confirm-dialog': 'address-delete-dialog',
+                    'data-confirm-title': 'address.delete.confirmSelected'|trans,
+                }}) }}
                     {{ form_widget(token) }}
                 {{ form_end(delete_address_form, {render_rest: false}) }}
 
@@ -81,7 +90,7 @@
                                     <button type="submit" form="default-shipping-form" name="{{ default_shipping_form.address.vars.full_name }}" value="{{ row.id }}" class="btn btn--secondary btn--sm">{{ 'address.setDefault'|trans }}</button>
                                 {% endif %}
                                 <a href="{{ path('ibexa.corporate_account.customer_portal.edit_address', {shippingAddressId: row.id}) }}" class="btn btn--ghost btn--sm">{{ 'checkout.edit'|trans }}</a>
-                                <form method="post" action="{{ delete_action }}" class="address-card__delete">
+                                <form method="post" action="{{ delete_action }}" class="address-card__delete" data-helse="portal-confirm" data-confirm-dialog="address-delete-dialog" data-confirm-title="{{ 'address.delete.confirmOne'|trans({'%name%': title}) }}">
                                     <input type="hidden" name="{{ item.vars.full_name }}" value="{{ item.vars.value }}">
                                     <input type="hidden" name="{{ token.vars.full_name }}" value="{{ token.vars.value }}">
                                     <button type="submit" class="btn btn--ghost btn--sm">{{ 'address.delete'|trans }}</button>
@@ -93,6 +102,14 @@
                 {% if address_list.haveToPaginate %}
                     {% include '@ibexadesign/ui/pagination.html.twig' with {pager: address_list} %}
                 {% endif %}
+                <dialog id="address-delete-dialog" class="portal-dialog" aria-labelledby="address-delete-title">
+                    <h3 class="portal-dialog__title" id="address-delete-title"></h3>
+                    <p class="portal-note">{{ 'address.delete.confirmNote'|trans }}</p>
+                    <div class="portal-dialog__form">
+                        <button type="button" class="btn btn--ghost btn--md" data-helse="portal-dialog-close">{{ 'portal.cancel'|trans }}</button>
+                        <button type="button" class="btn btn--danger btn--md" data-helse="portal-confirm-submit">{{ 'address.delete'|trans }}</button>
+                    </div>
+                </dialog>
             {% endif %}
         </section>
     </div>

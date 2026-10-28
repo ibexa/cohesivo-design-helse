@@ -3118,6 +3118,18 @@
         <source>address.deleteSelected</source>
         <target>Ta bort valda</target>
       </trans-unit>
+      <trans-unit id="address.delete.confirmOne" resname="address.delete.confirmOne">
+        <source>address.delete.confirmOne</source>
+        <target>Ta bort %name%?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmSelected" resname="address.delete.confirmSelected">
+        <source>address.delete.confirmSelected</source>
+        <target>Ta bort de valda adresserna?</target>
+      </trans-unit>
+      <trans-unit id="address.delete.confirmNote" resname="address.delete.confirmNote">
+        <source>address.delete.confirmNote</source>
+        <target>Det går inte att ångra.</target>
+      </trans-unit>
       <trans-unit id="address.select" resname="address.select">
         <source>address.select</source>
         <target>Välj %name%</target>

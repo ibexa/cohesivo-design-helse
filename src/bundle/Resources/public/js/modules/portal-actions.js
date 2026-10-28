@@ -22,6 +22,11 @@
 //   The default shipping address needs no script: each address card has its own "Set as default" button posting the
 //   stock `company_update_default_shipping_address` form (`#company_update_default_shipping_address_address` holds that
 //   address), so the stock `updateDefaultShippingAddress` radios are not used.
+// - Confirm before a post: a form with `data-helse="portal-confirm"` and `data-confirm-dialog="<dialog id>"` (the address
+//   book's per-card Delete and "Delete selected") is held on submit; its `data-confirm-title` fills that dialog's
+//   `.portal-dialog__title`, and the dialog's `[data-helse="portal-confirm-submit"]` posts the held form as it is
+//   (form.submit(): the stock fields, no second submit event). Cancel and Esc drop it. Without the script, or without
+//   the dialog, the form posts at once.
 // - Names: a dialog without `aria-labelledby` is labelled by its `.portal-dialog__title` (given an id when it has none).
 
 const BOUND = 'data-helse-bound';
@@ -183,6 +188,47 @@ const bindBulkDelete = (root, doc) => {
 
 };
 
+// The form each confirmation dialog holds until its confirm button is pressed.
+const held = new WeakMap();
+
+const bindConfirm = (root, doc) => {
+    fresh(root, '[data-helse="portal-confirm"]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const dialog = doc.getElementById(form.dataset.confirmDialog ?? '');
+
+            if (!dialog || typeof dialog.showModal !== 'function') {
+                return;
+            }
+            event.preventDefault();
+            held.set(dialog, form);
+
+            const title = dialog.querySelector('.portal-dialog__title');
+
+            if (title) {
+                title.textContent = form.dataset.confirmTitle ?? '';
+            }
+            open(dialog);
+        });
+    });
+    fresh(root, '[data-helse="portal-confirm-submit"]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const dialog = button.closest('dialog');
+            const form = dialog ? held.get(dialog) : null;
+
+            if (!dialog || !form) {
+                return;
+            }
+            held.delete(dialog);
+            dialog.close();
+            form.submit();
+        });
+    });
+    // Cancel, Esc or any other close drops the held form.
+    fresh(root, 'dialog').forEach((dialog) => {
+        dialog.addEventListener('close', () => held.delete(dialog));
+    });
+};
+
 export const init = (root = document) => {
     const doc = root.ownerDocument ?? root;
     const win = doc.defaultView;
@@ -192,5 +238,6 @@ export const init = (root = document) => {
     bindDialogs(root, doc);
     bindInvitations(root, doc, win);
     bindBulkDelete(root, doc);
+    bindConfirm(root, doc);
     labelDialogs(root);
 };
