@@ -265,6 +265,32 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('stock: 0', $tester->getDisplay());
     }
 
+    public function testAStockFieldTypeLibraryIsLibraryButHelsesOwnFieldTemplateStaysHelse(): void
+    {
+        // The address bundle's field template answered by its stock theme: `library`, so --strict passes on it.
+        mkdir($this->tmp . '/vendor/ibexa/fieldtype-address/views/themes/standard/address/field_type', 0777, true);
+        file_put_contents($this->tmp . '/vendor/ibexa/fieldtype-address/views/themes/standard/address/field_type/content_fields.html.twig', '');
+        mkdir($this->tmp . '/vendor/ibexa/x/views/themes/standard/other', 0777, true);
+        file_put_contents($this->tmp . '/vendor/ibexa/x/views/themes/standard/other/content_fields.html.twig', '');
+        $loader = $this->designLoader();
+        $loader->addPath($this->tmp . '/vendor/ibexa/fieldtype-address/views/themes/standard', 'ibexadesign');
+        $loader->addPath($this->tmp . '/vendor/ibexa/x/views/themes/standard', 'ibexadesign');
+        $tester = $this->tester(['field_templates' => [
+            ['template' => '@ibexadesign/address/field_type/content_fields.html.twig', 'priority' => 0],
+            ['template' => '@ibexadesign/fields/content_fields.html.twig', 'priority' => 100],
+        ]], $loader);
+
+        self::assertSame(0, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+        $display = $tester->getDisplay();
+        self::assertMatchesRegularExpression('/address\/field_type\/content_fields\.html\.twig[\s|]+library/', $display);
+        self::assertMatchesRegularExpression('/fields\/content_fields\.html\.twig[\s|]+helse/', $display);
+
+        // A field template that is not a listed library stays `stock` and fails --strict.
+        $tester = $this->tester(['field_templates' => [['template' => '@ibexadesign/other/content_fields.html.twig', 'priority' => 0]]], $loader);
+        self::assertSame(1, $tester->execute(['--siteaccess' => 'en', '--strict' => true]));
+        self::assertMatchesRegularExpression('/other\/content_fields\.html\.twig[\s|]+stock/', $tester->getDisplay());
+    }
+
     public function testTheKnownUpstreamTeaserTypoIsLibraryAndDoesNotFail(): void
     {
         // prototype_creamy_views.yaml points `teaser.default` at the non-design `@ibexa/` namespace (Ruling R4).

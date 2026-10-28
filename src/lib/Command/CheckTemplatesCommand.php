@@ -89,6 +89,23 @@ final class CheckTemplatesCommand extends Command
     ];
 
     /**
+     * Other bundles' field-type block libraries that a stock theme answers (`stock`), by template, for `field_templates.*`
+     * sources only: they hold the blocks of those bundles' own field types (address, matrix, taxonomy, customer group,
+     * measurement, SEO, DAM preview), not pages. Helse's `fields/content_fields.html.twig` sits at priority 100 and wins
+     * every block it defines, so these are `library` like the bundle-path libraries in LIBRARY_SOURCES; Helse's own field
+     * template rows stay `helse` and are still checked by `--strict`. Template value => the field types' bundle.
+     */
+    private const array STOCK_FIELD_LIBRARIES = [
+        '@ibexadesign/address/field_type/content_fields.html.twig' => 'ibexa/fieldtype-address',
+        '@ibexadesign/matrix_fieldtype/content_fields.html.twig' => 'ibexa/fieldtype-matrix',
+        '@ibexadesign/ibexa/taxonomy/fieldtypes.html.twig' => 'ibexa/taxonomy',
+        '@ibexadesign/product_catalog/field_type/customer_group.html.twig' => 'ibexa/product-catalog',
+        '@ibexadesign/measurement/field_type/content_fields.html.twig' => 'ibexa/measurement',
+        '@ibexadesign/ibexa/seo/field_type/content_fields.html.twig' => 'ibexa/seo',
+        '@ibexadesign/ui/field_type/preview/ezdam.html.twig' => 'ibexa/connector-dam',
+    ];
+
+    /**
      * Rows that are known upstream configuration defects, not Helse gaps (source => template): reported `library`, so
      * they do not fail the check. Source and template must both match, so once upstream fixes the entry the row is
      * judged like any other.
@@ -301,6 +318,9 @@ final class CheckTemplatesCommand extends Command
                 if ($resolved !== '') {
                     $status = self::ALIAS;
                 }
+            }
+            if ($status === self::STOCK && str_starts_with($reference->source, 'field_templates.') && isset(self::STOCK_FIELD_LIBRARIES[$reference->template])) {
+                $status = self::LIBRARY;
             }
             if ($status === self::BUNDLE && self::isLibrarySource($reference->source)) {
                 $status = self::LIBRARY;
