@@ -37,6 +37,7 @@
 {% if invitations is empty %}
     {% include '@ibexadesign/components/empty_state.html.twig' with {heading: 'portal.invitations.empty'|trans, body: 'portal.invitations.emptyText'|trans} only %}
 {% else %}
+    <p class="portal-note" role="status" data-helse="portal-status" data-copy-failed="{{ 'portal.invitation.copyFailed'|trans }}"></p>
     <table class="table ibexa-ca-invitation-table">
         <thead class="table__head">
             <tr>

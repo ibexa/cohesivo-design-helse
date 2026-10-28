@@ -89,7 +89,7 @@
 {% endif %}
 
 {% if can_edit_any %}
-    <dialog class="portal-dialog ibexa-ca-user-status-change-confirmation-modal" aria-labelledby="members-status-title"
+    <dialog class="portal-dialog ibexa-ca-user-status-change-confirmation-modal" data-helse="portal-dialog" aria-labelledby="members-status-title"
         data-title-activate="{{ 'portal.member.activate.title'|trans }}"
         data-title-deactivate="{{ 'portal.member.deactivate.title'|trans }}"
         data-question-activate="{{ 'portal.member.activate.question'|trans }}"
@@ -112,7 +112,7 @@
 {% endif %}
 
 {% if can_role_any %}
-    <dialog class="portal-dialog ibexa-ca-user-role-change-modal" aria-labelledby="members-role-title">
+    <dialog class="portal-dialog ibexa-ca-user-role-change-modal" data-helse="portal-dialog" aria-labelledby="members-role-title">
         <h3 class="portal-dialog__title" id="members-role-title">{{ 'portal.member.changeRole'|trans }}</h3>
         {{ form_start(change_role_form, {action: path('ibexa.corporate_account.customer_portal.change_corporate_role'), attr: {class: 'helse-form'}}) }}
             {{ form_row(change_role_form.new_role, {label: 'portal.member.newRole'|trans, translation_domain: false}) }}

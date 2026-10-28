@@ -24,7 +24,7 @@
 
 {% block content %}
     {{ parent() }}
-    {# Flash messages (settings saved, …), read once and only here or in another controller-page frame, never in the
+    {# Flash messages (settings saved, …), read once by the controller-page frames (this one, customer_portal/layout and user/auth_layout) and never by the
        pagelayout (FlashFramesTest). Without a session there are none, and reading them anyway would touch the session. #}
     {% include '@ibexadesign/components/flashes.html.twig' with {flashes: app.request.hasPreviousSession() ? app.flashes : []} only %}
     <div class="account-page">

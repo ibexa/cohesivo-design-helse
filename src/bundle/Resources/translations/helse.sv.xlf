@@ -3070,6 +3070,10 @@
         <source>portal.invitations.copied</source>
         <target>Länk kopierad</target>
       </trans-unit>
+      <trans-unit id="portal.invitation.copyFailed" resname="portal.invitation.copyFailed">
+        <source>portal.invitation.copyFailed</source>
+        <target>Det gick inte att kopiera länken</target>
+      </trans-unit>
       <trans-unit id="portal.invitations.resend" resname="portal.invitations.resend">
         <source>portal.invitations.resend</source>
         <target>Skicka igen</target>

@@ -231,7 +231,7 @@ final class PortalAddressesTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<form[^>]*id="address-bulk-delete"[^>]*data-helse="portal-confirm"[^>]*data-confirm-dialog="address-delete-dialog"[^>]*data-confirm-title="address.delete.confirmSelected"#', $html);
         // A submit button still posts each form directly; the dialog is closed until the script opens it.
         self::assertSame(2, preg_match_all('#<form method="post"[^>]*class="address-card__delete"[^>]*>.*?<button type="submit"#s', $html));
-        self::assertMatchesRegularExpression('#<dialog id="address-delete-dialog" class="portal-dialog" aria-labelledby="address-delete-title">\s*<h3 class="portal-dialog__title" id="address-delete-title"></h3>\s*<p class="portal-note">address.delete.confirmNote</p>#', $html);
+        self::assertMatchesRegularExpression('#<dialog id="address-delete-dialog" class="portal-dialog" data-helse="portal-dialog" aria-labelledby="address-delete-title">\s*<h3 class="portal-dialog__title" id="address-delete-title"></h3>\s*<p class="portal-note">address.delete.confirmNote</p>#', $html);
         self::assertStringNotContainsString('<dialog id="address-delete-dialog" open', $html);
         self::assertMatchesRegularExpression('#<button type="button" class="btn btn--ghost btn--md" data-helse="portal-dialog-close">portal.cancel</button>\s*<button type="button" class="btn btn--danger btn--md" data-helse="portal-confirm-submit">address.delete</button>#', $html);
     }

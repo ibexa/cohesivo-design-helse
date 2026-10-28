@@ -27,6 +27,10 @@
 //   `.portal-dialog__title`, and the dialog's `[data-helse="portal-confirm-submit"]` posts the held form as it is
 //   (form.submit(): the stock fields, no second submit event). Cancel and Esc drop it. Without the script, or without
 //   the dialog, the form posts at once.
+// - Dialogs: only `dialog[data-helse="portal-dialog"]` is the script's; other dialogs (the search overlay, the
+//   product lightbox) are left to their own scripts.
+// - A failed link copy is announced in `[data-helse="portal-status"]` (role="status"), whose `data-copy-failed` holds
+//   the translated text.
 // - Names: a dialog without `aria-labelledby` is labelled by its `.portal-dialog__title` (given an id when it has none).
 
 const BOUND = 'data-helse-bound';
@@ -47,8 +51,10 @@ const open = (dialog) => {
 
 let titleCount = 0;
 
+const DIALOG = 'dialog[data-helse="portal-dialog"]';
+
 const labelDialogs = (root) => {
-    const dialogs = root.tagName === 'DIALOG' ? [root] : [...root.querySelectorAll('dialog')];
+    const dialogs = root.matches?.(DIALOG) ? [root] : [...root.querySelectorAll(DIALOG)];
 
     dialogs.filter((dialog) => !dialog.hasAttribute('aria-labelledby')).forEach((dialog) => {
         const title = dialog.querySelector('.portal-dialog__title');
@@ -133,6 +139,16 @@ const bindDialogs = (root, doc) => {
     });
 };
 
+// A message in the page's portal status region (`[data-helse="portal-status"]`, role="status"); the text is the
+// region's `data-<name>` attribute, in kebab case.
+const announce = (doc, name) => {
+    const region = doc.querySelector('[data-helse="portal-status"]');
+
+    if (region) {
+        region.textContent = region.getAttribute(`data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`) ?? '';
+    }
+};
+
 const bindInvitations = (root, doc, win) => {
     fresh(root, '.ibexa-ca-invitation-table__copy-link-btn').forEach((button) => {
         if (!win.navigator.clipboard?.writeText) {
@@ -149,6 +165,8 @@ const bindInvitations = (root, doc, win) => {
             try {
                 await win.navigator.clipboard.writeText(button.dataset.link ?? '');
             } catch {
+                announce(doc, 'copyFailed');
+
                 return;
             }
             label.textContent = button.dataset.copiedLabel || idle;
@@ -177,15 +195,18 @@ const bindInvitations = (root, doc, win) => {
 
 const bindBulkDelete = (root, doc) => {
     fresh(root, '.ibexa-ca-bulk-delete__delete-btn').forEach((button) => {
-        const boxes = [...doc.querySelectorAll('.ibexa-ca-bulk-delete__checkbox')];
         const update = () => {
-            button.disabled = !boxes.some((box) => box.checked);
+            button.disabled = ![...doc.querySelectorAll('.ibexa-ca-bulk-delete__checkbox')].some((box) => box.checked);
         };
 
-        boxes.forEach((box) => box.addEventListener('change', update));
+        // Delegated: the checkboxes may be added after init, and sit outside the form (`form="…"`).
+        doc.addEventListener('change', (event) => {
+            if (event.target.matches?.('.ibexa-ca-bulk-delete__checkbox')) {
+                update();
+            }
+        });
         update();
     });
-
 };
 
 // The form each confirmation dialog holds until its confirm button is pressed.
@@ -224,7 +245,7 @@ const bindConfirm = (root, doc) => {
         });
     });
     // Cancel, Esc or any other close drops the held form.
-    fresh(root, 'dialog').forEach((dialog) => {
+    fresh(root, DIALOG).forEach((dialog) => {
         dialog.addEventListener('close', () => held.delete(dialog));
     });
 };

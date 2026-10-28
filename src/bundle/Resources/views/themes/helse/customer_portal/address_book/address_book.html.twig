@@ -102,7 +102,7 @@
                 {% if address_list.haveToPaginate %}
                     {% include '@ibexadesign/ui/pagination.html.twig' with {pager: address_list} %}
                 {% endif %}
-                <dialog id="address-delete-dialog" class="portal-dialog" aria-labelledby="address-delete-title">
+                <dialog id="address-delete-dialog" class="portal-dialog" data-helse="portal-dialog" aria-labelledby="address-delete-title">
                     <h3 class="portal-dialog__title" id="address-delete-title"></h3>
                     <p class="portal-note">{{ 'address.delete.confirmNote'|trans }}</p>
                     <div class="portal-dialog__form">

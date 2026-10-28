@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { init } from '../../src/bundle/Resources/public/js/modules/portal-actions.js';
 import { makeDom } from './helpers/dom.mjs';
 
-const STATUS_DIALOG = `<dialog id="status" class="portal-dialog ibexa-ca-user-status-change-confirmation-modal"
+const STATUS_DIALOG = `<dialog id="status" class="portal-dialog ibexa-ca-user-status-change-confirmation-modal" data-helse="portal-dialog"
         data-title-activate="Activate user" data-title-deactivate="Deactivate user"
         data-question-activate="Activate %username%?" data-question-deactivate="Deactivate %username%?"
         data-note-activate="They get access." data-note-deactivate="They lose access.">
@@ -23,7 +23,7 @@ const STATUS_BUTTONS = `
 
 const ROLE = `
 <button type="button" class="ibexa-ca-user-change-role-btn" data-user-id="12" data-company-id="7" data-current-role-id="5">Change role</button>
-<dialog id="role" class="portal-dialog ibexa-ca-user-role-change-modal">
+<dialog id="role" class="portal-dialog ibexa-ca-user-role-change-modal" data-helse="portal-dialog">
     <form name="member_role_change" method="post" action="/corporate/customer-portal/members/change_role">
         <input type="hidden" id="member_role_change_member_user" name="member_role_change[member][user]">
         <input type="hidden" id="member_role_change_member_company" name="member_role_change[member][company]">
@@ -40,6 +40,8 @@ const INVITATIONS = `
 </td></tr></table>
 <form name="ibexa_user_invitation_resend-form" method="post"><input type="hidden" id="ibexa_user_invitation_resend-form" name="resend"></form>
 <form name="ibexa_user_invitation_reinvite-form" method="post"><input type="hidden" id="ibexa_user_invitation_reinvite-form" name="reinvite"></form>`;
+
+const STATUS = '<p role="status" data-helse="portal-status" data-copy-failed="Could not copy the link"></p>';
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -183,7 +185,7 @@ const ADDRESS_DELETE = `
     <input type="hidden" name="shipping_address_item_delete[address_book_items][0]" value="5">
     <button type="submit" id="delete-5">Delete</button>
 </form>
-<dialog id="address-delete" class="portal-dialog">
+<dialog id="address-delete" class="portal-dialog" data-helse="portal-dialog">
     <h2 class="portal-dialog__title"></h2>
     <p class="portal-note">This cannot be undone.</p>
     <div class="portal-dialog__form">
@@ -285,7 +287,7 @@ test('the default address needs no script: a radio change posts nothing', () => 
 });
 
 test('a dialog without a name is labelled by its title', () => {
-    const win = makeDom(STATUS_BUTTONS + STATUS_DIALOG + '<button type="button" data-helse="portal-dialog-open" aria-controls="named">Open</button><dialog id="named" aria-labelledby="own"><h2 id="own">Own</h2><h2 class="portal-dialog__title">Other</h2></dialog>');
+    const win = makeDom(STATUS_BUTTONS + STATUS_DIALOG + '<button type="button" data-helse="portal-dialog-open" aria-controls="named">Open</button><dialog id="named" data-helse="portal-dialog" aria-labelledby="own"><h2 id="own">Own</h2><h2 class="portal-dialog__title">Other</h2></dialog>');
     init(win.document);
     const doc = win.document;
     const dialog = doc.getElementById('status');
@@ -322,4 +324,41 @@ test('initAll binds the portal actions (the module is part of helse-js)', async 
     win.document.querySelector('.ibexa-ca-user-status-change-btn').click();
 
     assert.ok(win.document.getElementById('status').open);
+});
+
+test('a failed copy is announced in the status region and the label stays', async () => {
+    const win = makeDom(INVITATIONS + STATUS);
+    Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async () => { throw new Error('denied'); } }, configurable: true });
+    init(win.document);
+    const button = win.document.querySelector('.ibexa-ca-invitation-table__copy-link-btn');
+
+    button.click();
+    await flush();
+
+    assert.equal(win.document.querySelector('[data-helse="portal-status"]').textContent, 'Could not copy the link');
+    assert.equal(button.querySelector('[data-copy-label]').textContent, 'Copy link');
+});
+
+test('bulk delete follows checkboxes added after init', () => {
+    const win = makeDom('<form id="f"><button class="ibexa-ca-bulk-delete__delete-btn">Delete</button></form>');
+    init(win.document);
+    const doc = win.document;
+    const button = doc.querySelector('.ibexa-ca-bulk-delete__delete-btn');
+
+    assert.ok(button.disabled);
+    doc.getElementById('f').insertAdjacentHTML('beforeend', '<input type="checkbox" class="ibexa-ca-bulk-delete__checkbox">');
+    const box = doc.querySelector('.ibexa-ca-bulk-delete__checkbox');
+
+    box.checked = true;
+    box.dispatchEvent(new win.Event('change', { bubbles: true }));
+    assert.ok(!button.disabled);
+});
+
+test('portal-actions leaves a dialog it does not own to its own script', () => {
+    const win = makeDom('<dialog id="other" class="other"><h2 class="portal-dialog__title">T</h2></dialog>');
+    init(win.document);
+    const dialog = win.document.getElementById('other');
+
+    assert.ok(!dialog.hasAttribute('data-helse-bound'));
+    assert.ok(!dialog.hasAttribute('aria-labelledby'));
 });

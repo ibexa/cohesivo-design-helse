@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { init, DEBOUNCE_MS, MAX_QUERY_LENGTH } from '../../src/bundle/Resources/public/js/modules/search-overlay.js';
+import { init as initPortal } from '../../src/bundle/Resources/public/js/modules/portal-actions.js';
 import { makeDom } from './helpers/dom.mjs';
 
 // The hooks of layout/search_overlay.html.twig and the header trigger, with the English texts.
@@ -46,7 +47,7 @@ const followLink = (win, link) => {
 // Lets pending promise callbacks (fetch → json → render) run.
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-const setup = ({ html = PAGE, initTwice = false } = {}) => {
+const setup = ({ html = PAGE, initTwice = false, portalFirst = false } = {}) => {
     const win = makeDom(html);
     const doc = win.document;
 
@@ -86,6 +87,9 @@ const setup = ({ html = PAGE, initTwice = false } = {}) => {
         signal?.addEventListener('abort', () => reject(new win.DOMException('The operation was aborted.', 'AbortError')));
     });
 
+    if (portalFirst) {
+        initPortal(doc);
+    }
     init(doc);
     if (initTwice) {
         init(doc);
@@ -608,4 +612,12 @@ test('without the overlay markup init is a no-op and the trigger stays a link', 
     win.document.querySelector('a').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
 
     assert.equal(prevented(), false);
+});
+
+test('the search overlay still binds after portal-actions has run on the page', () => {
+    const { dialog, key } = setup({ portalFirst: true });
+
+    key(dialog.ownerDocument.body, 'k', { ctrlKey: true });
+
+    assert.ok(dialog.open);
 });
