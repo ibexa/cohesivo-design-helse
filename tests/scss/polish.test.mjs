@@ -42,3 +42,11 @@ test('base/_prose.scss uses em only where the length scales with the font', () =
     assert.deepEqual(offenders, []);
     assert.deepEqual(declarations('base/_prose.scss').filter((line) => /\d(\.\d+)?rem\b/.test(line)), []);
 });
+
+test('the form-level error (the login error) is foreground text on the danger fill, not danger-500 (4.3:1 in light)', () => {
+    const rule = read('components/_form.scss').match(/\.helse-form__error--form\s*\{([^}]*)\}/);
+
+    assert.ok(rule, '.helse-form__error--form not found');
+    assert.match(rule[1], /color:\s*var\(--foreground\)/);
+    assert.match(rule[1], /background-color:\s*var\(--danger-100\)/);
+});

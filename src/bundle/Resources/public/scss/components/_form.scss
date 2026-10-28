@@ -232,8 +232,11 @@ legend.helse-form__label {
     line-height: var(--leading-small);
 }
 
+// On the danger fill, danger-500 text is 4.3:1 in light (axe, the login error); the text is the foreground, as a danger
+// notice's, and the border and fill carry the tone.
 .helse-form__error--form {
     padding: var(--space-3) var(--space-4);
+    color: var(--foreground);
     border: 1px solid color-mix(in oklch, var(--danger-500) 30%, transparent);
     border-radius: var(--radius-xl);
     background-color: var(--danger-100);
