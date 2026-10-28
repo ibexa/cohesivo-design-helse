@@ -1,13 +1,14 @@
-// Show/hide button of a password field (`<div data-helse="password-toggle" data-show-label="…" data-hide-label="…">`
-// around one <input type="password">, components/password_field). Without this script the field is a plain password
-// input, so the button is added here: a control that does nothing without JavaScript has no place in the markup.
-// The button's text names the action it will do; `aria-pressed` tells whether the password is currently shown.
+// Show/hide button of a password field (`<div data-helse="password-toggle" data-show-label="…">` around one
+// <input type="password">, components/password_field). Without this script the field is a plain password input, so
+// the button is added here: a control that does nothing without JavaScript has no place in the markup.
+// A toggle button: its name stays "Show password" and `aria-pressed` tells whether the password is shown. Swapping the
+// text as well would give screen readers two contradictory states ("Hide password, pressed").
 
 const SELECTOR = '[data-helse="password-toggle"]';
 
 const bind = (wrapper, input) => {
     const doc = wrapper.ownerDocument;
-    const { showLabel = '', hideLabel = '' } = wrapper.dataset;
+    const { showLabel = '' } = wrapper.dataset;
     const button = doc.createElement('button');
 
     button.type = 'button';
@@ -20,7 +21,6 @@ const bind = (wrapper, input) => {
 
         input.type = shown ? 'text' : 'password';
         button.setAttribute('aria-pressed', String(shown));
-        button.textContent = shown ? hideLabel : showLabel;
     });
     wrapper.append(button);
 };

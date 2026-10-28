@@ -2614,10 +2614,6 @@
         <source>auth.showPassword</source>
         <target>Visa lösenord</target>
       </trans-unit>
-      <trans-unit id="auth.hidePassword" resname="auth.hidePassword">
-        <source>auth.hidePassword</source>
-        <target>Dölj lösenord</target>
-      </trans-unit>
       <trans-unit id="auth.register.title" resname="auth.register.title">
         <source>auth.register.title</source>
         <target>Skapa ditt konto</target>

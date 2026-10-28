@@ -5,7 +5,7 @@ import { initAll } from '../../src/bundle/Resources/public/js/helse.js';
 import { makeDom } from './helpers/dom.mjs';
 
 const MARKUP = `<form>
-    <div class="password-field" data-helse="password-toggle" data-show-label="Show password" data-hide-label="Hide password">
+    <div class="password-field" data-helse="password-toggle" data-show-label="Show password">
         <input type="password" id="pw" name="_password" value="secret">
     </div>
 </form>`;
@@ -32,18 +32,29 @@ test('without the script there is no button; init adds one, not pressed, labelle
     assert.equal(button.getAttribute('aria-controls'), 'pw');
 });
 
-test('a click shows the password, labels the button to hide it and marks it pressed; a second click reverses', () => {
+test('a click shows the password and marks the button pressed; the label stays constant; a second click reverses', () => {
     const { input, button } = setup();
 
+    // One state signal: `aria-pressed` says whether the password is shown, so the name never changes with it
+    // (a label that flips as well would announce "Hide password, pressed": two contradictory states).
     button().click();
     assert.equal(input.type, 'text');
     assert.equal(button().getAttribute('aria-pressed'), 'true');
-    assert.equal(button().textContent, 'Hide password');
+    assert.equal(button().textContent, 'Show password');
 
     button().click();
     assert.equal(input.type, 'password');
     assert.equal(button().getAttribute('aria-pressed'), 'false');
     assert.equal(button().textContent, 'Show password');
+});
+
+test('a hide label on the markup is ignored', () => {
+    const win = makeDom(MARKUP.replace('data-show-label="Show password"', 'data-show-label="Show password" data-hide-label="Hide password"'));
+
+    init(win.document);
+    const button = win.document.querySelector('.password-field button');
+    button.click();
+    assert.equal(button.textContent, 'Show password');
 });
 
 test('the typed value survives the switch', () => {

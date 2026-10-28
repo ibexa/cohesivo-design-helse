@@ -268,7 +268,9 @@ final class AuthPagesTest extends TemplateTestCase
 
         self::assertMatchesRegularExpression('#<label[^>]*for="pw"[^>]*>\s*Secret\s*</label>#', $html);
         self::assertMatchesRegularExpression('#<input[^>]*type="password"[^>]*id="pw"[^>]*name="_password"[^>]*autocomplete="new-password"#', $html);
-        self::assertMatchesRegularExpression('#data-helse="password-toggle"[^>]*data-show-label="auth.showPassword"[^>]*data-hide-label="auth.hidePassword"#', $html);
+        self::assertMatchesRegularExpression('#data-helse="password-toggle"[^>]*data-show-label="auth.showPassword"#', $html);
+        // One constant label: `aria-pressed` carries the state, so there is no second "hide" label.
+        self::assertStringNotContainsString('data-hide-label', $html);
         self::assertStringNotContainsString('<button', $html);
     }
 }

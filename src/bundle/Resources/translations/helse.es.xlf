@@ -2614,10 +2614,6 @@
         <source>auth.showPassword</source>
         <target>Mostrar contraseña</target>
       </trans-unit>
-      <trans-unit id="auth.hidePassword" resname="auth.hidePassword">
-        <source>auth.hidePassword</source>
-        <target>Ocultar contraseña</target>
-      </trans-unit>
       <trans-unit id="auth.register.title" resname="auth.register.title">
         <source>auth.register.title</source>
         <target>Crea tu cuenta</target>
