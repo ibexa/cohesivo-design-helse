@@ -67,7 +67,7 @@
                     {% for key, item in delete_address_form.address_book_items %}
                         {% set row = rows[key] %}
                         {% set address = ibexa_field_value(row.getContent(), 'address') %}
-                        {% set title = address.name|default('') != '' ? address.name : address.fields.street|default('') %}
+                        {% set title = address.name|default('') != '' ? address.name : 'portal.address.untitled'|trans({'%index%': loop.index}) %}
                         {% set is_default = company.getDefaultAddressId() == row.id %}
                         <article class="portal-card address-card{{ is_default ? ' address-card--default' }}">
                             <header class="address-card__head">
@@ -87,13 +87,13 @@
                             </dl>
                             <div class="address-card__actions">
                                 {% if not is_default %}
-                                    <button type="submit" form="default-shipping-form" name="{{ default_shipping_form.address.vars.full_name }}" value="{{ row.id }}" class="btn btn--secondary btn--sm">{{ 'address.setDefault'|trans }}</button>
+                                    <button type="submit" form="default-shipping-form" name="{{ default_shipping_form.address.vars.full_name }}" value="{{ row.id }}" class="btn btn--secondary btn--sm">{{ 'address.setDefault'|trans }}<span class="sr-only"> {{ title }}</span></button>
                                 {% endif %}
-                                <a href="{{ path('ibexa.corporate_account.customer_portal.edit_address', {shippingAddressId: row.id}) }}" class="btn btn--ghost btn--sm">{{ 'checkout.edit'|trans }}</a>
+                                <a href="{{ path('ibexa.corporate_account.customer_portal.edit_address', {shippingAddressId: row.id}) }}" class="btn btn--ghost btn--sm">{{ 'checkout.edit'|trans }}<span class="sr-only"> {{ title }}</span></a>
                                 <form method="post" action="{{ delete_action }}" class="address-card__delete" data-helse="portal-confirm" data-confirm-dialog="address-delete-dialog" data-confirm-title="{{ 'address.delete.confirmOne'|trans({'%name%': title}) }}">
                                     <input type="hidden" name="{{ item.vars.full_name }}" value="{{ item.vars.value }}">
                                     <input type="hidden" name="{{ token.vars.full_name }}" value="{{ token.vars.value }}">
-                                    <button type="submit" class="btn btn--ghost btn--sm">{{ 'address.delete'|trans }}</button>
+                                    <button type="submit" class="btn btn--ghost btn--sm">{{ 'address.delete'|trans }}<span class="sr-only"> {{ title }}</span></button>
                                 </form>
                             </div>
                         </article>

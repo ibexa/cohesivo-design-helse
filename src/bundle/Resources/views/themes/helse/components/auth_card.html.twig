@@ -1,18 +1,20 @@
 {# The card every sign-in, registration and password page sits in (_auth.scss).
    `title`, `lead` (optional), `error` (optional, a translated message), `body` and `footer` (optional, rendered HTML),
    `modifier` (optional: `wide` is the 40rem card of the business application).
-   The error is a `role="alert"` line above the form.
+   The error is a `role="alert"` line above the form with the id `error_id` (default `auth-card-error`), which a form
+   inside the card names in `aria-describedby` on its inputs.
    `heading_level` (default 1) and `title_id` (default `auth-card-title`) are for a page that shows more than one card
    (the styleguide): its cards sit under the page's own h1 and need ids of their own. #}
 {% set level = heading_level|default(1) %}
 {% set heading_id = title_id|default('auth-card-title') %}
+{% set error_id = error_id|default('auth-card-error') %}
 <section class="auth-card{{ modifier|default('') ? ' auth-card--' ~ modifier }}" aria-labelledby="{{ heading_id }}">
     <h{{ level }} class="auth-card__title" id="{{ heading_id }}">{{ title }}</h{{ level }}>
     {% if lead|default('')|trim %}
         <p class="auth-card__lead">{{ lead }}</p>
     {% endif %}
     {% if error|default(null) %}
-        <p class="auth-card__error helse-form__error helse-form__error--form" role="alert">{{ error }}</p>
+        <p id="{{ error_id }}" class="auth-card__error helse-form__error helse-form__error--form" role="alert">{{ error }}</p>
     {% endif %}
     <div class="auth-card__body">{{ body|raw }}</div>
     {% if footer|default('')|trim %}

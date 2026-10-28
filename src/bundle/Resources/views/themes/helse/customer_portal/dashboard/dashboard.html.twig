@@ -89,7 +89,7 @@
                 {% endif %}
             </section>
 
-            <aside class="portal-dashboard__aside">
+            <aside class="portal-dashboard__aside" aria-labelledby="portal-dashboard-rep">
                 <section aria-labelledby="portal-dashboard-rep">
                     <h2 class="portal-section__title" id="portal-dashboard-rep">{{ 'portal.salesRep.title'|trans }}</h2>
                     {% if sales_rep|default(null) is not null %}

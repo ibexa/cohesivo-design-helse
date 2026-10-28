@@ -275,6 +275,18 @@ final class RegistrationTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, 'The username is taken.'));
     }
 
+    /**
+     * @dataProvider formPages
+     */
+    public function testAGroupErrorDescribesItsFieldset(string $template): void
+    {
+        $html = $this->page($template, self::form(errors: ['user_account' => ['The username is taken.']]));
+
+        self::assertMatchesRegularExpression('#<fieldset[^>]*id="([^"]+)_group"[^>]*aria-describedby="\\1_field_error1"[^>]*>\s*<legend[^>]*>\s*Account#', $html);
+        self::assertMatchesRegularExpression('#<p id="[^"]+_field_error1"[^>]*role="alert"[^>]*>The username is taken\.</p>#', $html);
+        self::assertSame(1, preg_match_all('#<fieldset[^>]*aria-describedby=#', $html));
+    }
+
     public function testErrorsThatBubbledToTheFormAreListedAboveTheFields(): void
     {
         $form = Forms::createFormFactoryBuilder()->getFormFactory()->createNamedBuilder(self::ROOT, FormType::class)->getForm();

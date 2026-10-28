@@ -103,6 +103,24 @@ final class AuthPagesTest extends TemplateTestCase
     /**
      * @dataProvider logins
      */
+    public function testTheLoginErrorDescribesBothInputs(string $template): void
+    {
+        $error = new class() {
+            public string $messageKey = 'Invalid credentials.';
+
+            public array $messageData = [];
+        };
+        $html = $this->login($template, ['error' => $error]);
+
+        self::assertMatchesRegularExpression('#<p[^>]*id="auth-card-error"[^>]*role="alert"|<p[^>]*role="alert"[^>]*id="auth-card-error"#', $html);
+        self::assertMatchesRegularExpression('#<input[^>]*id="username"[^>]*aria-describedby="auth-card-error"#', $html);
+        self::assertMatchesRegularExpression('#<input[^>]*type="password"[^>]*id="password"[^>]*aria-describedby="auth-card-error"#', $html);
+        self::assertStringNotContainsString('aria-describedby', $this->login($template));
+    }
+
+    /**
+     * @dataProvider logins
+     */
     public function testNoErrorMeansNoAlert(string $template): void
     {
         self::assertStringNotContainsString('role="alert"', $this->login($template));

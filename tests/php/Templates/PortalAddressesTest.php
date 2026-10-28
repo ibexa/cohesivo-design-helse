@@ -190,6 +190,20 @@ final class PortalAddressesTest extends TemplateTestCase
         self::assertStringNotContainsString('address.empty', $html);
     }
 
+    public function testEachAddressActionNamesItsAddress(): void
+    {
+        $html = $this->book([self::row(5, 'Oslo', 'Street 1'), self::row(6, '', 'Street 2')], 5);
+
+        // Oslo is the default: Edit and Delete only. The nameless second address is titled "Address" + its index.
+        self::assertStringContainsString('checkout.edit<span class="sr-only"> Oslo</span>', $html);
+        self::assertStringContainsString('address.delete<span class="sr-only"> Oslo</span>', $html);
+        self::assertStringContainsString('address.setDefault<span class="sr-only"> portal.address.untitled</span>', $html);
+        self::assertStringContainsString('checkout.edit<span class="sr-only"> portal.address.untitled</span>', $html);
+        self::assertStringContainsString('address.delete<span class="sr-only"> portal.address.untitled</span>', $html);
+        self::assertStringContainsString('<h3 class="address-card__title">portal.address.untitled</h3>', $html);
+        self::assertSame(1, substr_count($html, 'address.setDefault<'));
+    }
+
     public function testEachDeleteFormPostsTheStockFieldOfItsAddressWithTheToken(): void
     {
         $html = $this->book([self::row(5, 'Oslo', 'Street 1'), self::row(6, 'Bergen', 'Street 2')], 5);

@@ -50,7 +50,15 @@
 {# A group of inputs under one legend (the field definition's name). `content_errors`: the errors of the field around it. #}
 {%- block helse_content_fieldset -%}
     {%- set legend = label is same as(false) ? null : (label is empty ? name|humanize : label) -%}
-    <fieldset class="helse-form__field helse-form__field--group" id="{{ id }}_group">
+    {#- The group's errors name it: the field's own (`content_errors`) and those of the group (`errors`). -#}
+    {%- set group_errors = [] -%}
+    {%- for error in content_errors|default([]) -%}
+        {%- set group_errors = group_errors|merge([id ~ '_field_error' ~ loop.index]) -%}
+    {%- endfor -%}
+    {%- for error in errors -%}
+        {%- set group_errors = group_errors|merge([id ~ '_error' ~ loop.index]) -%}
+    {%- endfor -%}
+    <fieldset class="helse-form__field helse-form__field--group" id="{{ id }}_group"{% if group_errors %} aria-describedby="{{ group_errors|join(' ') }}"{% endif %}>
         {%- if legend -%}
             <legend class="helse-form__label">
                 {{- legend -}}

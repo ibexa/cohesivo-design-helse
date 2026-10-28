@@ -305,6 +305,14 @@ final class PortalDashboardTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, 'href="/invoice/'));
     }
 
+    public function testTheDashboardAsideIsLabelledByItsFirstHeading(): void
+    {
+        $html = $this->dashboard();
+
+        self::assertMatchesRegularExpression('#<aside class="portal-dashboard__aside" aria-labelledby="portal-dashboard-rep">#', $html);
+        self::assertStringContainsString('id="portal-dashboard-rep"', $html);
+    }
+
     public function testTheSalesRepCardUsesTheUserProfileCard(): void
     {
         $html = $this->dashboard();
@@ -371,6 +379,14 @@ final class PortalDashboardTest extends TemplateTestCase
         self::assertStringContainsString('&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;', $html);
         self::assertMatchesRegularExpression('#<a[^>]*href="ibexa\.corporate_account\.customer_portal\.my_profile\.edit\?"#', $html);
         self::assertMatchesRegularExpression('#<a[^>]*href="ibexa\.user_profile\.change_password\?"#', $html);
+    }
+
+    public function testBulletsAreHiddenFromAssistiveTechnology(): void
+    {
+        $html = $this->render(self::PROFILE, self::app() + ['user' => self::user('Anna Admin', 'anna@example.test')], self::portal());
+
+        self::assertMatchesRegularExpression('#<span aria-hidden="true">(&bull;){8}</span>#', $html);
+        self::assertSame(0, preg_match('#<dd[^>]*>(&bull;)+</dd>#', $html));
     }
 
     /**

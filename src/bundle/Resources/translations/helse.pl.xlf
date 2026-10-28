@@ -3074,6 +3074,10 @@
         <source>portal.invitation.copyFailed</source>
         <target>Nie udało się skopiować linku</target>
       </trans-unit>
+      <trans-unit id="portal.address.untitled" resname="portal.address.untitled">
+        <source>portal.address.untitled</source>
+        <target>Adres %index%</target>
+      </trans-unit>
       <trans-unit id="portal.invitations.resend" resname="portal.invitations.resend">
         <source>portal.invitations.resend</source>
         <target>Wyślij ponownie</target>
