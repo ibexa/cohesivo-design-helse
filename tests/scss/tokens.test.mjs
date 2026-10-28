@@ -31,7 +31,10 @@ const css = {
 
 // Sass drops the optional quotes around attribute values; `[data-theme=dark]` is the same selector.
 const DARK_MEDIA = /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="?light"?\]\)\s*\{/;
-const DARK_ATTR = /:root\[data-theme="?dark"?\]\s*\{/;
+// The explicit-dark rule also selects the dark Site Factory design (`data-default-theme="dark"` on <html>) unless the
+// visitor picked light, so that design is dark before, and without, any script.
+const DARK_DEFAULT = /:root\[data-default-theme="?dark"?\]:not\(\[data-theme="?light"?\]\)/;
+const DARK_ATTR = new RegExp(`:root\\[data-theme="?dark"?\\](?:,\\s*${DARK_DEFAULT.source})?\\s*\\{`);
 
 const block = (output, selectorRegex) => {
     const match = output.match(selectorRegex);
@@ -77,6 +80,26 @@ test('both dark blocks exist in every output', () => {
     for (const [name, output] of Object.entries(css)) {
         assert.match(output, DARK_MEDIA, `${name}: prefers-color-scheme block`);
         assert.match(output, DARK_ATTR, `${name}: data-theme block`);
+    }
+});
+
+test('the dark design is dark without JavaScript: data-default-theme shares the explicit-dark rule', () => {
+    for (const [name, output] of Object.entries(css)) {
+        // One rule, one token block: the dark-default selector is in the explicit-dark selector list.
+        assert.match(output, new RegExp(`:root\\[data-theme="?dark"?\\],\\s*${DARK_DEFAULT.source}\\s*\\{`), `${name}: selector list`);
+        assert.equal(output.match(new RegExp(`${DARK_DEFAULT.source}\\s*\\{`, 'g')).length, 1, `${name}: no second dark token block`);
+    }
+});
+
+test('every explicit-dark component rule also selects the dark design, so nothing stays light on its dark page', () => {
+    // A rule for `:root[data-theme=dark] .x` (a raw light step swapped for a dark surface, the toggle's moon glyph)
+    // must also apply under `data-default-theme="dark"`, or that element keeps its light look on the dark tokens.
+    for (const rule of css.helse.matchAll(/([^{}]*:root\[data-theme="?dark"?\][^{}]*)\{/g)) {
+        const selectors = rule[1].split(',').map((selector) => selector.trim());
+        for (const selector of selectors.filter((s) => /data-theme="?dark"?/.test(s) && !/data-helse-variant/.test(s))) {
+            const expected = selector.replace(/:root\[data-theme="?dark"?\]/, ':root[data-default-theme=dark]:not([data-theme=light])');
+            assert.ok(selectors.includes(expected), `${selector} has no data-default-theme twin`);
+        }
     }
 });
 

@@ -1,5 +1,5 @@
 // Both glyphs are in the markup; these rules show the one for the active palette using the same selectors
-// as tokens/_dark.scss (explicit [data-theme], else the OS preference).
+// as tokens/_dark.scss (explicit [data-theme] or the dark design's data-default-theme, else the OS preference).
 
 .theme-toggle__icon {
     display: inline-flex;
@@ -11,7 +11,8 @@
     display: none;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-default-theme='dark']:not([data-theme='light']) {
     .theme-toggle__icon--sun {
         display: none;
     }

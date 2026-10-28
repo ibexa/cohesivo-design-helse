@@ -3,7 +3,8 @@
 // Same two selectors as headless, so behaviour matches exactly:
 // - no data-theme attribute → follow the OS (prefers-color-scheme), unless the visitor
 //   explicitly picked light (`data-theme="light"`);
-// - `data-theme="dark"` → dark regardless of the OS.
+// - `data-theme="dark"` → dark regardless of the OS;
+// - `data-default-theme="dark"` (the dark Site Factory design) → dark unless the visitor picked light.
 // The theme toggle script writes the attribute from localStorage key `helse-theme`.
 @use 'sass:map';
 @use 'derived';
@@ -76,6 +77,9 @@ $logo: (
     }
 }
 
-:root[data-theme="dark"] {
+// The dark Site Factory design (`data-default-theme="dark"`, layout/design_variant.html.twig) is dark unless the
+// visitor picked light, without waiting for the no-FOUC script to set `data-theme`: dark with JavaScript off too.
+:root[data-theme="dark"],
+:root[data-default-theme="dark"]:not([data-theme="light"]) {
     @include _overrides;
 }

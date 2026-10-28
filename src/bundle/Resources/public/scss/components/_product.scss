@@ -373,7 +373,8 @@ $_lg: 64rem;
     }
 }
 
-:root[data-theme='dark'] .product-warnings {
+:root[data-theme='dark'] .product-warnings,
+:root[data-default-theme='dark']:not([data-theme='light']) .product-warnings {
     background-color: color-mix(in srgb, var(--accent-500) 10%, transparent);
 }
 

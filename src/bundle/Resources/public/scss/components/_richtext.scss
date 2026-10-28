@@ -54,7 +54,8 @@ $_md: 48rem;
     }
 }
 
-:root[data-theme='dark'] .rt-card--brand {
+:root[data-theme='dark'] .rt-card--brand,
+:root[data-default-theme='dark']:not([data-theme='light']) .rt-card--brand {
     background-color: var(--surface-highlight);
 }
 

@@ -234,7 +234,8 @@ $_sm: 40rem;
     }
 }
 
-:root[data-theme="dark"] .styleguide-variants {
+:root[data-theme="dark"] .styleguide-variants,
+:root[data-default-theme="dark"]:not([data-theme="light"]) .styleguide-variants {
     @include variants.color-dark;
 }
 

@@ -9,7 +9,8 @@
 // The dark selectors carry one attribute more than the light one, so they win whatever the source order,
 // and they mirror the two dark selectors of _dark.scss (OS preference unless light was picked; explicit dark).
 //
-// `dark` (site_factory_design_dark) needs no tokens: it only makes dark the default theme (data-default-theme).
+// `dark` (site_factory_design_dark) needs no tokens here: it makes dark the default theme (data-default-theme), which
+// _dark.scss's explicit-dark rule also selects, so the design is dark without JavaScript.
 @use 'sass:color';
 @use 'sass:map';
 @use 'derived';
