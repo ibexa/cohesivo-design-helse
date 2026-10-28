@@ -275,6 +275,17 @@ final class PortalDashboardTest extends TemplateTestCase
         self::assertStringNotContainsString('portal-stats', $html);
     }
 
+    public function testNoOrdersWithAZeroSumShowNoTotalTile(): void
+    {
+        // A company with a currency but no orders has an OrdersSum of 0: no orders, no tiles (not "Total ordered 0.00").
+        $html = $this->dashboard(['latest_orders' => [], 'orders_sum' => self::sum('0.00')]);
+
+        self::assertStringNotContainsString('portal.dashboard.totalOrdered', $html);
+        self::assertStringNotContainsString('EUR 0.00', $html);
+        self::assertStringNotContainsString('portal-stats', $html);
+        self::assertStringContainsString('order.empty', $html);
+    }
+
     public function testTheLatestOrdersTableHasIdDateStatusPillAndTotal(): void
     {
         $html = $this->dashboard();

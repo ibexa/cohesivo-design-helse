@@ -6,7 +6,7 @@
     - The greeting is the h1, with the member's name. The page is the signed-in member's own and is never cached shared,
       as the stock page, which printed the sales rep and the orders.
     - The tiles: the orders total (hidden without a sum, where stock printed 0) and the date of the latest order. No
-      orders, no tiles.
+      orders, no tiles: the total is hidden too, even when the company's sum is a non-null 0.
     - The latest orders: a table that becomes stacked cards on phones (components/_table.scss), the status as the Phase 4
       order pill (order_management/component/status_badge: accent, success, danger, else neutral), or the empty state.
     - The aside: the sales rep on a person card, or a notice; the company with its billing address, drawn as the checkout
@@ -23,7 +23,8 @@
     {% for order in orders %}
         {% if last_date is null or order.getDate() > last_date %}{% set last_date = order.getDate() %}{% endif %}
     {% endfor %}
-    {% set total = orders_sum|default(null) is not null ? orders_sum.getSumMoney() : null %}
+    {# Only with orders: a company with a currency and no orders has a sum of 0, and no orders means no tiles. #}
+    {% set total = orders is not empty and orders_sum|default(null) is not null ? orders_sum.getSumMoney() : null %}
 
     <div class="portal-dashboard">
         {% if total is not null or last_date is not null %}
