@@ -14,9 +14,10 @@ Nothing here is installed by the package. Installing it on an instance is a deli
 - Migration: the `content` create step of `vendor/ibexa/migrations`, in the shape of `docs/dev/migrations/helse_block_showcase.yaml`
   (the `page` field value is `layout`, `zones`, `blocks` with `id`, `type`, `name`, `view`, `visible`, `attributes`).
 - Preview URL: `ibexa.page_builder.content.preview` (`vendor/ibexa/page-builder/src/bundle/Resources/config/routing_preview.yaml`),
-  `/admin/content/preview/{contentId}/{versionNo}/{language}/site_access/{siteAccessName}/{locationId}`; its preview
-  is the iframe `#page-builder-preview` (`page_builder/edit.html.twig`, `public/js/page.builder.preview.info.js`).
-  The edit view (`ibexa.content.draft.edit`) is the same Page Builder UI on a draft.
+  `/admin/content/preview/{contentId}/{versionNo}/{language}/site_access/{siteAccessName}/{locationId}`. It is the source
+  of the Page Builder's preview iframe (`#page-builder-preview` in `page_builder/edit.html.twig`): `PageController::previewAction`
+  forwards to `ibexa.version.preview` and returns the rendered page, with the route default `editorial_mode: true`, so
+  `helse_is_editorial()` is true there (`HelseExtension::isEditorial`, main request attribute). The test asserts on that page directly.
 
 ## Install on a dev instance
 

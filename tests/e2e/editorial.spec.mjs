@@ -43,8 +43,8 @@ test('an editor sees the unsupported-block label in Page Builder preview', async
     await page.goto(
         `${twigUrl}/admin/content/preview/${contentId}/${versionNo}/eng-GB/site_access/${siteaccess}/${locationId}`,
     );
-    const preview = page.frameLocator('#page-builder-preview');
-    await expect(preview.locator('.fallback--block')).toBeVisible({ timeout: 30_000 });
-    await expect(preview.getByText('Unsupported block')).toBeVisible();
-    await expect(preview.getByText(BLOCK_NAME)).toBeVisible();
+    // This route is the Page Builder iframe's source: it answers the rendered page itself, in editorial mode.
+    await expect(page.locator('section.fallback--block')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Unsupported block')).toBeVisible();
+    await expect(page.getByText(BLOCK_NAME)).toBeVisible();
 });
