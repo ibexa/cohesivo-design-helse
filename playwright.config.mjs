@@ -33,6 +33,8 @@ export default defineConfig({
         // Sign-in, password and portal pages: they sign in and send reset requests, so one at a time as well.
         { name: 'accounts', testMatch: 'accounts.spec.mjs', workers: 1, fullyParallel: false },
         { name: 'portal', testMatch: 'portal.spec.mjs', workers: 1, fullyParallel: false },
+        // Needs the dev probe page (docs/dev/editorial-probe/README.md) and an editor login; skipped without them.
+        { name: 'editorial', testMatch: 'editorial.spec.mjs', workers: 1, fullyParallel: false },
         { name: 'a11y', testMatch: 'a11y.spec.mjs', grepInvert: /@teal/ },
         // Rebuilds the Twig site's CSS with another palette, which would break the parity run if both overlapped, so
         // it waits for every other project. Run it alone with `--project=a11y-teal --no-deps`.

@@ -1,0 +1,47 @@
+# Helse editorial probe: dev data only, never shipped. One landing page with one `helse_unsupported_probe` block (the
+# dev block type in docs/dev/editorial-probe/helse_probe_block.yaml, which must be configured first). Not part of the
+# bundle: copy it into an instance's src/Migrations/Ibexa/migrations/ and run
+#     php bin/console ibexa:migrations:migrate --file=helse_editorial_probe.yaml
+# Undo: delete the "Helse editorial probe" content item.
+#
+# Where it lives: under the Forms folder (location 55), like the block showcase, so the main menu (every landing_page
+# child of the site root) and the headless comparison are unaffected. URL: /en/forms/helse-editorial-probe.
+# Format after the block showcase migration (docs/dev/migrations/helse_block_showcase.yaml) and
+# vendor/ibexa/migrations (content create step, `page` field value: layout, zones, blocks).
+-
+    type: content
+    mode: create
+    metadata:
+        contentType: landing_page
+        mainTranslation: eng-GB
+        remoteId: helse-editorial-probe
+        alwaysAvailable: true
+    location:
+        parentLocationId: 55
+        locationRemoteId: helse-editorial-probe-location
+    fields:
+        -   fieldDefIdentifier: name
+            languageCode: eng-GB
+            value: 'Helse editorial probe'
+        -   fieldDefIdentifier: description
+            languageCode: eng-GB
+            value: 'One block whose template Helse does not ship (development data).'
+        -   fieldDefIdentifier: page
+            languageCode: eng-GB
+            value:
+                layout: split
+                zones:
+                    -   id: z-probe
+                        name: 'Probe zone'
+                        blocks:
+                            -   id: b-helse-unsupported-probe
+                                type: helse_unsupported_probe
+                                name: 'Helse unsupported probe block'
+                                view: default
+                                visible: true
+                                attributes: []
+    references:
+        -   name: helse_probe_content_id
+            type: content_id
+        -   name: helse_probe_location_id
+            type: location_id

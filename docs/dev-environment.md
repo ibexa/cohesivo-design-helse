@@ -178,7 +178,7 @@ DATABASE_URL="mysql://root:local@127.0.0.1:3306/v6d?serverVersion=mariadb-10.11.
 
 ## End-to-end checks (Playwright)
 
-`tests/e2e/` holds seven specs, run against the live Twig site and the headless Next.js app:
+`tests/e2e/` holds eight specs, run against the live Twig site and the headless Next.js app:
 
 | Spec | What it checks |
 |------|----------------|
@@ -189,6 +189,7 @@ DATABASE_URL="mysql://root:local@127.0.0.1:3306/v6d?serverVersion=mariadb-10.11.
 | `commerce.spec.mjs` | The storefront flows on Helse markup, one at a time (project `commerce`, 1 worker): a guest adds `SOAP287859` from its page and the mini cart shows 1; in the cart, +1 changes the line subtotal and removing the line shows the empty state; a guest goes through the checkout (address, standard shipping, bank transfer) to the summary without paying; `HELSE_E2E_BUYER` sees at least one order and opens it (HTTP 200, lines visible); `HELSE_E2E_CUSTOMER` saves the product to the wish list on `site` and removes it. The last two are skipped with a message when their logins are not set. |
 | `accounts.spec.mjs` | The sign-in and password pages (project `accounts`, 1 worker): a wrong password on `/en/login` shows the error and keeps the username; `HELSE_E2E_CUSTOMER` signs in through the `/site/login` form and the header's account link is the order list; forgot password for an unknown e-mail and for the customer's e-mail (read at runtime from the customer's vendor migration, through `HELSE_V6D_DIR`) both reach the success page; `/en/user/reset-password/abc` is the invalid-link page; signed in, `/site/user/change-password` and `/site/user/settings/list` render (nothing is submitted). The account gate: signed out, `/en/user/order` and `/en/user/settings/list` redirect to `/en/login` (no `_target_path` in the form), and after the customer signs in the visitor is back on the same URL. |
 | `portal.spec.mjs` | The customer portal, signed in (project `portal`, 1 worker): `HELSE_E2E_PORTAL_ADMIN` signs in on `/corporate/login` and reaches the customer center through the header; the customer center, members, address book, my profile and past orders answer 200 in the Helse chrome with the portal menu, one h1 and no `data-fallback-template`; `HELSE_E2E_PORTAL_BUYER` sees no member action (role, status, edit, invitations). Skipped with a message without the logins. |
+| `editorial.spec.mjs` | The unsupported-block label (project `editorial`, 1 worker), on the dev probe page (`docs/dev/editorial-probe/`, not installed by the package): a visitor sees no `Unsupported block` text and no `.fallback--block` on the public page; `HELSE_E2E_EDITOR` signs into `/admin` and sees the label and the block name inside the Page Builder preview iframe. Skipped without the editor login and `HELSE_EDITORIAL_PROBE_PATH` (plus `_CONTENT_ID`, `_LOCATION_ID`; optional `_VERSION`, `_SITEACCESS`). |
 
 Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwright install`.
 
@@ -216,6 +217,7 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
   `vendor/ibexa/prototype-language-english/src/bundle/Resources/migrations/corporate/company.yaml` (each member's `login`
   and `password`). Export them in your shell for the run only. `HELSE_E2E_BUYER` must own orders: in Phase 5 the
   second `ref__user__buyer__*` member did (`ibexa_order_buyer_user` lists the owners).
+- `HELSE_E2E_EDITOR`, `HELSE_E2E_EDITOR_PASSWORD`: a back-office user who may open Page Builder (any editor role). Used only by `editorial.spec.mjs`, with the probe variables of `docs/dev/editorial-probe/README.md`.
 - `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, and so by any run that includes it (global setup fails when it is unset, unless `--project` names other projects only), which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance

@@ -15,6 +15,9 @@ import { customer } from './storefront.mjs';
 export const portalAdmin = [process.env.HELSE_E2E_PORTAL_ADMIN, process.env.HELSE_E2E_PORTAL_ADMIN_PASSWORD];
 export const portalBuyer = [process.env.HELSE_E2E_PORTAL_BUYER, process.env.HELSE_E2E_PORTAL_BUYER_PASSWORD];
 
+/** An editor who may open Page Builder in the back office (editorial.spec.mjs). */
+export const editor = [process.env.HELSE_E2E_EDITOR, process.env.HELSE_E2E_EDITOR_PASSWORD];
+
 /** The portal pages checked signed in (portal.spec.mjs). */
 export const PORTAL_PAGES = [
     { id: 'customer-center', path: '/corporate/customer-portal/customer-center' },

@@ -1,0 +1,17 @@
+# Helse editorial probe: dev-only Page Builder block type, never shipped by the package. Copy it into an instance's
+# config/packages/ (see README.md in this directory). Shape after vendor/ibexa/page-builder/.../config/blocks.yaml and
+# the `ibexa_fieldtype_page.blocks` entries of the prototype (config/packages/prototype_page_blocks.yaml on v6d).
+#
+# Its view template is a path Helse does not ship (and that nothing else ships), so the Helse fallback loader serves
+# `_fallback/block.html.twig`: editors see the "Unsupported block" label, visitors see nothing.
+ibexa_fieldtype_page:
+    blocks:
+        helse_unsupported_probe:
+            name: 'Helse unsupported probe'
+            category: 'Development'
+            thumbnail: '/bundles/ibexaadminuiassets/vendors/ids-assets/dist/img/all-icons.svg#text-embedded'
+            views:
+                default:
+                    template: '@ibexadesign/blocks/helse_unsupported_probe.html.twig'
+                    name: 'Default'
+            attributes: {}
