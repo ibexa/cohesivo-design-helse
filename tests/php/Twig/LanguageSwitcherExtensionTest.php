@@ -117,13 +117,21 @@ final class LanguageSwitcherExtensionTest extends TestCase
         self::assertSame(['helse_language_links'], $names);
     }
 
+    public function testAnUnsetSwitcherNameFallsBackToTheSiteaccessName(): void
+    {
+        // prototype-base defines `base_language_switcher.name: ~` at the default scope, so the parameter always exists.
+        $links = $this->extension('en', ['en' => null, 'fr' => '', 'de' => null])->links(null);
+
+        self::assertSame(['en', 'fr', 'de'], array_column($links, 'name'));
+    }
+
     private static function location(): Location
     {
         return new Location(['id' => 77, 'contentInfo' => new ContentInfo(['id' => 5])]);
     }
 
     /**
-     * @param array<string, string> $names base_language_switcher.name by siteaccess
+     * @param array<string, ?string> $names base_language_switcher.name by siteaccess (null: defined as `~`)
      */
     private function extension(string $current, array $names = [], bool $versionFails = false, ?\Throwable $routerError = null, ?array $siteaccesses = null, array &$seen = [], bool $routeObject = false, ?array $posix = null): LanguageSwitcherExtension
     {
@@ -142,8 +150,8 @@ final class LanguageSwitcherExtensionTest extends TestCase
         $translationHelper->method('getTranslationSiteAccess')->willReturnCallback(static fn (string $code): ?string => ($siteaccesses ?? self::SITEACCESS)[$code] ?? null);
 
         $configResolver = $this->createMock(ConfigResolverInterface::class);
-        $configResolver->method('hasParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): bool => isset($names[$sa]));
-        $configResolver->method('getParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): string => $names[$sa]);
+        $configResolver->method('hasParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): bool => array_key_exists((string) $sa, $names));
+        $configResolver->method('getParameter')->willReturnCallback(static fn (string $n, ?string $ns, ?string $sa): ?string => $names[$sa]);
 
         // The route reference carries the target siteaccess (what core's LanguageSwitchListener does for `language`).
         $routeReferences = $this->createMock(RouteReferenceGeneratorInterface::class);

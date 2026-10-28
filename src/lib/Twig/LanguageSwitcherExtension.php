@@ -128,11 +128,16 @@ final class LanguageSwitcherExtension extends AbstractExtension
         return is_string($posix) && $posix !== '' ? str_replace('_', '-', $posix) : null;
     }
 
-    /** `base_language_switcher.name` (prototype-base's setting) when configured, else the siteaccess name. */
+    /**
+     * `base_language_switcher.name` (prototype-base's setting) when configured, else the siteaccess name. prototype-base
+     * defines the setting as `~` at the default scope, so it always exists: null or empty means "not configured".
+     */
     private function name(string $siteAccess): string
     {
-        return $this->configResolver->hasParameter('base_language_switcher.name', null, $siteAccess)
-            ? (string) $this->configResolver->getParameter('base_language_switcher.name', null, $siteAccess)
-            : $siteAccess;
+        $name = $this->configResolver->hasParameter('base_language_switcher.name', null, $siteAccess)
+            ? $this->configResolver->getParameter('base_language_switcher.name', null, $siteAccess)
+            : null;
+
+        return is_string($name) && trim($name) !== '' ? $name : $siteAccess;
     }
 }
