@@ -414,6 +414,11 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 
 ## Known limits
 
+- Parity with the headless demo (`tests/e2e/pages.mjs`): every compared page is within the default 0.03 for the page
+  body except three accepted differences. about-us lists the seven children of the prototype `folder` query where
+  headless lists nine (the Our Teams and Stores sub-folders); careers shows Helse's careers view where headless does
+  not register its own for that folder; blog-post renders the `factbox` custom tag as a styled aside where headless
+  has no factbox renderer and prints the bare paragraph. The last two are headless defects.
 - Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Ibexa's core
   query types cap a result at 25 items, while the headless app pages 12 at a time. The demo folders hold nine items
   or fewer, so there is no pager; a larger folder would show its first 25 items only.

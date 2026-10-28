@@ -106,6 +106,7 @@ $_lg: 64rem;
 
 .product-hero__availability {
     margin-top: var(--space-3);
+    line-height: var(--leading-small);
 }
 
 .product-hero__rule {
@@ -270,6 +271,7 @@ $_lg: 64rem;
     min-width: 24rem;
     border-collapse: collapse;
     font-size: var(--text-small);
+    line-height: var(--leading-small);
 }
 
 .spec-table__row {

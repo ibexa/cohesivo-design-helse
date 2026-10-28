@@ -17,21 +17,15 @@ export const pages = [
         twigPath: '/en/',
         headlessPath: '/en',
         regions: ['header', 'footer', 'main'],
-        // The block cards (hero rail, two-column collection) and the double-headline body (line height 1.55, as
-        // headless) match headless in height. What is left is a 9px gap (5981 against 5972 at 390, 4719 against 4710
-        // at 1440), measured per band: the hero lead is 5px taller (462 against 457 at 390) and the targeting panel
-        // 4px (591 against 587), which shifts the bands below by a few pixels. Measured main 0.054-0.092 (the 390 dark
-        // run is the worst); it was 0.105-0.144 before Task 15.
-        maxRatio: { main: 0.103 },
     },
     {
         id: 'about-us',
         twigPath: '/en/about-us',
         headlessPath: '/en/about-us',
         regions: ['header', 'footer', 'main'],
-        // The folder's children come from the prototype `folder` query (article, product, faq, person, news,
-        // job_post), which leaves out the Our Teams and Stores sub-folders that headless lists: 7 cards and
-        // "7 items" against 9. Measured 0.16 (1440) and 0.42 (390, one card per row).
+        // Accepted difference (Phase 6 spec §8): the folder's children come from the prototype `folder` query
+        // (article, product, faq, person, news, job_post), which leaves out the Our Teams and Stores sub-folders
+        // that headless lists: 7 cards and "7 items" against 9. Measured 0.16 (1440) and 0.42 (390, one card per row).
         maxRatio: { main: 0.45 },
     },
     { id: 'news', twigPath: '/en/news', headlessPath: '/en/news', regions: ['header', 'footer', 'main'] },
@@ -53,9 +47,9 @@ export const pages = [
         twigPath: '/en/stories/how-helse-is-supporting-leaders-in-mental-health',
         headlessPath: '/en/stories/how-helse-is-supporting-leaders-in-mental-health',
         regions: ['header', 'footer', 'main'],
-        // The body has a `factbox` custom tag: Twig renders it as the styled aside with its title, headless has
-        // no factbox renderer and prints the bare paragraph, so everything below it shifts. Measured 0.10 (1440)
-        // and 0.19 (390).
+        // Accepted difference (Phase 6 spec §8 / headless defect): the body has a `factbox` custom tag; Twig renders
+        // it as the styled aside with its title, headless has no factbox renderer and prints the bare paragraph, so
+        // everything below it shifts. Measured 0.10 (1440) and 0.19 (390).
         maxRatio: { main: 0.21 },
     },
     {
@@ -75,10 +69,11 @@ export const pages = [
         twigPath: '/en/careers',
         headlessPath: '/en/careers',
         regions: ['header', 'footer', 'main'],
-        // Twig renders the careers folder (remote id) with the careers view: CAREERS kicker, job cards only, no
-        // section heading. Headless does not register its CareersView for this folder and shows the generic
-        // FolderView (SECTION kicker, "In this section", the "Working at Helse" article as a fourth card). Its
-        // rich text also drops the centred alignment of the description headings. Measured 0.23-0.29.
+        // Accepted difference (Phase 6 spec §8 / headless defect): Twig renders the careers folder (remote id) with
+        // the careers view: CAREERS kicker, job cards only, no section heading. Headless does not register its
+        // CareersView for this folder and shows the generic FolderView (SECTION kicker, "In this section", the
+        // "Working at Helse" article as a fourth card). Its rich text also drops the centred alignment of the
+        // description headings. Measured 0.23-0.29.
         maxRatio: { main: 0.31 },
     },
     {
@@ -128,20 +123,12 @@ export const pages = [
         twigPath: '/en/product-catalog/luminous-face-cream',
         headlessPath: '/en/products/CRM437615348',
         regions: ['header', 'footer', 'main'],
-        // At 390 only: the headless specification table has `min-w-[24rem]` and scrolls sideways, so its rows wrap
-        // less than the Twig table, which fits the column (taller rows on Twig, up to 19px), and the headless
-        // thumbnail items are 9px taller (an inline button's line box); everything below shifts by those few pixels.
-        // Measured 0.040-0.059 (390), 0.014-0.017 (1440).
-        maxRatio: { main: 0.08 },
     },
     {
         id: 'product-variants',
         twigPath: '/en/product-catalog/40-plus-multi-vitamins-for-men',
         headlessPath: '/en/products/VIT13649130',
         regions: ['header', 'footer', 'main'],
-        // The same cause as `product` (a longer page, so more shifted text). Measured 0.058-0.076 (390), 0.017-0.020
-        // (1440).
-        maxRatio: { main: 0.08 },
     },
     {
         id: 'not-found',

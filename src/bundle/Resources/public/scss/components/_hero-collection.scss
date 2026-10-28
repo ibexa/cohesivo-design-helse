@@ -122,6 +122,7 @@
     overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--text-lead);
+    line-height: var(--leading-lead);
     text-wrap: pretty;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -129,12 +130,14 @@
 
 // Headless `CardCta tone="solid" size="lg"`: the filled pill.
 .hero-collection__cta {
+    gap: var(--space-2);
     margin-top: var(--space-6);
     padding: var(--space-2-5) var(--space-5);
     background-color: var(--primary);
     box-shadow: var(--shadow-sm);
     color: var(--primary-foreground);
-    font-size: var(--text-body);
+    font-size: var(--text-button-md);
+    line-height: var(--leading-body);
 }
 
 .hero-collection__item--lead:hover .hero-collection__cta {

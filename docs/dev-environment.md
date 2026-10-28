@@ -236,7 +236,7 @@ headless paths are the same except home (`/en/` and `/en`) and:
 
 | id | Twig | Headless | Note |
 |----|------|----------|------|
-| home | `/en/` | `/en` | the body is a landing page, its Product collection block compared since Phase 4; `main` allows 0.16 (block cards, see `pages.mjs`) |
+| home | `/en/` | `/en` | the body is a landing page, its Product collection block compared since Phase 4; `main` at the default |
 | products | `/en/product-catalog` | `/en/products` | the storefront catalog; `/en/products` (the folder) redirects to it on Twig; its product grid and filter groups are hidden in both apps (below), the rest is compared at the default thresholds |
 | product | `/en/product-catalog/luminous-face-cream` | `/en/products/CRM437615348` | headless keys product pages by code |
 | product-variants | `/en/product-catalog/40-plus-multi-vitamins-for-men` | `/en/products/VIT13649130` | a base product with variants and a 4-image gallery |

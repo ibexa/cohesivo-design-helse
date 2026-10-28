@@ -42,8 +42,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 // `relative size-16 sm:size-20 overflow-hidden rounded-lg bg-surface-muted ring-2`: `ring-primary` active,
 // `ring-transparent hover:ring-border` otherwise. The ring is a box-shadow, so the active state is not colour alone
 // for assistive tech (aria-current) and keeps its width in forced-colors through the outline.
+// Inline-block, as headless's `<button>`: each item keeps the line box under the thumbnail (8.6px at 390).
 .product-gallery__thumb {
-    display: block;
+    display: inline-block;
     width: 4rem;
     height: 4rem;
     padding: 0;

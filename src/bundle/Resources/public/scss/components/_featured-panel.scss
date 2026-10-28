@@ -68,7 +68,9 @@
     text-transform: uppercase;
 }
 
+// The body's gap is 16px; the eyebrow sits 12px above the title (headless `Heading`, gap-3), so 4px is taken back.
 .featured-panel__title {
+    margin-top: calc(var(--space-1) * -1);
     color: var(--foreground);
     font-family: var(--font-serif);
     font-size: var(--text-h2);
