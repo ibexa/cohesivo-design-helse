@@ -3326,6 +3326,26 @@
         <source>styleguide.variants.surface</source>
         <target>Tarjeta</target>
       </trans-unit>
+      <trans-unit id="account.menu.orders" resname="account.menu.orders">
+        <source>account.menu.orders</source>
+        <target>Pedidos</target>
+      </trans-unit>
+      <trans-unit id="account.menu.wishlists" resname="account.menu.wishlists">
+        <source>account.menu.wishlists</source>
+        <target>Listas de deseos</target>
+      </trans-unit>
+      <trans-unit id="account.menu.settings" resname="account.menu.settings">
+        <source>account.menu.settings</source>
+        <target>Ajustes</target>
+      </trans-unit>
+      <trans-unit id="account.menu.changePassword" resname="account.menu.changePassword">
+        <source>account.menu.changePassword</source>
+        <target>Cambiar la contraseña</target>
+      </trans-unit>
+      <trans-unit id="account.menu.logout" resname="account.menu.logout">
+        <source>account.menu.logout</source>
+        <target>Cerrar sesión</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

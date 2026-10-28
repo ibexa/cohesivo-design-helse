@@ -1,0 +1,9 @@
+# Loaded only when ibexa/storefront is installed (IbexaDesignHelseExtension::load()).
+services:
+    # The account menu's Settings item, after the storefront's own UserMenuSubscriber (priority 0).
+    Ibexa\DesignHelse\Event\AccountMenuSubscriber:
+        arguments:
+            $itemFactory: '@Ibexa\Contracts\Storefront\Menu\ItemFactoryInterface'
+            $authorizationChecker: '@security.authorization_checker'
+        tags:
+            - kernel.event_subscriber

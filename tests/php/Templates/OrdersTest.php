@@ -312,17 +312,67 @@ final class OrdersTest extends TemplateTestCase
 
     public function testAccountMenuLinksEveryItemAndMarksTheCurrentOne(): void
     {
-        $child = static fn (string $label, string $uri, bool $current): object => new class($label, $uri, $current) {
+        $html = $this->accountMenu(true);
+
+        self::assertStringContainsString('ibexa-store-account-menu__list', $html);
+        self::assertSame(6, substr_count($html, 'ibexa-store-account-menu__link'));
+        self::assertMatchesRegularExpression('/<a href="\/en\/user\/order" class="[^"]*ibexa-store-account-menu__link"\s+aria-current="page">account\.menu\.orders<\/a>/', $html);
+        self::assertMatchesRegularExpression('/<a href="\/en\/user\/change-password" class="[^"]*ibexa-store-account-menu__link">account\.menu\.changePassword<\/a>/', $html);
+        self::assertMatchesRegularExpression('/<a href="\/en\/logout" class="[^"]*ibexa-store-account-menu__link">account\.menu\.logout<\/a>/', $html);
+    }
+
+    public function testAccountMenuLeavesOutChangePasswordAndLogoutForAnAnonymousVisitor(): void
+    {
+        $granted = [];
+        $html = $this->accountMenu(false, $granted);
+
+        self::assertSame(3, substr_count($html, 'ibexa-store-account-menu__link'));
+        self::assertStringNotContainsString('account.menu.settings', $html);
+        self::assertStringContainsString('>account.menu.orders</a>', $html);
+        self::assertStringContainsString('>account.menu.wishlists</a>', $html);
+        self::assertStringNotContainsString('account.menu.changePassword', $html);
+        self::assertStringNotContainsString('account.menu.logout', $html);
+        self::assertSame(['IS_AUTHENTICATED_REMEMBERED'], array_values(array_unique($granted)), 'the same check as the header and the order list');
+    }
+
+    public function testAccountMenuPrintsHelseLabelsForTheStockItems(): void
+    {
+        $html = $this->accountMenu(true);
+
+        foreach (['orders', 'wishlists', 'settings', 'changePassword', 'logout'] as $key) {
+            self::assertStringContainsString('>account.menu.' . $key . '</a>', $html);
+        }
+        foreach (['>Orders<', '>Shopping lists<', '>Settings<', '>Change password<', '>Logout<'] as $stock) {
+            self::assertStringNotContainsString($stock, $html, 'the stock label is replaced');
+        }
+        self::assertStringContainsString('>An app item</a>', $html, 'an item Helse has no label for keeps its own');
+    }
+
+    /**
+     * The stock menu's four items (`UserMenuBuilder` and the shopping-list subscriber), Orders current.
+     *
+     * @param list<string> $granted
+     */
+    private function accountMenu(bool $signedIn, array &$granted = []): string
+    {
+        $child = static fn (string $name, string $label, string $uri, bool $current): object => new class($name, $label, $uri, $current) {
             public bool $displayed = true;
 
-            public function __construct(public string $label, public string $uri, public bool $current)
+            public function __construct(public string $name, public string $label, public string $uri, public bool $current)
             {
             }
         };
         $item = (object)[
             'hasChildren' => true,
             'displayChildren' => true,
-            'children' => [$child('Orders', '/en/user/order', true), $child('Logout', '/en/logout', false)],
+            'children' => [
+                $child('ibexa_storefront.menu.user.orders', 'Orders', '/en/user/order', true),
+                $child('ibexa_storefront.menu.user.shopping_lists', 'Shopping lists', '/en/shopping-list', false),
+                $child('helse.account_menu.settings', 'Settings', '/en/user/settings/list', false),
+                $child('app.extra', 'An app item', '/en/extra', false),
+                $child('ibexa_storefront.menu.user.change_password', 'Change password', '/en/user/change-password', false),
+                $child('ibexa_storefront.menu.user.logout', 'Logout', '/en/logout', false),
+            ],
         ];
         $matcher = new class() {
             public function isCurrent(object $item): bool
@@ -331,12 +381,13 @@ final class OrdersTest extends TemplateTestCase
             }
         };
 
-        $html = $this->render(self::ACCOUNT_MENU, ['item' => $item, 'matcher' => $matcher, 'options' => []]);
+        return $this->render(self::ACCOUNT_MENU, ['item' => $item, 'matcher' => $matcher, 'options' => []], [
+            'is_granted' => static function (string $attribute) use ($signedIn, &$granted): bool {
+                $granted[] = $attribute;
 
-        self::assertStringContainsString('ibexa-store-account-menu__list', $html);
-        self::assertSame(2, substr_count($html, 'ibexa-store-account-menu__link'));
-        self::assertMatchesRegularExpression('/<a href="\/en\/user\/order" class="[^"]*ibexa-store-account-menu__link"\s+aria-current="page">Orders<\/a>/', $html);
-        self::assertMatchesRegularExpression('/<a href="\/en\/logout" class="[^"]*ibexa-store-account-menu__link">Logout<\/a>/', $html);
+                return $signedIn;
+            },
+        ]);
     }
 
     // ---- Order list ----

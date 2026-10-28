@@ -159,5 +159,9 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         if (isset($bundles['IbexaCartBundle'])) {
             $loader->load('services_cart.yaml');
         }
+        // The account menu subscriber needs the storefront's menu item factory.
+        if (isset($bundles['IbexaStorefrontBundle'])) {
+            $loader->load('services_storefront.yaml');
+        }
     }
 }

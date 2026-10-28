@@ -8,8 +8,8 @@
     script (`ibexa-storefront-account-js`: the order list filters and the shopping-list pages) is loaded here, on
     account pages only; the shopping-list script is already on every page (layout/commerce_foot.html.twig).
 
-    Nothing here is about the visitor: the menu is the same for everyone, so a page that shows a visitor's data
-    (the order list) decides itself what an anonymous visitor sees.
+    Nothing here is about the visitor: the menu leaves out its signed-in-only items itself (account_menu), and a page
+    that shows a visitor's data (the order list) decides itself what an anonymous visitor sees.
 #}
 {% extends '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

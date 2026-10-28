@@ -1,17 +1,31 @@
 {# Helse rewrite of the stock account menu's knp template (`ibexa_storefront.menu.user`: orders, shopping lists,
-   change password, log out): the menu's first level as a list of links. The current item is a link too, marked with
-   `aria-current`. Self-contained (KnpMenu renders the whole template with `item`, `options` and `matcher`), so it does
-   not extend the KnpMenu bundle's own template. Labels are printed as the menu builder translated them. #}
+   settings (AccountMenuSubscriber), change password, log out): the menu's first level as a list of links. The
+   current item is a link too, marked with `aria-current`. Self-contained (KnpMenu renders the whole template with `item`, `options` and `matcher`), so it does
+   not extend the KnpMenu bundle's own template. The five known items carry Helse labels (the stock ones are in the
+   `ibexa_storefront` domain, and "Shopping lists" is "Wish lists" here); an item this package does not know keeps
+   the label its builder gave it.
+   The stock builder adds every item for everyone, so a visitor who is not signed in (the same test as the header's
+   account link and the order list) does not get "Change password" and "Log out": there is no password and no session
+   to act on. Orders and shopping lists stay; their pages show the sign-in state themselves. #}
+{% set signed_in = is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+{% set signed_in_only = ['helse.account_menu.settings', 'ibexa_storefront.menu.user.change_password', 'ibexa_storefront.menu.user.logout'] %}
+{% set labels = {
+    'ibexa_storefront.menu.user.orders': 'account.menu.orders'|trans({}, 'helse'),
+    'ibexa_storefront.menu.user.shopping_lists': 'account.menu.wishlists'|trans({}, 'helse'),
+    'helse.account_menu.settings': 'account.menu.settings'|trans({}, 'helse'),
+    'ibexa_storefront.menu.user.change_password': 'account.menu.changePassword'|trans({}, 'helse'),
+    'ibexa_storefront.menu.user.logout': 'account.menu.logout'|trans({}, 'helse'),
+} %}
 {% if item.hasChildren and item.displayChildren %}
     <ul class="account-menu__list ibexa-store-account-menu__list">
         {% for child in item.children %}
-            {% if child.displayed %}
+            {% if child.displayed and (signed_in or child.name not in signed_in_only) %}
                 {% set is_current = matcher.isCurrent(child) %}
                 <li class="account-menu__item ibexa-store-account-menu__list-item{{ is_current ? ' account-menu__item--current' }}">
                     {% if child.uri is not empty %}
-                        <a href="{{ child.uri }}" class="account-menu__link ibexa-store-account-menu__link"{{ is_current ? ' aria-current="page"' }}>{{ child.label }}</a>
+                        <a href="{{ child.uri }}" class="account-menu__link ibexa-store-account-menu__link"{{ is_current ? ' aria-current="page"' }}>{{ labels[child.name] is defined ? labels[child.name] : child.label }}</a>
                     {% else %}
-                        <span class="account-menu__link ibexa-store-account-menu__link">{{ child.label }}</span>
+                        <span class="account-menu__link ibexa-store-account-menu__link">{{ labels[child.name] is defined ? labels[child.name] : child.label }}</span>
                     {% endif %}
                 </li>
             {% endif %}
