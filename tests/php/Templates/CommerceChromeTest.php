@@ -460,8 +460,11 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertStringContainsString('data-text-moved="savedList.moved"', $html);
         self::assertStringContainsString('data-text-full="savedList.movedFull"', $html);
         self::assertStringContainsString('data-text-link="savedList.movedLink"', $html);
-        self::assertMatchesRegularExpression('#<div class="[^"]*" data-helse="saved-list-move-status" role="status" aria-live="polite" hidden>#', $html);
-        self::assertMatchesRegularExpression('#<button type="button" class="[^"]*" data-saved-list-move-dismiss aria-label="savedList.movedDismiss">#', $html);
+        // The live region is always rendered and never hidden (text written into a hidden region is often not
+        // announced); only the card around it is closed, and the dismiss button is hidden until it opens.
+        self::assertMatchesRegularExpression('#<div class="[^"]*" data-saved-list-move-card>\s*<div class="[^"]*" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>#', $html);
+        self::assertDoesNotMatchRegularExpression('#data-saved-list-move-card[^>]*hidden#', $html);
+        self::assertMatchesRegularExpression('#<button type="button" class="[^"]*" data-saved-list-move-dismiss aria-label="savedList.movedDismiss" hidden>#', $html);
 
         foreach ([['helse_has_account_wishlist' => static fn (): bool => false], ['helse_has_wishlist' => static fn (): bool => false, 'helse_has_account_wishlist' => static fn (): bool => false]] as $functions) {
             self::assertStringNotContainsString('saved-list-move', $this->render($foot, [], self::storefront($functions)));

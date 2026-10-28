@@ -9,7 +9,8 @@
 // - Print (`@media print`, headless globals.css:1055-1097): no chrome or actions, a white page, and the print-only list
 //   of rows instead of the grid.
 // - The move notice (helse_commerce layout/_saved_list_move): the success notice card (_notice.scss), fixed at the
-//   bottom left like the storefront toasts sit at the bottom right, its link underlined.
+//   bottom left like the storefront toasts sit at the bottom right, its link underlined. Closed (no `data-open`) the
+//   card is visually hidden like `.sr-only`, not `display: none`, so its live region stays in the accessibility tree.
 // Every part the script shows or hides has `[hidden]` win over its display.
 
 $_ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -224,7 +225,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     display: none;
 }
 
-.saved-list-move__status {
+.saved-list-move__card {
     position: fixed;
     right: var(--space-4);
     bottom: var(--space-4);
@@ -237,6 +238,18 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     @media (width >= 40rem) {
         right: auto;
         width: 26rem;
+    }
+
+    &:not([data-open]) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border-width: 0;
+        box-shadow: none;
+        animation: none;
     }
 }
 

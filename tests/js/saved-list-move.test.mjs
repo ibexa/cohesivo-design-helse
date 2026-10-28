@@ -16,9 +16,9 @@ const HOOK = `<div class="saved-list-move" data-helse="saved-list-move" data-pro
     data-text-moved="%count% saved products were moved to your wish list."
     data-text-full="%count% saved products were moved to your wish list. Your wish list is full, so %left% stay in Saved products."
     data-text-link="View wish list">
-    <div class="notice saved-list-move__status" data-helse="saved-list-move-status" role="status" aria-live="polite" hidden>
-        <div class="notice__content" data-saved-list-move-message></div>
-        <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="Dismiss"></button>
+    <div class="notice saved-list-move__card" data-saved-list-move-card>
+        <div class="notice__content" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>
+        <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="Dismiss" hidden></button>
     </div>
 </div>`;
 
@@ -107,6 +107,18 @@ const setup = ({ codes = ['A', 'B'], metas = METAS, defaultCodes = [], fetch = {
 };
 
 const status = (win) => win.document.querySelector('[data-helse="saved-list-move-status"]');
+const card = (win) => win.document.querySelector('[data-saved-list-move-card]');
+const isOpen = (win) => card(win).hasAttribute('data-open');
+// The live region and everything above it is never `hidden`: text written into a hidden region is often not announced.
+const regionInTree = (win) => {
+    for (let node = status(win); node; node = node.parentElement) {
+        if (node.hidden) {
+            return false;
+        }
+    }
+
+    return true;
+};
 
 test('does nothing without saved products', async () => {
     const { win, calls, hook } = setup({ codes: [] });
@@ -115,7 +127,7 @@ test('does nothing without saved products', async () => {
 
     assert.deepEqual(calls, []);
     assert.deepEqual(result, { moved: [], kept: [], dropped: [] });
-    assert.equal(status(win).hidden, true);
+    assert.equal(isOpen(win), false);
 });
 
 test('moves the saved codes into the default list and empties the store', async () => {
@@ -140,14 +152,18 @@ test('moves the saved codes into the default list and empties the store', async 
     assert.deepEqual(stored(win), []);
     assert.equal(changes.length, 1);
     assert.equal(service.reloads, 1);
-    assert.equal(status(win).hidden, false);
-    const message = status(win).querySelector('[data-saved-list-move-message]');
+    assert.equal(isOpen(win), true);
+    assert.equal(card(win).querySelector('[data-saved-list-move-dismiss]').hidden, false);
+    const message = status(win);
     assert.match(message.textContent, /^2 saved products were moved to your wish list\./);
     assert.equal(message.querySelector('a').getAttribute('href'), LIST_URL);
     assert.equal(message.querySelector('a').textContent, 'View wish list');
 
-    status(win).querySelector('[data-saved-list-move-dismiss]').click();
-    assert.equal(status(win).hidden, true);
+    card(win).querySelector('[data-saved-list-move-dismiss]').click();
+    assert.equal(isOpen(win), false);
+    assert.equal(card(win).querySelector('[data-saved-list-move-dismiss]').hidden, true);
+    assert.equal(status(win).textContent, '');
+    assert.ok(regionInTree(win));
 });
 
 test('does not send codes already in the account list', async () => {
@@ -201,7 +217,7 @@ const keepsEverything = async (name, options) => {
 
         assert.ok(posts(calls).length <= 1);
         assert.deepEqual(stored(win), ['A', 'B']);
-        assert.equal(status(win).hidden, true);
+        assert.equal(isOpen(win), false);
         assert.equal(service.reloads, 0);
     });
 };
@@ -272,4 +288,34 @@ test('without the hook nothing is fetched', async () => {
     await flush();
 
     assert.deepEqual(calls, []);
+});
+
+test('the live region is in the accessibility tree before its text is written', async () => {
+    const { win, hook } = setup();
+    const seen = [];
+
+    assert.ok(regionInTree(win));
+    assert.equal(status(win).textContent, '');
+    // Record, at the moment the text arrives, whether the region was hidden.
+    new win.MutationObserver(() => seen.push(regionInTree(win))).observe(status(win), { childList: true });
+    await move(win, hook);
+    await flush();
+
+    assert.ok(seen.length > 0);
+    assert.ok(seen.every(Boolean));
+    assert.equal(status(win).getAttribute('role'), 'status');
+    assert.equal(status(win).getAttribute('aria-live'), 'polite');
+});
+
+test('a code saved twice is posted once', async () => {
+    const win = makeDom(METAS + HOOK);
+    const calls = fakeFetch(win);
+
+    fakeService(win, []);
+    win.localStorage.setItem(STORAGE_KEY, JSON.stringify([{ code: 'A', addedAt: 1 }, { code: 'B', addedAt: 2 }, { code: 'A', addedAt: 3 }]));
+    const result = await move(win, win.document.querySelector('[data-helse="saved-list-move"]'));
+
+    assert.deepEqual(posts(calls).map((call) => call.codes), [['A', 'B']]);
+    assert.deepEqual(result.moved, ['A', 'B']);
+    assert.deepEqual(stored(win), []);
 });

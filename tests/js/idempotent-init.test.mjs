@@ -63,7 +63,7 @@ test('the Page Builder preview refresh event initialises markup inserted after l
 test('double initAll runs the saved-products move once', async () => {
     const win = makeDom(`<meta name="CSRF-Token" content="t"><meta name="SiteAccess" content="en">
         <div data-helse="saved-list-move" data-products-url="/p" data-entries-url="/e" data-list-url="/l" data-text-moved="%count%" data-text-full="%count% %left%" data-text-link="View">
-            <div data-helse="saved-list-move-status" role="status" aria-live="polite" hidden><div data-saved-list-move-message></div><button type="button" data-saved-list-move-dismiss></button></div>
+            <div data-saved-list-move-card><div data-helse="saved-list-move-status" role="status" aria-live="polite"></div><button type="button" data-saved-list-move-dismiss hidden></button></div>
         </div>`);
     const calls = [];
 

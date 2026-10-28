@@ -3,7 +3,10 @@
    layout/commerce_foot.html.twig inside `helse_has_account_wishlist()`, so a visitor without one (signed out, or no
    shopping-list policy) never reads the storage or calls the REST endpoint.
    Caching: the hook carries URLs and template strings only; the counts and the notice are filled in by the script.
-   The notice is a polite live region, hidden until something moved, with a dismiss button. #}
+   The notice: the `role="status"` live region is always rendered, empty, so screen readers know it before the text
+   arrives (content written into a region that was `hidden` is often not announced). Only the card around it is closed:
+   without `data-open` it is visually hidden (still in the accessibility tree), and the dismiss button stays `hidden`
+   so it is not focusable. The script sets `data-open`, shows the button and writes the text into the region. #}
 {% trans_default_domain 'helse' %}
 <div class="saved-list-move" data-helse="saved-list-move"
     data-products-url="{{ path('helse.saved_list_products') }}"
@@ -12,9 +15,9 @@
     data-text-moved="{{ 'savedList.moved'|trans }}"
     data-text-full="{{ 'savedList.movedFull'|trans }}"
     data-text-link="{{ 'savedList.movedLink'|trans }}">
-    <div class="notice notice--success saved-list-move__status" data-helse="saved-list-move-status" role="status" aria-live="polite" hidden>
-        <div class="notice__content saved-list-move__message" data-saved-list-move-message></div>
-        <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="{{ 'savedList.movedDismiss'|trans }}">
+    <div class="notice notice--success saved-list-move__card" data-saved-list-move-card>
+        <div class="notice__content saved-list-move__message" data-helse="saved-list-move-status" role="status" aria-live="polite"></div>
+        <button type="button" class="notice__close" data-saved-list-move-dismiss aria-label="{{ 'savedList.movedDismiss'|trans }}" hidden>
             {% include '@ibexadesign/components/icon.html.twig' with {name: 'close'} only %}
         </button>
     </div>

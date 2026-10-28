@@ -4,9 +4,10 @@
 // wish list (`helse_has_account_wishlist()`): no hook, no storage read, no request. It carries URLs and template strings
 // only (the page is cached per user context): `data-products-url` (helse.saved_list_products), `data-entries-url` (the
 // REST add-to-default-list route), `data-list-url` (the default wish list page), `data-text-moved` (`%count%`),
-// `data-text-full` (`%count%` moved, `%left%` kept) and `data-text-link`. Its child
-// `[data-helse="saved-list-move-status"]` (`role="status"`, hidden) is the notice, with `[data-saved-list-move-message]`
-// and a `[data-saved-list-move-dismiss]` button.
+// `data-text-full` (`%count%` moved, `%left%` kept) and `data-text-link`. The notice is the card
+// `[data-saved-list-move-card]` (visually hidden until it has `data-open`) holding the live region
+// `[data-helse="saved-list-move-status"]` (`role="status"`, always rendered and never `hidden`, so the text written into
+// it is announced) and a `[data-saved-list-move-dismiss]` button (`hidden` while the card is closed).
 //
 // The move, once per page (and again on `helse:saved-list-move-request` from the shared saved-list view):
 // 1. read the saved codes; none, or storage that throws: done;
@@ -130,9 +131,10 @@ const forget = (win, codes) => {
 // `kept` is the number left behind by a full list (0: the plain notice).
 const showNotice = (hook, moved, kept) => {
     const status = hook.querySelector(STATUS);
-    const message = status?.querySelector('[data-saved-list-move-message]');
+    const card = status?.closest('[data-saved-list-move-card]') ?? null;
+    const dismiss = card?.querySelector('[data-saved-list-move-dismiss]') ?? null;
 
-    if (!status || !message) {
+    if (!status || !card) {
         return;
     }
     const doc = hook.ownerDocument;
@@ -142,15 +144,20 @@ const showNotice = (hook, moved, kept) => {
 
     link.href = hook.dataset.listUrl ?? '';
     link.textContent = hook.dataset.textLink ?? '';
-    if (!dismissable.has(status)) {
-        dismissable.add(status);
-        status.querySelector('[data-saved-list-move-dismiss]')?.addEventListener('click', () => {
-            status.hidden = true;
-            message.replaceChildren();
+    if (dismiss && !dismissable.has(dismiss)) {
+        dismissable.add(dismiss);
+        dismiss.addEventListener('click', () => {
+            card.removeAttribute('data-open');
+            dismiss.hidden = true;
+            status.replaceChildren();
         });
     }
-    status.hidden = false;
-    message.replaceChildren(`${pluralize(template ?? '', moved, locale).replaceAll('%left%', String(kept))} `, link);
+    // The region stays in the accessibility tree throughout: only the card opens, then the text goes in.
+    card.setAttribute('data-open', '');
+    if (dismiss) {
+        dismiss.hidden = false;
+    }
+    status.replaceChildren(`${pluralize(template ?? '', moved, locale).replaceAll('%left%', String(kept))} `, link);
 };
 
 const reloadLists = (win) => {
@@ -179,7 +186,9 @@ export async function move(win, hook) {
         return result;
     }
     const inAccount = accountCodes(win);
-    const codes = entries.map((entry) => entry.code);
+    // Once each: the REST endpoint rejects a whole batch that names a code twice (UniqueProductCodesInBatch), and two
+    // tabs saving at once can leave a code twice in the store.
+    const codes = [...new Set(entries.map((entry) => entry.code))];
     const products = await resolve(win, hook.dataset.productsUrl ?? '', codes);
 
     if (products === null) {

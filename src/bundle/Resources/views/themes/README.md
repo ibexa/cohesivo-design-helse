@@ -120,11 +120,13 @@ or without the policy, gets the saved-list toggle (`components/saved_list_toggle
 inside `{% if helse_has_account_wishlist() %}`: the hook `[data-helse="saved-list-move"]` with `data-products-url`
 (`helse.saved_list_products`), `data-entries-url` (REST `ibexa.rest.shopping_list.add_to_default_entries`),
 `data-list-url` (`ibexa.storefront.shopping_list.default`), `data-text-moved` / `data-text-full` / `data-text-link`
-(`savedList.moved`, `savedList.movedFull`, `savedList.movedLink`), and its notice `[data-helse="saved-list-move-status"]`
-(`role="status"`, `aria-live="polite"`, hidden, with `[data-saved-list-move-message]` and a
-`[data-saved-list-move-dismiss]` button labelled `savedList.movedDismiss`). It carries URLs and template strings only,
+(`savedList.moved`, `savedList.movedFull`, `savedList.movedLink`), and its notice: the card
+`[data-saved-list-move-card]` (visually hidden until the script sets `data-open`) around the live region
+`[data-helse="saved-list-move-status"]` (`role="status"`, `aria-live="polite"`, always rendered and never `hidden`, so
+the text written into it is announced) and a `[data-saved-list-move-dismiss]` button labelled `savedList.movedDismiss`
+(`hidden` while the card is closed). It carries URLs and template strings only,
 nothing about the visitor, so the page stays cacheable per user context. `saved-list-move.js` reads the browser's
-Saved products, drops the codes the products endpoint reports missing, skips the codes the default list already holds
+Saved products (each code once), drops the codes the products endpoint reports missing, skips the codes the default list already holds
 (from the stock shopping-list service and its `ibexa-shopping-list:shopping-lists-data-changed` event), posts the rest
 with the layout's `CSRF-Token` and `SiteAccess` metas (on 406, one code at a time until the list is full), removes
 what moved from the browser, asks the stock service to reload its lists and shows the notice. On 401, 403, a network
