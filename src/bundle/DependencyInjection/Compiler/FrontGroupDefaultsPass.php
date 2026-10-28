@@ -17,7 +17,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * Why a pass and not the prepended dist hash: `content_view_defaults` is one parameter per scope, and a parameter in a
  * group replaces the default scope's hash instead of merging into it. corporate-account defines `embed.non_portal_page`
  * for its group, so Helse's `full`, `line`, `embed` and `embed-inline` are merged over that hash here, key by key,
- * and every other key stays. The four rich text denied-embed parameters are copied the same way.
+ * and every other key stays. Every other view type of the source hash that the group lacks (`text_linked`,
+ * `asset_image`, `content_query_field`) is then added, because the group's hash hides the default scope's entirely.
+ * The four rich text denied-embed parameters are copied the same way.
  */
 final class FrontGroupDefaultsPass implements CompilerPassInterface
 {
@@ -58,6 +60,8 @@ final class FrontGroupDefaultsPass implements CompilerPassInterface
                 $merged[$viewType] = array_replace((array)($merged[$viewType] ?? []), (array)$helse[$viewType]);
             }
         }
+        // The group's own keys win; the view types it lacks come from the source hash.
+        $merged += $helse;
 
         $container->setParameter($target, $merged);
     }

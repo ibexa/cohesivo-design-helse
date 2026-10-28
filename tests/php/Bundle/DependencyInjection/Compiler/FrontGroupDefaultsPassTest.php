@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Bundle\DependencyInjection\Compiler;
 
 use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\FrontGroupDefaultsPass;
+use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\UserTemplatesPass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -27,6 +28,8 @@ final class FrontGroupDefaultsPassTest extends TestCase
             'embed' => ['default' => ['template' => '@ibexadesign/embed/default.html.twig', 'match' => []]],
             'embed-inline' => ['default' => ['template' => '@ibexadesign/embed_inline/default.html.twig', 'match' => []]],
             'text_linked' => ['default' => ['template' => 'core_text_linked', 'match' => []]],
+            'asset_image' => ['default' => ['template' => 'core_asset_image', 'match' => []]],
+            'content_query_field' => ['default' => ['template' => 'query_field', 'match' => []]],
         ]);
         foreach (self::DENIED as $name) {
             $container->setParameter('ibexa.site_access.config.site_group.fieldtypes.ibexa_richtext.embed.' . $name, ['template' => '@ibexadesign/' . $name]);
@@ -54,7 +57,10 @@ final class FrontGroupDefaultsPassTest extends TestCase
         self::assertSame('keep', $defaults['other_view']['default']['template']);
         self::assertArrayHasKey('line', $defaults);
         self::assertArrayHasKey('embed-inline', $defaults);
-        self::assertArrayNotHasKey('text_linked', $defaults);
+        // The keys the group lacks come from the source hash: a group scope replaces the default scope's hash.
+        self::assertSame('core_text_linked', $defaults['text_linked']['default']['template']);
+        self::assertSame('core_asset_image', $defaults['asset_image']['default']['template']);
+        self::assertSame('query_field', $defaults['content_query_field']['default']['template']);
         self::assertSame(
             ['template' => '@ibexadesign/content_denied'],
             $container->getParameter('ibexa.site_access.config.corporate_group.fieldtypes.ibexa_richtext.embed.content_denied')
@@ -68,7 +74,45 @@ final class FrontGroupDefaultsPassTest extends TestCase
         (new FrontGroupDefaultsPass())->process($container);
 
         $defaults = $container->getParameter('ibexa.site_access.config.corporate_group.content_view_defaults');
-        self::assertSame(['full', 'line', 'embed', 'embed-inline'], array_keys($defaults));
+        self::assertSame(
+            ['full', 'line', 'embed', 'embed-inline', 'text_linked', 'asset_image', 'content_query_field'],
+            array_keys($defaults)
+        );
+    }
+
+    public function testACorporateLikeHashKeepsItsKeysAndGainsTheMissingViewTypes(): void
+    {
+        $container = $this->container();
+        $container->setParameter('ibexa.site_access.config.corporate_group.content_view_defaults', [
+            'embed' => ['non_portal_page' => ['template' => '@corporate/embed.html.twig', 'match' => ['x']]],
+            'text_linked' => ['default' => ['template' => 'group_own_text_linked', 'match' => []]],
+        ]);
+
+        (new FrontGroupDefaultsPass())->process($container);
+
+        $defaults = $container->getParameter('ibexa.site_access.config.corporate_group.content_view_defaults');
+        self::assertSame('@corporate/embed.html.twig', $defaults['embed']['non_portal_page']['template']);
+        self::assertSame('group_own_text_linked', $defaults['text_linked']['default']['template'], 'the group keeps its own key');
+        self::assertSame('core_asset_image', $defaults['asset_image']['default']['template']);
+        self::assertSame('query_field', $defaults['content_query_field']['default']['template']);
+    }
+
+    public function testBothPassesKeepEveryViewTypeOfTheSourceHash(): void
+    {
+        $container = $this->container();
+        $container->setParameter('ibexa.site_access.groups', ['site_group' => ['site'], 'corporate_group' => ['corporate'], 'site_factory_group_light' => []]);
+        $container->setParameter('ibexa.site_access.config.corporate_group.content_view_defaults', [
+            'embed' => ['non_portal_page' => ['template' => '@corporate/embed.html.twig', 'match' => ['x']]],
+        ]);
+
+        (new FrontGroupDefaultsPass())->process($container);
+        (new UserTemplatesPass())->process($container);
+
+        $source = array_keys($container->getParameter('ibexa.site_access.config.site_group.content_view_defaults'));
+        foreach (['corporate_group', 'site_factory_group_light'] as $group) {
+            $keys = array_keys($container->getParameter('ibexa.site_access.config.' . $group . '.content_view_defaults'));
+            self::assertSame([], array_diff($source, $keys), $group);
+        }
     }
 
     public function testAGroupNotInTheSiteaccessGroupsIsUntouched(): void
