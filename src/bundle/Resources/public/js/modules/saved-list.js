@@ -203,8 +203,9 @@ export const pluralize = (message, count, locale) => {
     return (forms[index] ?? forms[0]).replaceAll('%count%', String(count));
 };
 
-// A cell that starts with = + - or @ is a formula to a spreadsheet; an apostrophe in front makes it text (CSV injection).
-const FORMULA = /^[=+\-@]/;
+// A cell that starts with = + - or @ (after any leading whitespace), or with a tab or carriage return, is a formula to a
+// spreadsheet; an apostrophe in front makes it text (CSV injection).
+const FORMULA = /^(?:\s*[=+\-@]|[\t\r])/;
 const quote = (value) => {
     const text = String(value ?? '');
 

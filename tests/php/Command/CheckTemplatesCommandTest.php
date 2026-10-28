@@ -145,6 +145,34 @@ final class CheckTemplatesCommandTest extends TestCase
         self::assertStringContainsString('produced no result', $tester->getDisplay());
     }
 
+    public function testSiteaccessesRunsADuplicatedNameOnce(): void
+    {
+        $calls = [];
+        $tester = $this->tester([], runner: $this->runner(['en' => [0, self::jsonLine('a', 'helse')]], $calls));
+
+        self::assertSame(0, $tester->execute(['--siteaccesses' => 'en,en']));
+        self::assertCount(1, $calls);
+        self::assertSame(1, substr_count($tester->getDisplay(), 'Template coverage for siteaccess'));
+    }
+
+    public function testAFailedSiteaccessIsListedAsFailed(): void
+    {
+        $tester = $this->tester([], runner: $this->runner(['en' => [0, self::jsonLine('a', 'helse')], 'site' => [255, 'PHP Fatal error']]));
+
+        self::assertSame(1, $tester->execute(['--siteaccesses' => 'en,site']));
+        self::assertStringContainsString('site: failed', $tester->getDisplay());
+        self::assertStringNotContainsString('en: failed', $tester->getDisplay());
+    }
+
+    public function testTheJsonMarkerIsPrintedRaw(): void
+    {
+        $tester = $this->tester(['content_view' => ['full' => ['event' => ['template' => '@ibexadesign/<info>x</info>.html.twig']]]]);
+
+        $tester->execute(['--siteaccess' => 'en', '--format' => 'json']);
+
+        self::assertStringContainsString('<info>x<\/info>', $tester->getDisplay());
+    }
+
     public function testFormatJsonPrintsOneMarkedLineWithTheSectionOfTheSingleSiteaccess(): void
     {
         $tester = $this->tester(self::event());

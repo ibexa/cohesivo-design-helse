@@ -180,7 +180,7 @@ final class CheckTemplatesCommand extends Command
         $this->fallbackLoader?->setEnabled(false);
 
         $io = new SymfonyStyle($input, $output);
-        $names = self::list($input->getOption('siteaccesses'));
+        $names = array_values(array_unique(self::list($input->getOption('siteaccesses'))));
         $failed = false;
         $sections = [];
 
@@ -190,6 +190,7 @@ final class CheckTemplatesCommand extends Command
                 $failed = $failed || $exitCode !== Command::SUCCESS;
                 if ($section === null) {
                     $io->error(sprintf('Checking siteaccess "%s" produced no result (exit code %d).', $name, $exitCode));
+                    $io->writeln(sprintf('%s: failed', $name));
                     $failed = true;
                     continue;
                 }
@@ -209,7 +210,7 @@ final class CheckTemplatesCommand extends Command
                 || ($input->getOption('strict') && $counts[self::STOCK] > 0);
 
             if ($input->getOption('format') === 'json') {
-                $output->writeln(self::JSON_MARKER . json_encode($section, \JSON_THROW_ON_ERROR));
+                $output->writeln(self::JSON_MARKER . json_encode($section, \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
             } else {
                 $this->printSection($io, $siteAccess, $section);
             }
