@@ -1,0 +1,36 @@
+{#
+    One row of a portal order table: the dashboard's latest orders and the portal's past and pending orders draw it
+    alike. Parameters: `order` (corporate-account's OrderInterface: `getId()`, `getDate()`, `getTotal()` Money,
+    `getState()`, `getInvoice()`), `show_invoice` (bool).
+    - The identifier goes to the storefront's order detail when the storefront is installed, else it is plain text.
+    - The invoice link follows the stock table's rule: the order has an invoice, with a URL. It is a link of its own, so a
+      screen reader hears where each goes ("Invoice INV-7"), and not the identifier made to point at a different page.
+    - The status as the Phase 4 order pill (order_management/component/status_badge: accent, success, danger, else
+      neutral). The four places of the stock order workflow have Helse's words, any other state keeps corporate-account's
+      label.
+#}
+{% trans_default_domain 'helse' %}
+{% set state = order.getState() %}
+{% set invoice = show_invoice ? order.invoice|default(null) : null %}
+<tr class="table__row">
+    <td class="table__cell table__cell--title" data-label="{{ 'order.number'|trans }}">
+        {%- if helse_has_storefront() -%}
+            <a class="order-table__identifier" href="{{ path('ibexa.storefront.order.detail', {orderIdentifier: order.getId()}) }}">{{ order.getId() }}</a>
+        {%- else -%}
+            {{ order.getId() }}
+        {%- endif -%}
+        {%- if invoice is not null and invoice.url|default('') != '' %}
+            <a class="order-table__invoice" href="{{ invoice.url }}">{{ 'order.invoice'|trans({'%symbol%': invoice.symbol|default(order.getId())}) }}</a>
+        {%- endif -%}
+    </td>
+    <td class="table__cell" data-label="{{ 'order.date'|trans }}">
+        <time datetime="{{ order.getDate()|date('c') }}">{{ order.getDate()|ibexa_short_datetime }}</time>
+    </td>
+    <td class="table__cell" data-label="{{ 'order.statusLabel'|trans }}">
+        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {
+            status: state,
+            label: state in ['pending', 'processing', 'completed', 'cancelled'] ? ('order.status.' ~ state)|trans : state|ibexa_corporate_account_render_order_status,
+        } only -%}
+    </td>
+    <td class="table__cell table__cell--end" data-label="{{ 'cart.total'|trans }}">{{ order.getTotal()|ibexa_format_price }}</td>
+</tr>

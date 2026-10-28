@@ -7,8 +7,9 @@
       as the stock page, which printed the sales rep and the orders.
     - The tiles: the orders total (hidden without a sum, where stock printed 0) and the date of the latest order. No
       orders, no tiles: the total is hidden too, even when the company's sum is a non-null 0.
-    - The latest orders: a table that becomes stacked cards on phones (components/_table.scss), the status as the Phase 4
-      order pill (order_management/component/status_badge: accent, success, danger, else neutral), or the empty state.
+    - The latest orders: a table that becomes stacked cards on phones (components/_table.scss), each row the
+      portal's order row (customer_portal/orders/_order_row, shared with the orders pages, with the invoice link), or the
+      empty state.
     - The aside: the sales rep on a person card, or a notice; the company with its billing address, drawn as the checkout
       draws an address when the storefront is installed, else as plain lines.
 #}
@@ -61,28 +62,7 @@
                         </thead>
                         <tbody class="table__body">
                             {% for order in orders %}
-                                {% set state = order.getState() %}
-                                <tr class="table__row">
-                                    <td class="table__cell table__cell--title" data-label="{{ 'order.number'|trans }}">
-                                        {% set invoice = order.getInvoice() %}
-                                        {% if invoice is not null and invoice.url|default('') != '' %}
-                                            <a class="order-table__identifier" href="{{ invoice.url }}">{{ order.getId() }}</a>
-                                        {% else %}
-                                            {{ order.getId() }}
-                                        {% endif %}
-                                    </td>
-                                    <td class="table__cell" data-label="{{ 'order.date'|trans }}">
-                                        <time datetime="{{ order.getDate()|date('c') }}">{{ order.getDate()|ibexa_short_datetime }}</time>
-                                    </td>
-                                    <td class="table__cell" data-label="{{ 'order.statusLabel'|trans }}">
-                                        {# The four places of the stock order workflow have Helse's words, any other state keeps corporate-account's label. #}
-                                        {%- include '@ibexadesign/order_management/component/status_badge.html.twig' with {
-                                            status: state,
-                                            label: state in ['pending', 'processing', 'completed', 'cancelled'] ? ('order.status.' ~ state)|trans : state|ibexa_corporate_account_render_order_status,
-                                        } only -%}
-                                    </td>
-                                    <td class="table__cell table__cell--end" data-label="{{ 'cart.total'|trans }}">{{ order.getTotal()|ibexa_format_price }}</td>
-                                </tr>
+                                {% include '@ibexadesign/customer_portal/orders/_order_row.html.twig' with {order: order, show_invoice: true} only %}
                             {% endfor %}
                         </tbody>
                     </table>

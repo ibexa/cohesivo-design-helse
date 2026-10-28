@@ -301,8 +301,33 @@ final class PortalDashboardTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<span class="status-badge status-badge--accent[^"]*">order\.status\.pending</span>#', $html);
         self::assertMatchesRegularExpression('#<span class="status-badge status-badge--neutral[^"]*">label:on_hold</span>#', $html);
         // An order with an invoice links to it.
-        self::assertMatchesRegularExpression('#<a[^>]*href="/invoice/1002"[^>]*>1002</a>#', $html);
+        self::assertMatchesRegularExpression('#<a class="order-table__invoice" href="/invoice/1002">order\.invoice\[INV-1002\]</a>#', $html);
         self::assertSame(1, substr_count($html, 'href="/invoice/'));
+    }
+
+    public function testTheDashboardAndTheOrdersPageRenderTheSameRowMarkup(): void
+    {
+        $pager = new \Pagerfanta\Pagerfanta(new \Pagerfanta\Adapter\ArrayAdapter([self::order('1002', 'pending', '2026-10-20', '950.00', '/invoice/1002')]));
+        $storefront = [
+                'helse_has_storefront' => static fn (): bool => true,
+                'render_esi' => static fn (): string => '',
+                'ibexa_current_user' => static fn (): object => (object)['userId' => 10],
+                'ibexa_storefront_get_active_currency' => static fn (): object => (object)['code' => 'GBP'],
+                'ibexa_get_anonymous_user_id' => static fn (): int => 10,
+            ];
+        $rows = static function (string $html): array {
+            preg_match_all('#<tr class="table__row">.*?</tr>#s', $html, $found);
+
+            return $found[0];
+        };
+
+        $dashboard = $rows($this->dashboard(['latest_orders' => [self::order('1002', 'pending', '2026-10-20', '950.00', '/invoice/1002')]], $storefront));
+        $page = $rows($this->render('@ibexadesign/customer_portal/orders/past_orders.html.twig', self::app() + ['orders' => $pager, 'company' => self::company()], self::portal($storefront)));
+
+        self::assertCount(1, $dashboard);
+        self::assertSame($dashboard, $page);
+        self::assertStringContainsString('href="/invoice/1002"', $page[0]);
+        self::assertStringContainsString('href="ibexa.storefront.order.detail?orderIdentifier=1002"', $page[0]);
     }
 
     public function testTheDashboardAsideIsLabelledByItsFirstHeading(): void

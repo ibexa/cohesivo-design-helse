@@ -30,4 +30,10 @@ final class FakeRequest
     {
         return false;
     }
+
+    /** The storefront's meta tags read `app.request.get('siteaccess').name`. */
+    public function get(string $key): ?object
+    {
+        return 'siteaccess' === $key ? (object)['name' => 'site'] : null;
+    }
 }

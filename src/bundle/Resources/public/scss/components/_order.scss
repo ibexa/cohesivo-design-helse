@@ -117,6 +117,23 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     }
 }
 
+.order-table__invoice {
+    display: block;
+    color: var(--primary-text);
+    font-size: var(--text-small);
+    text-underline-offset: 4px;
+
+    &:hover {
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        border-radius: var(--radius-sm);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
 .order-table__actions {
     display: inline-flex;
     flex-wrap: wrap;

@@ -2178,6 +2178,10 @@
         <source>order.number</source>
         <target>Bestilling</target>
       </trans-unit>
+      <trans-unit id="order.invoice" resname="order.invoice">
+        <source>order.invoice</source>
+        <target>Faktura %symbol%</target>
+      </trans-unit>
       <trans-unit id="order.date" resname="order.date">
         <source>order.date</source>
         <target>Dato</target>

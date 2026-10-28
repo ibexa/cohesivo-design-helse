@@ -51,6 +51,22 @@ final class PortalOrdersTest extends TemplateTestCase
     }
 
     /**
+     * The storefront's functions: the detail link of an order exists, and the commerce head renders.
+     *
+     * @return array<string, callable>
+     */
+    private static function storefront(): array
+    {
+        return [
+            'helse_has_storefront' => static fn (): bool => true,
+            'render_esi' => static fn (): string => '',
+            'ibexa_current_user' => static fn (): object => (object)['userId' => 10],
+            'ibexa_storefront_get_active_currency' => static fn (): object => (object)['code' => 'GBP'],
+            'ibexa_get_anonymous_user_id' => static fn (): int => 10,
+        ];
+    }
+
+    /**
      * @param list<object> $orders
      *
      * @return array<string, mixed>
@@ -72,11 +88,16 @@ final class PortalOrdersTest extends TemplateTestCase
     }
 
     /** A corporate-account OrderInterface. */
-    private static function portalOrder(string $id, string $state, string $date, string $amount): object
+    private static function portalOrder(string $id, string $state, string $date, string $amount, ?string $invoiceUrl = null): object
     {
-        return new class($id, $state, new \DateTimeImmutable($date), (object)['amount' => $amount]) {
-            public function __construct(private readonly string $id, private readonly string $state, private readonly \DateTimeImmutable $date, private readonly object $total)
+        return new class($id, $state, new \DateTimeImmutable($date), (object)['amount' => $amount], $invoiceUrl) {
+            public function __construct(private readonly string $id, private readonly string $state, private readonly \DateTimeImmutable $date, private readonly object $total, private readonly ?string $invoiceUrl)
             {
+            }
+
+            public function getInvoice(): ?object
+            {
+                return $this->invoiceUrl === null ? null : (object)['url' => $this->invoiceUrl, 'symbol' => 'INV-' . $this->id];
             }
 
             public function getId(): string
@@ -183,7 +204,7 @@ final class PortalOrdersTest extends TemplateTestCase
 
     private function page(string $template, array $orders, int $perPage = 25): string
     {
-        return $this->render($template, self::pageContext($orders, $perPage), self::portal());
+        return $this->render($template, self::pageContext($orders, $perPage), self::portal() + self::storefront());
     }
 
     /** @return list<object> */
@@ -207,6 +228,21 @@ final class PortalOrdersTest extends TemplateTestCase
             self::assertStringContainsString('EUR 950.00', $html);
             self::assertStringContainsString('data-label="order.statusLabel"', $html);
             self::assertStringContainsString('class="portal__menu"', $html);
+        }
+    }
+
+    public function testTheOrdersPageShowsTheInvoiceLinkWhenTheOrderHasOne(): void
+    {
+        foreach ([self::PAST, self::PENDING] as $template) {
+            $html = $this->page($template, [
+                self::portalOrder('ORD-1', 'completed', '2026-10-01', '300.00', '/invoice/ORD-1'),
+                self::portalOrder('ORD-2', 'pending', '2026-10-20', '950.00'),
+            ]);
+
+            self::assertSame(1, substr_count($html, 'class="order-table__invoice"'), $template);
+            self::assertStringContainsString('<a class="order-table__invoice" href="/invoice/ORD-1">order.invoice</a>', $html);
+            // The identifier still goes to the order detail.
+            self::assertStringContainsString('href="ibexa.storefront.order.detail?orderIdentifier=ORD-1"', $html);
         }
     }
 
