@@ -407,6 +407,9 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   (`PrivateUserBlockSubscriber`), but where `render_esi` falls back to an inline render (no ESI-capable cache in
   front), the page's own cache headers apply to the whole page; put such a page behind Varnish/Fastly or Symfony's
   HttpCache with ESI, or keep it out of shared caches.
+- Flash messages are shown only on controller pages (the sign-in, registration, password and settings pages, the
+  customer portal, the storefront account pages), never in the pagelayout, because a content view may be stored by a
+  shared cache. A project flash added before a redirect to a content view is not shown.
 - The `qualifio` block needs Ibexa Engage configured (`ibexa_connector_qualifio`); without it the connector's block
   subscriber throws before any template runs, and Page Builder hides the block from editors.
 

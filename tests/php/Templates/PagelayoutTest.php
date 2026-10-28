@@ -266,57 +266,30 @@ final class PagelayoutTest extends TemplateTestCase
         self::assertStringContainsString('<div class="ibexa-store-modal-wrapper"></div>', $body);
     }
 
-    public function testAFlashIsShownOnceServerSideAndNotHandedToTheStorefrontScript(): void
+    /**
+     * Flashes render only in the controller-page frames (FlashFramesTest): the pagelayout also frames content views,
+     * which a shared cache may store, so it never prints or reads the bag. The storefront toast container gets `[]`.
+     */
+    public function testThePagelayoutPrintsNoFlashAndTheStorefrontScriptGetsNone(): void
     {
-        $html = $this->renderChild('', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
+        $html = $this->renderChild('{% block content %}<p>page-body</p>{% endblock %}', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
 
-        // One notice, above the page content; the toast container keeps its template for client-side messages only.
-        self::assertSame(1, substr_count($html, 'Saved'));
-        self::assertMatchesRegularExpression('#<main[^>]*>\s*<div class="flashes">.*notice--success.*Saved.*</main>#s', $html);
+        self::assertStringNotContainsString('Saved', $html);
+        self::assertStringNotContainsString('class="flashes"', $html);
         self::assertStringContainsString('data-notifications="[]"', $html);
         self::assertStringContainsString('data-template="', $html);
     }
 
-    public function testFlashesAreShownAboveTheContentWithoutTheStorefront(): void
+    public function testThePagelayoutPrintsNoFlashWithoutTheStorefront(): void
     {
         $html = $this->renderChild('{% block content %}<p>page-body</p>{% endblock %}', $this->storefrontStubs(false), $this->storefrontContext());
 
-        self::assertMatchesRegularExpression('#notice--success.*Saved.*page-body#s', $html);
+        self::assertStringNotContainsString('Saved', $html);
+        self::assertStringContainsString('page-body', $html);
     }
 
-    public function testNoFlashesNoContainer(): void
+    public function testThePagelayoutNeverReadsTheFlashBag(): void
     {
-        $html = $this->renderChild('');
-
-        self::assertStringNotContainsString('class="flashes"', $html);
-    }
-
-    public function testFlashesAreReadOnce(): void
-    {
-        $reads = 0;
-        $app = new class($this->storefrontContext()['app']->request, function () use (&$reads): array {
-            ++$reads;
-
-            return ['success' => ['Saved']];
-        }) {
-            public function __construct(public readonly object $request, private readonly \Closure $read)
-            {
-            }
-
-            public function getFlashes(): array
-            {
-                return ($this->read)();
-            }
-        };
-
-        $this->renderChild('', $this->storefrontStubs(true), ['app' => $app], $this->storefrontTemplates());
-
-        self::assertSame(1, $reads);
-    }
-
-    public function testFlashesAreNotReadWithoutASession(): void
-    {
-        // Reading the flash bag touches the session, which makes the page private: no session, no flashes to read.
         $app = new class($this->storefrontContext()['app']->request) {
             public function __construct(public readonly object $request)
             {
@@ -324,14 +297,14 @@ final class PagelayoutTest extends TemplateTestCase
 
             public function getFlashes(): array
             {
-                throw new \LogicException('app.flashes must not be read without a session');
+                throw new \LogicException('the pagelayout must not read app.flashes');
             }
         };
-        $app->request->previousSession = false;
 
-        $html = $this->renderChild('', $this->storefrontStubs(true), ['app' => $app], $this->storefrontTemplates());
-
-        self::assertStringContainsString('data-notifications="[]"', $html);
+        foreach ([true, false] as $storefront) {
+            $html = $this->renderChild('', $this->storefrontStubs($storefront), ['app' => $app], $this->storefrontTemplates());
+            self::assertStringContainsString('</main>', $html);
+        }
     }
 
     public function testCartIdentifierComesFromTheCartOfTheCartPage(): void
@@ -394,7 +367,7 @@ final class PagelayoutTest extends TemplateTestCase
             . '{% block content %}<p>stock-content</p>{% endblock %}';
         $html = $this->render('page.html.twig', $this->storefrontContext(), $this->storefrontStubs(true), $this->storefrontTemplates() + ['page.html.twig' => $page]);
 
-        self::assertMatchesRegularExpression('#<main[^>]*>(\s*<div class="flashes">.*?</div></div>)?\s*<p>stock-content</p>\s*</main>#s', $html);
+        self::assertMatchesRegularExpression('#<main[^>]*>\s*<p>stock-content</p>\s*</main>#s', $html);
         self::assertMatchesRegularExpression('#<link href="/stock-page.css">.*</head>#s', $html);
         self::assertMatchesRegularExpression('#</main>.*<script src="/stock-page.js"></script>.*</body>#s', $html);
         self::assertStringNotContainsString('stock-body-class', $html);

@@ -10,8 +10,8 @@ namespace Ibexa\Tests\DesignHelse\Twig;
 
 /**
  * A request stand-in for tests that describe `app.request` as a plain object (`(object)['locale' => 'de_DE']`): it keeps
- * those properties and adds the one method the pagelayout calls, `hasPreviousSession()`, answering false (no session, so
- * no flashes are read).
+ * those properties and adds the one method the controller-page frames call, `hasPreviousSession()`, answering false (no
+ * session, so no flashes are read).
  */
 #[\AllowDynamicProperties]
 final class FakeRequest

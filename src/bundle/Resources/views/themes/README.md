@@ -172,7 +172,8 @@ page that has one. The pieces:
 - `components/password_field.html.twig`: a labelled password input that is plain without JavaScript;
   `js/modules/password-toggle.js` adds the show/hide button.
 - `components/flashes.html.twig`: the flash bag as notices above the page content (success, danger, neutral), read
-  once by the pagelayout.
+  once by the controller-page frames (`user/auth_layout`, `customer_portal/layout`, the storefront `account_layout`),
+  never by the pagelayout, which also frames cacheable content views.
 - `user/password_form.html.twig` and `form/content_form_fields.html.twig`: the stock forms with Helse labels; the
   field names and CSRF fields are the stock ones, so the stock controllers handle every post.
 

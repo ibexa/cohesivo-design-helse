@@ -50,14 +50,12 @@
 {# tabindex="-1": the skip link can move focus here without adding <main> to the Tab order.
    .page-transition sits here, not on <body>: its transform animation would make <body> the containing block
    for the position:fixed mobile backdrop and panel. Headless also animates page content only. #}
-{# Flash messages (settings saved, …) are read once, here: reading `app.flashes` empties the bag, so nothing else may
-   read it (the storefront toast container gets `[]`). Without a session there are none, and reading them anyway would
-   touch the session and make every anonymous page private. #}
-{% set helse_flashes = app.request.hasPreviousSession() ? app.flashes : [] %}
+{# No flash messages here: the pagelayout also frames content views, which a shared cache may store, and a flash is
+   one visitor's. The controller-page frames print them (user/auth_layout, customer_portal/layout, the storefront
+   account_layout), each reading the bag once; the storefront toast container gets `[]`. #}
 <main id="main" tabindex="-1" class="main page-transition">
-{% include '@ibexadesign/components/flashes.html.twig' with {flashes: helse_flashes} only %}
-{# `helse_main`: everything inside <main> after the flash messages. A frame that lays the page blocks out itself (the
-   customer portal's menu column, customer_portal/layout.html.twig) overrides it and prints them with block(). #}
+{# `helse_main`: everything inside <main>. A frame that lays the page blocks out itself (the customer portal's menu
+   column, customer_portal/layout.html.twig) overrides it and prints them with block(). #}
 {% block helse_main %}
 {% block content_header %}{% endblock %}
 {% block content %}

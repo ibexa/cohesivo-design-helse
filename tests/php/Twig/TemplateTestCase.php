@@ -109,7 +109,7 @@ abstract class TemplateTestCase extends TestCase
         $filesystem->addPath($base . '/helse', 'ibexadesign');
         $loader = new ChainLoader([new ArrayLoader($templates), $filesystem]);
 
-        // A test that describes the request as a plain object gets the one method the pagelayout calls.
+        // A test that describes the request as a plain object gets the one method the controller-page frames call.
         if (($context['app'] ?? null) instanceof \stdClass && ($context['app']->request ?? null) instanceof \stdClass) {
             $context['app']->request = FakeRequest::from($context['app']->request);
         }

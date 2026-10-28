@@ -3,7 +3,7 @@
     `/shopping-list/add`: AddProductToShoppingListController with `products` and `forms`, one ProductQuickAddType form per
     product code). It is the path that works without JavaScript: each product is a native POST form to this route,
     with the user's lists as radios (the default list first selected), its CSRF token and "Add to list". The
-    controller redirects back here with a success flash, shown as a notice.
+    controller redirects back here with a success flash, which account_layout shows as a notice above the page.
 #}
 {% extends '@ibexadesign/storefront/account_layout.html.twig' %}
 {% trans_default_domain 'helse' %}
@@ -16,10 +16,6 @@
                 <a class="btn btn--secondary btn--md" href="{{ path('ibexa.shopping_list.list') }}">{{ 'shoppingList.viewAll'|trans }}</a>
             </div>
         </div>
-
-        {% for message in app.flashes('success') %}
-            {% include '@ibexadesign/storefront/component/notice_card/notice_card.html.twig' with {type: 'success', content: message} only %}
-        {% endfor %}
 
         {% if products|length > 0 %}
             <ul class="shopping-list-add__products" role="list">

@@ -21,6 +21,9 @@
 
 {% block content %}
     {{ parent() }}
+    {# Flash messages (settings saved, …), read once and only here or in another controller-page frame, never in the
+       pagelayout (FlashFramesTest). Without a session there are none, and reading them anyway would touch the session. #}
+    {% include '@ibexadesign/components/flashes.html.twig' with {flashes: app.request.hasPreviousSession() ? app.flashes : []} only %}
     {# Captured, so the card gets them as safe markup (a variable would lose the flag `block()` output has). #}
     {% set auth_title_html %}{{ block('auth_title') }}{% endset %}
     {% set auth_lead_html %}{{ block('auth_lead') }}{% endset %}

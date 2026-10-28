@@ -496,18 +496,30 @@ final class ShoppingListTest extends TemplateTestCase
             ])
             ->add('add', SubmitType::class)
             ->getForm();
+        // The success flash after a redirect: the account frame reads the bag once and shows it above the page.
         $app = new class() {
             public object $request;
 
             public function __construct()
             {
-                $this->request = (object)['locale' => 'en', 'baseUrl' => '', 'pathInfo' => '/en/shopping-list/add'];
+                $this->request = new class() {
+                    public string $locale = 'en';
+
+                    public string $baseUrl = '';
+
+                    public string $pathInfo = '/en/shopping-list/add';
+
+                    public function hasPreviousSession(): bool
+                    {
+                        return true;
+                    }
+                };
             }
 
-            /** @return list<string> */
-            public function flashes(string $type): array
+            /** @return array<string, list<string>> */
+            public function getFlashes(): array
             {
-                return $type === 'success' ? ['Product added to shopping list.'] : [];
+                return ['success' => ['Product added to shopping list.']];
             }
         };
 
@@ -524,7 +536,8 @@ final class ShoppingListTest extends TemplateTestCase
         self::assertStringContainsString('<input type="radio" name="product_quick_add[shoppingList]" value="wish-1" required checked>', $html, 'the default list is preselected');
         self::assertStringNotContainsString('<select', $html);
         self::assertStringContainsString('shoppingList.addProduct', $html);
-        self::assertStringContainsString('Product added to shopping list.', $html);
+        self::assertSame(1, substr_count($html, 'Product added to shopping list.'));
+        self::assertMatchesRegularExpression('#<div class="flashes">.*notice--success.*Product added to shopping list\..*shopping-list-add__products#s', $html);
     }
 
     public function testTheBarePillHasAriaPressedAndNoMembershipWithoutTheCollection(): void

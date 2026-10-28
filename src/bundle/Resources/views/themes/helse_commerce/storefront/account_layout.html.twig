@@ -24,6 +24,9 @@
 
 {% block content %}
     {{ parent() }}
+    {# Flash messages (settings saved, …), read once and only here or in another controller-page frame, never in the
+       pagelayout (FlashFramesTest). Without a session there are none, and reading them anyway would touch the session. #}
+    {% include '@ibexadesign/components/flashes.html.twig' with {flashes: app.request.hasPreviousSession() ? app.flashes : []} only %}
     <div class="account-page">
         <div class="container">
             <h1 class="account-page__title ibexa-store-account-menu__title">{{ 'account.myAccount'|trans }}</h1>
