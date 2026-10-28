@@ -18,6 +18,7 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | 3 | Page Builder: every layout, every non-commerce block view, the block-only view types (drawn with card and embed views), code copy button, carousel | done |
 | 4 | Catalog and storefront: product views, the product page (gallery, variants, availability, price), product cards, the catalog with filters, the commerce and personalization blocks, header cart and wish list, cart and quick order, checkout, order history and detail, shopping lists, and the saved list for installs without the wish list bundle | done |
 | 5 | Accounts, portal and polish: sign-in, registration, forgot/reset/change password and the password mail, user settings, the customer portal (dashboard, members and invitations, address book, profile, orders, business registration), the `portal` and Site Factory designs (light, dark, color), the Experience catalog listing, R10 (no fallback notes for visitors), the language switcher, the styleguide's Accounts, Portal, Catalog and Variants sections | done |
+| 6 | Saved products and My account: Saved products for every signed-out visitor (with or without the wish list bundle), the account wish list for customers who may edit shopping lists, the move of Saved products into it on sign-in, the sign-in gate on the storefront account pages and the account menu (Orders, Wish lists, Settings, Change password, Log out), the Phase 5 accessibility and portal fixes, parity fixes for home and the 390px product pages, the editorial probe, `docs/upstream/` | done |
 
 Every configured template of the `en`, `site` and `corporate` siteaccesses and of the three Site Factory sites resolves to a Helse template, a documented `library` or `alias` row, or, for one row (the SeenThis connector's rich text tag), the connector's own stock template; nothing is `missing` or `bundle` (`docs/coverage-matrix.md`, regenerated in Phase 5). A view a project adds without a Helse template still renders a styled placeholder (see [Fallback loader](#fallback-loader)).
 
@@ -29,28 +30,33 @@ Every configured template of the `en`, `site` and `corporate` siteaccesses and o
 
 ## Install
 
-The package is not on Packagist yet. Add it to your project as a path or VCS repository, then require it:
+The package is not on Packagist. Install it from its GitHub repository as a Composer VCS repository, then copy the two
+dist files by hand:
 
 ```bash
-composer config repositories.design-helse vcs <repository-url>   # placeholder; or: composer config repositories.design-helse path /path/to/design-helse
-composer require ibexa/design-helse:@dev
+composer config repositories.design-helse vcs <repository-url>   # the GitHub URL of this repository
+composer require ibexa/design-helse:dev-main
 ```
 
-`ibexa.json` marks the package as a (singular) Ibexa *design*. With Flex it copies two files:
+(For a local checkout use `composer config repositories.design-helse path /path/to/design-helse` and
+`composer require ibexa/design-helse:@dev`.)
+
+Copy the two files in `src/bundle/Resources/config/dist/` (again after every update) and register
+`Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php` if it is not there:
 
 | Source (`src/bundle/Resources/config/dist/`) | Copied to | What |
 |---|---|---|
-| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route, the search suggestion endpoint of the ⌘K overlay, and the saved list page and its products endpoint (copied by Flex; on v6d copy by hand) |
+| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route, the search suggestion endpoint of the ⌘K overlay, and the saved list page and its products endpoint |
 | `design_helse.yaml` | `config/packages/prototype_design_helse.yaml` | image variations, field templates, `content_view_defaults` and a few view rules, all for `site_group` (see [Shipped configuration](#shipped-configuration)) |
-
-Without Flex, copy both files yourself (again after updating the package) and register
-`Ibexa\Bundle\DesignHelse\IbexaDesignHelseBundle` in `config/bundles.php`:
 
 ```bash
 cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/routes.yaml config/routes/prototype_design_helse.yaml
 cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml config/packages/prototype_design_helse.yaml
 php bin/console cache:clear
 ```
+
+`ibexa.json` marks the package as an Ibexa design; with Flex it would copy the same two files. There is no Flex recipe
+and no Packagist release, so do not rely on it.
 
 ### Upgrading from Phase 4
 
@@ -147,6 +153,32 @@ themes first:
   which your copy defines.
 - Site Factory sites are created in the back office; each site's public access gets the group of its template. See
   `docs/dev-environment.md` for the matcher's host and path rules.
+
+## Saved products and My account
+
+Two different lists, and the visitor decides which one they see by who they are:
+
+| Visitor | Header heart, Save buttons, cart "add to wish list" | Account pages (orders, wish lists, settings, change password) |
+|---|---|---|
+| Signed out (any install) | Saved products: the browser-local list (`/<siteaccess>/_helse/list`, share link, CSV, print); the heart shows its count | Redirect to the sign-in page, and back to the page asked for afterwards |
+| Signed in, no shopping-list policy (an editor, a corporate member), or no wish list bundle | Saved products, as above | Orders, Settings, Change password (Wish lists only where the bundle and the policy exist) |
+| Signed in, may edit shopping lists (a storefront customer) | The account wish list: the Save pill, the heart to `/user/shopping-list`, the cart's move buttons | All of them |
+
+- **The decision** is one Twig function, `helse_has_account_wishlist()`: the wish list bundle is installed, the user is
+  authenticated and holds the shopping-list edit policy. Roles are part of Ibexa's user-context hash, so the HTML stays
+  cacheable per user context; nothing user-specific (names, counts, contents) is printed into it.
+- **The move.** On the first page a customer loads after signing in, the codes in Saved products are added to the default
+  wish list and removed from the browser (see [Shipped configuration](#shipped-configuration)); the hook is
+  `[data-helse="saved-list-move"]`. Without the policy there is no hook and no REST call.
+- **The gate.** `ibexa.design_helse.account_requires_login` (bool, default `true`) sends signed-out visitors from the
+  storefront account pages to sign-in. Set it to `false` to get the stock behaviour back; the order list then keeps its
+  in-page sign-in state.
+- **The account menu** reads Orders, Wish lists, Settings, Change password, Log out (Settings is added through
+  `ibexa.storefront.user_menu.configure`). A signed-out visitor never gets Change password or Log out, even with the
+  gate off.
+- **The corporate siteaccess.** Its portal pages (`/customer-portal/*`) keep their own gate and menu. On the demo
+  instance the corporate siteaccess requires sign-in for every page (instance configuration, not Helse), so a signed-out
+  portal visitor who follows the heart ends up on `/corporate/login`.
 
 ## Shipped configuration
 
@@ -435,6 +467,13 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   no sort. That catalog root rule is prepended for `site_group` only: on a front group (the portal, a Site Factory
   site) the catalog root renders as a folder unless the project adds the rule (`helse_catalog_root` in
   `src/bundle/Resources/config/prepend/catalog_experience.yaml`) to that group.
+- The anonymous order list's in-page sign-in state is reachable only with the gate off
+  (`ibexa.design_helse.account_requires_login: false`); by default `/user/order` redirects to sign-in.
+- Storefront customers have no profile or address pages: My account is Orders, Wish lists, Settings, Change password
+  and Log out. Ibexa ships no profile-edit or address-book page for them (a possible later phase).
+- Parity with the headless demo: about-us (seven children against nine), careers and blog-post stay raised and are
+  accepted differences (see the first item above); home and the 390px product pages are at the default 0.03.
+- Signing out does not copy the account wish list back into the browser, and the move always targets the default list.
 - Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
   anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
   anonymous visitor; the route itself should require a login (an upstream fix).
