@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Cerrar sesión</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>Se han movido %count% productos guardados a tu lista de deseos.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>Se han movido %count% productos guardados a tu lista de deseos. Tu lista de deseos está llena, así que %left% se quedan en Productos guardados.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>Ver lista de deseos</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Cerrar</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

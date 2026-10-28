@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Logg ut</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>%count% lagrede produkter er flyttet til ønskelisten din.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>%count% lagrede produkter er flyttet til ønskelisten din. Ønskelisten din er full, så %left% blir værende i Lagrede produkter.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>Se ønskelisten</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Lukk</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Log out</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>%count% saved products were moved to your wish list.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>%count% saved products were moved to your wish list. Your wish list is full, so %left% stay in Saved products.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>View wish list</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Dismiss</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

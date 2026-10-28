@@ -447,4 +447,24 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertSame('<meta name="CSRF-Token" content="abc" />', trim($this->render('@ibexadesign/storefront/csrf_token.html.twig', ['csrf_token' => 'abc'], $functions)));
         self::assertSame('<meta name="CSRF-Token" content="token-for-rest" />', trim($this->render('@ibexadesign/storefront/csrf_token.html.twig', ['csrf_token' => null], $functions)));
     }
+
+    public function testTheMoveHookIsPrintedOnlyWithAnAccountWishlist(): void
+    {
+        $foot = '@ibexadesign/layout/commerce_foot.html.twig';
+        $html = $this->render($foot, [], self::storefront());
+
+        self::assertMatchesRegularExpression('#<div class="saved-list-move" data-helse="saved-list-move"#', $html);
+        self::assertStringContainsString('data-products-url="helse.saved_list_products?"', $html);
+        self::assertStringContainsString('data-entries-url="ibexa.rest.shopping_list.add_to_default_entries?"', $html);
+        self::assertStringContainsString('data-list-url="ibexa.storefront.shopping_list.default?"', $html);
+        self::assertStringContainsString('data-text-moved="savedList.moved"', $html);
+        self::assertStringContainsString('data-text-full="savedList.movedFull"', $html);
+        self::assertStringContainsString('data-text-link="savedList.movedLink"', $html);
+        self::assertMatchesRegularExpression('#<div class="[^"]*" data-helse="saved-list-move-status" role="status" aria-live="polite" hidden>#', $html);
+        self::assertMatchesRegularExpression('#<button type="button" class="[^"]*" data-saved-list-move-dismiss aria-label="savedList.movedDismiss">#', $html);
+
+        foreach ([['helse_has_account_wishlist' => static fn (): bool => false], ['helse_has_wishlist' => static fn (): bool => false, 'helse_has_account_wishlist' => static fn (): bool => false]] as $functions) {
+            self::assertStringNotContainsString('saved-list-move', $this->render($foot, [], self::storefront($functions)));
+        }
+    }
 }

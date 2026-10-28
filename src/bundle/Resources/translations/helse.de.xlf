@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Abmelden</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>%count% gespeicherte Produkte wurden in Ihre Wunschliste verschoben.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>%count% gespeicherte Produkte wurden in Ihre Wunschliste verschoben. Ihre Wunschliste ist voll, daher bleiben %left% in Gespeicherte Produkte.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>Wunschliste ansehen</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Schließen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

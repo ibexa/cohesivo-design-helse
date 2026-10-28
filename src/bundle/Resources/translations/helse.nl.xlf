@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Uitloggen</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>%count% opgeslagen producten zijn naar je verlanglijst verplaatst.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>%count% opgeslagen producten zijn naar je verlanglijst verplaatst. Je verlanglijst is vol, dus %left% blijven in Opgeslagen producten.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>Verlanglijst bekijken</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Sluiten</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

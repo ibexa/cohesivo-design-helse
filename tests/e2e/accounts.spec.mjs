@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { twigUrl } from './pages.mjs';
 import { customerEmail, signInThroughTheForm } from './support/accounts.mjs';
-import { customer, hasLogin, missingLogin } from './support/storefront.mjs';
+import { PRODUCT, customer, hasLogin, missingLogin } from './support/storefront.mjs';
 
 // The sign-in and password pages on Helse markup (project `accounts`, one worker: the customer's session and the
 // reset requests are written to the instance). Review Focus 1: a wrong password keeps the username and shows the
@@ -121,3 +121,45 @@ for (const [label, path, heading] of [
         expect(errors).toEqual([]);
     });
 }
+
+test('saved products move into the wish list on sign-in', async ({ page }) => {
+    test.skip(!hasLogin(customer), missingLogin('HELSE_E2E_CUSTOMER'));
+    const errors = watchForErrors(page);
+    // Customers sign in on `site` only (support/storefront.mjs).
+    const base = `${twigUrl}/site`;
+
+    // Signed out: the product goes into the browser's Saved products (the Task 4 path).
+    await page.goto(`${base}${PRODUCT.path}`);
+    const toggle = page.locator(`[data-helse="saved-list-toggle"][data-code="${PRODUCT.code}"]`).first();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    try {
+        await signInThroughTheForm(page, '/site', customer);
+        // The move runs on the first page with the hook; the page the login lands on may not have the storefront foot.
+        if ((await page.locator('[data-helse="saved-list-move"]').count()) === 0) {
+            await page.goto(`${base}${PRODUCT.path}`);
+        }
+        const notice = page.locator('[data-helse="saved-list-move-status"]');
+        await expect(notice).toBeVisible({ timeout: 15_000 });
+        await expect(notice).toContainText('moved to your wish list');
+        await expect(notice.locator('a')).toHaveAttribute('href', /\/site\/user\/shopping-list$/);
+        expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem('helse.savedList.v1') ?? '[]'))).toEqual([]);
+
+        await notice.locator('a').click();
+        await expect(page.locator('main')).toContainText(PRODUCT.code);
+    } finally {
+        // Clean-up: take the product off the wish list with the Save pill, and leave the browser list empty.
+        await page.evaluate(() => window.localStorage.clear());
+        await page.goto(`${base}${PRODUCT.path}`);
+        const pill = page.locator(`[data-helse="shopping-list-pill"][data-product-code="${PRODUCT.code}"]`).first();
+        if ((await pill.count()) > 0) {
+            await expect(pill).toBeEnabled({ timeout: 15_000 });
+            if ((await pill.getAttribute('aria-pressed')) === 'true') {
+                await pill.click();
+                await expect(pill).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 });
+            }
+        }
+    }
+    expect(errors).toEqual([]);
+});

@@ -25,6 +25,10 @@
         message: '{{ message }}',
     })|e('html_attr') }}"
 ></div>
+{# Saved products move into the account wish list on sign-in (layout/_saved_list_move.html.twig). #}
+{% if helse_has_account_wishlist() %}
+    {% include '@ibexadesign/layout/_saved_list_move.html.twig' %}
+{% endif %}
 {# From the stock layout's `modals_wrapper`. #}
 <div class="ibexa-store-modal-wrapper"></div>
 {{ encore_entry_script_tags('ibexa-storefront-js', null, 'storefront') }}

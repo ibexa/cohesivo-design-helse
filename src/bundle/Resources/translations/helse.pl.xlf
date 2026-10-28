@@ -3346,6 +3346,22 @@
         <source>account.menu.logout</source>
         <target>Wyloguj się</target>
       </trans-unit>
+      <trans-unit id="savedList.moved" resname="savedList.moved">
+        <source>savedList.moved</source>
+        <target>Przeniesiono %count% zapisanych produktów do Twojej listy życzeń.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedFull" resname="savedList.movedFull">
+        <source>savedList.movedFull</source>
+        <target>Przeniesiono %count% zapisanych produktów do Twojej listy życzeń. Twoja lista życzeń jest pełna, więc %left% pozostaje w Zapisanych produktach.</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedLink" resname="savedList.movedLink">
+        <source>savedList.movedLink</source>
+        <target>Zobacz listę życzeń</target>
+      </trans-unit>
+      <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
+        <source>savedList.movedDismiss</source>
+        <target>Zamknij</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

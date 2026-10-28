@@ -59,3 +59,26 @@ test('the Page Builder preview refresh event initialises markup inserted after l
     assert.ok(!win.document.querySelector('[data-helse="copy-button"]').hidden);
     assert.ok(win.document.getElementById('late').classList.contains('reveal-visible'));
 });
+
+test('double initAll runs the saved-products move once', async () => {
+    const win = makeDom(`<meta name="CSRF-Token" content="t"><meta name="SiteAccess" content="en">
+        <div data-helse="saved-list-move" data-products-url="/p" data-entries-url="/e" data-list-url="/l" data-text-moved="%count%" data-text-full="%count% %left%" data-text-link="View">
+            <div data-helse="saved-list-move-status" role="status" aria-live="polite" hidden><div data-saved-list-move-message></div><button type="button" data-saved-list-move-dismiss></button></div>
+        </div>`);
+    const calls = [];
+
+    win.localStorage.setItem('helse.savedList.v1', JSON.stringify([{ code: 'A', addedAt: 1 }]));
+    win.ibexaShoppingList = { getShoppingLists: () => ({ ShoppingList: [] }) };
+    win.fetch = async (url, options = {}) => {
+        calls.push(options.method ?? 'GET');
+
+        return { ok: true, status: 200, json: async () => ({ rows: [{ code: 'A' }], cards: {}, missing: [] }) };
+    };
+    initAll(win.document);
+    initAll(win.document);
+    for (let i = 0; i < 5; i += 1) {
+        await new Promise((resolve) => setImmediate(resolve));
+    }
+
+    assert.deepEqual(calls, ['GET', 'POST']);
+});

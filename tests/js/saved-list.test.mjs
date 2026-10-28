@@ -294,6 +294,36 @@ test('shared mode shows the shared codes and merge adds only the resolved ones',
     assert.equal(doc.querySelector('[data-helse="saved-list-count"]').textContent, '3');
 });
 
+test('the shared view hands its codes to the move when the hook is present', async () => {
+    const win = makeDom(COUNT + PAGE({ mode: 'shared', items: 'A1,NOPE,B2' }) + '<div data-helse="saved-list-move"></div>');
+    fakeFetch(win, { A1: { name: 'Alpha' }, B2: { name: 'Beta' } });
+    const doc = win.document;
+    const requests = [];
+
+    doc.addEventListener('helse:saved-list-move-request', (event) => requests.push(event.target));
+    init(doc);
+    await flush();
+    doc.querySelector('[data-saved-list-merge]').click();
+
+    assert.deepEqual(stored(win).map((entry) => entry.code), ['A1', 'B2']);
+    assert.deepEqual(requests, [doc]);
+    assert.equal(doc.querySelector('[data-saved-list-merge]').hidden, true);
+    // The move's notice is the one confirmation.
+    assert.equal(doc.querySelector('[data-saved-list-merged]').hidden, true);
+});
+
+test('a change the move announces on the document refreshes the toggles and the count', () => {
+    const win = makeDom(TOGGLE('A1') + COUNT);
+
+    store(win, ['A1', 'B2']);
+    init(win.document);
+    store(win, []);
+    win.document.dispatchEvent(new win.CustomEvent('helse:saved-list-change'));
+
+    assert.equal(win.document.querySelector('[data-helse="saved-list-count"]').hidden, true);
+    assert.equal(win.document.querySelector('button').getAttribute('aria-pressed'), 'false');
+});
+
 test('the CSV button downloads saved-products.csv built from the rows', async () => {
     const win = makeDom(PAGE());
     fakeFetch(win, { A1: { name: 'Alpha', price: '£1.00' } });

@@ -15,7 +15,12 @@
 //   cards and rows of the codes, renders them, and drops the codes the server reports `missing` from the list.
 //   `data-mode="shared"` shows the codes of `data-items` read-only, with "Save these to my list", which adds only the
 //   codes that resolved. The page writes the codes it shows into its `data-codes` and fires `helse:saved-list-change`
-//   for the share group (saved-list-share.js).
+//   for the share group (saved-list-share.js). With the move hook on the page (`[data-helse="saved-list-move"]`, a
+//   visitor with an account wish list), "Save these to my list" writes the codes to the store and asks the move
+//   (saved-list-move.js) to run with `helse:saved-list-move-request` on the document; the move's notice confirms it.
+//
+// `readEntries` / `writeEntries` are the storage helpers the move shares. When the move changes the store it fires
+// `helse:saved-list-change` on the document itself, and the toggles and the badge read the storage again.
 
 import { init as initReveal } from './reveal.js';
 
@@ -25,6 +30,8 @@ export const CHANGE_EVENT = 'helse:saved-list-change';
 const TOGGLE = '[data-helse="saved-list-toggle"]';
 const COUNT = '[data-helse="saved-list-count"]';
 const LIST = '[data-helse="saved-list"]';
+const MOVE = '[data-helse="saved-list-move"]';
+const MOVE_REQUEST = 'helse:saved-list-move-request';
 const MAX_CODES = 100;
 const CSV_NAME = 'saved-products.csv';
 
@@ -33,7 +40,7 @@ const stores = new WeakMap();
 
 // ---- Storage ----
 
-export const readList = (win) => {
+export const readEntries = (win) => {
     try {
         const parsed = JSON.parse(win.localStorage.getItem(STORAGE_KEY) ?? '[]');
 
@@ -46,7 +53,7 @@ export const readList = (win) => {
     }
 };
 
-const writeList = (win, entries) => {
+export const writeEntries = (win, entries) => {
     try {
         win.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
     } catch {
@@ -61,7 +68,7 @@ const storeFor = (doc) => {
     }
     const win = doc.defaultView;
     const store = {
-        entries: readList(win),
+        entries: readEntries(win),
         views: new Set(),
         codes() {
             return this.entries.map((entry) => entry.code);
@@ -71,7 +78,7 @@ const storeFor = (doc) => {
         },
         commit(next) {
             this.entries = next;
-            writeList(win, next);
+            writeEntries(win, next);
             this.emit();
         },
         emit() {
@@ -84,7 +91,15 @@ const storeFor = (doc) => {
     win.addEventListener('storage', (event) => {
         // `key` is null when another tab cleared the whole storage.
         if (event.key === STORAGE_KEY || event.key === null) {
-            store.entries = readList(win);
+            store.entries = readEntries(win);
+            store.emit();
+        }
+    });
+    // The move (saved-list-move.js) announces its own store writes on the document; the list page's event bubbles up
+    // from the list itself and is not one of them.
+    doc.addEventListener(CHANGE_EVENT, (event) => {
+        if (event.target === doc) {
+            store.entries = readEntries(win);
             store.emit();
         }
     });
@@ -369,6 +384,12 @@ const bindList = (root, store) => {
         // Only codes that resolved here: a stale or made-up code in a shared link never reaches the visitor's list.
         merge(store, shown());
         mergeButton.hidden = true;
+        // With an account wish list the codes go on into it, and the move's notice is the confirmation.
+        if (doc.querySelector(MOVE)) {
+            doc.dispatchEvent(new win.CustomEvent(MOVE_REQUEST));
+
+            return;
+        }
         const done = part('merged');
 
         if (done) {
