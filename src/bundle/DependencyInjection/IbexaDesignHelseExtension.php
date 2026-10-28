@@ -103,6 +103,8 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         $frontGroups = array_values((array)$container->getParameter('ibexa.design_helse.front_groups'));
         $groups = array_values(array_filter($frontGroups, static fn (string $group): bool => isset($configured[$group])));
         if ($groups === []) {
+            $this->prependSettingsUpdateViews($container, isset($configured['site_group']) ? ['site_group'] : []);
+
             return;
         }
 
@@ -113,19 +115,35 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
             $container->prependExtensionConfig('ibexa', ['system' => [$group => $hash]]);
         }
 
+        $this->prependSettingsUpdateViews($container, array_merge(isset($configured['site_group']) ? ['site_group'] : [], $groups));
+    }
+
+    /**
+     * The settings form is the `user_settings_update_view` content view, and that view's default rule
+     * (`user_settings_update_view_defaults`) names the `user_settings.templates.update` of the DEFAULT scope, resolved
+     * once: a value set for a group is never read by it. Helse's templates are not put at the default scope (a
+     * siteaccess of another design would get them), so each Helse group gets a `full.default` rule of its own, as the
+     * storefront's prepend does for `storefront_group` (whose rule, merged later, keeps answering on `site`). The
+     * portal's is the portal frame, and only with corporate-account installed; the list page needs nothing here
+     * (`UserTemplatesPass` sets `user_settings.templates.list` per group).
+     *
+     * @param list<string> $groups site_group (when configured) and the configured front groups
+     */
+    private function prependSettingsUpdateViews(ContainerBuilder $container, array $groups): void
+    {
         /** @var array<string, class-string> $bundles */
         $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
-        if (in_array('corporate_group', $groups, true) && isset($bundles['IbexaCorporateAccountBundle'])) {
-            // The corporate settings form is the `user_settings_update_view` content view, and that view's default rule
-            // (`user_settings_update_view_defaults`) names the `user_settings.templates.update` of the DEFAULT scope,
-            // resolved once: the value corporate-account sets for its group is never read, so the form would keep the
-            // default scope's auth-card page. A rule of the group itself comes first (as the storefront's own prepend
-            // does). The list page needs nothing: it reads `user_settings.templates.list` per siteaccess.
-            $container->prependExtensionConfig('ibexa', ['system' => ['corporate_group' => [
-                'user_settings_update_view' => ['full' => ['default' => [
-                    'template' => '@ibexadesign/customer_portal/account/settings/update.html.twig',
-                    'match' => [],
-                ]]],
+        foreach ($groups as $group) {
+            if ($group === 'corporate_group') {
+                if (!isset($bundles['IbexaCorporateAccountBundle'])) {
+                    continue;
+                }
+                $template = '@ibexadesign/customer_portal/account/settings/update.html.twig';
+            } else {
+                $template = '@ibexadesign/user/settings/update.html.twig';
+            }
+            $container->prependExtensionConfig('ibexa', ['system' => [$group => [
+                'user_settings_update_view' => ['full' => ['default' => ['template' => $template, 'match' => []]]],
             ]]]);
         }
     }

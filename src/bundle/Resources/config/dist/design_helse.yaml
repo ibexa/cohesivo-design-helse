@@ -160,22 +160,9 @@ parameters:
                 template: '@@IbexaFieldTypeQuery/content/contentquery.html.twig'
                 match: []
 
-    # The settings pages. The stock values are bundle paths (`@IbexaUser/user_settings/*`), which the design engine
-    # cannot override, so the setting points at Helse's templates. They are plain parameters (there is no semantic
-    # `user_settings` key) at the `default` scope, not `site_group`: the storefront group's own list
-    # (`storefront/user_settings_list`), the admin group's and the corporate group's keep answering ahead of it, while
-    # a `site_group` value would shadow the storefront's. The form is a view whose default rule resolves
-    # `templates.update` once at the default scope (`user_settings_update_view_defaults`), so the form needs this scope
-    # too; the storefront's own rule (its prepend) answers ahead of that default. The Site Factory groups, which the
-    # `ibexa.system` hash reaches by prepend, inherit these.
-    ibexa.site_access.config.default.user_settings.templates.list: '@@ibexadesign/user/settings/list.html.twig'
-    ibexa.site_access.config.default.user_settings.templates.update: '@@ibexadesign/user/settings/update.html.twig'
-
-    # The forgot-password mail, for the same reason and at the same scope: the stock default is a bundle path
-    # (`@IbexaUser/forgot_password/mail/forgot_user_password.html.twig`, which extends Helse's mail base but keeps the
-    # `ibexa_forgot_password` wording). The admin and corporate groups set their own value and keep it; the Site Factory
-    # groups inherit this one.
-    ibexa.site_access.config.default.user_forgot_password.templates.mail: '@@ibexadesign/user/forgot_password/mail.html.twig'
+    # The settings pages and the forgot-password mail are not set here: their stock values are bundle paths, and a
+    # default-scope value would reach every siteaccess, those of other designs too. UserTemplatesPass sets them for the
+    # Helse groups only (site_group and the front groups), after every bundle has set its own.
 
     # An embed the visitor may not read: core prints "Content #<id>: You do not have permission to view this
     # Content" in English. Helse shows the headless "unavailable" note (inline: nothing), keeping the cache tags.

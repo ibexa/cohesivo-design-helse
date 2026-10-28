@@ -11,6 +11,7 @@ namespace Ibexa\Bundle\DesignHelse;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\DesignListPass;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\FallbackLoaderPass;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\FrontGroupDefaultsPass;
+use Ibexa\Bundle\DesignHelse\DependencyInjection\Compiler\UserTemplatesPass;
 use Ibexa\Bundle\DesignHelse\DependencyInjection\IbexaDesignHelseExtension;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -27,6 +28,7 @@ class IbexaDesignHelseBundle extends Bundle
         // config processing read.
         $container->addCompilerPass(new DesignListPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
         $container->addCompilerPass(new FrontGroupDefaultsPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
+        $container->addCompilerPass(new UserTemplatesPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
 
         // Negative priority: must run after TwigBundle's TwigLoaderPass (priority 0, same type) has wired the loaders.
         $container->addCompilerPass(new FallbackLoaderPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -100);

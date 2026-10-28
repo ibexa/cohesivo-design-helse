@@ -141,30 +141,14 @@ final class DistConfigTest extends TestCase
         }
     }
 
-    public function testUserSettingsPathsAreHelsesAtTheDefaultScope(): void
+    public function testNoHelseTemplateIsSetAtTheDefaultScope(): void
     {
-        // Plain parameters: `user_settings` is not a semantic siteaccess key, so `ibexa.system` rejects it. The default
-        // scope, because the storefront group's list and the form view's default rule must keep working (see the file).
-        $parameters = self::config()['parameters'];
-
-        self::assertSame('@@ibexadesign/user/settings/list.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.list']);
-        self::assertSame('@@ibexadesign/user/settings/update.html.twig', $parameters['ibexa.site_access.config.default.user_settings.templates.update']);
-        $themes = dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/';
-        foreach (['list', 'update'] as $page) {
-            $path = $parameters['ibexa.site_access.config.default.user_settings.templates.' . $page];
-            self::assertFileExists($themes . substr($path, strlen('@@ibexadesign/')), $page);
+        // A default-scope value reaches every siteaccess, those of other designs too (UserTemplatesPass sets the user
+        // pages per Helse group instead).
+        foreach (array_keys(self::config()['parameters'] ?? []) as $name) {
+            self::assertStringStartsNotWith('ibexa.site_access.config.default.', $name);
         }
         self::assertArrayNotHasKey('user_settings', self::config()['ibexa']['system']['site_group']);
-        self::assertArrayNotHasKey('user_settings_update_view', self::config()['ibexa']['system']['site_group']);
-    }
-
-    public function testTheForgotPasswordMailIsHelsesAtTheDefaultScope(): void
-    {
-        $parameters = self::config()['parameters'];
-        $path = $parameters['ibexa.site_access.config.default.user_forgot_password.templates.mail'] ?? null;
-
-        self::assertSame('@@ibexadesign/user/forgot_password/mail.html.twig', $path);
-        self::assertFileExists(dirname(__DIR__, 3) . '/src/bundle/Resources/views/themes/helse/' . substr($path, strlen('@@ibexadesign/')));
-        self::assertArrayNotHasKey('user_forgot_password', self::config()['ibexa']['system']['site_group'], 'a group value would shadow nothing and hide the default');
+        self::assertArrayNotHasKey('user_forgot_password', self::config()['ibexa']['system']['site_group']);
     }
 }

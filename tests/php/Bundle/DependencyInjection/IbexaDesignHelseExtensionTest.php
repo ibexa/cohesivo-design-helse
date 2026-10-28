@@ -177,14 +177,20 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         $with->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['corporate_group' => ['corporate'], 'site_factory_group_light' => ['sf']]]]);
         (new IbexaDesignHelseExtension())->prepend($with);
 
-        $rule = null;
+        $rules = [];
         foreach ($with->getExtensionConfig('ibexa') as $config) {
-            $rule ??= $config['system']['corporate_group']['user_settings_update_view'] ?? null;
-            self::assertArrayNotHasKey('user_settings_update_view', $config['system']['site_factory_group_light'] ?? [], 'only the portal has the portal settings frame');
+            foreach (['corporate_group', 'site_factory_group_light'] as $group) {
+                $rules[$group] ??= $config['system'][$group]['user_settings_update_view'] ?? null;
+            }
         }
         self::assertSame(
             ['full' => ['default' => ['template' => '@ibexadesign/customer_portal/account/settings/update.html.twig', 'match' => []]]],
-            $rule
+            $rules['corporate_group']
+        );
+        // Only the portal has the portal settings frame; a Site Factory group gets Helse's plain settings form.
+        self::assertSame(
+            ['full' => ['default' => ['template' => '@ibexadesign/user/settings/update.html.twig', 'match' => []]]],
+            $rules['site_factory_group_light']
         );
 
         $without = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
@@ -193,6 +199,25 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         foreach ($without->getExtensionConfig('ibexa') as $config) {
             self::assertArrayNotHasKey('user_settings_update_view', $config['system']['corporate_group'] ?? []);
         }
+    }
+
+    /**
+     * Helse's settings form is never put at the default scope (a siteaccess of another design would get it): each Helse
+     * group gets its own `user_settings_update_view` rule, site_group included, and no other group does.
+     */
+    public function testTheSettingsUpdateViewRuleGoesToHelseGroupsOnly(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        $container->prependExtensionConfig('ibexa', ['siteaccess' => ['groups' => ['site_group' => ['en'], 'mine' => ['shop']]]]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        $rule = null;
+        foreach ($container->getExtensionConfig('ibexa') as $config) {
+            $rule ??= $config['system']['site_group']['user_settings_update_view'] ?? null;
+            self::assertArrayNotHasKey('user_settings_update_view', $config['system']['mine'] ?? []);
+            self::assertArrayNotHasKey('user_settings_update_view', $config['system']['default'] ?? []);
+        }
+        self::assertSame(['full' => ['default' => ['template' => '@ibexadesign/user/settings/update.html.twig', 'match' => []]]], $rule);
     }
 
     public function testNoFrontGroupsMeansNothingPrepended(): void
