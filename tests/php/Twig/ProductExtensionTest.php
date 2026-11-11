@@ -36,6 +36,10 @@ use Ibexa\ProductCatalog\Money\IntlMoneyFactory;
 use Money\Currencies\ISOCurrencies;
 use Money\Formatter\IntlMoneyFormatter;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Stringable;
 use Twig\TwigFunction;
 
 final class ProductExtensionTest extends TestCase
@@ -484,6 +488,31 @@ final class ProductExtensionTest extends TestCase
         self::assertSame([], $this->call('helse_related_products', ProductFixtures::product('CRM2'), null, 0));
     }
 
+    /**
+     * The product page drops the related band quietly, so the warning is what tells an editor why it is gone.
+     */
+    public function testAFailedRelatedSearchGivesNoProductsAndIsLogged(): void
+    {
+        $service = $this->createMock(LocalProductServiceInterface::class);
+        $service->method('findProducts')->willThrowException(new RuntimeException('index down'));
+        $logger = new class() extends AbstractLogger {
+            /** @var list<array{string, array<string, mixed>}> */
+            public array $records = [];
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->records[] = [(string)$level, $context];
+            }
+        };
+
+        $related = $this->call('helse_related_products', ProductFixtures::product('CRM2'), $this->extension($service, $logger), 4);
+
+        self::assertSame([], $related);
+        self::assertCount(1, $logger->records);
+        self::assertSame('warning', $logger->records[0][0]);
+        self::assertSame('CRM2', $logger->records[0][1]['code']);
+    }
+
     // Helpers
 
     /**
@@ -556,7 +585,7 @@ final class ProductExtensionTest extends TestCase
         return $service;
     }
 
-    private function extension(?LocalProductServiceInterface $productService = null): ProductExtension
+    private function extension(?LocalProductServiceInterface $productService = null, ?LoggerInterface $logger = null): ProductExtension
     {
         $prices = $this->createMock(PriceResolverInterface::class);
         $prices->method('resolvePrice')->willReturnCallback(function (ProductInterface $p): ?PriceInterface {
@@ -604,6 +633,7 @@ final class ProductExtensionTest extends TestCase
             $formatter,
             $moneyFactory,
             new \Symfony\Component\Translation\IdentityTranslator(),
+            $logger,
         );
     }
 

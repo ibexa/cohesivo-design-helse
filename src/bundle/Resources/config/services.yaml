@@ -75,7 +75,7 @@ services:
 
     # Product data for cards and product pages. The price services are the ones behind `ibexa_get_product_price`
     # (price resolver) and `ibexa_format_price` (Intl money factory); the attribute formatter is the one behind
-    # `ibexa_format_product_attribute`. ibexa/product-catalog always comes with prototype-base, so nothing is optional.
+    # `ibexa_format_product_attribute`. ibexa/product-catalog is a requirement of this package, so nothing is optional.
     Ibexa\DesignHelse\Twig\ProductExtension:
         arguments:
             $productService: '@Ibexa\Contracts\ProductCatalog\Local\LocalProductServiceInterface'
@@ -164,14 +164,14 @@ services:
             - controller.service_arguments
             - { name: monolog.logger, channel: helse }
 
-    # The saved list page and its products endpoint (the localStorage wish list of installs without the wish list
-    # bundle). The product service is the one ProductExtension reads products with.
     # The cache headers of the tag page and the saved list frame, as content views get them.
     Ibexa\DesignHelse\Controller\PageCache:
         arguments:
             $configResolver: '@ibexa.config.resolver'
             $tagger: '@?Ibexa\Contracts\HttpCache\Handler\ContentTagInterface'
 
+    # The saved list page and its products endpoint (the localStorage wish list of installs without the wish list
+    # bundle). The product service is the one ProductExtension reads products with.
     Ibexa\DesignHelse\Controller\SavedListController:
         arguments:
             $twig: '@twig'

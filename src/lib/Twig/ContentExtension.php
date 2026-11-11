@@ -23,7 +23,8 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Twig functions for rendering content: head metadata here, more content helpers in later tasks.
+ * Twig functions for rendering content: head metadata, image values that never fail a page, visible relations,
+ * reading time and the sibling locations of a profile.
  */
 final class ContentExtension extends AbstractExtension
 {

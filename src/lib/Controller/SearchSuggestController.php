@@ -53,10 +53,6 @@ final class SearchSuggestController
     private const string BLOCK_TAG = '#</?(?:para|title|section|itemizedlist|orderedlist|listitem|blockquote|table|thead|tbody|tr|td|th|'
         . 'programlisting|literallayout|ezembed|ezembedinline|eztemplate|eztemplateinline|p|div|ul|ol|li|h[1-6]|br)\b[^>]*>#i';
 
-    /**
-     * DocBook elements that hold settings, not text: embed and custom tag parameters (`<ezvalue key="size">medium`, a
-     * video id) and custom attributes. They are removed with their contents before the tags are stripped.
-     */
     private readonly LoggerInterface $logger;
 
     public function __construct(

@@ -32,8 +32,8 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     padding-top: var(--space-2);
 }
 
-// "Add to cart" (the saved list only), above the stretched link like the save control. Without meta it takes the
-// meta's place at the bottom of the card.
+// "Add to cart" (the catalog grid and the saved list), above the stretched link like the save control. Without meta it
+// takes the meta's place at the bottom of the card.
 .product-card__actions {
     position: relative;
     z-index: 2;

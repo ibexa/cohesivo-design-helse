@@ -1,6 +1,6 @@
 // "Add to cart" on a product card (`[data-helse="add-to-cart"][data-code]`, components/product_card.html.twig): the
-// saved list's cards, which modules/saved-list.js inserts after the page loads, so the click is delegated from the
-// document. A click puts one of the product into the cart through the storefront cart script (`window.ibexaCart`,
+// catalog grid's cards and the saved list's. The saved list's are inserted by modules/saved-list.js after the page
+// loads, so the click is delegated from the document. A click puts one of the product into the cart through the storefront cart script (`window.ibexaCart`,
 // booted on every helse_commerce page), which then updates the minicart itself; until the script has loaded the cart
 // the click waits for its first `ibexa-cart:cart-data-changed`, at most 8 s.
 // While it works the button is disabled. Then the label says `data-label-added` for 2 s, or the card's status

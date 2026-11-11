@@ -22,6 +22,8 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchHit;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\DesignHelse\Twig\ContentExtension;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 use Twig\TwigFunction;
 
 final class ContentExtensionTest extends TestCase
@@ -328,6 +330,35 @@ final class ContentExtensionTest extends TestCase
         $functions = $this->functions(new ContentExtension(false, null, null, null, null, $search));
 
         self::assertSame([], $functions['helse_sibling_locations'](self::location(10), 'person', 3));
+    }
+
+    /**
+     * The empty band hides the failure from the visitor, so the log is where an editor's "other members are gone"
+     * report can be traced to a broken index.
+     */
+    public function testAFailedSiblingSearchIsLoggedAsAWarning(): void
+    {
+        $search = $this->createStub(SearchService::class);
+        $failure = new \Ibexa\Core\Base\Exceptions\InvalidArgumentException('query', 'broken');
+        $search->method('findLocations')->willThrowException($failure);
+        $logger = new class() extends AbstractLogger {
+            /** @var list<array{string, string, array<string, mixed>}> */
+            public array $records = [];
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->records[] = [(string)$level, (string)$message, $context];
+            }
+        };
+        $functions = $this->functions(new ContentExtension(false, null, null, null, null, $search, $logger));
+
+        self::assertSame([], $functions['helse_sibling_locations'](self::location(10), 'person', 3));
+        self::assertCount(1, $logger->records);
+        [$level, $message, $context] = $logger->records[0];
+        self::assertSame('warning', $level);
+        self::assertStringContainsString('{id}', $message);
+        self::assertSame(10, $context['id']);
+        self::assertSame($failure, $context['exception']);
     }
 
     public function testSiblingLocationsAreEmptyWithoutASearchService(): void

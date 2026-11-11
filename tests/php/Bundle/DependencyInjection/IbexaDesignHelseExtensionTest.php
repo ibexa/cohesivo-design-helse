@@ -246,8 +246,36 @@ final class IbexaDesignHelseExtensionTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $bundles
+     * The saved list's products endpoint answers anyone, so its limiter ships with a default a project can override
+     * under the same key (a project's own `framework` config is merged after the prepended one).
      */
+    public function testTheSavedListRateLimiterIsPrependedWithItsDefaults(): void
+    {
+        $container = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
+        (new IbexaDesignHelseExtension())->prepend($container);
+
+        $limiters = [];
+        foreach ($container->getExtensionConfig('framework') as $config) {
+            $limiters += $config['rate_limiter'] ?? [];
+        }
+        self::assertSame(
+            ['helse_saved_list' => ['policy' => 'sliding_window', 'limit' => 120, 'interval' => '1 minute']],
+            $limiters
+        );
+    }
+
+    public function testTheProductListLimitDefaultsToTwelveAndAProjectMayOverrideIt(): void
+    {
+        $default = $this->containerWithBundles(self::STOREFRONT);
+        (new IbexaDesignHelseExtension())->prepend($default);
+        $project = $this->containerWithBundles(self::STOREFRONT);
+        $project->setParameter('ibexa.design_helse.product_list_limit', 24);
+        (new IbexaDesignHelseExtension())->prepend($project);
+
+        self::assertSame(12, $default->getParameter('ibexa.design_helse.product_list_limit'));
+        self::assertSame(24, $project->getParameter('ibexa.design_helse.product_list_limit'));
+    }
+
     public function testTheCatalogRootRuleIsPrependedOnlyWithoutTheStorefront(): void
     {
         $without = $this->containerWithBundles(['IbexaDesignHelseBundle' => IbexaDesignHelseBundle::class]);
@@ -269,6 +297,9 @@ final class IbexaDesignHelseExtensionTest extends TestCase
         self::assertStringNotContainsString('helse_catalog_root', json_encode($with->getExtensionConfig('ibexa'), JSON_THROW_ON_ERROR));
     }
 
+    /**
+     * @param array<string, string> $bundles
+     */
     private function containerWithBundles(array $bundles): ContainerBuilder
     {
         $container = new ContainerBuilder();
