@@ -13,14 +13,14 @@ use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\URLAliasService;
-use Ibexa\Contracts\Core\Repository\Values\Content\URLAlias;
-use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchHit;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
+use Ibexa\Contracts\Core\Repository\Values\Content\URLAlias;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Ibexa\Core\FieldType\EmailAddress\Value as EmailValue;
 use Ibexa\Core\FieldType\Relation\Value as RelationValue;
@@ -98,6 +98,19 @@ final class ProjectInformationExtensionTest extends TestCase
         self::assertTrue($extension->pathResolves('mailto:legal@example.test'));
         self::assertFalse($extension->pathResolves(''));
         self::assertSame(['/portal/legal/privacy', '/portal/privacy-policy'], $lookups, 'absolute URLs are not looked up');
+    }
+
+    public function testAPathIsLookedUpOnceARequest(): void
+    {
+        $aliases = $this->createMock(URLAliasService::class);
+        $aliases->method('reverseLookup')->willReturn(new URLAlias(['path' => '/']));
+        $aliases->expects(self::exactly(2))->method('lookup')->willThrowException(new NotFoundException('URLAlias', '/privacy-policy'));
+        $extension = $this->extension(null, [136 => $this->location(136)], $aliases);
+
+        self::assertFalse($extension->pathResolves('/privacy-policy'));
+        self::assertFalse($extension->pathResolves('/privacy-policy'));
+        $extension->reset();
+        self::assertFalse($extension->pathResolves('/privacy-policy'));
     }
 
     public function testARootWithoutAnAliasLooksThePathUpAsItIs(): void

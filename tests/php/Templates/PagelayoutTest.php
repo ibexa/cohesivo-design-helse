@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Templates;
 
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+use Symfony\Component\HttpFoundation\ParameterBag;
 
 final class PagelayoutTest extends TemplateTestCase
 {
@@ -254,12 +255,13 @@ final class PagelayoutTest extends TemplateTestCase
         $html = $this->renderChild('', $this->storefrontStubs(true), $this->storefrontContext(), $this->storefrontTemplates());
 
         $head = substr($html, 0, (int)strpos($html, '</head>'));
-        self::assertStringContainsString('<meta name="CSRF-Token" content="token-for-@ibexadesign/storefront/csrf_token.html.twig" />', $head);
+        // The visitor's own metas come from the uncached fragment, never inline in a page the shared cache may store.
+        self::assertStringContainsString('<meta name="CSRF-Token" content="token-for-@ibexadesign/layout/visitor_meta.html.twig" />', $head);
+        self::assertStringNotContainsString('name="UserId"', $head);
+        self::assertStringNotContainsString('name="AnonymousUserId"', $head);
         self::assertStringContainsString('<meta name="SiteAccess" content="en" />', $head);
-        self::assertStringContainsString('<meta name="UserId" content="10" />', $head);
         self::assertStringContainsString('<meta name="CartIdentifier" content="" />', $head);
         self::assertStringContainsString('<meta name="ActiveCurrencyCode" content="GBP" />', $head);
-        self::assertStringContainsString('<meta name="AnonymousUserId" content="10" />', $head);
 
         $body = substr($html, (int)strpos($html, '<body'));
         self::assertMatchesRegularExpression('#<div\s+class="ibexa-store-notifications-container"\s+data-notifications="\[\]"\s+data-template="&lt;p&gt;#', $body);
@@ -408,14 +410,16 @@ final class PagelayoutTest extends TemplateTestCase
 
             public bool $previousSession = true;
 
+            public ParameterBag $attributes;
+
+            public function __construct()
+            {
+                $this->attributes = new ParameterBag(['siteaccess' => (object)['name' => 'en']]);
+            }
+
             public function hasPreviousSession(): bool
             {
                 return $this->previousSession;
-            }
-
-            public function get(string $key): mixed
-            {
-                return $key === 'siteaccess' ? (object)['name' => 'en'] : null;
             }
         };
 

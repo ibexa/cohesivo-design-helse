@@ -16,3 +16,42 @@ services:
             $enabled: '%ibexa.design_helse.account_requires_login%'
         tags:
             - kernel.event_subscriber
+
+    # The catalog listings on Helse siteaccesses: whole rows a page, the price sort and the price filter's bounds.
+    Ibexa\DesignHelse\Catalog\PriceSort:
+        arguments:
+            $repositories: '@?Ibexa\Contracts\Core\Container\ApiLoader\RepositoryConfigurationProviderInterface'
+
+    Ibexa\DesignHelse\Catalog\CatalogPrices:
+        arguments:
+            $searchService: '@ibexa.api.service.search'
+            $priceOf: !service
+                class: Closure
+                factory: ['Closure', 'fromCallable']
+                arguments: [['@Ibexa\DesignHelse\Twig\ProductExtension', 'contentMoney']]
+            $logger: '@?logger'
+        tags:
+            - { name: monolog.logger, channel: helse }
+
+    Ibexa\DesignHelse\Catalog\CatalogListingSubscriber:
+        arguments:
+            $helseDesign: '@Ibexa\DesignHelse\SiteAccess\HelseDesign'
+            $listQueryType: '@Ibexa\Bundle\Storefront\QueryType\ProductContentAwareListQueryType'
+            $prices: '@Ibexa\DesignHelse\Catalog\CatalogPrices'
+            $priceSort: '@Ibexa\DesignHelse\Catalog\PriceSort'
+            $perPage: '%ibexa.design_helse.product_list_limit%'
+        tags:
+            - kernel.event_subscriber
+
+    Ibexa\DesignHelse\Catalog\PriceSortChoiceExtension:
+        arguments:
+            $helseDesign: '@Ibexa\DesignHelse\SiteAccess\HelseDesign'
+            $currencyResolver: '@Ibexa\Contracts\ProductCatalog\CurrencyResolverInterface'
+        tags:
+            - { name: form.type_extension, extended_type: 'Ibexa\Bundle\Storefront\Form\Type\ProductSortChoiceType' }
+
+    Ibexa\DesignHelse\Catalog\PriceSortListExtension:
+        arguments:
+            $priceSort: '@Ibexa\DesignHelse\Catalog\PriceSort'
+        tags:
+            - { name: form.type_extension, extended_type: 'Ibexa\Bundle\Storefront\Form\Type\ProductListType' }

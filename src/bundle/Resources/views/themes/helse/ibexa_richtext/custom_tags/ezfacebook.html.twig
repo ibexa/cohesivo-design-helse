@@ -1,4 +1,31 @@
-{# Custom tag `ezfacebook` {post_url, …} (ibexa/fieldtype-richtext): a link card to the post instead of the network's embed
-   script, as headless components/richtext/tags/ (no third-party script on the page). Only an http(s) URL is
-   linked; anything else renders nothing. The other attributes only configure the network's widget. #}
-{% include '@ibexadesign/ibexa_richtext/custom_tags/_link_card.html.twig' with {url: params.post_url|default(''), icon: 'facebook'} only %}
+{# Custom tag `ezfacebook` {post_url, width, …} (ibexa/fieldtype-richtext): the post itself, in Facebook's own embedded
+   post iframe (facebook.com/plugins/post.php, the page the Facebook SDK would insert), without the SDK.
+   Headless shows only a link card; Helse embeds the post the way eztwitter embeds an X post.
+   The page prints the link card ("View post") in a `rt-fb-post` figure with the post URL; modules/facebook-embed.js
+   inserts the iframe when the post nears the viewport, in the page language, and hides the card once Facebook has
+   sized the post. Without JavaScript, or when Facebook does not answer, the card stays. Facebook has no dark post.
+   A facebook.com URL below a page (a post, photo, video, permalink.php or share link) is embedded, without its query
+   string unless it is a *.php link (the query is the post there); a page root or any other http(s) URL is only the
+   card, anything else renders nothing. `width` caps the post between 350 and 750 px, Facebook's own limits. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set target = helpers.safe_href(params.post_url|default(''), true) ~ '' %}
+{% set post_url = null %}
+{% if target matches '{^https?://((www|m|web|mbasic|business)\\.)?facebook\\.com/}i' %}
+    {% set bare = target|split('#')|first %}
+    {% set path = bare|split('?')|first|split('/')|slice(3)|filter(segment => segment != '')|join('/') %}
+    {% set query = bare|split('?')[1]|default('') %}
+    {% if path matches '{\\.php$}' ? query != '' : path matches '{^[^/]+/.+}' %}
+        {% set post_url = 'https://www.facebook.com/' ~ path ~ (path matches '{\\.php$}' ? '?' ~ query : '') %}
+    {% endif %}
+{% endif %}
+{% set card %}{% include '@ibexadesign/ibexa_richtext/custom_tags/_link_card.html.twig' with {url: target, icon: 'facebook'} only %}{% endset %}
+{% if post_url %}
+    {% set width = params.width|default(500) %}
+    {% set width = width matches '{^[0-9]+$}' ? min(750, max(350, width)) : 500 %}
+    <figure class="rt-fb-post" data-helse="facebook-post" data-post-url="{{ post_url }}" data-width="{{ width }}" data-title="{{ 'richtext.postTitle'|trans }}" style="--rt-fb-width: {{ width }}px">
+        {{- card|trim|raw -}}
+    </figure>
+{% else %}
+    {{- card|trim|raw -}}
+{% endif %}

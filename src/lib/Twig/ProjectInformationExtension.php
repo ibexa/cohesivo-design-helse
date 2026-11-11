@@ -16,6 +16,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -28,11 +29,20 @@ use Twig\TwigFunction;
  * matches the 5.x `ezemail` name and so falls back to `->text`, which an e-mail value does not have), and the
  * privacy, terms and cookies fields are relations, which have no text at all. This reads those fields by their
  * value objects instead, so the footer shows what the headless app shows from the same item.
+ *
+ * Both answers are remembered for the request (the footer is on every page; reset between requests by
+ * `kernel.reset`): each is a sudo search or URL alias lookup.
  */
-final class ProjectInformationExtension extends AbstractExtension
+final class ProjectInformationExtension extends AbstractExtension implements ResetInterface
 {
     private const string CONTENT_TYPE = 'project_information';
     public const array LEGAL_FIELDS = ['privacy', 'terms', 'cookies'];
+
+    /** @var array{email: ?string, legal: array<string, Location>}|null */
+    private ?array $information = null;
+
+    /** @var array<string, bool> path => resolves */
+    private array $resolves = [];
 
     public function __construct(
         private readonly Repository $repository,
@@ -48,18 +58,26 @@ final class ProjectInformationExtension extends AbstractExtension
         ];
     }
 
+    public function reset(): void
+    {
+        $this->information = null;
+        $this->resolves = [];
+    }
+
     /**
      * @return array{email: ?string, legal: array<string, Location>} `legal` is keyed by field identifier, in
      *     privacy/terms/cookies order, and holds only relations whose target the visitor may read
      */
     public function projectInformation(): array
     {
-        $content = $this->findItem();
-        if ($content === null) {
-            return ['email' => null, 'legal' => []];
+        if ($this->information !== null) {
+            return $this->information;
         }
+        $content = $this->findItem();
 
-        return ['email' => $this->email($content), 'legal' => $this->legalLocations($content)];
+        return $this->information = $content === null
+            ? ['email' => null, 'legal' => []]
+            : ['email' => $this->email($content), 'legal' => $this->legalLocations($content)];
     }
 
     private function findItem(): ?Content
@@ -163,14 +181,17 @@ final class ProjectInformationExtension extends AbstractExtension
         if (preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $path) === 1) {
             return true;
         }
+        if (array_key_exists($path, $this->resolves)) {
+            return $this->resolves[$path];
+        }
 
         try {
             $this->repository->getURLAliasService()->lookup($this->treeRootPrefix() . '/' . ltrim($path, '/'));
         } catch (NotFoundException | InvalidArgumentException) {
-            return false;
+            return $this->resolves[$path] = false;
         }
 
-        return true;
+        return $this->resolves[$path] = true;
     }
 
     /**

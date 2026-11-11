@@ -1,0 +1,7 @@
+{# The storefront meta tags that belong to one visitor: the CSRF token, the user id and the anonymous visitor's id.
+   layout/commerce_head.html.twig renders this through the uncached DisabledCacheController fragment, so a page the
+   shared cache stores (it varies on the role-based user context hash, not on the person) never carries another
+   visitor's values. Variables: csrf_token (null: a fresh REST token). #}
+{% include '@ibexadesign/storefront/csrf_token.html.twig' with {csrf_token: csrf_token|default(null)} only %}
+<meta name="UserId" content="{{ ibexa_current_user().userId|default('') }}" />
+<meta name="AnonymousUserId" content="{{ ibexa_get_anonymous_user_id() }}" />

@@ -164,14 +164,68 @@ final class ListingViewsTest extends TemplateTestCase
         self::assertStringContainsString('empty.section', $html);
     }
 
-    public function testCareersReadsJobPosts(): void
+    /**
+     * Search hits of job post Locations, each carrying its content as Location::getContent() does.
+     *
+     * @param list<FakeContent|null> $jobs null: a hit without its content
+     */
+    private static function jobHits(array $jobs): object
     {
-        $cards = [];
-        $html = $this->view('careers', ['jobPosts' => self::results(['job_post', 'job_post'])], $cards, FakeContent::create('folder', [], ['name' => 'Careers']));
+        $hits = [];
+        foreach ($jobs as $i => $job) {
+            $hits[] = (object)['valueObject' => (object)(['id' => 100 + $i, 'contentInfo' => (object)['name' => 'Role ' . $i]] + ($job ? ['content' => $job] : []))];
+        }
 
-        self::assertSame([100, 101], array_column($cards, 'locationId'));
-        self::assertStringContainsString('eyebrow.careers', $html);
-        self::assertStringNotContainsString('section-heading', $html);
+        return (object)['searchHits' => $hits];
+    }
+
+    private static function job(string $title, array $extra = []): FakeContent
+    {
+        return FakeContent::create('job_post', $extra + ['short_title' => ['value' => $title]], ['name' => $title . ' (full)']);
+    }
+
+    public function testCareersListsEveryRoleOnTheJobBoardAndTheFirstFourOnTheHeroBoard(): void
+    {
+        $jobs = [
+            self::job('Data Scientist', ['location' => ['type' => 'ibexa_country', 'value' => (object)['countries' => ['US' => ['Alpha2' => 'US']]]]]),
+            self::job('Senior Scientist'),
+            self::job('Accountant'),
+            self::job('Nurse'),
+            self::job('Chemist'),
+        ];
+        $cards = [];
+        $html = $this->view('careers', ['jobPosts' => self::jobHits($jobs)], $cards, FakeContent::create('folder', [], ['name' => 'Careers']));
+
+        self::assertSame([], $cards, 'the roles are rows, not card sub-requests');
+        self::assertStringContainsString('<h1 class="careers-hero__title">Careers</h1>', $html);
+        self::assertStringContainsString('careers.openRoles', $html);
+        self::assertStringContainsString('id="job-offers"', $html);
+        self::assertSame(5, substr_count($html, 'class="job-row"'));
+        self::assertSame(4, substr_count($html, 'class="careers-board__role"'));
+        self::assertStringContainsString('<a class="job-row__link" href="/location/100">Data Scientist</a>', $html);
+        self::assertStringContainsString('United States', $html);
+        self::assertStringContainsString('<span class="job-row__index" aria-hidden="true">05</span>', $html);
+        self::assertStringNotContainsString('Chemist</span>', $html, 'the fifth role is not on the hero board');
+        self::assertStringContainsString('href="#job-offers"', $html);
+    }
+
+    public function testCareersListsAHitWithoutItsContentByName(): void
+    {
+        $html = $this->view('careers', ['jobPosts' => self::jobHits([null])]);
+
+        self::assertStringContainsString('<a class="job-row__link" href="/location/100">Role 0</a>', $html);
+        self::assertStringNotContainsString('job-row__place', $html);
+        self::assertStringNotContainsString('job-row__snippet', $html);
+    }
+
+    public function testCareersDropsTheEditorsSpacerParagraphs(): void
+    {
+        $folder = FakeContent::create('folder', [
+            'description' => ['type' => 'ibexa_richtext', 'value' => (object)['xml' => '<h2 style="text-align:center;">Join us</h2><p style="text-align:center;">&nbsp;</p><p>Benefits.</p><p>&nbsp;</p>']],
+        ], ['name' => 'Careers']);
+        $html = $this->view('careers', ['jobPosts' => self::jobHits([])], content: $folder);
+
+        self::assertStringContainsString('<div class="prose careers-intro__text"><h2 style="text-align:center;">Join us</h2><p>Benefits.</p></div>', $html);
     }
 
     public function testCareersEmptyState(): void
@@ -179,6 +233,9 @@ final class ListingViewsTest extends TemplateTestCase
         $html = $this->view('careers', ['jobPosts' => self::results([])]);
 
         self::assertStringContainsString('empty.careers', $html);
+        self::assertStringContainsString('eyebrow.careers', $html);
+        self::assertStringNotContainsString('careers-board', $html);
+        self::assertStringNotContainsString('careers.openRoles', $html);
     }
 
     public function testStoresReadsStores(): void

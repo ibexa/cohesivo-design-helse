@@ -212,7 +212,7 @@ final class CheckTemplatesCommand extends Command
                 || ($input->getOption('strict') && $counts[self::STOCK] > 0);
 
             if ($input->getOption('format') === 'json') {
-                $output->writeln(self::JSON_MARKER . json_encode($section, \JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
+                $output->writeln(self::JSON_MARKER . json_encode($section, JSON_THROW_ON_ERROR), OutputInterface::OUTPUT_RAW);
             } else {
                 $this->printSection($io, $siteAccess, $section);
             }
@@ -297,7 +297,7 @@ final class CheckTemplatesCommand extends Command
     private function processRunner(array $arguments): array
     {
         $console = is_file($this->projectDir . '/bin/console') ? $this->projectDir . '/bin/console' : (string)($_SERVER['argv'][0] ?? 'bin/console');
-        $process = new Process([\PHP_BINARY, $console, ...$arguments], $this->projectDir);
+        $process = new Process([PHP_BINARY, $console, ...$arguments], $this->projectDir);
         $process->setTimeout(null);
         $process->run();
 

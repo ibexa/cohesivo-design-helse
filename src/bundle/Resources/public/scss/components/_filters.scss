@@ -133,38 +133,41 @@ $_thumb: 1.125rem; // `18px`
     }
 }
 
-// The search field in the header: its own row on a phone, beside the toggle from 40rem.
+// The search field in the header: its own row on a phone, beside the toggle from 40rem, where it takes the room the
+// header leaves, up to 34rem; a full-height field, so it reads as the page's search.
 .filter-search {
     position: relative;
     flex: 1 1 100%;
     order: 1;
 
     @media (width >= $_sm) {
-        flex: 0 1 18rem;
+        flex: 1 1 22rem;
         order: 0;
+        max-width: 34rem;
     }
 }
 
 .filter-search__icon {
     position: absolute;
     top: 50%;
-    left: var(--space-3);
+    left: var(--space-4);
     display: inline-flex;
     color: var(--ink-400);
     pointer-events: none;
     transform: translateY(-50%);
 
     svg {
-        width: 1rem;
-        height: 1rem;
+        width: 1.25rem;
+        height: 1.25rem;
     }
 }
 
 .helse-form__input.filter-search__input {
-    padding-block: var(--space-1-5);
-    padding-left: var(--space-9);
+    min-height: 3rem;
+    padding-block: var(--space-2-5);
+    padding-left: calc(var(--space-4) + 1.25rem + var(--space-3));
     border-radius: var(--radius-full);
-    font-size: var(--text-small);
+    font-size: var(--text-body);
 }
 
 // Fold: grid rows 1fr ↔ 0fr, 300 ms; the gap above the groups lives inside the clipped content so it folds with it.

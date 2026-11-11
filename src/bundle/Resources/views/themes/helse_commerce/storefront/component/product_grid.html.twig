@@ -14,7 +14,9 @@
     attribute on every field (`form_attr`), so the sort select in the toolbar belongs to the form from outside it.
 
     The cards are the Helse product card, rendered here (helse/components/product_card_grid.html.twig), not ESI
-    sub-requests per product as in the stock grid. Nothing user-specific is printed.
+    sub-requests per product as in the stock grid, with "Add to cart" on a product without variants. Nothing
+    user-specific is printed. Catalog\CatalogListingSubscriber sets the page size (whole rows), sorts by price on the
+    legacy search engine and passes price_bounds.
 #}
 {% trans_default_domain 'helse' %}
 {% set results = products.nbResults %}
@@ -119,7 +121,7 @@
                     <div class="catalog__products ibexa-store-products-list__products">
                         {% block products %}
                             {% if results > 0 %}
-                                {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products} only %}
+                                {% include '@ibexadesign/components/product_card_grid.html.twig' with {products: products, add_to_cart: true} only %}
                             {% else %}
                                 {% include '@ibexadesign/components/empty_state.html.twig' with {body: (active > 0 ? 'products.emptyFiltered' : 'products.emptyAll')|trans} only %}
                             {% endif %}

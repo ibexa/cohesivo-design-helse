@@ -9,11 +9,11 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Twig;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Contracts\ProductCatalog\Permission\Policy\PolicyInterface;
+use Ibexa\Contracts\ProductCatalog\PermissionResolverInterface;
 use Ibexa\Core\Helper\ContentPreviewHelper;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\Matcher\URIElement;
-use Ibexa\Contracts\ProductCatalog\Permission\Policy\PolicyInterface;
-use Ibexa\Contracts\ProductCatalog\PermissionResolverInterface;
 use Ibexa\DesignHelse\Account\AccountWishlist;
 use Ibexa\DesignHelse\Twig\HelseExtension;
 use PHPUnit\Framework\TestCase;

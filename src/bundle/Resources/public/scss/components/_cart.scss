@@ -45,6 +45,13 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .cart__aside {
+    transition: opacity 0.2s ease;
+
+    // Dimmed while the cart script recalculates (modules/cart-busy.js).
+    .cart--busy & {
+        opacity: 0.6;
+    }
+
     @media (width >= $_lg) {
         position: sticky;
         top: calc(var(--header-height) + var(--space-6));
@@ -113,6 +120,34 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+}
+
+// "Updating…" while the cart script recalculates (modules/cart-busy.js), with the filters' ring spinner. Empty, the
+// status takes no room.
+.cart__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+
+    &:empty {
+        display: none;
+    }
+
+    .cart--busy &::before {
+        content: '';
+        width: 0.875rem;
+        height: 0.875rem;
+        border: 2px solid currentcolor;
+        border-right-color: transparent;
+        border-radius: var(--radius-full);
+        animation: filter-spin 0.8s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
 }
 
 // Clear cart works through the cart script only (modules/cart-lines.js sets data-enhanced).

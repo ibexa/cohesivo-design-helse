@@ -56,7 +56,7 @@
       </trans-unit>
       <trans-unit id="meta.site_name_fallback" resname="meta.site_name_fallback">
         <source>meta.site_name_fallback</source>
-        <target>Helse — Salud, con un toque humano</target>
+        <target>Helse - Salud, con un toque humano</target>
       </trans-unit>
       <trans-unit id="nav.footer" resname="nav.footer">
         <source>nav.footer</source>
@@ -460,7 +460,7 @@
       </trans-unit>
       <trans-unit id="card.pdfNoFile" resname="card.pdfNoFile">
         <source>card.pdfNoFile</source>
-        <target>Descarga no disponible — no hay ningún archivo adjunto.</target>
+        <target>Descarga no disponible - no hay ningún archivo adjunto.</target>
       </trans-unit>
       <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
         <source>styleguide.cards.title</source>
@@ -553,6 +553,10 @@
       <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
         <source>richtext.videoTitle</source>
         <target>Vídeo incrustado</target>
+      </trans-unit>
+      <trans-unit id="richtext.postTitle" resname="richtext.postTitle">
+        <source>richtext.postTitle</source>
+        <target>Publicación incrustada</target>
       </trans-unit>
       <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
         <source>richtext.campaignUnavailable</source>
@@ -1638,6 +1642,14 @@
         <source>cart.addToCart</source>
         <target>Añadir al carrito</target>
       </trans-unit>
+      <trans-unit id="cart.addedToCart" resname="cart.addedToCart">
+        <source>cart.addedToCart</source>
+        <target>Añadido al carrito</target>
+      </trans-unit>
+      <trans-unit id="cart.addToCartFailed" resname="cart.addToCartFailed">
+        <source>cart.addToCartFailed</source>
+        <target>No se pudo añadir al carrito</target>
+      </trans-unit>
       <trans-unit id="cart.quantity" resname="cart.quantity">
         <source>cart.quantity</source>
         <target>Cantidad</target>
@@ -1657,6 +1669,10 @@
       <trans-unit id="cart.clear" resname="cart.clear">
         <source>cart.clear</source>
         <target>Vaciar carrito</target>
+      </trans-unit>
+      <trans-unit id="cart.updating" resname="cart.updating">
+        <source>cart.updating</source>
+        <target>Actualizando…</target>
       </trans-unit>
       <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
         <source>cart.moveAllToWishlist</source>
@@ -1828,7 +1844,7 @@
       </trans-unit>
       <trans-unit id="products.lead" resname="products.lead">
         <source>products.lead</source>
-        <target>Sistemas de diagnóstico, medicina de autocuidado, vitaminas y cuidado de la piel — toda la gama Helse, del laboratorio a tu hogar.</target>
+        <target>Sistemas de diagnóstico, medicina de autocuidado, vitaminas y cuidado de la piel - toda la gama Helse, del laboratorio a tu hogar.</target>
       </trans-unit>
       <trans-unit id="products.emptyFiltered" resname="products.emptyFiltered">
         <source>products.emptyFiltered</source>
@@ -1929,6 +1945,14 @@
       <trans-unit id="filter.sort.created_at_desc" resname="filter.sort.created_at_desc">
         <source>filter.sort.created_at_desc</source>
         <target>Más recientes primero</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_asc" resname="filter.sort.price_asc">
+        <source>filter.sort.price_asc</source>
+        <target>Precio: de menor a mayor</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_desc" resname="filter.sort.price_desc">
+        <source>filter.sort.price_desc</source>
+        <target>Precio: de mayor a menor</target>
       </trans-unit>
       <trans-unit id="filter.showMore" resname="filter.showMore">
         <source>filter.showMore</source>
@@ -3377,6 +3401,42 @@
       <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
         <source>savedList.movedDismiss</source>
         <target>Cerrar</target>
+      </trans-unit>
+      <trans-unit id="tagPage.metaTitle" resname="tagPage.metaTitle">
+        <source>tagPage.metaTitle</source>
+        <target>Etiqueta: %tag%</target>
+      </trans-unit>
+      <trans-unit id="tagPage.eyebrow" resname="tagPage.eyebrow">
+        <source>tagPage.eyebrow</source>
+        <target>Etiqueta</target>
+      </trans-unit>
+      <trans-unit id="tagPage.lead" resname="tagPage.lead">
+        <source>tagPage.lead</source>
+        <target>Todo lo que hemos publicado bajo %tag%.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.empty" resname="tagPage.empty">
+        <source>tagPage.empty</source>
+        <target>Todavía no hay nada con esta etiqueta.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.home" resname="tagPage.home">
+        <source>tagPage.home</source>
+        <target>Volver al inicio</target>
+      </trans-unit>
+      <trans-unit id="careers.openRoles" resname="careers.openRoles">
+        <source>careers.openRoles</source>
+        <target>%count% puesto abierto|%count% puestos abiertos</target>
+      </trans-unit>
+      <trans-unit id="careers.nowHiring" resname="careers.nowHiring">
+        <source>careers.nowHiring</source>
+        <target>Estamos contratando</target>
+      </trans-unit>
+      <trans-unit id="careers.seeAll" resname="careers.seeAll">
+        <source>careers.seeAll</source>
+        <target>Ver todas las ofertas</target>
+      </trans-unit>
+      <trans-unit id="careers.openings" resname="careers.openings">
+        <source>careers.openings</source>
+        <target>Puestos vacantes</target>
       </trans-unit>
     </body>
   </file>

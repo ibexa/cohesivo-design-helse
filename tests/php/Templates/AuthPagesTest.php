@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Templates;
 
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
+use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -187,9 +188,11 @@ final class AuthPagesTest extends TemplateTestCase
                     return false;
                 }
 
-                public function get(string $key): object
+                public ParameterBag $attributes;
+
+                public function __construct()
                 {
-                    return (object)['name' => 'en'];
+                    $this->attributes = new ParameterBag(['siteaccess' => (object)['name' => 'en']]);
                 }
             }]];
             self::assertStringNotContainsString('ibexa.user.register', $this->login($template, $context, $storefront + ['ibexa_storefront_has_register_access' => static fn (): bool => false]));

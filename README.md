@@ -26,6 +26,7 @@ Every configured template of the `en`, `site` and `corporate` siteaccesses and o
 
 - Ibexa Experience 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
 - `ibexa/storefront` is optional. When it is installed the `helse_commerce` theme layer is added to the design.
+- `ibexa/taxonomy` (tag pages), `ibexa/http-cache` (cache tags on the tag page) and `symfony/rate-limiter` (the saved list endpoint's limit) are optional; each feature is skipped without its package.
 - Node 22 or newer, only for the dev tooling (tests, stylelint). Using the package needs only the Encore build your project already has.
 
 ## Install
@@ -46,7 +47,7 @@ Copy the two files in `src/bundle/Resources/config/dist/` (again after every upd
 
 | Source (`src/bundle/Resources/config/dist/`) | Copied to | What |
 |---|---|---|
-| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route, the search suggestion endpoint of the ⌘K overlay, and the saved list page and its products endpoint |
+| `routes.yaml` | `config/routes/prototype_design_helse.yaml` | the styleguide route, the search suggestion endpoint of the ⌘K overlay, the saved list page and its products endpoint, and the tag page (`/<siteaccess>/tags/<identifier>`, which the tag chips link to; copy the file again when upgrading, or the chips stay plain) |
 | `design_helse.yaml` | `config/packages/prototype_design_helse.yaml` | image variations, field templates, `content_view_defaults` and a few view rules, all for `site_group` (see [Shipped configuration](#shipped-configuration)) |
 
 ```bash
@@ -241,6 +242,10 @@ templates they name are Helse's.
 `config/routes/prototype_design_helse.yaml` (from `routes.yaml`) holds, besides the styleguide and the search
 suggestions, the **saved list** routes: `helse.saved_list` (`/<siteaccess>/_helse/list`, `?items=A,B` for a shared
 list) and `helse.saved_list_products` (`/<siteaccess>/_helse/saved-list/products`, the cards and rows the page loads).
+The page is cached like a content view (`public`, `s-maxage` of `content.default_ttl` when `content.view_cache` is on);
+the products endpoint answers at most 48 codes a request (the page asks in batches), privately, and is rate limited to
+120 requests a minute per client IP. Change that limit under `framework.rate_limiter.helse_saved_list` in the project's
+config; over it the endpoint answers 429 and the page keeps the codes for the next load.
 They serve **Saved products**, the browser-local list (localStorage) that the Save buttons, the header heart and the
 cart lines use on every install: for a signed-out visitor, for a signed-in user without the shopping-list policy (an
 editor, a corporate member), and on installs without the wish list bundle (`ibexa/shopping-list`). Only a signed-in

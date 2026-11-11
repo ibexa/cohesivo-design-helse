@@ -15,8 +15,8 @@ use Ibexa\Contracts\ProductCatalog\Values\Price\PriceEnvelopeInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductInterface;
 use Ibexa\Contracts\ProductCatalog\Values\ProductVariantInterface;
 use Ibexa\DesignHelse\Commerce\CartLine;
-use Ibexa\DesignHelse\Commerce\OriginalPrice;
 use Ibexa\DesignHelse\Commerce\CartTotals;
+use Ibexa\DesignHelse\Commerce\OriginalPrice;
 use Money\Money;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -46,7 +46,6 @@ use Twig\TwigFunction;
  */
 final class CartExtension extends AbstractExtension
 {
-
     /**
      * @param \Closure(object): object $summaryFactory `CartSummaryFactory::createCartSummary()` of the cart bundle
      * @param \Closure(ProductInterface): list<\Ibexa\Contracts\Core\Repository\Values\Content\Content> $images

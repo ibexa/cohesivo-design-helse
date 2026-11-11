@@ -4,19 +4,18 @@
     add to cart and shopping list scripts cannot work.
 
     Same names and sources as the stock `storefront/layout.html.twig`, so the scripts see exactly what they see on a stock
-    page. CartIdentifier is only set on the cart page, which passes `cart`. The CSRF token is rendered through the same
-    uncached ESI fragment as the stock layout, so a cached page never carries another visitor's token.
+    page. CartIdentifier is only set on the cart page, which passes `cart`. What belongs to one visitor (the CSRF token,
+    UserId, AnonymousUserId: layout/visitor_meta.html.twig) is rendered through the uncached ESI fragment the stock
+    layout uses for the token, so a cached page never carries another visitor's values.
 #}
 {{
     render_esi(controller('Ibexa\\Bundle\\Storefront\\Controller\\Utility\\DisabledCacheController::renderAction', {
-        template: '@ibexadesign/storefront/csrf_token.html.twig',
+        template: '@ibexadesign/layout/visitor_meta.html.twig',
         parameters: {
             csrf_token: csrf_token|default(null)
         }
     }))
 }}
-<meta name="SiteAccess" content="{{ app.request.get('siteaccess').name }}" />
-<meta name="UserId" content="{{ ibexa_current_user().userId|default('') }}" />
+<meta name="SiteAccess" content="{{ app.request.attributes.get('siteaccess').name }}" />
 <meta name="CartIdentifier" content="{{ cart.getIdentifier()|default('') }}" />
 <meta name="ActiveCurrencyCode" content="{{ ibexa_storefront_get_active_currency().code|default('') }}" />
-<meta name="AnonymousUserId" content="{{ ibexa_get_anonymous_user_id() }}" />

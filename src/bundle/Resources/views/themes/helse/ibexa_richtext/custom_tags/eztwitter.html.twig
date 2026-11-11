@@ -1,4 +1,34 @@
-{# Custom tag `eztwitter` {tweet_url, …} (ibexa/fieldtype-richtext): a link card to the post instead of the network's embed
-   script, as headless components/richtext/tags/ (no third-party script on the page). Only an http(s) URL is
-   linked; anything else renders nothing. The other attributes only configure the network's widget. #}
-{% include '@ibexadesign/ibexa_richtext/custom_tags/_link_card.html.twig' with {url: params.tweet_url|default(''), icon: 'x'} only %}
+{# Custom tag `eztwitter` {tweet_url, cards, conversation, width, …} (ibexa/fieldtype-richtext): the post itself, in
+   X's own embed iframe (platform.twitter.com/embed/Tweet.html, the page widgets.js would insert), without X's script.
+   Headless shows only a link card; Helse embeds the post the way ezyoutube embeds a video.
+   The page prints the link card ("View post") in a `rt-tweet` figure with the post id and the editor's options;
+   modules/tweet-embed.js inserts the iframe when the post nears the viewport, in the page language and the site
+   theme (the tag's `theme`, `lang` and `link_color` are left to the site), with dnt, and hides the card once X has
+   sized the post. Without JavaScript, or when X does not answer, the card stays.
+   The id is read from .../status/<id> (and /statuses/) on twitter.com and x.com; any other http(s) URL is only the
+   card, anything else renders nothing. `cards: hidden` hides the link preview, `conversation: none` the parent post;
+   `width` caps the post between 250 and 550 px, X's own limits. #}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% set target = helpers.safe_href(params.tweet_url|default(''), true) ~ '' %}
+{% set tweet_id = null %}
+{% if target matches '{^https?://([a-z0-9-]+\\.)?(twitter|x)\\.com/}i' %}
+    {% set segments = target|split('#')|first|split('?')|first|split('/') %}
+    {% for index, segment in segments %}
+        {% if tweet_id is null and segment in ['status', 'statuses'] and (segments[index + 1]|default('')) matches '{^[0-9]{1,25}$}' %}
+            {% set tweet_id = segments[index + 1] %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% set card %}{% include '@ibexadesign/ibexa_richtext/custom_tags/_link_card.html.twig' with {url: target, icon: 'x'} only %}{% endset %}
+{% if tweet_id %}
+    {% set width = params.width|default(500) %}
+    {% set width = width matches '{^[0-9]+$}' ? min(550, max(250, width)) : 500 %}
+    <figure class="rt-tweet" data-helse="tweet" data-tweet-id="{{ tweet_id }}" data-title="{{ 'richtext.postTitle'|trans }}"
+        {%- if params.cards|default('') == 'hidden' %} data-hide-card{% endif %}
+        {%- if params.conversation|default('') == 'none' %} data-hide-thread{% endif %} style="--rt-tweet-width: {{ width }}px">
+        {{- card|trim|raw -}}
+    </figure>
+{% else %}
+    {{- card|trim|raw -}}
+{% endif %}

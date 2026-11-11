@@ -1,0 +1,53 @@
+{# The tag page (TagController, route `helse.tag`): every page of the site tagged with one `tags` entry, as cards.
+   The header is the listing masthead (kicker "Tag", the tag's name, a lead and the count), the cards are the `card`
+   view of each Location (as full/_listing), 12 a page with the shared pager, and an empty tag shows the listing empty
+   state with a way home.
+   Params: tag (TaxonomyEntry), tag_name (its name in the siteaccess language), pager (Pagerfanta of Locations). #}
+{% extends '@ibexadesign/pagelayout.html.twig' %}
+{% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+
+{% set page_title = 'tagPage.metaTitle'|trans({'%tag%': tag_name}) %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/parts/_breadcrumbs_trail.html.twig' with {items: [
+        {label: 'nav.home'|trans, href: helpers.home_href() ~ ''},
+        {label: tag_name, href: ''},
+    ]} only %}
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% set total = pager.nbResults %}
+    <div class="listing-view tag-page">
+        <header class="listing-header reveal">
+            <div class="container">
+                <div class="listing-header__inner">
+                    <p class="listing-header__eyebrow tag-page__kicker">
+                        <span class="tag__dot" aria-hidden="true"></span>{{ 'tagPage.eyebrow'|trans }}
+                    </p>
+                    <h1 class="listing-header__title">{{ tag_name }}</h1>
+                    <div class="prose prose-lead listing-header__lead"><p>{{ 'tagPage.lead'|trans({'%tag%': tag_name}) }}</p></div>
+                    {% if total > 0 %}<p class="listing-header__count">{{ 'count.items'|trans({'%count%': total}) }}</p>{% endif %}
+                    <div class="listing-header__rule" aria-hidden="true"></div>
+                </div>
+            </div>
+        </header>
+
+        <section class="editorial-band editorial-band--listing">
+            <div class="container">
+                {% if total > 0 %}
+                    {% set cards = [] %}
+                    {% for location in pager.currentPageResults %}
+                        {% set cards = cards|merge([render(controller('ibexa_content::viewAction', {locationId: location.id, viewType: 'card', layout: false}))]) %}
+                    {% endfor %}
+                    {% include '@ibexadesign/components/listing_grid.html.twig' with {items: cards} only %}
+                    {% include '@ibexadesign/components/pagination.html.twig' with {pager: pager} only %}
+                {% else %}
+                    {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'tagPage.empty'|trans} only %}
+                    <p class="tag-page__home"><a class="btn btn--primary btn--md" href="{{ helpers.home_href() ~ '' }}">{{ 'tagPage.home'|trans }}</a></p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

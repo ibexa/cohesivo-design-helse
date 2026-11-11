@@ -1,17 +1,113 @@
 {# Full view of the Careers folder. Matched by remote id `content__careers` + content type folder in prototype_design_views.yaml
    (careers_folder), controller ibexa_query::locationQueryAction, which assigns the job posts (Subtree, depth 2) to
-   `jobPosts` as a SearchResult. Headless has no Careers view of its own: the folder is a FolderView, the
-   job_post children render as cards; the eyebrow names the section, as in the planned headless CareersView.
+   `jobPosts` as a SearchResult of Locations. Headless has no Careers view of its own (a FolderView); Helse gives the
+   page its own layout instead of full/_listing:
+   - a hero: the "N open roles" kicker, the folder name, the `short_description` statement (its headings set as the
+     display line, a second one in the accent italic) and, beside it, a "Now hiring" board of the first four roles;
+   - the `description` rich text in a centred column, its custom-tag cards as numbered benefit tiles;
+   - the openings (`#job-offers`, the anchor the demo content's "Check our job openings" button points at): one row per
+     role with its countries, work type, category and posted date, the title link stretched over the row.
+   The editor's spacer paragraphs (`<p>&nbsp;</p>`) are dropped: the layout spaces the blocks.
    `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
    is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
+{% import '@ibexadesign/components/_macros.html.twig' as helpers %}
+{% import '@ibexadesign/components/content_card.html.twig' as card_read %}
 
 {% block content %}
     {{ parent() }}
-    {% set items = [] %}
+    {% set spacers = {'<p>&nbsp;</p>': '', '<p style="text-align:center;">&nbsp;</p>': ''} %}
+    {% set name = ibexa_content_name(content) %}
+    {% set lead = (helpers.prose(content, 'short_description', 'careers-hero__lead') ~ '')|replace(spacers) %}
+    {% set body = (helpers.prose(content, 'description', 'careers-intro__text') ~ '')|replace(spacers) %}
+
+    {# One record per role, read once for the board and the rows. A hit without its content (a stripped-down search
+       result) still lists its name and link. #}
+    {% set roles = [] %}
     {% for hit in jobPosts|default(null) ? jobPosts.searchHits : [] %}
-        {% set items = items|merge([hit.valueObject]) %}
+        {% set location = hit.valueObject %}
+        {% set job = location.content|default(null) %}
+        {% set title = job ? ((helpers.field_text(job, 'short_title') ~ '') ?: ((helpers.field_text(job, 'title') ~ '') ?: ibexa_content_name(job))) : ibexa_content_name(location.contentInfo) %}
+        {% set posted = job ? helpers.long_date(job, 'posted_on') ~ '' : '' %}
+        {% set roles = roles|merge([{
+            href: ibexa_path(location),
+            title: title,
+            place: job ? helpers.country_names(job, 'location') ~ '' : '',
+            facts: job ? [helpers.selection_labels(job, 'type') ~ '', helpers.selection_labels(job, 'category') ~ '']|filter(fact => fact != '') : [],
+            posted: posted != '' ? 'card.postedPrefix'|trans({'%date%': posted}) : '',
+            snippet: job ? card_read.snippet(job, 'description', 180) ~ '' : '',
+        }]) %}
     {% endfor %}
-    {% include '@ibexadesign/full/_listing.html.twig' with {content: content, items: items, eyebrow: 'eyebrow.careers'|trans, heading: null, count_key: 'count.items', empty_key: 'empty.careers', featured: null} only %}
+    {% set total = roles|length %}
+    {% set arrow %}{% include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right'} only %}{% endset %}
+
+    <div class="careers">
+        <header class="careers-hero">
+            <div class="container careers-hero__grid{{ total > 0 ? ' careers-hero__grid--board' }}">
+                <div class="careers-hero__main reveal">
+                    <p class="careers-hero__kicker">
+                        {%- if total > 0 %}<span class="careers-hero__pulse" aria-hidden="true"></span>{{ 'careers.openRoles'|trans({'%count%': total}) }}{% else %}{{ 'eyebrow.careers'|trans }}{% endif -%}
+                    </p>
+                    <h1 class="careers-hero__title">{{ name }}</h1>
+                    {{ lead|raw }}
+                </div>
+                {% if total > 0 %}
+                    <aside class="careers-board reveal" style="--reveal-delay: 120ms" aria-labelledby="careers-board-title">
+                        <p class="careers-board__title" id="careers-board-title">{{ 'careers.nowHiring'|trans }}</p>
+                        <ol class="careers-board__list">
+                            {% for role in roles|slice(0, 4) %}
+                                <li>
+                                    <a class="careers-board__role" href="{{ role.href }}">
+                                        <span class="careers-board__name">{{ role.title }}</span>
+                                        {% if role.place != '' %}<span class="careers-board__place">{{ role.place }}</span>{% endif %}
+                                        <span class="careers-board__arrow">{{ arrow }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        <a class="careers-board__all" href="#job-offers">{{ 'careers.seeAll'|trans }}{{ arrow }}</a>
+                    </aside>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if body != '' %}
+            <section class="careers-intro reveal">
+                <div class="container">{{ body|raw }}</div>
+            </section>
+        {% endif %}
+
+        <section class="careers-openings" id="job-offers" aria-labelledby="job-offers-title">
+            <div class="container">
+                <div class="careers-openings__head">
+                    <h2 class="careers-openings__title" id="job-offers-title">{{ 'careers.openings'|trans }}</h2>
+                    {% if total > 0 %}<p class="careers-openings__count">{{ 'careers.openRoles'|trans({'%count%': total}) }}</p>{% endif %}
+                </div>
+                {% if total > 0 %}
+                    <ol class="job-board">
+                        {% for role in roles %}
+                            <li class="job-board__item reveal" style="--reveal-delay: {{ min(loop.index0, 6) * 60 }}ms">
+                                <article class="job-row">
+                                    <span class="job-row__index" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                                    <div class="job-row__main">
+                                        <h3 class="job-row__title"><a class="job-row__link" href="{{ role.href }}">{{ role.title }}</a></h3>
+                                        {% if role.snippet != '' %}<p class="job-row__snippet">{{ role.snippet|raw }}</p>{% endif %}
+                                    </div>
+                                    <div class="job-row__meta">
+                                        {% if role.place != '' %}<span class="job-row__place">{% include '@ibexadesign/components/icon.html.twig' with {name: 'store'} only %}{{ role.place }}</span>{% endif %}
+                                        {% if role.facts is not empty %}<span class="job-row__facts">{{ role.facts|join(' · ') }}</span>{% endif %}
+                                        {% if role.posted != '' %}<span class="job-row__posted">{{ role.posted }}</span>{% endif %}
+                                    </div>
+                                    <span class="job-row__arrow" aria-hidden="true">{{ arrow }}</span>
+                                </article>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    {% include '@ibexadesign/components/empty_state.html.twig' with {body: 'empty.careers'|trans} only %}
+                {% endif %}
+            </div>
+        </section>
+    </div>
 {% endblock %}

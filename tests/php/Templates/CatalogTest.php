@@ -298,6 +298,47 @@ final class CatalogTest extends TemplateTestCase
         self::assertStringNotContainsString('product_list[filters][product_price][currency]', $html, 'the currency is the active one');
     }
 
+    public function testThePriceBoundsArePlaceholdersAndTheSlidersTrack(): void
+    {
+        $html = $this->page(self::CATALOG, ['products' => self::products(['SOAP1']), 'search_form' => self::form(), 'content' => null, 'location' => null, 'price_bounds' => ['min' => 9, 'max' => 1088]]);
+
+        self::assertStringContainsString('data-helse="price-filter" data-price-min="9" data-price-max="1088"', $html);
+        self::assertMatchesRegularExpression('/<input type="number" id="product_list_filters_product_price_min_price"[^>]* placeholder="9"/', $html);
+        self::assertMatchesRegularExpression('/<input type="number" id="product_list_filters_product_price_max_price"[^>]* placeholder="1088"/', $html);
+        self::assertDoesNotMatchRegularExpression('/product_price_m(?:in|ax)_price"[^>]* value="/', $html, 'a bound is no filter');
+    }
+
+    public function testWithoutBoundsThePriceInputsHaveNoPlaceholder(): void
+    {
+        $html = $this->catalog(self::products(['SOAP1']), self::form());
+
+        self::assertDoesNotMatchRegularExpression('/product_price_m(?:in|ax)_price"[^>]* placeholder=/', $html);
+        self::assertStringNotContainsString('data-price-min', $html);
+    }
+
+    /**
+     * A card per code: SINGLE in stock, OUT out of stock, NOPRICE without a price, BASE with a selector of variants,
+     * ONE a base product with a single variant (ONE-V, in stock).
+     */
+    public function testAProductBoughtAsIsHasAddToCartEnabledWhenPricedAndInStock(): void
+    {
+        $summaries = [
+            'SINGLE' => ['price' => '£9.50', 'availability' => 'in'],
+            'OUT' => ['price' => '£9.50', 'availability' => 'out'],
+            'NOPRICE' => ['price' => null, 'availability' => 'in'],
+            'BASE' => ['price' => '£9.00', 'availability' => 'in', 'variantCount' => 3],
+            'ONE' => ['price' => null, 'availability' => null],
+            'ONE-V' => ['price' => '£12.00', 'availability' => 'low'],
+        ];
+        $html = $this->page(self::CATALOG, ['products' => self::products(['SINGLE', 'OUT', 'NOPRICE', 'BASE', 'ONE']), 'search_form' => self::form(), 'content' => null, 'location' => null], functions: [
+            'helse_product_summary' => static fn (object $product): object => ProductFixtures::summary(['code' => $product->getCode(), 'name' => 'Name of ' . $product->getCode()] + $summaries[$product->getCode()]),
+            'helse_product_only_variant' => static fn (object $product): ?object => $product->getCode() === 'ONE' ? ProductFixtures::product('ONE-V') : null,
+        ]);
+
+        preg_match_all('/<button type="button" class="[^"]*product-card__add-to-cart[^"]*" data-helse="add-to-cart" data-code="([^"]+)"[^>]*?( disabled)?>/', $html, $buttons, PREG_SET_ORDER);
+        self::assertSame([['SINGLE', ''], ['OUT', ' disabled'], ['NOPRICE', ' disabled'], ['ONE-V', '']], array_map(static fn (array $match): array => [$match[1], $match[2] ?? ''], $buttons));
+    }
+
     public function testTheSortSelectUsesHelseLabels(): void
     {
         $html = $this->catalog(self::products(['SOAP1']), self::form());

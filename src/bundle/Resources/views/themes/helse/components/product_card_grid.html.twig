@@ -1,5 +1,10 @@
 {# The product grid of the product collection and catalog blocks: 1 column, 2 from 40rem, 3 from 64rem (listing_grid).
-   Params: products (a Pagerfanta or a list of products; a plain product code works too).
+   Params: products (a Pagerfanta or a list of products; a plain product code works too); add_to_cart (default false:
+   the storefront catalog passes true): "Add to cart" on the card of a product the visitor buys as is, one without
+   a variant selector, enabled when it has a price and is in stock. A base product with a single variant sends that
+   variant, as its product page does. A product with variants has no button: its options are chosen on its page.
+   The button's state comes from the catalog alone (price, stock), never from the visitor's cart, so the HTML can
+   be cached for everyone; the cart answers the click (modules/add-to-cart-button.js).
    Every item goes through helse_product(), which answers null for a product that was deleted, unpublished or that the
    visitor may not read, and such an item is left out: neither the summary nor the card is ever asked about it.
    Each remaining product's content id is tagged for the HTTP cache, so the block follows the product it shows.
@@ -11,8 +16,14 @@
     {% if product %}
         {%- set summary = helse_product_summary(product) -%}
         {% if summary.content|default(null) %}{%- set content_ids = content_ids|merge([summary.content.id]) -%}{% endif %}
+        {%- set cart = {} -%}
+        {% if add_to_cart|default(false) and summary.variantCount == 0 %}
+            {%- set only_variant = helse_product_only_variant(product) -%}
+            {%- set buyable = only_variant ? helse_product_summary(only_variant) : summary -%}
+            {%- set cart = {add_to_cart: buyable.price is not null and buyable.availability in ['in', 'low'], cart_code: buyable.code} -%}
+        {% endif %}
         {%- set card -%}
-            {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'default'} only %}
+            {% include '@ibexadesign/components/product_card.html.twig' with {summary: summary, variant: 'default'}|merge(cart) only %}
         {%- endset -%}
         {%- set cards = cards|merge([card]) -%}
     {% endif %}

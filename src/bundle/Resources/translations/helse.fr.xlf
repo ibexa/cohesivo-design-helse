@@ -56,7 +56,7 @@
       </trans-unit>
       <trans-unit id="meta.site_name_fallback" resname="meta.site_name_fallback">
         <source>meta.site_name_fallback</source>
-        <target>Helse — Santé, version humaine</target>
+        <target>Helse - Santé, version humaine</target>
       </trans-unit>
       <trans-unit id="nav.footer" resname="nav.footer">
         <source>nav.footer</source>
@@ -68,7 +68,7 @@
       </trans-unit>
       <trans-unit id="footer.tagline" resname="footer.tagline">
         <source>footer.tagline</source>
-        <target>La santé, version humaine. Helse Corp. propose des soins fondés sur les preuves et empreints de bienveillance — et développe en toute transparence la recherche, les produits et les équipes qui les rendent possibles.</target>
+        <target>La santé, version humaine. Helse Corp. propose des soins fondés sur les preuves et empreints de bienveillance - et développe en toute transparence la recherche, les produits et les équipes qui les rendent possibles.</target>
       </trans-unit>
       <trans-unit id="footer.copyright" resname="footer.copyright">
         <source>footer.copyright</source>
@@ -460,7 +460,7 @@
       </trans-unit>
       <trans-unit id="card.pdfNoFile" resname="card.pdfNoFile">
         <source>card.pdfNoFile</source>
-        <target>Téléchargement indisponible — aucun fichier joint.</target>
+        <target>Téléchargement indisponible - aucun fichier joint.</target>
       </trans-unit>
       <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
         <source>styleguide.cards.title</source>
@@ -553,6 +553,10 @@
       <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
         <source>richtext.videoTitle</source>
         <target>Vidéo intégrée</target>
+      </trans-unit>
+      <trans-unit id="richtext.postTitle" resname="richtext.postTitle">
+        <source>richtext.postTitle</source>
+        <target>Publication intégrée</target>
       </trans-unit>
       <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
         <source>richtext.campaignUnavailable</source>
@@ -1588,7 +1592,7 @@
       </trans-unit>
       <trans-unit id="product.galleryThumbnailAlt" resname="product.galleryThumbnailAlt">
         <source>product.galleryThumbnailAlt</source>
-        <target>%name% — image %n%</target>
+        <target>%name% - image %n%</target>
       </trans-unit>
       <trans-unit id="product.viewLargerImage" resname="product.viewLargerImage">
         <source>product.viewLargerImage</source>
@@ -1638,6 +1642,14 @@
         <source>cart.addToCart</source>
         <target>Ajouter au panier</target>
       </trans-unit>
+      <trans-unit id="cart.addedToCart" resname="cart.addedToCart">
+        <source>cart.addedToCart</source>
+        <target>Ajouté au panier</target>
+      </trans-unit>
+      <trans-unit id="cart.addToCartFailed" resname="cart.addToCartFailed">
+        <source>cart.addToCartFailed</source>
+        <target>Impossible d'ajouter au panier</target>
+      </trans-unit>
       <trans-unit id="cart.quantity" resname="cart.quantity">
         <source>cart.quantity</source>
         <target>Quantité</target>
@@ -1657,6 +1669,10 @@
       <trans-unit id="cart.clear" resname="cart.clear">
         <source>cart.clear</source>
         <target>Vider le panier</target>
+      </trans-unit>
+      <trans-unit id="cart.updating" resname="cart.updating">
+        <source>cart.updating</source>
+        <target>Mise à jour…</target>
       </trans-unit>
       <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
         <source>cart.moveAllToWishlist</source>
@@ -1828,7 +1844,7 @@
       </trans-unit>
       <trans-unit id="products.lead" resname="products.lead">
         <source>products.lead</source>
-        <target>Systèmes de diagnostic, médecine de soins personnels, vitamines et soins de la peau — toute la gamme Helse, du laboratoire à votre domicile.</target>
+        <target>Systèmes de diagnostic, médecine de soins personnels, vitamines et soins de la peau - toute la gamme Helse, du laboratoire à votre domicile.</target>
       </trans-unit>
       <trans-unit id="products.emptyFiltered" resname="products.emptyFiltered">
         <source>products.emptyFiltered</source>
@@ -1929,6 +1945,14 @@
       <trans-unit id="filter.sort.created_at_desc" resname="filter.sort.created_at_desc">
         <source>filter.sort.created_at_desc</source>
         <target>Plus récents d’abord</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_asc" resname="filter.sort.price_asc">
+        <source>filter.sort.price_asc</source>
+        <target>Prix : croissant</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_desc" resname="filter.sort.price_desc">
+        <source>filter.sort.price_desc</source>
+        <target>Prix : décroissant</target>
       </trans-unit>
       <trans-unit id="filter.showMore" resname="filter.showMore">
         <source>filter.showMore</source>
@@ -3377,6 +3401,42 @@
       <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
         <source>savedList.movedDismiss</source>
         <target>Fermer</target>
+      </trans-unit>
+      <trans-unit id="tagPage.metaTitle" resname="tagPage.metaTitle">
+        <source>tagPage.metaTitle</source>
+        <target>Étiquette : %tag%</target>
+      </trans-unit>
+      <trans-unit id="tagPage.eyebrow" resname="tagPage.eyebrow">
+        <source>tagPage.eyebrow</source>
+        <target>Étiquette</target>
+      </trans-unit>
+      <trans-unit id="tagPage.lead" resname="tagPage.lead">
+        <source>tagPage.lead</source>
+        <target>Tout ce que nous avons publié sous %tag%.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.empty" resname="tagPage.empty">
+        <source>tagPage.empty</source>
+        <target>Rien n’est encore associé à cette étiquette.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.home" resname="tagPage.home">
+        <source>tagPage.home</source>
+        <target>Retour à l’accueil</target>
+      </trans-unit>
+      <trans-unit id="careers.openRoles" resname="careers.openRoles">
+        <source>careers.openRoles</source>
+        <target>%count% poste ouvert|%count% postes ouverts</target>
+      </trans-unit>
+      <trans-unit id="careers.nowHiring" resname="careers.nowHiring">
+        <source>careers.nowHiring</source>
+        <target>Nous recrutons</target>
+      </trans-unit>
+      <trans-unit id="careers.seeAll" resname="careers.seeAll">
+        <source>careers.seeAll</source>
+        <target>Voir toutes les offres</target>
+      </trans-unit>
+      <trans-unit id="careers.openings" resname="careers.openings">
+        <source>careers.openings</source>
+        <target>Postes ouverts</target>
       </trans-unit>
     </body>
   </file>

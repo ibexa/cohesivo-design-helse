@@ -240,6 +240,21 @@ test('the list page fetches the saved cards, renders them and prunes missing cod
     assert.match(rows[0].textContent, /£1\.00/);
 });
 
+test('the list page asks for the cards in batches of 48, the server cap per request', async () => {
+    const win = makeDom(COUNT + PAGE());
+    const codes = Array.from({ length: 60 }, (_, i) => `P${i + 1}`);
+    const calls = fakeFetch(win, Object.fromEntries(codes.map((code) => [code, { name: code }])));
+
+    store(win, codes);
+    init(win.document);
+    await flush();
+    await flush();
+
+    const batches = calls.map((url) => decodeURIComponent(new URL(url, 'https://shop.test').searchParams.get('codes')).split(','));
+    assert.deepEqual(batches.map((batch) => batch.length), [48, 12]);
+    assert.equal(win.document.querySelectorAll('[data-saved-list-grid] [data-card]').length, 60);
+});
+
 test('unsaving a card on the list page removes it, and the last one leaves the empty state', async () => {
     const win = makeDom(PAGE());
     fakeFetch(win, { A1: { name: 'Alpha' } });

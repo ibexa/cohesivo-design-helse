@@ -11,8 +11,6 @@ namespace Ibexa\Tests\DesignHelse\Templates;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Twig\Environment;
 use Twig\TwigFilter;
 

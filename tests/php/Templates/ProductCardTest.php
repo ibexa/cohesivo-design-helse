@@ -22,11 +22,12 @@ final class ProductCardTest extends TemplateTestCase
      * @param array<string, mixed> $summary
      * @param array<string, callable> $functions
      */
-    private function card(array $summary = [], array $functions = [], string $variant = 'default', array $templates = []): string
+    private function card(array $summary = [], array $functions = [], string $variant = 'default', array $templates = [], ?bool $addToCart = null): string
     {
         return $this->render(self::CARD, [
             'summary' => ProductFixtures::summary(['content' => ProductFixtures::content(341)] + $summary),
             'variant' => $variant,
+            'add_to_cart' => $addToCart,
         ], ['ibexa_path' => static fn (): string => self::PATH] + $functions, $templates);
     }
 
@@ -55,6 +56,27 @@ final class ProductCardTest extends TemplateTestCase
         self::assertStringContainsString('card--accent-accent', $html);
         self::assertStringNotContainsString('<s ', $html);
         self::assertStringNotContainsString('product.variantOptions', $html);
+    }
+
+    public function testACardHasNoAddToCartUnlessAsked(): void
+    {
+        self::assertStringNotContainsString('data-helse="add-to-cart"', $this->card(['price' => '€66.00']));
+    }
+
+    public function testASavedListCardThatCanGoToTheCartHasAnEnabledAddToCart(): void
+    {
+        $html = $this->card(['code' => 'CRM437615348', 'price' => '€66.00'], addToCart: true);
+
+        self::assertMatchesRegularExpression('#<button type="button" class="[^"]*\bproduct-card__add-to-cart\b[^"]*" data-helse="add-to-cart" data-code="CRM437615348" data-label-added="cart\.addedToCart" data-label-failed="cart\.addToCartFailed">#', $html);
+        self::assertMatchesRegularExpression('#<span data-add-to-cart-label>cart\.addToCart</span><span class="sr-only"> Luminous Face Cream</span>#', $html);
+        self::assertStringContainsString('<span class="sr-only" role="status" data-add-to-cart-status></span>', $html);
+    }
+
+    public function testACardTheCartRefusesHasADisabledAddToCart(): void
+    {
+        $html = $this->card(['price' => '€66.00'], addToCart: false);
+
+        self::assertMatchesRegularExpression('#data-helse="add-to-cart"[^>]* disabled>#', $html);
     }
 
     public function testTheEyebrowShowsTheTypeName(): void

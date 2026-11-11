@@ -26,8 +26,11 @@
   "require": {
     "php": "^8.3 || ^8.4",
     "ibexa/core": "~6.0.x-dev",
+    "ibexa/product-catalog": "~6.0.x-dev",
     "ibexa/prototype-base": "~6.0.x-dev",
     "ibexa/prototype-page": "~6.0.x-dev",
+    "moneyphp/money": "^4.0",
+    "pagerfanta/pagerfanta": "^3.0",
     "psr/log": "^3.0",
     "symfony/config": "^7.4",
     "symfony/console": "^7.4",
@@ -43,11 +46,13 @@
     "twig/twig": "^3.0"
   },
   "suggest": {
-    "ibexa/storefront": "Enables the helse_commerce theme layer and storefront templates"
+    "ibexa/http-cache": "Tags the tag page with the locations it lists, so editing one purges it",
+    "ibexa/storefront": "Enables the helse_commerce theme layer and storefront templates",
+    "ibexa/taxonomy": "Enables the tag pages (/tags/{identifier}) and the tag chips",
+    "symfony/rate-limiter": "Rate limits the saved list products endpoint per client IP"
   },
   "require-dev": {
     "ibexa/code-style": "~2.1.0",
-    "ibexa/product-catalog": "~6.0.x-dev",
     "phpunit/phpunit": "^9.6"
   },
   "autoload": {

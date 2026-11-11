@@ -18,13 +18,17 @@ use Twig\Environment;
  * fills it from {@see SavedListProductsController}, so the HTML carries nothing personal.
  *
  * `?items=A,B` is a list someone shared: the page shows those products read-only, with "Save these to my list".
+ *
+ * Cached as a content view ({@see PageCache}): the frame is the same for every visitor of a URL.
  */
 final class SavedListController
 {
     private const string TEMPLATE = '@ibexadesign/saved_list/index.html.twig';
 
-    public function __construct(private readonly Environment $twig)
-    {
+    public function __construct(
+        private readonly Environment $twig,
+        private readonly ?PageCache $cache = null,
+    ) {
     }
 
     public function __invoke(Request $request): Response
@@ -32,9 +36,11 @@ final class SavedListController
         $items = $request->query->all()['items'] ?? null;
         $shared = is_string($items) && trim($items) !== '';
 
-        return new Response($this->twig->render(self::TEMPLATE, [
+        $response = new Response($this->twig->render(self::TEMPLATE, [
             'shared' => $shared,
             'shared_codes' => $shared ? SavedListProductsController::parseCodes($items) : [],
         ]));
+
+        return $this->cache?->configure($response) ?? $response;
     }
 }

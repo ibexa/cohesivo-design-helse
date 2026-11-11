@@ -282,7 +282,7 @@ final class CartExtensionTest extends TestCase
     {
         self::defineDiscountStamp();
         [, $summary] = $this->cartWith([['SOAP1', 'Cream', 1]]);
-        $second = new class implements PriceStampInterface {
+        $second = new class() implements PriceStampInterface {
             public function getOriginalPrice(): Money
             {
                 return Money::GBP(1100);

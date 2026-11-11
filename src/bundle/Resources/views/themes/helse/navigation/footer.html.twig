@@ -1,18 +1,23 @@
-{# Footer column per top-level item (MenuController `menuItems.topMenu`), with its children listed underneath.
-   An item without children is its own only link, as in headless. #}
+{# Footer site index: a column per top-level item (MenuController `menuItems.topMenu`), its name in the display face
+   with an arrow, and its children listed underneath. An item without children is its own only link: the column is
+   marked `footer__column--leaf` and stays a compact title, never a heading over an empty list. #}
 {% if menuItems.topMenu is defined %}
     {% for menuItem in menuItems.topMenu %}
-        <div class="footer__column">
-            <a class="footer__column-title" href="{{ ibexa_path(menuItem) }}">{{ ibexa_content_name(menuItem.contentInfo) }}</a>
-            {{ render(controller('Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction', {
-                'template': '@ibexadesign/navigation/footer_sub.html.twig',
-                'pathString': menuItem.pathString,
-                'parentLocationId': menuItem.id,
-                'maxLocationDepth': menuItem.depth + 1,
-                'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
-                'mergeContentTypes': false,
-                'useContentTreeRootLocationIdAsParentLocationId': false
-            })) }}
+        {% set children = render(controller('Ibexa\\Prototype\\Bundle\\Base\\Controller\\MenuController::getChildNodesAction', {
+            'template': '@ibexadesign/navigation/footer_sub.html.twig',
+            'pathString': menuItem.pathString,
+            'parentLocationId': menuItem.id,
+            'maxLocationDepth': menuItem.depth + 1,
+            'contentTypeIdentifiers': prototype_param('base_menu.content_type_identifiers'),
+            'mergeContentTypes': false,
+            'useContentTreeRootLocationIdAsParentLocationId': false
+        }))|trim %}
+        <div class="footer__column{{ children == '' ? ' footer__column--leaf' }}">
+            <a class="footer__column-title" href="{{ ibexa_path(menuItem) }}">
+                <span>{{ ibexa_content_name(menuItem.contentInfo) }}</span>
+                {%- include '@ibexadesign/components/icon.html.twig' with {name: 'arrow-right', class: 'footer__column-arrow'} only -%}
+            </a>
+            {{ children|raw }}
         </div>
     {% endfor %}
 {% endif %}

@@ -47,7 +47,7 @@ final class ExperienceCatalogControllerTest extends TestCase
             ProductFixtures::type('vitamins'),
             ProductFixtures::type('coaching', [], ''),
         ]);
-        $types->method('findProductTypes')->willReturnCallback(function (?ProductTypeQuery $query) use ($list): ProductTypeListInterface {
+        $types->method('findProductTypes')->willReturnCallback(static function (?ProductTypeQuery $query) use ($list): ProductTypeListInterface {
             self::assertSame(ExperienceCatalogController::TYPE_LIMIT, $query?->getLimit());
 
             return $list;

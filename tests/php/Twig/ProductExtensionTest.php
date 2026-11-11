@@ -63,6 +63,12 @@ final class ProductExtensionTest extends TestCase
 
     private ?ProductQuery $lastQuery = null;
 
+    /** @var array<string, int> code => price lookups */
+    private array $priceLookups = [];
+
+    /** @var array<string, int> code => availability lookups */
+    private array $availabilityLookups = [];
+
     // Availability (headless lib/availability.ts)
 
     /**
@@ -257,6 +263,25 @@ final class ProductExtensionTest extends TestCase
         $this->variants['VIT13649130'] = array_reverse($this->variants['VIT13649130']);
 
         self::assertSame('VIT13649130-1', $this->variantSet($base)?->selected->code);
+    }
+
+    public function testPricesAndAvailabilitiesAreLookedUpOncePerRequest(): void
+    {
+        $base = $this->variantBase('VIT13649130', ['31.00', '16.00', '59.00']);
+        $extension = $this->extension();
+
+        $extension->summary($base);
+        $extension->variants($base);
+        $extension->shownMoney($base);
+
+        self::assertSame(['VIT13649130-1' => 1, 'VIT13649130-2' => 1, 'VIT13649130-3' => 1], $this->priceLookups);
+        self::assertSame(['VIT13649130-1' => 1, 'VIT13649130-2' => 1, 'VIT13649130-3' => 1], $this->availabilityLookups);
+
+        $this->prices['VIT13649130-2'] = ProductFixtures::price('12.00');
+        $extension->reset();
+
+        self::assertSame('£12.00', $extension->summary($base)->price);
+        self::assertSame(2, $this->priceLookups['VIT13649130-2']);
     }
 
     public function testOneVariantGivesNoVariantSet(): void
@@ -534,10 +559,18 @@ final class ProductExtensionTest extends TestCase
     private function extension(?LocalProductServiceInterface $productService = null): ProductExtension
     {
         $prices = $this->createMock(PriceResolverInterface::class);
-        $prices->method('resolvePrice')->willReturnCallback(fn (ProductInterface $p): ?PriceInterface => $this->prices[$p->getCode()] ?? null);
+        $prices->method('resolvePrice')->willReturnCallback(function (ProductInterface $p): ?PriceInterface {
+            $this->priceLookups[$p->getCode()] = ($this->priceLookups[$p->getCode()] ?? 0) + 1;
+
+            return $this->prices[$p->getCode()] ?? null;
+        });
 
         $availability = $this->createMock(ProductAvailabilityServiceInterface::class);
-        $availability->method('hasAvailability')->willReturnCallback(fn (ProductInterface $p): bool => isset($this->availabilities[$p->getCode()]));
+        $availability->method('hasAvailability')->willReturnCallback(function (ProductInterface $p): bool {
+            $this->availabilityLookups[$p->getCode()] = ($this->availabilityLookups[$p->getCode()] ?? 0) + 1;
+
+            return isset($this->availabilities[$p->getCode()]);
+        });
         $availability->method('getAvailability')->willReturnCallback(
             fn (ProductInterface $p): AvailabilityInterface => $this->availabilities[$p->getCode()] ?? throw new NotFoundException('availability', $p->getCode())
         );

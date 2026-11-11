@@ -26,7 +26,6 @@ use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
 use Twig\TwigFilter;
-use Twig\TwigFunction;
 
 /**
  * Forgot, reset and change password pages (en/site/portal variants), the forgot-password mail on Helse's mail base.

@@ -58,7 +58,7 @@ final class FlashFramesTest extends TemplateTestCase
             }
         };
 
-        return new class($request, function () use (&$reads, $session): array {
+        return new class($request, static function () use (&$reads, $session): array {
             if (!$session) {
                 throw new \LogicException('app.flashes must not be read without a session');
             }

@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Twig;
 
 use Ibexa\DesignHelse\Twig\PageBuilderExtension;
+use Ibexa\DesignHelse\Twig\RichTextExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -118,6 +119,7 @@ abstract class TemplateTestCase extends TestCase
         $twig->addExtension(new TranslationExtension($this->translator()));
         // Real, not stubbed: block templates must be tested against the actual style allow-list.
         $twig->addExtension(new PageBuilderExtension());
+        $twig->addExtension(new RichTextExtension());
         $request = new class() {
             public string $locale = 'en';
 

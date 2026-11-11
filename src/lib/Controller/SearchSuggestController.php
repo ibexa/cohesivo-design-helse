@@ -15,6 +15,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\DesignHelse\Twig\RichTextExtension;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -56,8 +57,6 @@ final class SearchSuggestController
      * DocBook elements that hold settings, not text: embed and custom tag parameters (`<ezvalue key="size">medium`, a
      * video id) and custom attributes. They are removed with their contents before the tags are stripped.
      */
-    private const string CONFIG_ELEMENT = '#<(ezconfig|ezattribute)\b[^>]*>.*?</\1>|<(?:ezconfig|ezattribute)\b[^>]*/>#s';
-
     private readonly LoggerInterface $logger;
 
     public function __construct(
@@ -166,7 +165,7 @@ final class SearchSuggestController
             // A text block is plain text and stays as typed (strip_tags would cut it at a literal "<"); the overlay
             // inserts it with textContent. Rich text is DocBook XML: settings out, tags out, entities decoded.
             if ($field->fieldTypeIdentifier === 'ibexa_richtext') {
-                $text = (string)preg_replace(self::CONFIG_ELEMENT, ' ', $text);
+                $text = RichTextExtension::withoutConfig($text);
                 $text = html_entity_decode(strip_tags((string)preg_replace(self::BLOCK_TAG, ' ', $text)), ENT_QUOTES | ENT_XML1, 'UTF-8');
             }
 

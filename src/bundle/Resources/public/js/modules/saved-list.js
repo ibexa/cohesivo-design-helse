@@ -34,7 +34,7 @@ const LIST = '[data-helse="saved-list"]';
 const MOVE = '[data-helse="saved-list-move"]';
 const MOVE_REQUEST = 'helse:saved-list-move-request';
 const MOVE_DONE = 'helse:saved-list-move-done';
-const MAX_CODES = 100;
+const MAX_CODES = 48;
 const CSV_NAME = 'saved-products.csv';
 
 const bound = new WeakSet();

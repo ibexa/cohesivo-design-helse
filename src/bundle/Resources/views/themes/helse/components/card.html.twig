@@ -14,9 +14,10 @@
     - footer_cta: label of a non-interactive pill (the card is already the link);
     - footer_note: muted text in the footer's place for a card that points nowhere (headless "Unavailable"): no pill,
       the card is dimmed (`card--unavailable`) and does not lift;
-    - tags: labels, capped at 3 (2 on rail); hover_lift (default true): the card owns its hover shadow.
+    - tags: labels or {label, href} items (components/tag_list), capped at 3 (2 on rail); hover_lift (default true):
+      the card owns its hover shadow.
    The whole card is one link: the title's <a>, stretched over the card in CSS, so the accessible name is the title
-   and there is never a nested interactive element. #}
+   and there is never a nested interactive element. Tag links are siblings of it, raised above the stretched area. #}
 {% set kind = variant|default('default') %}
 {% set is_rail = kind == 'rail' %}
 {% set tone = accent|default('brand') %}

@@ -234,7 +234,54 @@ $_md: 48rem;
     border: 0;
 }
 
-// ---- X / Facebook: a link card instead of the network's embed script ----
+// ---- X and Facebook: the post, with its link card as the fallback ----
+
+// An X post (ibexa_richtext/custom_tags/eztwitter, modules/tweet-embed.js): X's iframe at its own height, at most
+// the editor's width. The link card shows until X has sized the post; the iframe is 0 px tall meanwhile, not
+// hidden: X does not render the post in an iframe with `visibility: hidden`.
+.rt-tweet {
+    max-width: var(--rt-tweet-width, 500px);
+    margin: 1.5em 0;
+}
+
+.rt-tweet__iframe {
+    display: block;
+    width: 100%;
+    height: 0;
+    border: 0;
+}
+
+.rt-tweet--ready .rt-link-card-wrap {
+    display: none;
+}
+
+.rt-tweet .rt-link-card-wrap {
+    margin: 0;
+}
+
+// A Facebook post (ibexa_richtext/custom_tags/ezfacebook, modules/facebook-embed.js): the same pattern. Facebook draws
+// a white post with no dark variant, so the iframe gets the card's radius and clips to it.
+.rt-fb-post {
+    max-width: var(--rt-fb-width, 500px);
+    margin: 1.5em 0;
+}
+
+.rt-fb-post__iframe {
+    display: block;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-lg);
+}
+
+.rt-fb-post--ready .rt-link-card-wrap {
+    display: none;
+}
+
+.rt-fb-post .rt-link-card-wrap {
+    margin: 0;
+}
 
 .rt-link-card-wrap {
     margin-block: 1.25em;

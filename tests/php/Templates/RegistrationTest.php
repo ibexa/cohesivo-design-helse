@@ -26,6 +26,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\ParameterBag;
 use Twig\Environment;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
@@ -150,9 +151,11 @@ final class RegistrationTest extends TemplateTestCase
                     return false;
                 }
 
-                public function get(string $key): object
+                public ParameterBag $attributes;
+
+                public function __construct()
                 {
-                    return (object)['name' => 'site'];
+                    $this->attributes = new ParameterBag(['siteaccess' => (object)['name' => 'site']]);
                 }
             }];
         }

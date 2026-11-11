@@ -13,6 +13,11 @@ services:
         tags:
             - twig.extension
 
+    # helse_richtext_without_config: a rich text's XML without the settings of its embeds and custom tags.
+    Ibexa\DesignHelse\Twig\RichTextExtension:
+        tags:
+            - twig.extension
+
     Ibexa\DesignHelse\Twig\PageBuilderExtension:
         arguments:
             $locationService: '@ibexa.api.service.location'
@@ -26,6 +31,7 @@ services:
             $configResolver: '@ibexa.config.resolver'
         tags:
             - twig.extension
+            - { name: kernel.reset, method: reset }
 
     # helse_root_location() and helse_root_name(): the siteaccess root and its name, loaded with sudo (customers usually
     # cannot read it). Memoised; kernel.reset clears the memo between requests.
@@ -62,8 +68,10 @@ services:
             $contentService: '@ibexa.api.service.content'
             $locationService: '@ibexa.api.service.location'
             $searchService: '@ibexa.api.service.search'
+            $logger: '@?logger'
         tags:
             - twig.extension
+            - { name: monolog.logger, channel: helse }
 
     # Product data for cards and product pages. The price services are the ones behind `ibexa_get_product_price`
     # (price resolver) and `ibexa_format_price` (Intl money factory); the attribute formatter is the one behind
@@ -78,8 +86,11 @@ services:
             $attributeFormatter: '@Ibexa\ProductCatalog\Local\Repository\Attribute\ValueFormatterDispatcherInterface'
             $moneyFactory: '@Ibexa\ProductCatalog\Money\IntlMoneyFactory'
             $translator: '@translator'
+            $logger: '@?logger'
         tags:
             - twig.extension
+            - { name: kernel.reset, method: reset }
+            - { name: monolog.logger, channel: helse }
 
     # Not tagged `twig.loader`: FallbackLoaderPass appends it as the last loader of the chain.
     # `twig.loader.native_filesystem` is decorated by the design engine, so this is the `@ibexadesign` resolver.
@@ -155,9 +166,28 @@ services:
 
     # The saved list page and its products endpoint (the localStorage wish list of installs without the wish list
     # bundle). The product service is the one ProductExtension reads products with.
+    # The cache headers of the tag page and the saved list frame, as content views get them.
+    Ibexa\DesignHelse\Controller\PageCache:
+        arguments:
+            $configResolver: '@ibexa.config.resolver'
+            $tagger: '@?Ibexa\Contracts\HttpCache\Handler\ContentTagInterface'
+
     Ibexa\DesignHelse\Controller\SavedListController:
         arguments:
             $twig: '@twig'
+            $cache: '@Ibexa\DesignHelse\Controller\PageCache'
+        tags:
+            - controller.service_arguments
+
+    # The tag page; without the taxonomy bundle every tag is a 404.
+    Ibexa\DesignHelse\Controller\TagController:
+        arguments:
+            $searchService: '@ibexa.api.service.search'
+            $locationService: '@ibexa.api.service.location'
+            $configResolver: '@ibexa.config.resolver'
+            $twig: '@twig'
+            $taxonomyService: '@?Ibexa\Contracts\Taxonomy\Service\TaxonomyServiceInterface'
+            $cache: '@Ibexa\DesignHelse\Controller\PageCache'
         tags:
             - controller.service_arguments
 
@@ -177,6 +207,8 @@ services:
             $products: '@Ibexa\DesignHelse\Twig\ProductExtension'
             $twig: '@twig'
             $logger: '@?logger'
+            # framework.rate_limiter.helse_saved_list, prepended by IbexaDesignHelseExtension.
+            $limiter: '@?limiter.helse_saved_list'
         tags:
             - controller.service_arguments
             - { name: monolog.logger, channel: helse }

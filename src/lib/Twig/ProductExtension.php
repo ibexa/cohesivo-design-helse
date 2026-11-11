@@ -37,6 +37,8 @@ use Ibexa\DesignHelse\Commerce\VariantSet;
 use Ibexa\ProductCatalog\Local\Repository\Attribute\ValueFormatterDispatcherInterface;
 use Ibexa\ProductCatalog\Money\IntlMoneyFactory;
 use Money\Money;
+use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -52,8 +54,12 @@ use Twig\TwigFunction;
  *
  * Every lookup that can miss (no price, no availability, a deleted or hidden image, an unknown code, a code the user
  * may not read) gives null or an empty list, so a template leaves the part out instead of failing the page.
+ *
+ * Prices, availabilities and selectable variants are remembered by product code for the request (reset between
+ * requests by `kernel.reset`): a card, the variant selector and the catalog's price bounds (Catalog\CatalogPrices) ask
+ * for the same products many times, and each answer is a price or stock lookup.
  */
-final class ProductExtension extends AbstractExtension
+final class ProductExtension extends AbstractExtension implements ResetInterface
 {
     /** Finite stock at or below this is "low" (headless `lib/availability.ts`). */
     public const int LOW_STOCK_THRESHOLD = 10;
@@ -65,6 +71,15 @@ final class ProductExtension extends AbstractExtension
 
     private const array NUMBER_TYPES = ['integer', 'float'];
 
+    /** @var array<string, ?array{Money, ?Money}> */
+    private array $moneyByCode = [];
+
+    /** @var array<string, array{?string, ?int}> */
+    private array $availabilityByCode = [];
+
+    /** @var array<string, list<ProductInterface>> */
+    private array $variantsByCode = [];
+
     public function __construct(
         private readonly LocalProductServiceInterface $productService,
         private readonly PriceResolverInterface $priceResolver,
@@ -74,6 +89,7 @@ final class ProductExtension extends AbstractExtension
         private readonly ValueFormatterDispatcherInterface $attributeFormatter,
         private readonly IntlMoneyFactory $moneyFactory,
         private readonly TranslatorInterface $translator,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -89,6 +105,13 @@ final class ProductExtension extends AbstractExtension
             new TwigFunction('helse_product_spec_rows', $this->specRows(...)),
             new TwigFunction('helse_related_products', $this->relatedProducts(...)),
         ];
+    }
+
+    public function reset(): void
+    {
+        $this->moneyByCode = [];
+        $this->availabilityByCode = [];
+        $this->variantsByCode = [];
     }
 
     /**
@@ -162,6 +185,29 @@ final class ProductExtension extends AbstractExtension
             availability: $availability,
             stock: $stock,
         );
+    }
+
+    /**
+     * The price a card shows, as money: a base product's lowest-priced variant (the "from" price), else the product's
+     * own; null without a price. The catalog sorts and bounds its price filter by it (Catalog\CatalogPrices).
+     */
+    public function shownMoney(ProductInterface $product): ?Money
+    {
+        $variants = $this->selectableVariants($product);
+        $priced = $variants !== [] ? $this->lowestPriced($variants) : $product;
+
+        return $priced !== null ? ($this->money($priced)[0] ?? null) : null;
+    }
+
+    /**
+     * {@see self::shownMoney()} of the product behind a content item; null for content that is no product or that the
+     * visitor may not read.
+     */
+    public function contentMoney(Content $content): ?Money
+    {
+        $product = $this->product($content);
+
+        return $product !== null ? $this->shownMoney($product) : null;
     }
 
     /**
@@ -320,7 +366,9 @@ final class ProductExtension extends AbstractExtension
 
         try {
             $found = $this->productService->findProducts($query);
-        } catch (\Exception) {
+        } catch (\Exception $e) {
+            $this->logger?->warning('Related products of {code} could not be searched: {message}', ['code' => $product->getCode(), 'message' => $e->getMessage(), 'exception' => $e]);
+
             return [];
         }
 
@@ -349,14 +397,18 @@ final class ProductExtension extends AbstractExtension
         if ($product->isVariant() || $this->discriminators($product) === []) {
             return [];
         }
+        $code = $product->getCode();
+        if (array_key_exists($code, $this->variantsByCode)) {
+            return $this->variantsByCode[$code];
+        }
 
         try {
             $variants = $this->productService->findProductVariants($product, new ProductVariantQuery(0, self::VARIANT_LIMIT))->getVariants();
         } catch (NotFoundException|UnauthorizedException) {
-            return [];
+            return $this->variantsByCode[$code] = [];
         }
 
-        return count($variants) >= 2 ? array_values($variants) : [];
+        return $this->variantsByCode[$code] = count($variants) >= 2 ? array_values($variants) : [];
     }
 
     /**
@@ -465,6 +517,19 @@ final class ProductExtension extends AbstractExtension
      */
     private function availability(ProductInterface $product): array
     {
+        $code = $product->getCode();
+        if (!array_key_exists($code, $this->availabilityByCode)) {
+            $this->availabilityByCode[$code] = $this->resolveAvailability($product);
+        }
+
+        return $this->availabilityByCode[$code];
+    }
+
+    /**
+     * @return array{?string, ?int}
+     */
+    private function resolveAvailability(ProductInterface $product): array
+    {
         try {
             if (!$this->availabilityService->hasAvailability($product)) {
                 return [null, null];
@@ -505,6 +570,19 @@ final class ProductExtension extends AbstractExtension
      * @return ?array{Money, ?Money}
      */
     private function money(ProductInterface $product): ?array
+    {
+        $code = $product->getCode();
+        if (!array_key_exists($code, $this->moneyByCode)) {
+            $this->moneyByCode[$code] = $this->resolveMoney($product);
+        }
+
+        return $this->moneyByCode[$code];
+    }
+
+    /**
+     * @return ?array{Money, ?Money}
+     */
+    private function resolveMoney(ProductInterface $product): ?array
     {
         $price = $this->priceResolver->resolvePrice($product);
         if (!$price instanceof PriceInterface) {

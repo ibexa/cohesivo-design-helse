@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\HttpKernel\DependencyInjection\Extension;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Yaml\Yaml;
 
 class IbexaDesignHelseExtension extends Extension implements PrependExtensionInterface
@@ -55,6 +56,7 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
             $container->setParameter('ibexa.design_helse.front_groups', self::FRONT_GROUPS);
         }
         $this->prependFrontGroups($container);
+        $this->prependRateLimiter($container);
         if (!$hasStorefront) {
             $this->prependCatalogRoot($container);
         }
@@ -74,6 +76,27 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         if (!$container->hasParameter('ibexa.design_helse.account_requires_login')) {
             $container->setParameter('ibexa.design_helse.account_requires_login', true);
         }
+        // Products per catalog page on Helse siteaccesses (Catalog\CatalogListingSubscriber): a multiple of the grid's 3 columns.
+        if (!$container->hasParameter('ibexa.design_helse.product_list_limit')) {
+            $container->setParameter('ibexa.design_helse.product_list_limit', 12);
+        }
+    }
+
+    /**
+     * The saved list's products endpoint (SavedListProductsController) loads, prices and renders products for anyone,
+     * so it is limited per client IP. A project changes the limit under `framework.rate_limiter.helse_saved_list`;
+     * without symfony/rate-limiter the endpoint is not limited.
+     */
+    private function prependRateLimiter(ContainerBuilder $container): void
+    {
+        if (!interface_exists(RateLimiterFactoryInterface::class)) {
+            return;
+        }
+        $container->prependExtensionConfig('framework', ['rate_limiter' => ['helse_saved_list' => [
+            'policy' => 'sliding_window',
+            'limit' => 120,
+            'interval' => '1 minute',
+        ]]]);
     }
 
     /**

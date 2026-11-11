@@ -23,7 +23,7 @@
                                 {%- set yes = row.value == '1' -%}
                                 <span class="spec-chip spec-chip--{{ yes ? 'yes' : 'no' }}"><span class="spec-chip__dot" aria-hidden="true"></span>{{ (yes ? 'product.yes' : 'product.no')|trans }}</span>
                             {%- elseif row.kind == 'empty' or row.value is null -%}
-                                <span class="spec-table__empty" aria-hidden="true">—</span><span class="sr-only">{{ 'product.notSpecified'|trans }}</span>
+                                <span class="spec-table__empty" aria-hidden="true">-</span><span class="sr-only">{{ 'product.notSpecified'|trans }}</span>
                             {%- else -%}
                                 <span class="spec-table__text">{{ row.value }}</span>
                             {%- endif -%}

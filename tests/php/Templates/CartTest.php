@@ -316,6 +316,13 @@ final class CartTest extends TemplateTestCase
         self::assertSame(1, substr_count($html, '<li class="cart-line'));
     }
 
+    public function testTheHeaderHasAnEmptyUpdatingStatusForTheCartScript(): void
+    {
+        $html = $this->view(2);
+
+        self::assertMatchesRegularExpression('#<span class="cart__status" data-helse="cart-status" data-label="cart\.updating" aria-live="polite"></span>#', $html);
+    }
+
     public function testAnEmptyCartShowsTheEmptyStateAndHidesTheSummary(): void
     {
         $html = $this->view(0);

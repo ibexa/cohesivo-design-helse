@@ -26,3 +26,14 @@ helse.saved_list_products:
     path: /_helse/saved-list/products
     methods: [GET]
     controller: Ibexa\DesignHelse\Controller\SavedListProductsController
+
+# The tag page: the site's pages tagged with one entry of the `tags` taxonomy, e.g. /en/tags/featured-stories. A
+# public page, so a readable path rather than `/_helse/`; content at a `tags` URL alias is shadowed by it.
+helse.tag:
+    path: /tags/{identifier}
+    methods: [GET]
+    requirements:
+        identifier: '[A-Za-z0-9_.-]+'
+    options:
+        siteaccess_group_whitelist: [site_group]
+    controller: Ibexa\DesignHelse\Controller\TagController

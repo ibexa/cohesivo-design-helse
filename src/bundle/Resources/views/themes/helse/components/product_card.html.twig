@@ -1,9 +1,13 @@
 {# Product card on the card shell (headless ProductCard). Params:
     - summary: a ProductSummary (helse_product_summary(), or sample data in the styleguide);
     - href: target, default ibexa_path(summary.content), none when the summary has no content (the title is then plain);
-    - variant: default | wide | rail, or embed (a default card that turns wide from 64rem, for rich text embeds).
+    - variant: default | wide | rail, or embed (a default card that turns wide from 64rem, for rich text embeds);
+    - add_to_cart: null (default) for no button, else "Add to cart" at the bottom of the body, disabled when false. The
+      saved list (SavedListProductsController, from the cart bundle) and the catalog grid (product_card_grid, from
+      the price and stock) pass it; modules/add-to-cart-button.js puts one of the product into the cart;
+    - cart_code: the code that goes to the cart, default summary.code (a base product's only variant).
    The title's link is stretched over the card (card__link). The save control is a sibling of the card, not inside the
-   link, at the top right.
+   link, at the top right; "Add to cart" sits above the link too.
    hooks: extra classes per element, {link, media, image, body, eyebrow, name, prices, discount (on the price row
    when it is discounted), save}. Only the helse_commerce rewrite of the stock storefront card passes them, to keep the
    stock JS hooks. #}
@@ -34,6 +38,15 @@
                         </div>
                     {% endif %}
                     {% include '@ibexadesign/components/availability_badge.html.twig' with {state: summary.availability, stock: summary.stock} only %}
+                </div>
+            {% endif %}
+            {% if add_to_cart is defined and add_to_cart is not null %}
+                <div class="product-card__actions">
+                    <button type="button" class="btn btn--secondary btn--sm product-card__add-to-cart" data-helse="add-to-cart" data-code="{{ cart_code|default(summary.code) }}" data-label-added="{{ 'cart.addedToCart'|trans }}" data-label-failed="{{ 'cart.addToCartFailed'|trans }}"{{ add_to_cart ? '' : ' disabled' }}>
+                        {% include '@ibexadesign/components/icon.html.twig' with {name: 'cart'} only %}
+                        <span data-add-to-cart-label>{{ 'cart.addToCart'|trans }}</span><span class="sr-only"> {{ summary.name }}</span>
+                    </button>
+                    <span class="sr-only" role="status" data-add-to-cart-status></span>
                 </div>
             {% endif %}
         </div>

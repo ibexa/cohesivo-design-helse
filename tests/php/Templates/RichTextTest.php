@@ -116,6 +116,93 @@ final class RichTextTest extends TemplateTestCase
         self::assertSame('', trim($this->tag(self::CORE_TAGS . $tag . '.html.twig', [$attribute => 'javascript:alert(1)'])));
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function postUrls(): iterable
+    {
+        yield 'x.com' => ['https://x.com/helse/status/1700116793136750874', '1700116793136750874'];
+        yield 'twitter.com, query and fragment' => ['https://twitter.com/markets/status/42?s=20#top', '42'];
+        yield 'mobile, statuses, trailing photo path' => ['https://mobile.twitter.com/a/statuses/7/photo/1', '7'];
+        yield 'web client' => ['https://x.com/i/web/status/99', '99'];
+    }
+
+    /**
+     * @dataProvider postUrls
+     */
+    public function testAnXPostIsAFigureForTheEmbedAroundItsLinkCard(string $url, string $id): void
+    {
+        $html = $this->tag(self::CORE_TAGS . 'eztwitter.html.twig', ['tweet_url' => $url]);
+
+        self::assertMatchesRegularExpression('#^\s*<figure class="rt-tweet" data-helse="tweet" data-tweet-id="' . $id . '" data-title="richtext\.postTitle" style="--rt-tweet-width: 500px"><p class="rt-link-card-wrap">.*</figure>\s*$#s', $html);
+        self::assertStringNotContainsString('<script', $html);
+        self::assertStringNotContainsString('<iframe', $html);
+    }
+
+    public function testAnXPostCarriesTheEditorsOptionsAndAWidthWithinXsLimits(): void
+    {
+        $tag = fn (array $params): string => $this->tag(self::CORE_TAGS . 'eztwitter.html.twig', ['tweet_url' => 'https://x.com/a/status/1'] + $params);
+
+        self::assertStringContainsString('data-hide-card data-hide-thread style="--rt-tweet-width: 400px"', $tag(['cards' => 'hidden', 'conversation' => 'none', 'width' => 400]));
+        self::assertStringContainsString('--rt-tweet-width: 550px', $tag(['width' => '900']));
+        self::assertStringContainsString('--rt-tweet-width: 250px', $tag(['width' => 10]));
+        self::assertStringContainsString('--rt-tweet-width: 500px', $tag(['width' => '50%']));
+        self::assertStringNotContainsString('data-hide', $tag(['cards' => '', 'conversation' => '']));
+    }
+
+    public function testAnXUrlWithoutAPostIdIsOnlyTheLinkCard(): void
+    {
+        foreach (['https://x.com/Ibexa_co', 'https://example.com/a/status/1', 'https://x.com/a/status/abc'] as $url) {
+            $html = $this->tag(self::CORE_TAGS . 'eztwitter.html.twig', ['tweet_url' => $url]);
+
+            self::assertStringNotContainsString('rt-tweet', $html, $url);
+            self::assertStringContainsString('class="rt-link-card"', $html, $url);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function facebookPostUrls(): iterable
+    {
+        yield 'post, tracking query dropped' => ['https://www.facebook.com/bbcnews/posts/10153308615922217?__tn__=-R', 'https://www.facebook.com/bbcnews/posts/10153308615922217'];
+        yield 'mobile host, fragment' => ['https://m.facebook.com/helse/videos/123/#top', 'https://www.facebook.com/helse/videos/123'];
+        yield 'permalink.php keeps its query' => ['https://facebook.com/permalink.php?story_fbid=1&id=2', 'https://www.facebook.com/permalink.php?story_fbid=1&amp;id=2'];
+        yield 'share link' => ['https://www.facebook.com/share/p/AbC123/', 'https://www.facebook.com/share/p/AbC123'];
+    }
+
+    /**
+     * @dataProvider facebookPostUrls
+     */
+    public function testAFacebookPostIsAFigureForTheEmbedAroundItsLinkCard(string $url, string $postUrl): void
+    {
+        $html = $this->tag(self::CORE_TAGS . 'ezfacebook.html.twig', ['post_url' => $url]);
+
+        self::assertMatchesRegularExpression('#^\s*<figure class="rt-fb-post" data-helse="facebook-post" data-post-url="' . preg_quote($postUrl, '#') . '" data-width="500" data-title="richtext\.postTitle" style="--rt-fb-width: 500px"><p class="rt-link-card-wrap">.*</figure>\s*$#s', $html);
+        self::assertStringNotContainsString('<script', $html);
+        self::assertStringNotContainsString('<iframe', $html);
+    }
+
+    public function testAFacebookPostWidthStaysWithinFacebooksLimits(): void
+    {
+        $tag = fn (array $params): string => $this->tag(self::CORE_TAGS . 'ezfacebook.html.twig', ['post_url' => 'https://www.facebook.com/a/posts/1'] + $params);
+
+        self::assertStringContainsString('data-width="600" data-title="richtext.postTitle" style="--rt-fb-width: 600px"', $tag(['width' => '600']));
+        self::assertStringContainsString('--rt-fb-width: 750px', $tag(['width' => 2000]));
+        self::assertStringContainsString('--rt-fb-width: 350px', $tag(['width' => 10]));
+        self::assertStringContainsString('--rt-fb-width: 500px', $tag(['width' => '100%']));
+    }
+
+    public function testAFacebookUrlWithoutAPostIsOnlyTheLinkCard(): void
+    {
+        foreach (['https://www.facebook.com/ibexa.co', 'https://www.facebook.com/permalink.php', 'https://example.com/a/posts/1', 'https://notfacebook.com/a/posts/1'] as $url) {
+            $html = $this->tag(self::CORE_TAGS . 'ezfacebook.html.twig', ['post_url' => $url]);
+
+            self::assertStringNotContainsString('rt-fb-post', $html, $url);
+            self::assertStringContainsString('class="rt-link-card"', $html, $url);
+        }
+    }
+
     public function testQualifioRendersTheCampaignThroughTheConnector(): void
     {
         $calls = [];

@@ -151,6 +151,21 @@ final class FooterAndBreadcrumbsTest extends TemplateTestCase
         self::assertStringContainsString('footer__column', $html);
     }
 
+    public function testASectionWithoutChildrenIsALeafColumnWithNoEmptyList(): void
+    {
+        $item = static fn (int $id, string $name): object => (object)['id' => $id, 'depth' => 2, 'pathString' => '/1/2/' . $id . '/', 'contentInfo' => (object)['name' => $name]];
+        $html = $this->render('@ibexadesign/navigation/footer.html.twig', ['menuItems' => ['topMenu' => [$item(10, 'About us'), $item(11, 'News')]]], [
+            'prototype_param' => static fn (): array => [],
+            // About us has children; News has none (the sub-request prints nothing but whitespace).
+            'render' => static fn (array $reference): string => $reference['params']['parentLocationId'] === 10 ? '<ul class="footer__list"><li>Our Teams</li></ul>' : "\n  ",
+        ]);
+
+        self::assertMatchesRegularExpression('#<div class="footer__column">\s*<a class="footer__column-title" href="/location/10">\s*<span>About us</span><svg[^>]*footer__column-arrow#', $html);
+        self::assertStringContainsString('<ul class="footer__list"><li>Our Teams</li></ul>', $html);
+        self::assertMatchesRegularExpression('#<div class="footer__column footer__column--leaf">\s*<a class="footer__column-title" href="/location/11">\s*<span>News</span>#', $html);
+        self::assertSame(1, substr_count($html, 'footer__list'));
+    }
+
     /**
      * @return list<object>
      */

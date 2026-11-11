@@ -31,7 +31,7 @@
                             <dt class="settings-list__name">{{ setting.name }}</dt>
                             {# The display value is the definition's own markup. Null: the definition cannot show it to this user. #}
                             {% set shown = helse_setting_value(value_definitions[setting.identifier]|default(null), setting.value) %}
-                            <dd class="settings-list__value">{% if shown is null %}&mdash;{% else %}{{ shown|raw }}{% endif %}</dd>
+                            <dd class="settings-list__value">{% if shown is null %}-{% else %}{{ shown|raw }}{% endif %}</dd>
                         </div>
                     {% endfor %}
                 </dl>

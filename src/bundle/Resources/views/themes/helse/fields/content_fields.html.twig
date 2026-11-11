@@ -120,7 +120,8 @@
     {%- set language = field.languageCode|default('') -%}
     {#- Ibexa's value keeps the entries in a private property: Twig cannot read `.taxonomyEntries` on it, the getter can. -#}
     {%- set entries = field.value.getTaxonomyEntries is defined ? field.value.getTaxonomyEntries() : field.value.taxonomyEntries|default([]) -%}
-    {%- set labels = entries|map(entry => entry.names[language]|default(entry.name)) -%}
+    {#- An entry of the `tags` taxonomy links to its tag page (route `helse.tag`); a product category stays a chip. -#}
+    {%- set labels = entries|map(entry => {label: entry.names[language]|default(entry.name), href: entry.taxonomy|default('') == 'tags' and helse_route_exists('helse.tag') ? path('helse.tag', {identifier: entry.identifier}) : null}) -%}
     {%- if labels is not empty -%}
         {%- include '@ibexadesign/components/tag_list.html.twig' with {tags: labels} only -%}
     {%- else -%}
@@ -295,7 +296,7 @@
         <ul class="field-authors">
             {%- for author in field.value.authors %}
             <li>{{ author.name|default('field.unnamedAuthor'|trans) }}
-                {%- if author.email|default('') is not empty %} — <a class="field-link" href="mailto:{{ author.email }}">{{ author.email }}</a>{% endif -%}
+                {%- if author.email|default('') is not empty %} - <a class="field-link" href="mailto:{{ author.email }}">{{ author.email }}</a>{% endif -%}
             </li>
             {%- endfor %}
         </ul>

@@ -25,6 +25,9 @@
     `data-product-urls` (code, URL pairs: the product content's URL alias, a variant's base product with
     `?variant=<code>`); cart-lines.js links the name of each line the script renders, and binds its quantity stepper.
 
+    While the script recalculates the cart, js/modules/cart-busy.js fills `cart__status` ("Updating…", with a spinner)
+    and dims the summary.
+
     Not rendered: the stock `storefront-before/after-maincart` component groups (Helse owns this markup).
 #}
 {% trans_default_domain 'helse' %}
@@ -76,6 +79,7 @@
                             </span>
                         </h1>
                         <div class="cart__header-actions">
+                            <span class="cart__status" data-helse="cart-status" data-label="{{ 'cart.updating'|trans }}" aria-live="polite"></span>
                             {% if has_wishlist %}
                                 <button
                                     type="button"

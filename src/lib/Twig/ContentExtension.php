@@ -18,6 +18,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
+use Psr\Log\LoggerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -49,6 +50,7 @@ final class ContentExtension extends AbstractExtension
         private readonly ?ContentService $contentService = null,
         private readonly ?LocationService $locationService = null,
         private readonly ?SearchService $searchService = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -149,7 +151,9 @@ final class ContentExtension extends AbstractExtension
 
         try {
             $hits = $this->searchService->findLocations($query)->searchHits;
-        } catch (\Exception) {
+        } catch (\Exception $e) {
+            $this->logger?->warning('Sibling locations of location {id} could not be searched: {message}', ['id' => $location->id, 'message' => $e->getMessage(), 'exception' => $e]);
+
             return [];
         }
 

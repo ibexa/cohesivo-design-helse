@@ -196,6 +196,19 @@ final class CardViewsTest extends TemplateTestCase
         self::assertStringNotContainsString('<p>', $m[1]);
     }
 
+    public function testASnippetLeavesOutTheSettingsOfEmbedsAndCustomTags(): void
+    {
+        $content = FakeContent::create('article', [
+            'title' => ['value' => 'Cardio care'],
+            'intro' => self::richtext('<section><ezembed contentId="5"><ezconfig><ezvalue key="size">medium</ezvalue></ezconfig></ezembed><p>Five habits.</p><eztemplate name="video"><ezattribute key="id">abc123</ezattribute></eztemplate><ezattribute key="x"/></section>'),
+        ], ['name' => 'Cardio care', 'id' => 3, 'locationId' => 9]);
+
+        $html = $this->render('@ibexadesign/card/default.html.twig', ['content' => $content]);
+
+        self::assertSame(1, preg_match('#<p class="card__snippet">(.*?)</p>#s', $html, $m));
+        self::assertSame('Five habits.', $m[1]);
+    }
+
     public function testASnippetNeverInjectsMarkup(): void
     {
         $content = FakeContent::create('folder', ['note' => ['type' => 'ibexa_text', 'value' => '<script>alert(1)</script> 1 < 2']], ['name' => 'F']);

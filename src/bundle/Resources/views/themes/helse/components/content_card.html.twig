@@ -27,12 +27,13 @@
    inject markup. A cut never lands inside an entity. '' when there is no text.
    A rich text is read from its stored XML, not rendered through ibexa_richtext_to_html5: that would render every
    embed in the body (nested content views, one query each) just to throw the markup away, and a failing embed
-   would take the whole card down. Closing tags get a space first so paragraphs do not run together. #}
+   would take the whole card down. Closing tags get a space first so paragraphs do not run together; the settings of
+   embeds and custom tags (`<ezconfig>`, `<ezattribute>`) are dropped first, as they are not text. #}
 {% macro snippet(content, identifier, limit) -%}
     {%- if ibexa_has_field(content, identifier) and not ibexa_field_is_empty(content, identifier) -%}
         {%- set value = ibexa_field_value(content, identifier) -%}
         {%- set xml = value.xml is defined ? (value.xml.saveXML is defined ? value.xml.saveXML : (value.xml ~ '')) : null -%}
-        {%- set plain = xml is not null ? (xml|replace({'</': ' </'})|striptags) : ((value ~ '')|e) -%}
+        {%- set plain = xml is not null ? (xml|helse_richtext_without_config|replace({'</': ' </'})|striptags) : ((value ~ '')|e) -%}
         {%- set plain = plain|replace({'<': '&lt;', '>': '&gt;'})|replace({"\n": ' ', "\r": ' ', "\t": ' '})|trim -%}
         {%- set plain = plain|split(' ')|filter(word => word != '')|join(' ') -%}
         {%- if plain|length > limit -%}
@@ -219,12 +220,13 @@
 {% set image_identifier = kind == 'author' ? read.image_field(item, 'image') ~ '' : read.image_field(item, named_image) ~ '' %}
 {% set picture = image_identifier != '' ? {content: item, field: image_identifier} : null %}
 {# The taxonomy assignment keeps its entries in a private property, so the getter is called when there is one. Each
-   label is the entry's name in the field's language, else its main name, as in fields/content_fields. #}
+   label is the entry's name in the field's language, else its main name, as in fields/content_fields; an entry of the
+   `tags` taxonomy links to its tag page. #}
 {% set tags_field = ibexa_has_field(item, 'tags') and not ibexa_field_is_empty(item, 'tags') ? ibexa_field(item, 'tags') : null %}
 {% set assignment = tags_field.value|default(null) %}
 {% set tags_language = tags_field.languageCode|default('') %}
 {% set tag_entries = assignment is null ? [] : (assignment.getTaxonomyEntries is defined ? assignment.getTaxonomyEntries() : assignment.taxonomyEntries|default([])) %}
-{% set tag_labels = tag_entries|map(entry => (entry.names[tags_language]|default(entry.name|default('')) ~ '')|trim)|filter(label => label != '') %}
+{% set tag_labels = tag_entries|map(entry => {label: (entry.names[tags_language]|default(entry.name|default('')) ~ '')|trim, href: entry.taxonomy|default('') == 'tags' and helse_route_exists('helse.tag') ? path('helse.tag', {identifier: entry.identifier}) : null})|filter(tag => tag.label != '') %}
 
 {# Resolved mode tells a target with no page (no location: "unavailable") from a card whose link the caller supplies. #}
 {% set has_target = href is not null %}

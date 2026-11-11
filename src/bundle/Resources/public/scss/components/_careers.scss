@@ -1,0 +1,557 @@
+// The Careers folder (full/careers.html.twig): an editorial hero with a live "now hiring" board, the description's
+// benefit cards as numbered tiles, and the openings as a job board of full-width rows. Semantic tokens only, so both
+// themes follow. Breakpoints are Tailwind's (md 48rem, lg 64rem).
+
+$_md: 48rem;
+$_lg: 64rem;
+$_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+// ---- Hero ----
+
+.careers-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--border);
+
+    @media (width >= $_lg) {
+        padding-block: var(--space-16) var(--space-20);
+    }
+
+    // A dot grid fading out from the board's corner, and a soft accent glow under it.
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    &::before {
+        inset: 0;
+        background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.5px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(ellipse 60% 70% at 85% 40%, black, transparent 75%);
+    }
+
+    &::after {
+        top: -10rem;
+        right: -6rem;
+        width: 34rem;
+        height: 34rem;
+        border-radius: var(--radius-full);
+        background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 16%, transparent), transparent);
+    }
+}
+
+.careers-hero__grid {
+    display: grid;
+    gap: var(--space-12);
+
+    @media (width >= $_lg) {
+        &--board {
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            align-items: end;
+            gap: var(--space-16);
+        }
+    }
+}
+
+.careers-hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--surface) 75%, transparent);
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+}
+
+// A live dot: roles are open now.
+.careers-hero__pulse {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: var(--accent);
+        animation: careers-pulse 2.4s $_ease infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &::after {
+            animation: none;
+        }
+    }
+}
+
+@keyframes careers-pulse {
+    0% {
+        opacity: 0.6;
+        transform: scale(1);
+    }
+
+    70%,
+    100% {
+        opacity: 0;
+        transform: scale(3);
+    }
+}
+
+.careers-hero__title {
+    margin-top: var(--space-5);
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+}
+
+// The editor's statement: its headings are the display line under the title, a second heading in the accent italic
+// ("Working with us, / the awesome team").
+.careers-hero__lead {
+    max-width: 38rem;
+    margin-top: var(--space-6);
+
+    h1,
+    h2 {
+        margin: 0;
+        color: var(--foreground);
+        font-family: var(--font-serif);
+        font-size: var(--text-h2);
+        font-weight: 500;
+        letter-spacing: var(--tracking-h2);
+        line-height: 1.15;
+    }
+
+    :is(h1, h2) + :is(h1, h2) {
+        color: var(--accent-on-tint);
+        font-style: italic;
+    }
+
+    p {
+        margin-top: var(--space-5);
+    }
+
+    :is(h1, h2) + p {
+        margin-top: var(--space-6);
+    }
+}
+
+// ---- "Now hiring" board ----
+
+.careers-board {
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+
+    @media (width >= $_md) {
+        padding: var(--space-6);
+    }
+}
+
+.careers-board__title {
+    color: var(--muted-foreground);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-eyebrow);
+    text-transform: uppercase;
+}
+
+.careers-board__list {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid var(--border);
+    }
+}
+
+.careers-board__role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    align-items: center;
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    color: var(--foreground);
+    text-decoration: none;
+    transition: background-color 150ms $_ease;
+
+    &:hover {
+        background-color: var(--surface-muted);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 0;
+    }
+}
+
+.careers-board__name {
+    font-weight: 600;
+    line-height: var(--leading-small);
+}
+
+.careers-board__place {
+    grid-row: 2;
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+}
+
+.careers-board__arrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    display: flex;
+    color: var(--muted-foreground);
+    transition: color 150ms $_ease, transform 150ms $_ease;
+
+    .careers-board__role:hover & {
+        color: var(--accent-on-tint);
+        transform: translateX(3px);
+    }
+}
+
+.careers-board__all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    color: var(--link);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .icon {
+        transform: rotate(90deg);
+    }
+}
+
+// ---- Description: a centred column, the benefit cards as numbered tiles ----
+
+.careers-intro {
+    padding-block: var(--space-16);
+
+    @media (width >= $_lg) {
+        padding-block: var(--space-20);
+    }
+
+    .careers-intro__text {
+        max-width: 62rem;
+        margin-inline: auto;
+
+        > :is(h2, p) {
+            max-width: 42rem;
+            margin-inline: auto;
+        }
+
+        > .rt-row {
+            counter-reset: careers-benefit;
+            margin-block: var(--space-12);
+        }
+
+        > :is(h2, p) + h2,
+        > .rt-row + h2 {
+            margin-top: var(--space-16);
+        }
+    }
+
+    // Each tile keeps the editor's colour as its top rule instead of a tinted fill.
+    .rt-card {
+        position: relative;
+        counter-increment: careers-benefit;
+        margin: 0;
+        padding: var(--space-6);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--accent);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 200ms $_ease, transform 200ms $_ease;
+
+        &::before {
+            content: counter(careers-benefit, decimal-leading-zero);
+            display: block;
+            margin-bottom: var(--space-4);
+            color: var(--accent-on-tint);
+            font-family: var(--font-serif);
+            font-size: var(--text-h3);
+            font-style: italic;
+            line-height: 1;
+        }
+
+        &:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        &--success {
+            border-top-color: var(--success-500);
+        }
+
+        &--brand {
+            border-top-color: var(--primary);
+        }
+
+        &--highlight {
+            border-top-color: var(--brand-400);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &:hover {
+                transform: none;
+            }
+        }
+    }
+
+    .rt-card__title {
+        font-family: var(--font-serif);
+        font-size: var(--text-h4);
+    }
+}
+
+// ---- Openings: the job board ----
+
+.careers-openings {
+    scroll-margin-top: var(--space-20);
+    padding-block: var(--space-16);
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-muted);
+
+    @media (width >= $_lg) {
+        padding-block: var(--space-20);
+    }
+}
+
+.careers-openings__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-bottom: var(--space-8);
+}
+
+.careers-openings__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-h2);
+    line-height: 1.15;
+}
+
+.careers-openings__count {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+}
+
+.job-board {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border-strong);
+    list-style: none;
+}
+
+.job-board__item {
+    border-bottom: 1px solid var(--border);
+}
+
+.job-row {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    gap: var(--space-3) var(--space-5);
+    align-items: start;
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-lg);
+    transition: background-color 200ms $_ease;
+
+    @media (width >= $_md) {
+        grid-template-columns: 2.5rem minmax(0, 1fr) 2.75rem;
+    }
+
+    @media (width >= $_lg) {
+        grid-template-columns: 3rem minmax(0, 1fr) minmax(12rem, 15rem) 2.75rem;
+        align-items: center;
+        gap: var(--space-8);
+    }
+
+    &:hover,
+    &:focus-within {
+        background-color: var(--surface);
+    }
+}
+
+.job-row__index {
+    display: none;
+    padding-top: 0.3em;
+    color: var(--muted-foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+
+    @media (width >= $_md) {
+        display: block;
+    }
+
+    @media (width >= $_lg) {
+        align-self: start;
+    }
+}
+
+.job-row__main {
+    grid-column: 1;
+
+    @media (width >= $_md) {
+        grid-column: 2;
+    }
+}
+
+.job-row__title {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+// The title link is stretched over the row: one link, one accessible name.
+.job-row__link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms $_ease;
+
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border-radius: var(--radius-lg);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--ring);
+            outline-offset: -2px;
+        }
+    }
+
+    .job-row:hover & {
+        color: var(--brand-on-tint);
+    }
+}
+
+.job-row__snippet {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 44rem;
+    margin-top: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.job-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1;
+    gap: var(--space-1) var(--space-4);
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+
+    @media (width >= $_md) {
+        grid-column: 2;
+    }
+
+    @media (width >= $_lg) {
+        flex-direction: column;
+        grid-column: 3;
+    }
+}
+
+.job-row__place {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--foreground);
+    font-weight: 600;
+
+    .icon {
+        color: var(--accent-on-tint);
+    }
+}
+
+.job-row__arrow {
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    color: var(--foreground);
+    transition: background-color 200ms $_ease, border-color 200ms $_ease, color 200ms $_ease, transform 200ms $_ease;
+
+    @media (width >= $_md) {
+        grid-column: 3;
+    }
+
+    @media (width >= $_lg) {
+        grid-column: 4;
+    }
+
+    .job-row:hover & {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-foreground);
+        transform: translateX(4px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        .job-row:hover & {
+            transform: none;
+        }
+    }
+}

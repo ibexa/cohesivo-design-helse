@@ -130,14 +130,16 @@
 {%- endblock choice_widget_options -%}
 
 {# The price filter: two number inputs and a separator. The active currency is the only one, so its own field is
-   never shown. `price_bounds` ({min, max}, numbers), when the caller knows them, lets the script add the slider. #}
+   never shown. `price_bounds` ({min, max}, numbers; Catalog\CatalogListingSubscriber), when the caller knows them,
+   are the inputs' placeholders and let the script add the slider; an empty input is no limit. #}
 {%- block catalog_filter_price_widget -%}
     {%- set bounds = price_bounds|default(null) -%}
     <div class="price-filter ibexa-store-price-filter" data-helse="price-filter"
         {%- if bounds and bounds.min is defined and bounds.max is defined %} data-price-min="{{ bounds.min }}" data-price-max="{{ bounds.max }}"{% endif %}>
-        {{- form_widget(form.min_price) -}}
+        {%- set has_bounds = bounds and bounds.min is defined and bounds.max is defined -%}
+        {{- form_widget(form.min_price, has_bounds ? {attr: form.min_price.vars.attr|merge({placeholder: bounds.min})} : {}) -}}
         <span class="price-filter__separator ibexa-store-price-filter__separator" aria-hidden="true"></span>
-        {{- form_widget(form.max_price) -}}
+        {{- form_widget(form.max_price, has_bounds ? {attr: form.max_price.vars.attr|merge({placeholder: bounds.max})} : {}) -}}
     </div>
     {%- if form.currency is defined -%}{% do form.currency.setRendered() %}{%- endif -%}
 {%- endblock catalog_filter_price_widget -%}

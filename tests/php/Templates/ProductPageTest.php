@@ -246,7 +246,7 @@ final class ProductPageTest extends TemplateTestCase
         self::assertMatchesRegularExpression('#<th scope="row" class="spec-table__name">Form type</th>\s*<td class="spec-table__value"><span class="spec-table__text">Tablet</span></td>#', $html);
         self::assertMatchesRegularExpression('#<span class="spec-chip spec-chip--yes"><span class="spec-chip__dot" aria-hidden="true"></span>product\.yes</span>#', $html);
         self::assertMatchesRegularExpression('#<span class="spec-chip spec-chip--no"><span class="spec-chip__dot" aria-hidden="true"></span>product\.no</span>#', $html);
-        self::assertMatchesRegularExpression('#Flavor</th>\s*<td class="spec-table__value"><span class="spec-table__empty" aria-hidden="true">—</span><span class="sr-only">product\.notSpecified</span></td>#', $html);
+        self::assertMatchesRegularExpression('#Flavor</th>\s*<td class="spec-table__value"><span class="spec-table__empty" aria-hidden="true">-</span><span class="sr-only">product\.notSpecified</span></td>#', $html);
         self::assertMatchesRegularExpression('#<thead class="sr-only">\s*<tr>\s*<th scope="col">product\.specHeader</th>\s*<th scope="col">product\.valueHeader</th>#', $html);
     }
 

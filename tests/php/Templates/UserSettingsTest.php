@@ -182,9 +182,9 @@ final class UserSettingsTest extends TemplateTestCase
 
         $html = $this->page($template, $context);
 
-        self::assertStringContainsString('&mdash;', $html);
+        self::assertStringContainsString('<dd class="settings-list__value">-</dd>', $html);
         self::assertStringContainsString('shown:pl', $html);
-        self::assertSame(2, substr_count($html, '&mdash;'));
+        self::assertSame(2, substr_count($html, '<dd class="settings-list__value">-</dd>'));
     }
 
     /**

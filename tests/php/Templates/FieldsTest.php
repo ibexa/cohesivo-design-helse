@@ -266,6 +266,18 @@ final class FieldsTest extends TemplateTestCase
         self::assertStringContainsString('Sleep', $html);
     }
 
+    public function testATagLinksToItsTagPageAndAProductCategoryStaysAChip(): void
+    {
+        $entries = [
+            (object)['name' => 'Cardiology', 'names' => [], 'identifier' => 'cardiology', 'taxonomy' => 'tags'],
+            (object)['name' => 'Vitamins', 'names' => [], 'identifier' => 'vitamins', 'taxonomy' => 'product_categories'],
+        ];
+        $html = $this->block('ibexa_taxonomy_entry_assignment', (object)['taxonomyEntries' => $entries]);
+
+        self::assertStringContainsString('<li><a class="tag tag--link" href="helse.tag?identifier=cardiology"><span class="tag__dot" aria-hidden="true"></span>Cardiology</a></li>', $html);
+        self::assertStringContainsString('<li><span class="tag"><span class="tag__dot" aria-hidden="true"></span>Vitamins</span></li>', $html);
+    }
+
     public function testTaxonomyAssignmentReadsEntriesThroughTheGetter(): void
     {
         // Ibexa's real value keeps the entries in a private property behind getTaxonomyEntries().
@@ -469,8 +481,8 @@ final class FieldsTest extends TemplateTestCase
             (object)['name' => 'No Mail', 'email' => ''],
         ]]);
 
-        self::assertStringContainsString('Maria Lind — <a class="field-link" href="mailto:maria@helse.example">maria@helse.example</a>', $html);
-        self::assertStringContainsString('field.unnamedAuthor — <a', $html);
+        self::assertStringContainsString('Maria Lind - <a class="field-link" href="mailto:maria@helse.example">maria@helse.example</a>', $html);
+        self::assertStringContainsString('field.unnamedAuthor - <a', $html);
         self::assertStringContainsString('<li>No Mail</li>', $html);
     }
 

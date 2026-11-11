@@ -448,6 +448,18 @@ final class CommerceChromeTest extends TemplateTestCase
         self::assertSame('<meta name="CSRF-Token" content="token-for-rest" />', trim($this->render('@ibexadesign/storefront/csrf_token.html.twig', ['csrf_token' => null], $functions)));
     }
 
+    public function testTheVisitorMetaFragmentCarriesTheTokenAndTheVisitorsIds(): void
+    {
+        $html = $this->render('@ibexadesign/layout/visitor_meta.html.twig', ['csrf_token' => 'abc'], [
+            'ibexa_current_user' => static fn (): object => (object)['userId' => 14],
+            'ibexa_get_anonymous_user_id' => static fn (): string => 'anon-7',
+        ]);
+
+        self::assertStringContainsString('<meta name="CSRF-Token" content="abc" />', $html);
+        self::assertStringContainsString('<meta name="UserId" content="14" />', $html);
+        self::assertStringContainsString('<meta name="AnonymousUserId" content="anon-7" />', $html);
+    }
+
     public function testTheMoveHookIsPrintedOnlyWithAnAccountWishlist(): void
     {
         $foot = '@ibexadesign/layout/commerce_foot.html.twig';

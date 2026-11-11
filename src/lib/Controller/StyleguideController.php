@@ -8,10 +8,10 @@ declare(strict_types=1);
 
 namespace Ibexa\DesignHelse\Controller;
 
+use DateTimeImmutable;
 use Ibexa\DesignHelse\Commerce\ProductSummary;
 use Ibexa\DesignHelse\SiteAccess\HelseDesign;
 use Ibexa\DesignHelse\Styleguide\TokenCatalogue;
-use DateTimeImmutable;
 use IntlDateFormatter;
 use NumberFormatter;
 use Symfony\Component\HttpFoundation\Response;

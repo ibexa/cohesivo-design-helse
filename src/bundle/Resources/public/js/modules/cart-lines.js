@@ -7,8 +7,10 @@
 // - the lines printed for a visitor without JavaScript (`[data-helse="cart-static-lines"]`) are removed as soon as the
 //   script renders the cart: when its first line is inserted, or on its first `ibexa-cart:cart-data-changed` on <body>
 //   (an emptied cart inserts no line), whichever comes first, so the cart never shows both lists for long, or neither;
-// - `data-enhanced` on the cart shows the controls that need the script (clear cart).
+// - `data-enhanced` on the cart shows the controls that need the script (clear cart);
+// - the "Updating…" spinner while the script recalculates the cart (modules/cart-busy.js).
 
+import { bind as bindBusy } from './cart-busy.js';
 import { init as initQuantityStepper } from './quantity-stepper.js';
 import { init as initSavedList } from './saved-list.js';
 
@@ -51,6 +53,7 @@ const bind = (cart) => {
     const removeStaticLines = () => cart.querySelector('[data-helse="cart-static-lines"]')?.remove();
 
     cart.dataset.enhanced = 'true';
+    bindBusy(cart);
 
     if (items) {
         if (items.children.length > 0) {

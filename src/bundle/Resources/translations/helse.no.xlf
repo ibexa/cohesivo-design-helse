@@ -56,7 +56,7 @@
       </trans-unit>
       <trans-unit id="meta.site_name_fallback" resname="meta.site_name_fallback">
         <source>meta.site_name_fallback</source>
-        <target>Helse — Helse, gjort menneskelig</target>
+        <target>Helse - Helse, gjort menneskelig</target>
       </trans-unit>
       <trans-unit id="nav.footer" resname="nav.footer">
         <source>nav.footer</source>
@@ -68,7 +68,7 @@
       </trans-unit>
       <trans-unit id="footer.tagline" resname="footer.tagline">
         <source>footer.tagline</source>
-        <target>Helse, gjort menneskelig. Helse Corp. leverer omsorgsfull, kunnskapsbasert helsehjelp — og bygger åpent forskningen, produktene og menneskene bak.</target>
+        <target>Helse, gjort menneskelig. Helse Corp. leverer omsorgsfull, kunnskapsbasert helsehjelp - og bygger åpent forskningen, produktene og menneskene bak.</target>
       </trans-unit>
       <trans-unit id="footer.copyright" resname="footer.copyright">
         <source>footer.copyright</source>
@@ -460,7 +460,7 @@
       </trans-unit>
       <trans-unit id="card.pdfNoFile" resname="card.pdfNoFile">
         <source>card.pdfNoFile</source>
-        <target>Nedlasting ikke tilgjengelig — ingen fil vedlagt.</target>
+        <target>Nedlasting ikke tilgjengelig - ingen fil vedlagt.</target>
       </trans-unit>
       <trans-unit id="styleguide.cards.title" resname="styleguide.cards.title">
         <source>styleguide.cards.title</source>
@@ -553,6 +553,10 @@
       <trans-unit id="richtext.videoTitle" resname="richtext.videoTitle">
         <source>richtext.videoTitle</source>
         <target>Innebygd video</target>
+      </trans-unit>
+      <trans-unit id="richtext.postTitle" resname="richtext.postTitle">
+        <source>richtext.postTitle</source>
+        <target>Innebygd innlegg</target>
       </trans-unit>
       <trans-unit id="richtext.campaignUnavailable" resname="richtext.campaignUnavailable">
         <source>richtext.campaignUnavailable</source>
@@ -1588,7 +1592,7 @@
       </trans-unit>
       <trans-unit id="product.galleryThumbnailAlt" resname="product.galleryThumbnailAlt">
         <source>product.galleryThumbnailAlt</source>
-        <target>%name% — bilde %n%</target>
+        <target>%name% - bilde %n%</target>
       </trans-unit>
       <trans-unit id="product.viewLargerImage" resname="product.viewLargerImage">
         <source>product.viewLargerImage</source>
@@ -1638,6 +1642,14 @@
         <source>cart.addToCart</source>
         <target>Legg i handlekurven</target>
       </trans-unit>
+      <trans-unit id="cart.addedToCart" resname="cart.addedToCart">
+        <source>cart.addedToCart</source>
+        <target>Lagt i handlekurven</target>
+      </trans-unit>
+      <trans-unit id="cart.addToCartFailed" resname="cart.addToCartFailed">
+        <source>cart.addToCartFailed</source>
+        <target>Kunne ikke legges i handlekurven</target>
+      </trans-unit>
       <trans-unit id="cart.quantity" resname="cart.quantity">
         <source>cart.quantity</source>
         <target>Antall</target>
@@ -1657,6 +1669,10 @@
       <trans-unit id="cart.clear" resname="cart.clear">
         <source>cart.clear</source>
         <target>Tøm handlekurven</target>
+      </trans-unit>
+      <trans-unit id="cart.updating" resname="cart.updating">
+        <source>cart.updating</source>
+        <target>Oppdaterer…</target>
       </trans-unit>
       <trans-unit id="cart.moveAllToWishlist" resname="cart.moveAllToWishlist">
         <source>cart.moveAllToWishlist</source>
@@ -1828,7 +1844,7 @@
       </trans-unit>
       <trans-unit id="products.lead" resname="products.lead">
         <source>products.lead</source>
-        <target>Diagnosesystemer, egenomsorgsmedisin, vitaminer og hudpleie — hele Helse-sortimentet, fra laboratoriet til hjemmet ditt.</target>
+        <target>Diagnosesystemer, egenomsorgsmedisin, vitaminer og hudpleie - hele Helse-sortimentet, fra laboratoriet til hjemmet ditt.</target>
       </trans-unit>
       <trans-unit id="products.emptyFiltered" resname="products.emptyFiltered">
         <source>products.emptyFiltered</source>
@@ -1929,6 +1945,14 @@
       <trans-unit id="filter.sort.created_at_desc" resname="filter.sort.created_at_desc">
         <source>filter.sort.created_at_desc</source>
         <target>Nyeste først</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_asc" resname="filter.sort.price_asc">
+        <source>filter.sort.price_asc</source>
+        <target>Pris: lav til høy</target>
+      </trans-unit>
+      <trans-unit id="filter.sort.price_desc" resname="filter.sort.price_desc">
+        <source>filter.sort.price_desc</source>
+        <target>Pris: høy til lav</target>
       </trans-unit>
       <trans-unit id="filter.showMore" resname="filter.showMore">
         <source>filter.showMore</source>
@@ -3377,6 +3401,42 @@
       <trans-unit id="savedList.movedDismiss" resname="savedList.movedDismiss">
         <source>savedList.movedDismiss</source>
         <target>Lukk</target>
+      </trans-unit>
+      <trans-unit id="tagPage.metaTitle" resname="tagPage.metaTitle">
+        <source>tagPage.metaTitle</source>
+        <target>Stikkord: %tag%</target>
+      </trans-unit>
+      <trans-unit id="tagPage.eyebrow" resname="tagPage.eyebrow">
+        <source>tagPage.eyebrow</source>
+        <target>Stikkord</target>
+      </trans-unit>
+      <trans-unit id="tagPage.lead" resname="tagPage.lead">
+        <source>tagPage.lead</source>
+        <target>Alt vi har publisert under %tag%.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.empty" resname="tagPage.empty">
+        <source>tagPage.empty</source>
+        <target>Ingenting er merket med dette stikkordet ennå.</target>
+      </trans-unit>
+      <trans-unit id="tagPage.home" resname="tagPage.home">
+        <source>tagPage.home</source>
+        <target>Tilbake til forsiden</target>
+      </trans-unit>
+      <trans-unit id="careers.openRoles" resname="careers.openRoles">
+        <source>careers.openRoles</source>
+        <target>%count% ledig stilling|%count% ledige stillinger</target>
+      </trans-unit>
+      <trans-unit id="careers.nowHiring" resname="careers.nowHiring">
+        <source>careers.nowHiring</source>
+        <target>Vi ansetter</target>
+      </trans-unit>
+      <trans-unit id="careers.seeAll" resname="careers.seeAll">
+        <source>careers.seeAll</source>
+        <target>Se alle stillinger</target>
+      </trans-unit>
+      <trans-unit id="careers.openings" resname="careers.openings">
+        <source>careers.openings</source>
+        <target>Ledige stillinger</target>
       </trans-unit>
     </body>
   </file>
