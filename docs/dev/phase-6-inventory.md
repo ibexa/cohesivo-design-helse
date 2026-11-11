@@ -1,6 +1,6 @@
 # Phase 6 inventory
 
-Read-only research on v6d (`/Users/kamil/Work/PoC/v6d`, Cohesivo Commerce 6.0.x-dev, 2026-10-28) for the Phase 6 tasks. `vendor/` = `V6/vendor/ibexa`. Line numbers are as of that date; re-check before relying on one. Routes come from `php bin/console debug:router --env=dev`; anonymous behaviour from `curl` against `http://127.0.0.1:8000` (siteaccess `en`, no cookie).
+Read-only research on v6d (`/Users/kamil/Work/PoC/v6d`, Cohesivo 6.0.x-dev, 2026-10-28) for the Phase 6 tasks. `vendor/` = `V6/vendor/ibexa`. Line numbers are as of that date; re-check before relying on one. Routes come from `php bin/console debug:router --env=dev`; anonymous behaviour from `curl` against `http://127.0.0.1:8000` (siteaccess `en`, no cookie).
 
 ---
 

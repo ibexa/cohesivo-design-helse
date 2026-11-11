@@ -138,7 +138,7 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   "Save these to my list": with an account wish list, the codes go into the browser store and the move runs at once
   (one code path, one notice); otherwise as today.
 - **Upstream issue evidence.** Steps are derived from the vendor code (`file:line`) and from what was observed on v6d,
-  and each file says so ("Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock path is …"). No clean
+  and each file says so ("Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock path is …"). No clean
   install is set up for this.
 
 ## 3. Non-goals

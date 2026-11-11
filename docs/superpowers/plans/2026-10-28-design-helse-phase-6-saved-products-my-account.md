@@ -204,7 +204,7 @@ If a gap cannot reach 0.03 without breaking another page, set the lowest passing
 ### Task 7: Editorial check of the unsupported-block label
 
 **Files:**
-- Create: `docs/dev/editorial-probe/README.md`, `docs/dev/editorial-probe/helse_probe_block.yaml` (a dev-only Page Builder block type `helse_unsupported_probe` whose view template is a path Helse does not ship, so the fallback loader serves the block placeholder), `docs/dev/migrations/helse_editorial_probe.yaml` (an Cohesivo migration creating one landing page with that block)
+- Create: `docs/dev/editorial-probe/README.md`, `docs/dev/editorial-probe/helse_probe_block.yaml` (a dev-only Page Builder block type `helse_unsupported_probe` whose view template is a path Helse does not ship, so the fallback loader serves the block placeholder), `docs/dev/migrations/helse_editorial_probe.yaml` (a Cohesivo migration creating one landing page with that block)
 - Create: `tests/e2e/editorial.spec.mjs`; Modify: `playwright.config.mjs` (project `editorial`, workers 1), `tests/e2e/support/accounts.mjs` (`editor` from `HELSE_E2E_EDITOR`/`HELSE_E2E_EDITOR_PASSWORD`), `docs/dev-environment.md`
 - None of these files is installed by the package or loaded on v6d by this task. Installing the probe on v6d is the owner's step (Global Constraints).
 
@@ -221,7 +221,7 @@ If a gap cannot reach 0.03 without breaking another page, set the lowest passing
 - Create: `docs/upstream/README.md` (index: one line per file, product, status "to report")
 - Create: one file per finding, `docs/upstream/NN-<slug>.md`, from the Phase 3–5 handoffs' upstream sections and `docs/dev/phase-6-inventory.md`:
   1. business registration answers 403; 2. registration from an invitation answers 500; 3. a customer can change their own role on My profile; 4. Site Factory accepts `host:port` and a leading-slash path the matcher never matches; 5. corporate `user_settings_update_view` falls back to the back office template; 6. `user_settings` and the forgot-password mail default to bundle paths the design engine cannot override; 7. the shopping-list pages' CSRF token; 8. prototype-base's language switcher swaps the siteaccess prefix instead of linking the translated alias; 9. `/user/order` and `/user/shopping-list` and `/shopping-list` answer 200 to anonymous visitors with an account frame; 10. prototype-base redirects anonymous search to login.
-- Each file: Title; Package and version seen (`ibexa/… 6.0.x-dev` on v6d, or `ibexa/prototype-*`); Summary; Steps to reproduce; Expected; Actual; Evidence (`vendor/ibexa/…:line`); Suggested fix; Helse workaround; the line "Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above." No logins, hostnames other than `127.0.0.1`, or customer data.
+- Each file: Title; Package and version seen (`ibexa/… 6.0.x-dev` on v6d, or `ibexa/prototype-*`); Summary; Steps to reproduce; Expected; Actual; Evidence (`vendor/ibexa/…:line`); Suggested fix; Helse workaround; the line "Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above." No logins, hostnames other than `127.0.0.1`, or customer data.
 
 - [ ] **Step 1:** For each finding, re-read the cited vendor lines on v6d and confirm they still say what the handoff says; a finding that no longer holds is dropped and noted in the index.
 - [ ] **Step 2:** Write the files and the index.

@@ -36,4 +36,4 @@ Extend `Ibexa\Bundle\Core\Controller` (or `AbstractController`) in `SearchContro
 
 None for the redirect itself. design-helse's own search suggestions route (`helse.search_suggest`) is separate; the Helse search results page can only be checked signed in on installs with this controller, and the e2e parity and accessibility runs of that page are skipped with a note.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

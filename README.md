@@ -17,14 +17,15 @@ The visual language is the same as the headless demo (same tokens, fonts and com
 | 2 | Content views: full, line, card, widget and embed views for every demo content type, field renderers, rich text (embeds, custom tags and styles), FAQ, Form Builder forms, search page and ⌘K overlay, error pages, reveal motion | done |
 | 3 | Page Builder: every layout, every non-commerce block view, the block-only view types (drawn with card and embed views), code copy button, carousel | done |
 | 4 | Catalog and storefront: product views, the product page (gallery, variants, availability, price), product cards, the catalog with filters, the commerce and personalization blocks, header cart and wish list, cart and quick order, checkout, order history and detail, shopping lists, and the saved list for installs without the wish list bundle | done |
-| 5 | Accounts, portal and polish: sign-in, registration, forgot/reset/change password and the password mail, user settings, the customer portal (dashboard, members and invitations, address book, profile, orders, business registration), the `portal` and Site Factory designs (light, dark, color), the Experience catalog listing, R10 (no fallback notes for visitors), the language switcher, the styleguide's Accounts, Portal, Catalog and Variants sections | done |
+| 5 | Accounts, portal and polish: sign-in, registration, forgot/reset/change password and the password mail, user settings, the customer portal (dashboard, members and invitations, address book, profile, orders, business registration), the `portal` and Site Factory designs (light, dark, color), the no-storefront catalog listing, R10 (no fallback notes for visitors), the language switcher, the styleguide's Accounts, Portal, Catalog and Variants sections | done |
 | 6 | Saved products and My account: Saved products for every signed-out visitor (with or without the wish list bundle), the account wish list for customers who may edit shopping lists, the move of Saved products into it on sign-in, the sign-in gate on the storefront account pages and the account menu (Orders, Wish lists, Settings, Change password, Log out), the Phase 5 accessibility and portal fixes, parity fixes for home and the 390px product pages, the editorial probe, `docs/upstream/` | done |
+| 7 | Catalog and content polish: tag pages, the storefront catalog's page size, price sort and price range, add to cart on catalog and saved-list cards, the cart's busy state, X and Facebook posts in rich text, the careers page, the footer, per-visitor meta out of cached pages, the saved list's page cache and rate limit | done |
 
 Every configured template of the `en`, `site` and `corporate` siteaccesses and of the three Site Factory sites resolves to a Helse template, a documented `library` or `alias` row, or, for one row (the SeenThis connector's rich text tag), the connector's own stock template; nothing is `missing` or `bundle` (`docs/coverage-matrix.md`, regenerated in Phase 5). A view a project adds without a Helse template still renders a styled placeholder (see [Fallback loader](#fallback-loader)).
 
 ## Requirements
 
-- Cohesivo Experience 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
+- Cohesivo 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
 - `ibexa/storefront` is optional. When it is installed the `helse_commerce` theme layer is added to the design.
 - `ibexa/taxonomy` (tag pages), `ibexa/http-cache` (cache tags on the tag page) and `symfony/rate-limiter` (the saved list endpoint's limit) are optional; each feature is skipped without its package.
 - Node 22 or newer, only for the dev tooling (tests, stylelint). Using the package needs only the Encore build your project already has.
@@ -56,7 +57,7 @@ cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml 
 php bin/console cache:clear
 ```
 
-`ibexa.json` marks the package as an Cohesivo design; with Flex it would copy the same two files. There is no Flex recipe
+`ibexa.json` marks the package as a Cohesivo design; with Flex it would copy the same two files. There is no Flex recipe
 and no Packagist release, so do not rely on it.
 
 ### Upgrading from Phase 4
@@ -88,7 +89,7 @@ directory only when it exists. If you delete one from an installed project, dele
 
 ## Assign the design
 
-An Cohesivo *design* is a named, ordered list of *themes*. The engine resolves `@ibexadesign/foo.html.twig` by looking in each theme of the active design in turn, so a theme only has to ship what differs from the next one.
+A Cohesivo *design* is a named, ordered list of *themes*. The engine resolves `@ibexadesign/foo.html.twig` by looking in each theme of the active design in turn, so a theme only has to ship what differs from the next one.
 
 Helse registers the design list itself:
 
@@ -432,10 +433,48 @@ php bin/console helse:check:templates --siteaccess=en \
   403 page shows for a logged-in user without access.
 - **Reveal motion.** Listing grids and bands fade in as they scroll into view; with reduced motion, without JavaScript
   or without IntersectionObserver everything is visible at once.
+- **Tag pages** (with `ibexa/taxonomy`). `helse.tag`, `/<siteaccess>/tags/<identifier>` (`TagController`,
+  `tag/index.html.twig`), lists every visible page of the site tagged with one entry of the `tags` taxonomy, as cards,
+  newest first, 12 a page. An unknown tag, a tag the visitor may not read, or an install without taxonomy answers 404.
+  The tag chips on cards, the featured panel and the taxonomy field link to it only when the route exists, so copy
+  `routes.yaml` again when upgrading. The page is cached like a content view; with `ibexa/http-cache` it carries the
+  tags of the locations it lists, so editing one of them purges it. The route takes `/tags` on every siteaccess of
+  `site_group`, ahead of any content at that URL alias.
+- **Careers.** The careers folder (matched on its remote ID by the prototype config) has its own full view: a hero with
+  the number of open roles, a "Now hiring" board of the four newest, the description and a numbered job board.
+- **X and Facebook posts.** The `eztwitter` and `ezfacebook` rich text tags print a link card to the post, which works
+  without JavaScript. With JavaScript, when the post scrolls near the viewport, `tweet-embed.js` and
+  `facebook-embed.js` put the network's own embed iframe in front of it (`platform.twitter.com`, `www.facebook.com`),
+  without loading X's or Facebook's script. The X post follows the site's light or dark theme. If the iframe has not
+  answered within 10 seconds, it is removed and the card stays.
+- **Rich text in snippets.** The `helse_richtext_without_config` filter strips the editor-only `<ezconfig>` and
+  `<ezattribute>` elements, so their values never leak into card snippets or search suggestions.
+
+## Catalog and cart
+
+With the storefront installed (`services_storefront.yaml`):
+
+- **Page size.** The catalog and category listings show 12 products a page (whole rows of the three-column grid):
+  `ibexa.design_helse.product_list_limit` (int, default `12`) replaces `storefront.product_list_limit` on Helse
+  siteaccesses. A page number past the end shows the last page.
+- **Price sort.** The sort select gains "Price, low to high" and "Price, high to low" (`BasePrice`). Solr and
+  Elasticsearch sort in the search engine. The Legacy engine cannot, so there Helse sorts the listing by the price each
+  card shows, in memory (`Ibexa\DesignHelse\Catalog\`), up to 500 products. Above that the listing stays unsorted.
+- **Price range.** The price filter's inputs show the lowest and highest card price of the catalog or category as
+  placeholders (same 500-product cap).
+- **Add to cart on cards.** Catalog cards and Saved products cards get an Add to cart button
+  (`[data-helse="add-to-cart"]`, `add-to-cart-button.js`, through the storefront's cart script). It appears for a
+  product without variants, or with exactly one variant, which it adds. The button is enabled only when the product has
+  a price, is in stock or low on stock, and the cart bundle allows it. It confirms in place and announces the result in
+  a status region.
+- **Cart busy state.** While a cart request runs for longer than 150 ms, the cart says "Updating…" (`cart-busy.js`).
+- **Per-visitor meta out of cached pages.** The CSRF token, `UserId` and `AnonymousUserId` meta tags come from
+  `helse_commerce/layout/visitor_meta.html.twig` through the storefront's uncached ESI fragment, so a page cached by a
+  reverse proxy never carries one visitor's values to another.
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Cohesivo migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (no storefront) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is a Cohesivo migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -467,7 +506,7 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
   `docs/dev-environment.md`).
 - The catalog listing (`/<siteaccess>/product-catalog`) is the storefront's when the storefront is installed: its
-  controller and filter form come from `ibexa/storefront`. An Experience install without the storefront gets Helse's
+  controller and filter form come from `ibexa/storefront`. An install without the storefront gets Helse's
   own listing (`ExperienceCatalogController`) on the catalog root, with type and availability filters, 12 products a
   page sorted by name. That listing has no price filter, because the Legacy search engine cannot filter by price, and
   no sort. That catalog root rule is prepended for `site_group` only: on a front group (the portal, a Site Factory
@@ -491,7 +530,7 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   or Symfony's HttpCache with ESI they stay public.
 - On the prototype data, storefront customers (`users/customers/*`) may log in only on the `site` siteaccess.
 - The registration address field gets the storefront's address script only when the storefront is installed. On an
-  Experience install the country select does not reload the address fields for the chosen country.
+  install without the storefront the country select does not reload the address fields for the chosen country.
 - **CSRF and ESI.** The login, registration and password forms carry their stock CSRF fields, and the pagelayout prints
   the stock `CSRF-Token` meta tag through the uncached ESI fragment when the storefront is installed. Without an
   ESI-capable cache in front, pages answer `Cache-Control: private` (see above); there is no JavaScript-fetched token.
@@ -510,7 +549,13 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 - Flash messages are shown only on controller pages (the sign-in, registration, password and settings pages, the
   customer portal, the storefront account pages), never in the pagelayout, because a content view may be stored by a
   shared cache. A project flash added before a redirect to a content view is not shown.
-- The `qualifio` block needs Cohesivo Engage configured (`ibexa_connector_qualifio`); without it the connector's block
+- X and Facebook posts load the network's iframe, a third-party request that can set that network's cookies. A site
+  that needs consent first should override `ibexa_richtext/custom_tags/eztwitter.html.twig` and `ezfacebook.html.twig`
+  in its prospect theme and leave out the `data-helse` hook, so only the link card shows.
+- On the Legacy search engine, the price sort and the price range work only up to 500 matching products (sorted and
+  priced in memory). A larger catalog needs Solr or Elasticsearch.
+- The tag page lists only the `tags` taxonomy, not product categories or other taxonomies.
+- The `qualifio` block needs Qualifio configured (`ibexa_connector_qualifio`); without it the connector's block
   subscriber throws before any template runs, and Page Builder hides the block from editors.
 
 ## Quality checks (dev tooling)
@@ -524,7 +569,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and Experience catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Cohesivo site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Cohesivo install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and no-storefront catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Cohesivo site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Cohesivo install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

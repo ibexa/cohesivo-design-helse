@@ -6,7 +6,7 @@
 
 **Architecture:** One Symfony bundle that provides two design-engine themes, `helse` and `helse_commerce`. The bundle extension prepends the `helse` design list, and adds the storefront layers only when `IbexaStorefrontBundle` is registered. Styles and JS are Encore entries registered via `Resources/encore/ibexa.config.js`. The demo generator's `public/variables.scss` is pulled in through a webpack alias that falls back to a packaged default. A low-priority Twig loader maps missing `@ibexadesign/<view type>/…` templates to styled fallbacks, so nothing ever errors while coverage grows. The bundle also ships three console checks (template coverage, translations, raw text) and Node tooling (stylelint, Playwright parity, smoke crawl).
 
-**Tech Stack:** PHP 8.3+, Symfony 7.4, Cohesivo Experience/Commerce 6.0.x-dev, Twig 3, Webpack Encore 5 + Sass, vanilla ES modules, PHPUnit 9.6 (matches the prototype packages), Node ≥ 22 with `node:test`, `jsdom`, `sass`, `stylelint`, `@playwright/test`, `pixelmatch`, `@axe-core/playwright`.
+**Tech Stack:** PHP 8.3+, Symfony 7.4, Cohesivo 6.0.x-dev, Twig 3, Webpack Encore 5 + Sass, vanilla ES modules, PHPUnit 9.6 (matches the prototype packages), Node ≥ 22 with `node:test`, `jsdom`, `sass`, `stylelint`, `@playwright/test`, `pixelmatch`, `@axe-core/playwright`.
 
 **Spec:** `docs/superpowers/specs/2026-10-23-design-helse-design.md`
 

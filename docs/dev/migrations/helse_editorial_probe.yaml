@@ -1,5 +1,5 @@
-# Helse editorial probe: dev data only, never shipped. One landing page with one `helse_unsupported_probe` block (the
-# dev block type in docs/dev/editorial-probe/helse_probe_block.yaml, which must be configured first). Not part of the
+# Helse editorial probe: dev data only, never shipped. One landing page with one `richtext` block in the
+# `helse_unsupported_probe` view (the dev view in docs/dev/editorial-probe/helse_probe_block.yaml, configure it first). Not part of the
 # bundle: copy it into an instance's src/Migrations/Ibexa/migrations/ and run
 #     php bin/console ibexa:migrations:migrate --file=helse_editorial_probe.yaml
 # Undo: delete the "Helse editorial probe" content item.
@@ -35,11 +35,19 @@
                         name: 'Probe zone'
                         blocks:
                             -   id: b-helse-unsupported-probe
-                                type: helse_unsupported_probe
+                                type: richtext
                                 name: 'Helse unsupported probe block'
-                                view: default
+                                view: helse_unsupported_probe
                                 visible: true
                                 attributes: []
+                    # `split` has three zones and Page Builder rejects a page whose zone count differs; the other two
+                    # stay empty.
+                    -   id: z-probe-left
+                        name: 'Left zone'
+                        blocks: []
+                    -   id: z-probe-right
+                        name: 'Right zone'
+                        blocks: []
     references:
         -   name: helse_probe_content_id
             type: content_id

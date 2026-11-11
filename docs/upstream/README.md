@@ -2,7 +2,7 @@
 
 Defects and gaps in Cohesivo packages that design-helse works around. Each file is written to be pasted into an issue: what was seen, how to reproduce it, the vendor lines, a suggested fix, and what Helse does meanwhile.
 
-Evidence is the vendor code (`file:line` under `vendor/ibexa/`) and what was observed on an Cohesivo 6.0.x-dev install running design-helse. No clean install was set up for these; the steps are derived from the code and from those observations, and each file says where a step was derived rather than tried. Nothing here has been filed yet.
+Evidence is the vendor code (`file:line` under `vendor/ibexa/`) and what was observed on a Cohesivo 6.0.x-dev install running design-helse. No clean install was set up for these; the steps are derived from the code and from those observations, and each file says where a step was derived rather than tried. Nothing here has been filed yet.
 
 | # | Finding | Product | Status |
 |---|---|---|---|

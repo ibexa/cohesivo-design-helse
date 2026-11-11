@@ -3,7 +3,7 @@
 The package shows an "Unsupported block" label for a Page Builder block whose template Helse does not ship, but only
 to editors (Page Builder, preview, debug): `_fallback/block.html.twig` is guarded by `helse_is_editorial()`, and a
 visitor gets nothing. The block showcase has only supported blocks, so it can never show the label. This probe is a
-block type with no Helse template, on a page of its own, so `tests/e2e/editorial.spec.mjs` can check both sides.
+view of the stock `richtext` block with no Helse template (`helse_unsupported_probe`), on a page of its own, so `tests/e2e/editorial.spec.mjs` can check both sides.
 
 Nothing here is installed by the package. Installing it on an instance is a deliberate step by the instance's owner.
 
@@ -21,7 +21,8 @@ Nothing here is installed by the package. Installing it on an instance is a deli
 
 ## Install on a dev instance
 
-1. Copy the block config: `cp docs/dev/editorial-probe/helse_probe_block.yaml <ibexa-dir>/config/packages/`.
+1. Copy the block view config (it adds one view to `richtext`; a block type of its own would not be allowed on the
+   landing page without changing the content type): `cp docs/dev/editorial-probe/helse_probe_block.yaml <ibexa-dir>/config/packages/`.
 2. Copy the migration and run it:
    `cp docs/dev/migrations/helse_editorial_probe.yaml <ibexa-dir>/src/Migrations/Ibexa/migrations/` then
    `php bin/console ibexa:migrations:migrate --file=helse_editorial_probe.yaml`.
@@ -36,6 +37,9 @@ export HELSE_EDITORIAL_PROBE_CONTENT_ID=<content id> HELSE_EDITORIAL_PROBE_LOCAT
 # optional: HELSE_EDITORIAL_PROBE_VERSION (default 1), HELSE_EDITORIAL_PROBE_SITEACCESS (default en)
 npx playwright test --project=editorial
 ```
+
+On v6d (2026-11-11): content 497, version 1, location 496. While it is installed `helse:check:templates` reports the
+probe view as `missing`; remove it, or add `--except='block.richtext.helse_unsupported_probe'`, before a gate run.
 
 ## Remove
 

@@ -275,7 +275,7 @@ final class StyleguideTest extends TemplateTestCase
     }
 
     /**
-     * Phase 5: the Accounts, Portal, Catalog (Experience) and Variants sections, in that order after Commerce and last
+     * Phase 5: the Accounts, Portal, Catalog (no storefront) and Variants sections, in that order after Commerce and last
      * on the page.
      */
     public function testPhaseFiveSectionsFollowCommerceInOrder(): void
@@ -348,8 +348,8 @@ final class StyleguideTest extends TemplateTestCase
         self::assertStringNotContainsString('<dialog', $section);
     }
 
-    /** The Experience catalog's real filter form, a GET form to the page itself, and three sample cards. */
-    public function testCatalogSectionHasTheExperienceFilterForm(): void
+    /** The no-storefront catalog's real filter form, a GET form to the page itself, and three sample cards. */
+    public function testCatalogSectionHasTheNoStorefrontFilterForm(): void
     {
         $section = $this->section('sg-catalog', 'sg-variants');
 

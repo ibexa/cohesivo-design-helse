@@ -4,7 +4,7 @@
  */
 import { defineConfig } from '@playwright/test';
 
-// The checks run against two live apps: the Twig site (an Cohesivo install with this package as the active design)
+// The checks run against two live apps: the Twig site (a Cohesivo install with this package as the active design)
 // and the headless Next.js app it is compared with. See docs/dev-environment.md for how to start both.
 export default defineConfig({
     testDir: './tests/e2e',

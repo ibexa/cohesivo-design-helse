@@ -40,4 +40,4 @@ Default the four values to `@ibexadesign/...` names and ship the templates in a 
 
 design-helse sets `user_settings.templates.list`, `user_settings.templates.update` and `user_forgot_password.templates.mail` for its own siteaccess groups only, in a compiler pass (`UserTemplatesPass`), never at the default scope, and ships `ui/mail/**` so the stock mail blocks resolve.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

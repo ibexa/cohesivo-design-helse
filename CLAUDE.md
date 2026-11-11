@@ -21,8 +21,8 @@ Binding spec: `docs/superpowers/specs/2026-10-23-design-helse-design.md`, extend
 
 ## Naming: Cohesivo
 
-- In prose, comments, docs, UI strings and commit messages, the product is **Cohesivo** (Cohesivo Experience,
-  Cohesivo Commerce, Cohesivo Engage), never "Ibexa DXP". Link https://cohesivo.com.
+- In prose, comments, docs, UI strings and commit messages, the product is **Cohesivo** (there are no Headless, Experience or Commerce
+  editions any more, it is just Cohesivo; Engage is now Qualifio), never "Ibexa DXP". Link https://cohesivo.com.
 - **Never rename technical identifiers:** the `Ibexa\` PHP namespaces, the `ibexa/*` Composer packages,
   `updates.ibexa.co`, `ibexa.*` config, route and service ids, `ibexa_*` Twig functions, `@ibexadesign`, `ibexa.json`,
   the `http://ibexa.co/xmlns/...` rich text namespace, and the copyright holder **Ibexa AS**.
@@ -42,7 +42,7 @@ paddings or colours, and hard-to-read or dated design.
 - PHP file header: `@copyright Copyright (C) Ibexa AS` / `@license MIT, see LICENSE` (php-cs-fixer enforces it).
 
 **Templates.**
-- Two themes: `helse` (everything on Experience) and `helse_commerce` (storefront-only overrides). They live in
+- Two themes: `helse` (everything that runs without the storefront) and `helse_commerce` (storefront-only overrides). They live in
   `src/bundle/Resources/views/themes/<theme>/`.
 - Reference templates only as `@ibexadesign/…`, never by bundle path. No `extends` across bundle paths.
 - `base`, `creamy` and `creamy_commerce` must never appear in a Helse design list. `prototype-design-base` stays
@@ -123,7 +123,7 @@ e2e (needs the Twig site on :8000, the headless app on :5173 and the system Chro
 
 ## Dev instance and environment
 
-- Dev and verification instance: an Ibexa Commerce 6.0.x-dev install (on the original machine
+- Dev and verification instance: a Cohesivo 6.0.x-dev install with the storefront (on the original machine
   `/Users/kamil/Work/PoC/v6d`, http://127.0.0.1:8000, `APP_ENV=prod`, Helse site root location 136). It is the same
   CMS the headless app reads, so parity compares the same content. The package is installed there as a symlinked
   Composer path repository. Leave the headless companion bundle alone. **Never touch** `/Users/kamil/Work/PoC/mcp_test`

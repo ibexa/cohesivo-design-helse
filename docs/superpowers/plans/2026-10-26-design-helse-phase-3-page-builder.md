@@ -493,7 +493,7 @@ tests/e2e/pages.mjs  parity.spec.mjs (home main, product_collection mask)  smoke
 - Create: `docs/superpowers/handoff/<date>-phase-3-handoff.md`
 
 **Interfaces:**
-- The showcase is an Cohesivo migration (`ibexa:migrations`) that creates one landing page, "Helse block showcase", under location 136.
+- The showcase is a Cohesivo migration (`ibexa:migrations`) that creates one landing page, "Helse block showcase", under location 136.
   - Its layout is `split`, so the columns are exercised.
   - It has one block of every non-commerce type, in every view of Tasks 3–10, referencing existing demo content (ids from the inventory).
   - It must not change the site chrome: after running the migration, the header parity on every page stays at its old value. If the main menu lists the new page, move it under location 55 (the Forms folder, outside the headless site root) and check again. It is dev data only, and the README says so.

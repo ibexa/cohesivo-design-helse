@@ -12,7 +12,7 @@
 # lists it either. URL: /en/forms/helse-block-showcase.
 #
 # Not placed: `user` (the landing_page content type does not allow it; only customer_portal_page does, and the
-# customer portal home, content 406, carries one), `qualifio` (Cohesivo Engage is not configured on v6d; its block subscriber asks the connector for the
+# customer portal home, content 406, carries one), `qualifio` (Qualifio is not configured on v6d; its block subscriber asks the connector for the
 # channel and throws before the template runs, and Page Builder hides the block from editors for that reason), the
 # commerce, personalization and dashboard blocks (Phase 4 / back office).
 #

@@ -3336,7 +3336,7 @@
       </trans-unit>
       <trans-unit id="styleguide.catalog.title" resname="styleguide.catalog.title">
         <source>styleguide.catalog.title</source>
-        <target>Katalog (Experience)</target>
+        <target>Katalog (utan storefront)</target>
       </trans-unit>
       <trans-unit id="styleguide.catalog.intro" resname="styleguide.catalog.intro">
         <source>styleguide.catalog.intro</source>

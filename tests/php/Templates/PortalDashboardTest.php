@@ -106,7 +106,7 @@ final class PortalDashboardTest extends TemplateTestCase
     }
 
     /**
-     * An Cohesivo User as the templates read it: a name, an e-mail and the fields `contact_number` and `phone_number`.
+     * A Cohesivo User as the templates read it: a name, an e-mail and the fields `contact_number` and `phone_number`.
      *
      * @param array<string, string> $fields
      */

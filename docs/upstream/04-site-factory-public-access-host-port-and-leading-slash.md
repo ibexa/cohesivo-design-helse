@@ -36,4 +36,4 @@ Normalise on save: strip a leading and trailing slash from the path, and either 
 
 Documented in design-helse's developer notes: enter the host without a port and the path without a slash. The three Helse variant sites on the observed install were corrected that way.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

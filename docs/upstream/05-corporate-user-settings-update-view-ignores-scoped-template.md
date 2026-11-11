@@ -39,4 +39,4 @@ Have the default rule resolve the template per siteaccess (read `user_settings.t
 
 design-helse prepends a `user_settings_update_view.full.default` rule for each Helse siteaccess group, including the corporate group when corporate-account is installed (`IbexaDesignHelseExtension::prependSettingsUpdateViews()`).
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

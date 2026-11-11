@@ -37,4 +37,4 @@ Render `<input type="hidden" name="_token" value="{{ csrf_token('shopping_list_a
 
 None yet. design-helse's `helse_commerce/shopping_list/view.html.twig` keeps the stock form for parity; it can add the field as soon as the controller checks it, since an extra field is harmless before that.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

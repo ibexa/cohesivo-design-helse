@@ -23,3 +23,11 @@ Approved by the product owner on 2026-10-28 for Phases 1–5. This file lists on
 | `filter.sort.price_asc`, `filter.sort.price_desc` | Price: low to high; Price: high to low | de fr es da nl no sv pl it | The catalog's price sort options (`storefront/component/product_search_sort`, `Catalog\PriceSortChoiceExtension`). Headless has no price sort. The usual storefront wording of each locale, kept short for the toolbar select; check that it reads like the approved `filter.sort.name_asc` and `filter.sort.created_at_desc` beside it. |
 | `tagPage.metaTitle`, `tagPage.eyebrow`, `tagPage.lead`, `tagPage.empty`, `tagPage.home` | Tag: %tag%; Tag; Everything we have published under %tag%.; Nothing is tagged with this yet.; Back to the home page | de fr es da nl no sv pl it | The tag page (`tag/index.html.twig`, `TagController`), reached from a tag chip. `%tag%` is the tag's name. Headless has no tag page. |
 | `careers.openRoles`, `careers.nowHiring`, `careers.seeAll`, `careers.openings` | %count% open role\|%count% open roles; Now hiring; See all openings; Open positions | de fr es da nl no sv pl it | The Careers page (`full/careers`): the hero kicker and the openings count, the "Now hiring" board and its link to the openings, the openings heading. Polish uses three plural forms. Headless has no Careers view. |
+| `styleguide.catalog.title` | Catalog (no storefront) | de fr es da nl no sv pl it | Was "Catalog (Experience)": Cohesivo has no editions any more, so the styleguide section names what it shows, the catalog listing of an install without the storefront. "storefront" is kept untranslated as the package name. |
+| `footer.builtOn` | Built on Cohesivo. | de fr es da nl no sv pl it | Was "Built on Ibexa DXP.": the product name only; the sentence is unchanged. |
+
+## Em dash sweep (2026-11-11)
+
+Every `—` in the templates and the ten catalogues became `-` (site titles, separators, the spec table's empty cell, the
+settings list), including strings approved on 2026-10-28. Confirm the hyphen reads right in each language, or restore
+the dash where it should stay.

@@ -23,7 +23,7 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
- * Shared harness for rendering Helse Twig templates without an Cohesivo kernel.
+ * Shared harness for rendering Helse Twig templates without a Cohesivo kernel.
  *
  * Loader: namespace `ibexadesign` resolves `views/themes/helse_commerce` first, then `views/themes/helse`,
  * mirroring the design fallback order Cohesivo applies at runtime.

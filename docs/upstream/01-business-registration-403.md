@@ -35,4 +35,4 @@ Load the parent location with `Repository::sudo()` (it is only used as the paren
 
 None. design-helse ships the registration, confirmation and wait templates (they are covered by template tests), but the form itself cannot be seen anonymously until the permission is fixed. A site owner can grant Anonymous read access to the application parent location.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

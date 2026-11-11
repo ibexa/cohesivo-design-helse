@@ -87,7 +87,7 @@ Checked on v6d (`APP_ENV=prod`, `ibexa/storefront 6.0.x-dev f6a907db1dfc`). Scra
 # Part A — stock storefront and commerce templates
 
 
-Read-only investigation of V6D=`/Users/kamil/Work/PoC/v6d` (Cohesivo Commerce 6.0.x-dev, prod, `http://127.0.0.1:8000`).
+Read-only investigation of V6D=`/Users/kamil/Work/PoC/v6d` (Cohesivo 6.0.x-dev, prod, `http://127.0.0.1:8000`).
 All paths are relative to V6D unless they start with `design-helse/`. Bundle shorthand: `SF` = `vendor/ibexa/storefront/src/bundle`,
 `CART`, `CHK`, `SL` (shopping-list), `PC` (product-catalog), `OM` (order-management), `PERS` (personalization) = `vendor/ibexa/<bundle>/src/bundle`.
 Theme roots: `SF/Resources/views/themes/storefront/`, `<bundle>/Resources/views/themes/standard/`.

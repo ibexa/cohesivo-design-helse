@@ -34,4 +34,4 @@ Generate each link with the router for the current location and the target langu
 
 design-helse's header uses its own switcher (`src/lib/Twig/LanguageSwitcherExtension.php`), which links each translation's own URL. Only sites using prototype-base's template are affected.
 
-Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on a Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

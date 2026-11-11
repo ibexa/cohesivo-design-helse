@@ -2,7 +2,7 @@
     The customer center, the portal's home for a member (`ibexa.corporate_account.customer_portal.customer_center`).
     Variables of CustomerCenterView and its subscriber: `company`, `latest_orders` (the company's last paid or confirmed
     orders: `getId()`, `getDate()`, `getTotal()` Money, `getState()`, `getInvoice()`), `orders_sum` (OrdersSum: the
-    sum as Money, null without a currency) and `sales_rep` (an Cohesivo User, or null).
+    sum as Money, null without a currency) and `sales_rep` (a Cohesivo User, or null).
     - The greeting is the h1, with the member's name. The page is the signed-in member's own and is never cached shared,
       as the stock page, which printed the sales rep and the orders.
     - The tiles: the orders total (hidden without a sum, where stock printed 0) and the date of the latest order. No

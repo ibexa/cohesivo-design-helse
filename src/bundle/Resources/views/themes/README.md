@@ -99,7 +99,7 @@ design namespace that resolves nowhere; it is a known upstream defect (reported 
 ## Storefront (`helse_commerce`)
 
 **Theme placement.** A template goes in `helse_commerce/` only when it cannot render without `ibexa/storefront`;
-everything an Experience install also shows lives in `helse/`.
+everything an install without the storefront also shows lives in `helse/`.
 
 | `helse/` (renders with or without the storefront) | `helse_commerce/` (storefront installed) |
 |---|---|
@@ -108,7 +108,7 @@ everything an Experience install also shows lives in `helse/`.
 In `helse/`, anything that exists only with the storefront (its routes, its Twig functions, an
 `@ibexadesign/{storefront,cart,checkout,shopping_list}/…` include, an `ibexa-store-*` / `ibexa-crt-*` / `ibexa-sl-*`
 class) sits inside `{% if helse_has_storefront() %}` or `{% if helse_has_wishlist() %}`. Twig resolves functions when it
-compiles a template, so an unguarded call breaks every product page of an Experience install; `NoStorefrontReferencesTest`
+compiles a template, so an unguarded call breaks every product page of an install without the storefront; `NoStorefrontReferencesTest`
 fails on one (`helse_has_account_wishlist()` counts as a wish list guard). The save controls follow the visitor, not the
 install: a visitor with an account wish list (`helse_has_account_wishlist()`: the bundle, signed in, shopping-list Edit
 policy) gets the stock Save pill, the heart to the shopping list and the cart's move buttons; everyone else, signed out
@@ -184,7 +184,7 @@ cacheable HTML (the mini cart count is a literal `0` that the cart script fills)
 
 ## Accounts (`helse`, `helse_commerce`)
 
-**Theme placement.** Every sign-in, registration and password page is in `helse/`, because an Experience install has
+**Theme placement.** Every sign-in, registration and password page is in `helse/`, because an install without the storefront has
 them too: `security/**` (login, registration and its confirmation, change password and its success page),
 `user/**` (the `import`/storefront login, the auth layout, forgot and reset password, the settings pages), `ui/mail/**`
 (the mail base and its components) and the portal's own variants under `customer_portal/account/**`. Only the
