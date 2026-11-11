@@ -99,16 +99,17 @@ test('signed in, the change-password and settings pages render', async ({ page }
 });
 
 // The account gate (Task 2): a signed-out visitor on a My account page is sent to sign in and, with no `_target_path`
-// of Helse's own, back to the page they asked for.
+// of Helse's own, back to the page they asked for. On `site`: the customer role may not read the `en` siteaccess (every
+// page there is a 403 for it, see docs/dev-environment.md).
 for (const [label, path, heading] of [
-    ['a signed-out visitor opening My account is sent to sign in and back', '/en/user/order', 'My account'],
-    ['a deep account URL survives the sign-in', '/en/user/settings/list', 'My account'],
+    ['a signed-out visitor opening My account is sent to sign in and back', '/site/user/order', 'My account'],
+    ['a deep account URL survives the sign-in', '/site/user/settings/list', 'My account'],
 ]) {
     test(label, async ({ page }) => {
         test.skip(!hasLogin(customer), missingLogin('HELSE_E2E_CUSTOMER'));
         const errors = watchForErrors(page);
         await page.goto(`${twigUrl}${path}`);
-        expect(new URL(page.url()).pathname).toBe('/en/login');
+        expect(new URL(page.url()).pathname).toBe('/site/login');
         await expect(page.locator('.auth-form input[name="_target_path"]')).toHaveCount(0);
 
         const [login, password] = customer;

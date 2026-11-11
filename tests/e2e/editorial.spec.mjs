@@ -35,8 +35,9 @@ test('an editor sees the unsupported-block label in Page Builder preview', async
     test.skip(!contentId || !locationId, 'HELSE_EDITORIAL_PROBE_CONTENT_ID and _LOCATION_ID are not set');
 
     await page.goto(`${twigUrl}/admin/login`);
-    await page.fill('#username', editor[0]);
-    await page.fill('#password', editor[1]);
+    // Typed key by key: the back-office login enables its submit button from keyboard events, which fill() does not send.
+    await page.locator('#username').pressSequentially(editor[0]);
+    await page.locator('#password').pressSequentially(editor[1]);
     await Promise.all([page.waitForNavigation(), page.locator('[type=submit]').first().click()]);
     expect(new URL(page.url()).pathname, 'signed in to the back office').not.toMatch(/\/login$/);
 
