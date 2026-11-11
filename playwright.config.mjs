@@ -4,8 +4,8 @@
  */
 import { defineConfig } from '@playwright/test';
 
-// The checks run against two live apps: the Twig site (a Cohesivo install with this package as the active design)
-// and the headless Next.js app it is compared with. See docs/dev-environment.md for how to start both.
+// The checks run against a live Cohesivo install with this package as the active design. See docs/dev-environment.md
+// for the variables and logins.
 export default defineConfig({
     testDir: './tests/e2e',
     testMatch: '**/*.spec.mjs',
@@ -24,7 +24,6 @@ export default defineConfig({
         trace: 'off',
     },
     projects: [
-        { name: 'parity', testMatch: 'parity.spec.mjs' },
         { name: 'smoke', testMatch: 'smoke.spec.mjs' },
         { name: 'nojs', testMatch: 'nojs.spec.mjs' },
         // Storefront flows that write to the instance (carts, a checkout, the customer's wish list): one at a time,
@@ -36,13 +35,13 @@ export default defineConfig({
         // Needs the dev probe page (docs/dev/editorial-probe/README.md) and an editor login; skipped without them.
         { name: 'editorial', testMatch: 'editorial.spec.mjs', workers: 1, fullyParallel: false },
         { name: 'a11y', testMatch: 'a11y.spec.mjs', grepInvert: /@teal/ },
-        // Rebuilds the Twig site's CSS with another palette, which would break the parity run if both overlapped, so
-        // it waits for every other project. Run it alone with `--project=a11y-teal --no-deps`.
+        // Rebuilds the Twig site's CSS with another palette, which would change what the other projects see if they
+        // overlapped, so it waits for every other project. Run it alone with `--project=a11y-teal --no-deps`.
         {
             name: 'a11y-teal',
             testMatch: 'a11y.spec.mjs',
             grep: /@teal/,
-            dependencies: ['parity', 'smoke', 'nojs', 'a11y', 'commerce', 'accounts', 'portal'],
+            dependencies: ['smoke', 'nojs', 'a11y', 'commerce', 'accounts', 'portal', 'editorial'],
         },
     ],
 });

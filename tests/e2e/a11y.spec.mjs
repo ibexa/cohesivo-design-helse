@@ -27,7 +27,7 @@ const TARGETS = [
     { id: 'home', path: '/en/' },
     { id: 'styleguide', path: '/en/_helse/styleguide' },
     { id: 'article', path: byId('article').twigPath },
-    // Same upstream block as its parity entry: anonymous visitors are redirected to the login page.
+    // Same upstream block as its entry in pages.mjs: anonymous visitors are redirected to the login page.
     { id: 'search-results', path: byId('search').twigPath, skip: byId('search').skip },
     { id: 'contact-form', path: byId('form').twigPath },
     { id: 'not-found', path: byId('not-found').twigPath, status: 404 },

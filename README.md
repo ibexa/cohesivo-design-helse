@@ -7,7 +7,7 @@ It has two jobs:
 - **Sales demo.** Sales engineers install it on a demo instance, regenerate the brand colours and, if needed, add a thin prospect theme with the prospect's logo and fonts.
 - **Reference.** Partner developers can read it to see how a Cohesivo-style template set is built: design list, theme layers, tokens, fallbacks, quality gates.
 
-The visual language is the same as the headless demo (same tokens, fonts and components), so a Twig site and a headless site look alike.
+The design started as a port of the headless Helse demo (its tokens, fonts and components) and now evolves on its own.
 
 ## Status
 
@@ -288,7 +288,7 @@ The other generator variables (secondary, tertiary, quaternary) are ignored.
 
 Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`, hover `#154e80`. A copy of the full Helse file is in `docs/dev/helse-variables.scss`.
 
-- **Derived scales.** If a colour equals the Helse default the hand-tuned headless scale is used (the default demo is pixel-identical to headless). Any other colour gets a 50-900 scale computed in the browser with `color-mix()` in OKLCH, so hue is kept and lightness steps evenly.
+- **Derived scales.** If a colour equals the Helse default the hand-tuned Helse scale is used. Any other colour gets a 50-900 scale computed in the browser with `color-mix()` in OKLCH, so hue is kept and lightness steps evenly.
 - **Contrast-checked foregrounds.** Text on a filled surface cannot be chosen by CSS, so Sass picks it at build time: `--primary-foreground` and `--accent-foreground` are white or a dark brand ink, whichever has the better contrast on the new colour. A rebrand to a pale colour therefore keeps readable buttons.
 - Every other colour, spacing, radius, shadow and font size is a CSS custom property in `src/bundle/Resources/public/scss/tokens/`; components use only those.
 
@@ -491,16 +491,11 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 
 ## Known limits
 
-- Parity with the headless demo (`tests/e2e/pages.mjs`): every compared page is within the default 0.03 for the page
-  body except three accepted differences. about-us lists the seven children of the prototype `folder` query where
-  headless lists nine (the Our Teams and Stores sub-folders); careers shows Helse's careers view where headless does
-  not register its own for that folder; blog-post renders the `factbox` custom tag as a styled aside where headless
-  has no factbox renderer and prints the bare paragraph. The last two are headless defects.
 - Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Cohesivo's core
-  query types cap a result at 25 items, while the headless app pages 12 at a time. The demo folders hold nine items
+  query types cap a result at 25 items. The demo folders hold nine items
   or fewer, so there is no pager; a larger folder would show its first 25 items only.
 - The search page groups results per page. prototype-base's search controller pages at 10 results, so a content
-  type whose hits fall on another page is grouped there; the headless app fetches 200 results and groups them all.
+  type whose hits fall on another page is grouped there.
 - prototype-base's search page (`base.search`) redirects anonymous visitors to the login page: its controller extends
   the back-office base controller, whose access check requires a logged-in user. The overlay's suggestions work
   anonymously; its "View all results" link and the no-JavaScript search link need the upstream fix (see
@@ -516,8 +511,6 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   (`ibexa.design_helse.account_requires_login: false`); by default `/user/order` redirects to sign-in.
 - Storefront customers have no profile or address pages: My account is Orders, Wish lists, Settings, Change password
   and Log out. Cohesivo ships no profile-edit or address-book page for them (a possible later phase).
-- Parity with the headless demo: about-us (seven children against nine), careers and blog-post stay raised and are
-  accepted differences (see the first item above); home and the 390px product pages are at the default 0.03.
 - Signing out does not copy the account wish list back into the browser, and the move always targets the default list.
 - Anonymous `GET /<siteaccess>/user/order` answers 200 upstream (the stock controller would list the orders of the
   anonymous user, which every guest checkout shares). Helse shows a sign-in state there and never lists orders for an
@@ -569,7 +562,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and no-storefront catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Cohesivo site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Cohesivo install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and no-storefront catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Cohesivo site and the system Chrome. `HELSE_V6D_DIR` must point to the Cohesivo install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

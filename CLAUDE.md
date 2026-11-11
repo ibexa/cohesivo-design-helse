@@ -13,11 +13,15 @@ Purposes, in this order:
 1. **A sales demo** that is polished, complete and reliable on demo instances.
 2. **A public reference** for partners and the community. Structure, conventions and comments are part of the product.
 
-The visual source of truth is the headless Next.js demo (`headless-demo/frontend`). Twig must look **exactly** like it
-(tokens, type, spacing, icons, logo, layouts, light/dark, motion), implemented natively in Twig, not ported from React.
+**The design is its own now (product owner, 2026-11-11).** It started as a native Twig port of the headless Next.js
+demo (`headless-demo/frontend`): tokens, type, spacing, icons, logo, layouts, light/dark and motion. Matching headless
+was the goal of Phases 1–6 and is no longer one: design-helse evolves on its own, and there is no parity check. Keep the
+Helse design system consistent (the same tokens and components everywhere) rather than following headless. Comments
+that say "after headless X" record where a piece came from.
 
-Binding spec: `docs/superpowers/specs/2026-10-23-design-helse-design.md`, extended by
-`docs/superpowers/specs/2026-10-28-design-helse-phase-6-design.md` (which wins on the account area and wish list).
+Spec: `docs/superpowers/specs/2026-10-23-design-helse-design.md`, extended by
+`docs/superpowers/specs/2026-10-28-design-helse-phase-6-design.md` (which wins on the account area and wish list). Both
+are binding except where they require parity with headless, which this file overrides.
 
 ## Naming: Cohesivo
 
@@ -68,14 +72,15 @@ plural forms where the language needs them (Polish has 3). List new non-English 
 
 **Styling.** Hand-written SCSS with custom properties, nesting and cascade layers. No Tailwind, no framework.
 Colours, spacing, radii, shadows and font sizes come only from the tokens in `src/bundle/Resources/public/scss/tokens/`
-(stylelint rejects raw hex and px elsewhere). Token values are copied verbatim from headless `frontend/app/globals.css`.
+(stylelint rejects raw hex and px elsewhere). The token values came from headless `frontend/app/globals.css`; change them
+in the token files, as Helse's own.
 Classes are kebab-case BEM. The theme key in localStorage is `helse-theme`, and `<html data-theme="light|dark">`.
 `public/variables.scss` (the demo generator's colours) must keep working, and contrast must stay WCAG AA with an
 arbitrary generated palette (the teal a11y run checks this).
 
 **JavaScript.** Small vanilla ES modules in `src/bundle/Resources/public/js/modules/`, wired from `js/helse.js` and bound
-by `data-helse="…"` attributes. Init must be idempotent. Respect `prefers-reduced-motion`. Everything that works
-without JS in headless must work without JS here (the `nojs` e2e project checks it).
+by `data-helse="…"` attributes. Init must be idempotent. Respect `prefers-reduced-motion`. Content, navigation,
+forms, filters and variant links work without JS; only enhancements need it (the `nojs` e2e project checks it).
 
 **Comments** explain *why* (the Cohesivo concept, the trade-off) for partner readers. No narration of what the code
 does. Match the surrounding density and tone.
@@ -89,7 +94,7 @@ src/lib/      Twig extensions, FallbackLoader, controllers, console commands (ga
               Catalog, Account, Event subscribers, Coverage
 tests/php     PHPUnit (templates rendered in isolation through TemplateTestCase, with no kernel)
 tests/js, tests/scss   node:test
-tests/e2e     Playwright: parity, smoke, nojs, a11y, a11y-teal, commerce, accounts, portal, editorial
+tests/e2e     Playwright: smoke, nojs, a11y, a11y-teal, commerce, accounts, portal, editorial
 docs/         dev-environment.md, coverage-matrix.md, translations-needing-review.md, upstream/ (issue files for
               other packages), dev/ (inventories, migrations), superpowers/ (specs, plans, handoffs)
 ```
@@ -117,19 +122,16 @@ helse:check:templates --siteaccesses=<sf-light-id>,<sf-dark-id>,<sf-color-id> --
 helse:check:templates --siteaccesses=en,site,corporate --report=docs/coverage-matrix.md
 ```
 
-e2e (needs the Twig site on :8000, the headless app on :5173 and the system Chrome):
+e2e (needs the Twig site on :8000 and the system Chrome):
 `HELSE_V6D_DIR=<ibexa-dir> npm run test:e2e`. Playwright **must** use `channel: 'chrome'`; never run
 `npx playwright install`. All variables, logins and quirks are in `docs/dev-environment.md`.
 
 ## Dev instance and environment
 
 - Dev and verification instance: a Cohesivo 6.0.x-dev install with the storefront (on the original machine
-  `/Users/kamil/Work/PoC/v6d`, http://127.0.0.1:8000, `APP_ENV=prod`, Helse site root location 136). It is the same
-  CMS the headless app reads, so parity compares the same content. The package is installed there as a symlinked
+  `/Users/kamil/Work/PoC/v6d`, http://127.0.0.1:8000, `APP_ENV=prod`, Helse site root location 136). The package is installed there as a symlinked
   Composer path repository. Leave the headless companion bundle alone. **Never touch** `/Users/kamil/Work/PoC/mcp_test`
   (v5) or `/Users/kamil/Work/PoC/v600`.
-- Headless app: `headless-demo/frontend`, started with
-  `CMS_BASE_URL=http://127.0.0.1:8000 NEXT_PUBLIC_PB_ORIGIN=http://127.0.0.1:8000 npm run dev` (port 5173).
 - After changing SCSS or JS: `configName=ibexa yarn ibexa:dev` in the instance. Plain `yarn encore dev` builds only
   the app config. After changing templates or config: `php bin/console cache:clear --env=prod`. After changing block
   definitions, also `cache:pool:clear cache.tagaware.filesystem cache.app --env=prod`. Warm the cache with a few

@@ -11,7 +11,7 @@ test('a run that includes the teal project fails loudly without HELSE_V6D_DIR', 
 });
 
 test('a run without the teal project does not need it', () => {
-    assert.doesNotThrow(() => assertVariablesRestorable({}, [...ARGV, '--project=parity']));
+    assert.doesNotThrow(() => assertVariablesRestorable({}, [...ARGV, '--project=nojs']));
     assert.doesNotThrow(() => assertVariablesRestorable({}, [...ARGV, '--project=smoke', '--project=a11y']));
 });
 

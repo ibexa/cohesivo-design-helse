@@ -30,14 +30,13 @@ export async function openThemedPage(browser, { url, viewport, theme, javaScript
 }
 
 /**
- * Freezes the page for pixel comparison: no transitions or animations, no text caret, and no Next.js dev-mode
- * indicator (a fixed overlay that only the headless dev server adds).
+ * Freezes the page for the audit: no transitions or animations (axe reads colours mid-fade otherwise) and no text
+ * caret.
  */
 export async function freeze(page) {
     await page.addStyleTag({
         content: `
             *, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }
-            nextjs-portal { display: none !important; }
         `,
     });
 }
