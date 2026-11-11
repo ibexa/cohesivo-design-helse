@@ -48,7 +48,7 @@ final class PortalDashboardTest extends TemplateTestCase
         self::assertInstanceOf(ChainLoader::class, $loader);
         $loader->addLoader(new FilesystemLoader(dirname(__DIR__, 3) . '/vendor/symfony/twig-bridge/Resources/views/Form'));
         $twig->addExtension(new FormExtension());
-        // Stock Ibexa filters of the portal's orders: a price, a date, and corporate-account's label of an order state.
+        // Stock Cohesivo filters of the portal's orders: a price, a date, and corporate-account's label of an order state.
         $twig->addFilter(new TwigFilter('ibexa_format_price', static fn (object $money): string => 'EUR ' . $money->amount));
         $twig->addFilter(new TwigFilter('ibexa_short_datetime', static fn (\DateTimeInterface $date): string => $date->format('d/m/Y')));
         $twig->addFilter(new TwigFilter('ibexa_corporate_account_render_order_status', static fn (string $state): string => 'label:' . $state));
@@ -106,7 +106,7 @@ final class PortalDashboardTest extends TemplateTestCase
     }
 
     /**
-     * An Ibexa User as the templates read it: a name, an e-mail and the fields `contact_number` and `phone_number`.
+     * An Cohesivo User as the templates read it: a name, an e-mail and the fields `contact_number` and `phone_number`.
      *
      * @param array<string, string> $fields
      */

@@ -12,7 +12,7 @@
 # lists it either. URL: /en/forms/helse-block-showcase.
 #
 # Not placed: `user` (the landing_page content type does not allow it; only customer_portal_page does, and the
-# customer portal home, content 406, carries one), `qualifio` (Ibexa Engage is not configured on v6d; its block subscriber asks the connector for the
+# customer portal home, content 406, carries one), `qualifio` (Cohesivo Engage is not configured on v6d; its block subscriber asks the connector for the
 # channel and throws before the template runs, and Page Builder hides the block from editors for that reason), the
 # commerce, personalization and dashboard blocks (Phase 4 / back office).
 #
@@ -224,10 +224,10 @@
                                 visible: true
                                 attributes:
                                     - { id: a-cta-external-overlay-1, name: image, value: '146' }
-                                    - { id: a-cta-external-overlay-2, name: title, value: 'Built on Ibexa DXP' }
+                                    - { id: a-cta-external-overlay-2, name: title, value: 'Built on Cohesivo' }
                                     - { id: a-cta-external-overlay-3, name: text, value: 'An external call to action over a wide image.' }
-                                    - { id: a-cta-external-overlay-4, name: url, value: 'https://www.ibexa.co/' }
-                                    - { id: a-cta-external-overlay-5, name: button_text, value: 'Visit ibexa.co' }
+                                    - { id: a-cta-external-overlay-4, name: url, value: 'https://cohesivo.com/' }
+                                    - { id: a-cta-external-overlay-5, name: button_text, value: 'Visit cohesivo.com' }
                             -   id: b-banner
                                 type: banner
                                 name: Banner
@@ -235,7 +235,7 @@
                                 visible: true
                                 attributes:
                                     - { id: a-banner-1, name: contentId, value: '150' }
-                                    - { id: a-banner-2, name: url, value: 'https://www.ibexa.co/' }
+                                    - { id: a-banner-2, name: url, value: 'https://cohesivo.com/' }
                             -   id: b-teaser-grid
                                 type: teaser
                                 name: 'Teaser (grid)'
@@ -312,7 +312,7 @@
                                       value: |
                                           <?xml version="1.0" encoding="UTF-8"?>
                                           <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>A centred free-text zone closes the block.</para></section>
-                                    - { id: a-matrix-6, name: link, value: 'https://www.ibexa.co/' }
+                                    - { id: a-matrix-6, name: link, value: 'https://cohesivo.com/' }
                             -   id: b-teaser-text-left-right
                                 type: teaser_text_left_right_image_bottom
                                 name: 'Side by side text and image'
@@ -328,7 +328,7 @@
                                       name: text_right
                                       value: |
                                           <?xml version="1.0" encoding="UTF-8"?>
-                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>The right column, with <emphasis role="strong">bold</emphasis> text and a <link xlink:href="https://www.ibexa.co/" xlink:show="none">link</link>.</para></section>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><para>The right column, with <emphasis role="strong">bold</emphasis> text and a <link xlink:href="https://cohesivo.com/" xlink:show="none">link</link>.</para></section>
                                     - { id: a-side-3, name: image, value: '153' }
                                     - { id: a-side-4, name: subtitle, value: 'Side by side' }
                                     - { id: a-side-5, name: label, value: 'Read our mission' }
@@ -346,7 +346,7 @@
                                       name: content
                                       value: |
                                           <?xml version="1.0" encoding="UTF-8"?>
-                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><title ezxhtml:level="2">Rich text</title><para>A text block with a <link xlink:href="https://www.ibexa.co/" xlink:show="none">link</link>, a list and a quote.</para><itemizedlist><listitem><para>First point</para></listitem><listitem><para>Second point</para></listitem></itemizedlist><blockquote><para>Quoted text.</para></blockquote></section>
+                                          <section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ezxhtml="http://ibexa.co/xmlns/dxp/docbook/xhtml" xmlns:ezcustom="http://ibexa.co/xmlns/dxp/docbook/custom" version="5.0-variant ezpublish-1.0"><title ezxhtml:level="2">Rich text</title><para>A text block with a <link xlink:href="https://cohesivo.com/" xlink:show="none">link</link>, a list and a quote.</para><itemizedlist><listitem><para>First point</para></listitem><listitem><para>Second point</para></listitem></itemizedlist><blockquote><para>Quoted text.</para></blockquote></section>
                             -   id: b-tag
                                 type: tag
                                 name: Code
@@ -399,8 +399,8 @@
                                     - { id: a-cta-external-1-1, name: image, value: '149' }
                                     - { id: a-cta-external-1-2, name: title, value: 'Not shown in this view' }
                                     - { id: a-cta-external-1-3, name: text, value: 'An external call to action: image, text and a button.' }
-                                    - { id: a-cta-external-1-4, name: url, value: 'https://www.ibexa.co/' }
-                                    - { id: a-cta-external-1-5, name: button_text, value: 'Visit ibexa.co' }
+                                    - { id: a-cta-external-1-4, name: url, value: 'https://cohesivo.com/' }
+                                    - { id: a-cta-external-1-5, name: button_text, value: 'Visit cohesivo.com' }
                             -   id: b-cta-external-2
                                 type: call_to_action_external
                                 name: 'CTA external (image, title, text, button)'
@@ -410,8 +410,8 @@
                                     - { id: a-cta-external-2-1, name: image, value: '150' }
                                     - { id: a-cta-external-2-2, name: title, value: 'Scientists at work' }
                                     - { id: a-cta-external-2-3, name: text, value: 'The same card with a title.' }
-                                    - { id: a-cta-external-2-4, name: url, value: 'https://www.ibexa.co/' }
-                                    - { id: a-cta-external-2-5, name: button_text, value: 'Visit ibexa.co' }
+                                    - { id: a-cta-external-2-4, name: url, value: 'https://cohesivo.com/' }
+                                    - { id: a-cta-external-2-5, name: button_text, value: 'Visit cohesivo.com' }
                             -   id: b-cta-internal-1
                                 type: call_to_action_internal
                                 name: 'CTA internal (image, text, button)'

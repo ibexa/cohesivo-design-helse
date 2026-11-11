@@ -30,13 +30,13 @@ const REGIONS = {
  */
 // Long enough to wrap on every viewport, so the normalised tagline still exercises its line-height.
 const TAGLINE = 'A digital presence is not enough. Unleash your potential and reveal your true self';
-const BUILT_ON = 'Built on Ibexa DXP.';
+const BUILT_ON = 'Built on Cohesivo.';
 const KNOWN_DIFFERENCES = {
     twig: {
         normalise: [
             // R9: the footer tagline is a `helse` translation on Twig and the CMS `info` field in headless.
             { selector: '.footer__tagline', text: TAGLINE },
-            // R9: "Built on Ibexa DXP." vs "A headless demo built on Ibexa DXP.".
+            // R9: "Built on Cohesivo." vs "A headless demo built on Cohesivo.".
             { selector: '.footer__bottom > span:last-child', text: BUILT_ON },
         ],
         hide: [

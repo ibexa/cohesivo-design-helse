@@ -3,7 +3,7 @@ const path = require('path');
 
 const GENERATOR_DEFAULTS = path.resolve(__dirname, '../public/scss/_generator-defaults.scss');
 
-// Ibexa's prototype generator writes the project's brand values to public/variables.scss.
+// Cohesivo's prototype generator writes the project's brand values to public/variables.scss.
 // When that file exists it wins, so partners restyle Helse without touching the package;
 // otherwise the bundled defaults keep the build working on a fresh install.
 const resolveGeneratorVariables = (projectDir) => {

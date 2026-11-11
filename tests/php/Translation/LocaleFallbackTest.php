@@ -14,7 +14,7 @@ use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\Translator;
 
 /**
- * Ibexa turns a siteaccess language into the request locale through `ibexa.locale.conversion_map`
+ * Cohesivo turns a siteaccess language into the request locale through `ibexa.locale.conversion_map`
  * (`fre-FR` → `fr_FR`, `nor-NO` → `no_NO`); Symfony then falls back region → language → `en`.
  * Helse ships language-only catalogues, so every regional locale must land on its language file.
  * Projects that remap `nor-NO` to `nb_NO` still get Norwegian: Symfony's parent-locale data maps `nb` to `no`.
@@ -29,7 +29,7 @@ final class LocaleFallbackTest extends TestCase
     public static function provideLocales(): iterable
     {
         yield 'fr_FR → fr' => ['fr_FR', 'Accueil'];
-        yield 'no_NO (Ibexa nor-NO) → no' => ['no_NO', 'Hjem'];
+        yield 'no_NO (Cohesivo nor-NO) → no' => ['no_NO', 'Hjem'];
         yield 'nb_NO → nb → no' => ['nb_NO', 'Hjem'];
         yield 'de_DE → de' => ['de_DE', 'Startseite'];
         yield 'pl_PL → pl' => ['pl_PL', 'Strona główna'];

@@ -38,7 +38,7 @@ class IbexaDesignHelseExtension extends Extension implements PrependExtensionInt
         // Without this the compiled container stays stale after the prepend file changes.
         $container->addResource(new FileResource($file));
         foreach (Yaml::parseFile($file) as $extension => $config) {
-            // Ibexa appends a project's `design_list.helse` to this prepended list instead of replacing it, so a project
+            // Cohesivo appends a project's `design_list.helse` to this prepended list instead of replacing it, so a project
             // theme could never get in front of `helse` by redefining the list. Prospect themes are put first here.
             if ($extension === 'ibexa_design_engine') {
                 $config['design_list']['helse'] = array_merge($prospectThemes, $config['design_list']['helse']);

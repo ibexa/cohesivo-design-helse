@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 /**
  * Builds the `portal` and Site Factory design lists from the final `helse` list.
  *
- * Why a compiler pass and not a prepended config: Ibexa's design lists append. A prepended `portal` list ends up in
+ * Why a compiler pass and not a prepended config: Cohesivo's design lists append. A prepended `portal` list ends up in
  * front of the list the project (or prototype-corporate-portal) defines, so `creamy`, `base` and the `portal` theme
  * stay in the chain behind Helse. The only deterministic override is to rewrite the `ibexa.design.list` parameter after
  * all configuration is merged and before TwigThemePass and AssetThemePass read it (hence priority above 0).

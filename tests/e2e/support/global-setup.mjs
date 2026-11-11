@@ -25,7 +25,7 @@ const tealSelected = (argv) => {
 export function assertVariablesRestorable(env = process.env, argv = process.argv) {
     if (!env.HELSE_V6D_DIR && tealSelected(argv)) {
         throw new Error(
-            `HELSE_V6D_DIR is not set, and the ${TEAL_PROJECT} project is part of this run. Set it to the Ibexa install `
+            `HELSE_V6D_DIR is not set, and the ${TEAL_PROJECT} project is part of this run. Set it to the Cohesivo install `
             + 'that serves HELSE_TWIG_URL (docs/dev-environment.md), or run other projects with --project=<name>.',
         );
     }

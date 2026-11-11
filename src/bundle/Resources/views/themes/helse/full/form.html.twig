@@ -4,7 +4,7 @@
    Matched by content type form (prototype_design_views.yaml) with no controller, so only `content` and `location`
    are passed. Form Builder handles a submission before this renders: an invalid one shows this view again with the
    errors in the form, a valid one switches to form_builder/form_submit_message or form_submit_redirect.
-   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment. #}
+   `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is rendered as a fragment. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}

@@ -353,7 +353,7 @@ final class FormTest extends TemplateTestCase
     }
 
     /**
-     * How Ibexa renders an embedded form (rich text embed: ibexa_content::embedAction with `layout: false`, which
+     * How Cohesivo renders an embedded form (rich text embed: ibexa_content::embedAction with `layout: false`, which
      * Form Builder handles in that sub-request) and a full view rendered as a fragment: `no_layout` is true.
      *
      * @return array<string, array{array<string, mixed>}>

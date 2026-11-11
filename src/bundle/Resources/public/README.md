@@ -6,7 +6,7 @@ Built by Encore through `../encore/ibexa.config.js` into two entries, `helse-sty
 
 ```
 scss/helse.scss        entry; order matters (tokens, base, components)
-scss/_generator.scss   reads Ibexa's public/variables.scss through the `helse-generator-variables` alias
+scss/_generator.scss   reads Cohesivo's public/variables.scss through the `helse-generator-variables` alias
 scss/tokens/           the only place with colour, spacing, radius, shadow and type values
 scss/base/             fonts, reset, grid, prose, motion, page
 scss/components/       one partial per component (chrome, cards, listing, hero, person, store, job, FAQ, form, search,

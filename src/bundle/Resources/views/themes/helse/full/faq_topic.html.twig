@@ -1,6 +1,6 @@
 {# Full view of a faq_topic, after headless FaqTopicView: the question as the h1, an optional 16:9 image, then the
    answer (the short answer when there is none, the empty-answer text when there is neither). This is the topic's own
-   page; the faq view shows the same content inline. `no_layout` and `view_base_layout` are passed by Ibexa when a full
+   page; the faq view shows the same content inline. `no_layout` and `view_base_layout` are passed by Cohesivo when a full
    view is rendered as a fragment; the pagelayout is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

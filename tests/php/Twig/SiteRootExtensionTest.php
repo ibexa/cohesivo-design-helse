@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 use Twig\TwigFunction;
 
 /**
- * The repository double tracks sudo(): the location service and the translation helper behave like Ibexa's for a
+ * The repository double tracks sudo(): the location service and the translation helper behave like Cohesivo's for a
  * visitor who cannot read the root, so they throw UnauthorizedException unless they are called inside sudo().
  */
 final class SiteRootExtensionTest extends TestCase

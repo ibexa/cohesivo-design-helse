@@ -25,7 +25,7 @@ use Twig\TwigFunction;
  * item under the site root that prototype-base also reads).
  *
  * prototype-base's `prototype_project_information_param()` turns every field into a string through `->text`. On
- * Ibexa DXP 6 that loses two of the footer's fields: the e-mail field type is `ibexa_email` (prototype-base still
+ * Cohesivo 6 that loses two of the footer's fields: the e-mail field type is `ibexa_email` (prototype-base still
  * matches the 5.x `ezemail` name and so falls back to `->text`, which an e-mail value does not have), and the
  * privacy, terms and cookies fields are relations, which have no text at all. This reads those fields by their
  * value objects instead, so the footer shows what the headless app shows from the same item.
@@ -196,7 +196,7 @@ final class ProjectInformationExtension extends AbstractExtension implements Res
 
     /**
      * The URL alias of the siteaccess' tree root without its trailing slash (`''` for the repository root, or when the
-     * root has no alias), as Ibexa prefixes a path inside the tree.
+     * root has no alias), as Cohesivo prefixes a path inside the tree.
      */
     private function treeRootPrefix(): string
     {

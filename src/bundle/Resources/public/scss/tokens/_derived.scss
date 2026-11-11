@@ -1,7 +1,7 @@
 // Turns the five generator colours into the raw palette scales.
 //
 // A scale whose generator colour equals the Helse default gets the hand-tuned headless values,
-// so the default Ibexa demo is pixel-identical to the headless app. Any other colour gets a
+// so the default Cohesivo demo is pixel-identical to the headless app. Any other colour gets a
 // scale computed in the browser with color-mix() in OKLCH: steps keep the hue and move
 // lightness evenly, which reads far better than Sass lighten()/darken() in sRGB. The mix
 // percentages were fitted against the Helse scales, so a recoloured site keeps the same rhythm.

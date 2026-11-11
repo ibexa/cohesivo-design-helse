@@ -57,7 +57,7 @@ final class TemplateReferenceCollector
     /**
      * Templates of the back-office dashboard blocks and layouts. The dashboard is a Page Builder page too, so its
      * blocks and layouts share the global registries with the site's, but they render only in the admin siteaccess
-     * (whose design is not Helse) and Helse must never answer them. On Ibexa 6.0 these are exactly the blocks in the
+     * (whose design is not Helse) and Helse must never answer them. On Cohesivo 6.0 these are exactly the blocks in the
      * "Dashboard" category (ibexa/dashboard, order-management, product-catalog, personalization, prototype-base) and
      * the `dashboard_*` layouts (`@ibexadesign/dashboard/builder/layouts/…`); the category is a display label and is
      * not always set, so the template prefix is the criterion.
@@ -272,7 +272,7 @@ final class TemplateReferenceCollector
     }
 
     /**
-     * Every defined custom tag and style, whatever the siteaccess enables. Ibexa's rich text renderer resolves the
+     * Every defined custom tag and style, whatever the siteaccess enables. Cohesivo's rich text renderer resolves the
      * template from the global definition (`ibexa.field_type.richtext.custom_tags|custom_styles`); the siteaccess
      * list (`fieldtypes.ibexa_richtext.custom_tags`) only fills the editor toolbar. Editors insert tags in the back
      * office, so the site renders tags it does not enable itself (the prototype enables them for `admin_group` only).

@@ -7,7 +7,7 @@ disagree on the account area or the wish list, this document wins.
 
 Phases 1–5 shipped every surface. Using the storefront as a visitor shows one thing that makes no sense: the
 **"My account"** frame (heading, menu, breadcrumb) answers signed-out visitors. A guest who clicks the header's wish
-list heart lands on "My account › My wish list" with Edit and Delete buttons for a list they can never own (Ibexa
+list heart lands on "My account › My wish list" with Edit and Delete buttons for a list they can never own (Cohesivo
 refuses shopping lists to the Anonymous user). The account menu offered them "Change password" and "Log out". The order
 list shows a sign-in prompt inside an account frame.
 
@@ -29,16 +29,16 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   (`helse.savedList.v1` in localStorage, page `/<siteaccess>/_helse/list`, share link, CSV, print). Nothing about it
   says "account".
 - This holds **with and without** the wish list bundle (`ibexa/shopping-list`). Today, with the bundle, every visitor
-  gets the Ibexa wish list pill and the heart links to `/user/shopping-list`; from Phase 6 that is only for signed-in
+  gets the Cohesivo wish list pill and the heart links to `/user/shopping-list`; from Phase 6 that is only for signed-in
   visitors.
 - Header: signed out, the heart links to Saved products with its count badge (the existing `_saved_list_link`
   partial). Signed in with the wish list bundle, it links to the account wish list (`ibexa.storefront.shopping_list.default`).
   Signed in without the bundle, it stays Saved products (there is no account list to move to).
 - Product Save buttons (cards, product page) follow the same rule: signed out → the saved-list toggle
-  (`components/product_save`); signed in with the bundle → the existing Ibexa wish list pill.
+  (`components/product_save`); signed in with the bundle → the existing Cohesivo wish list pill.
 - The decision is made with the same check the header's account link uses today (`is_granted('IS_AUTHENTICATED_REMEMBERED')`),
   so the HTML stays cacheable per user context exactly as the header already is (spec caching rule: nothing
-  user-specific in cacheable HTML; signed-in vs signed-out is the user-context split Ibexa's HTTP cache already makes).
+  user-specific in cacheable HTML; signed-in vs signed-out is the user-context split Cohesivo's HTTP cache already makes).
 
 ### B. Moving saved products into the account on sign-in
 
@@ -47,8 +47,8 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   browser. The visitor sees one polite notice: "N saved products were moved to your wish list" with a link to it
   (an `aria-live` status, not a modal; dismissible; no notice when nothing moved).
 - It must be safe and idempotent:
-  - codes already in the account list are not sent again (Ibexa rejects a whole batch on one duplicate);
-  - a code that no longer resolves to a product is dropped, and must not block the others (Ibexa also rejects the
+  - codes already in the account list are not sent again (Cohesivo rejects a whole batch on one duplicate);
+  - a code that no longer resolves to a product is dropped, and must not block the others (Cohesivo also rejects the
     whole batch on one invalid code);
   - on the list limit (HTTP 406) the codes that fit are moved and the rest stay in the browser, with a notice that the
     list is full;
@@ -71,9 +71,9 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   - `ibexa.storefront.shopping_list.default` (`/user/shopping-list`) and the `ibexa.shopping_list.*` pages (list,
     view, create, update, delete, add);
   - `ibexa.user_profile.change_password`, `ibexa.user_settings.list`, `ibexa.user_settings.update` (already gated by
-    Ibexa; listed for completeness and tests).
+    Cohesivo; listed for completeness and tests).
 - Mechanism: the bundle denies access for those route names when the visitor is not `IS_AUTHENTICATED_REMEMBERED`
-  (an `AccessDeniedException` on `kernel.controller`, the same path Ibexa's own `RestrictedControllerInterface`
+  (an `AccessDeniedException` on `kernel.controller`, the same path Cohesivo's own `RestrictedControllerInterface`
   takes), so the firewall's form-login entry point redirects and saves the target path. No project `access_control`
   is needed. It applies on siteaccesses whose design is Helse; the corporate portal keeps its own gate. A bundle
   parameter switches it off (`ibexa.design_helse.account_requires_login`, default `true`). *Builder's call:* the exact
@@ -123,7 +123,7 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   `IS_AUTHENTICATED_REMEMBERED`, and the shopping-list edit policy (the same check the stock
   `can_edit_shopping_list` comes from). Everywhere §2A says "signed in with the bundle", read this test. Without it the
   visitor keeps Saved products (header link, Save toggles) even when signed in, and the move never runs. Caching:
-  roles are part of Ibexa's user-context hash, so the split stays per user context. *Cost if wrong:* a signed-in user
+  roles are part of Cohesivo's user-context hash, so the split stays per user context. *Cost if wrong:* a signed-in user
   without the policy gets the browser list instead of an account list — which is what they can actually use.
 - **Invalid codes vs policy 403.** The REST endpoint answers 403 for both. The move resolves the codes first through
   the saved list's products endpoint (`helse.saved_list_products`, which reports `missing` codes), drops the missing
@@ -138,7 +138,7 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
   "Save these to my list": with an account wish list, the codes go into the browser store and the move runs at once
   (one code path, one notice); otherwise as today.
 - **Upstream issue evidence.** Steps are derived from the vendor code (`file:line`) and from what was observed on v6d,
-  and each file says so ("Observed on an Ibexa DXP 6.0.x-dev install with design-helse; the stock path is …"). No clean
+  and each file says so ("Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock path is …"). No clean
   install is set up for this.
 
 ## 3. Non-goals
@@ -147,8 +147,8 @@ Purposes keep the spec §1 order: a reliable sales demo first, a partner referen
 - A CSP nonce/hash hook for the no-FOUC script (stays a README known limit).
 - Copying the account wish list back to the browser on sign-out; merging into a non-default list; choosing the target
   list.
-- Changing Ibexa's shopping-list policies or the Anonymous role on v6d.
-- Re-verifying the upstream findings on a clean Ibexa install.
+- Changing Cohesivo's shopping-list policies or the Anonymous role on v6d.
+- Re-verifying the upstream findings on a clean Cohesivo install.
 - Profile-edit and address-book pages for storefront customers (§8).
 - Matching headless on about-us (§8).
 - The corporate customer portal's own gate and menu (unchanged).
@@ -194,7 +194,7 @@ components), test split, task order, and how the Saved products page is labelled
 
 ## 8. Decisions by the product owner (2026-10-28)
 
-1. **Profile and addresses: left out.** My account is Orders, Wish lists, Settings, Change password, Log out. Ibexa
+1. **Profile and addresses: left out.** My account is Orders, Wish lists, Settings, Change password, Log out. Cohesivo
    ships no profile-edit or address-book page for storefront customers; building them is a possible later phase.
 2. **about-us parity: accepted.** Helse lists 7 children, headless 9 (headless also shows the Our Teams and Stores
    sub-folders that the prototype `folder` query leaves out). The raised limit stays and is documented as a known

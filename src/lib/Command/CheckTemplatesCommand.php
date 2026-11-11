@@ -36,7 +36,7 @@ use Twig\Loader\LoaderInterface;
  *
  * The styled fallbacks would otherwise make every missing template look fine at runtime, so the fallback loader
  * is switched off and names are resolved through the design-engine loader directly, which maps `@ibexadesign/`
- * onto the themes of the current siteaccess' design. Run it with Ibexa's global `--siteaccess` option so the
+ * onto the themes of the current siteaccess' design. Run it with Cohesivo's global `--siteaccess` option so the
  * design and the configuration are those of the site being checked.
  */
 #[AsCommand(name: self::NAME, description: 'Checks which configured templates Helse provides, inherits or misses')]
@@ -62,7 +62,7 @@ final class CheckTemplatesCommand extends Command
     /**
      * Sources (fnmatch globs) whose `bundle` templates are reported as `library`, which does not fail the check:
      * - `field_templates.*`: other bundles' field template libraries (taxonomy, ezdam, query, page, richtext, core).
-     *   Ibexa takes each field block from the first template, by priority, that has it; Helse's
+     *   Cohesivo takes each field block from the first template, by priority, that has it; Helse's
      *   `fields/content_fields.html.twig` (priority 100) wins every block it defines, and the rest are blocks for
      *   those bundles' own field types, not unstyled pages.
      * - the three `content_view_defaults` view types that keep core's value on purpose (config/dist/design_helse.yaml,
@@ -169,7 +169,7 @@ final class CheckTemplatesCommand extends Command
                 <info>bundle</info> (a bundle template outside any theme), <info>library</info> (a bundle template in a field_templates library, a default kept on purpose, a back-office view or a known upstream configuration defect; does not fail), <info>alias</info> (a block-only view type Helse draws with another view's template; the <info>resolved</info> column names it; does not fail), <info>missing</info>.
                 Exit code 1 when anything is missing or bundle, or with <info>--strict</info> also when anything is stock.
                 <info>--only</info> takes source prefixes matched by whole dotted segments; <info>--only</info> and <info>--except</info> scope the run (and the exit code and report) to some sources, so a task can gate just its own templates.
-                Pass Ibexa's global <info>--siteaccess</info> option to check one siteaccess, or <info>--siteaccesses=en,site,corporate</info> to run each in its own process (the design depends on the siteaccess the process starts in) and print one section per siteaccess; the exit code is the worst of them.
+                Pass Cohesivo's global <info>--siteaccess</info> option to check one siteaccess, or <info>--siteaccesses=en,site,corporate</info> to run each in its own process (the design depends on the siteaccess the process starts in) and print one section per siteaccess; the exit code is the worst of them.
                 With the storefront installed, rows <info>storefront.<template></info> list the templates that storefront controllers, Twig runtimes and form themes render by name (the cart, the checkout steps, order and shopping list pages, the status and discount badges, the storefront form themes); they are <info>stock</info> until Helse ships its own. <info>--only=storefront</info> checks just those. Rows <info>portal.<template></info> list the corporate portal pages, on a siteaccess whose design is <info>portal</info>.
                 HELP);
     }

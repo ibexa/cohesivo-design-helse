@@ -2,7 +2,7 @@
    (route base.search) with `form` (a GET form named `search`; only its `query` is shown, the other fields keep
    their defaults), and, once a query was searched, `results` (Content objects) and `pager` (Pagerfanta, 10 a page).
    Without a query only `form` is passed. `error` is optional: the controller does not catch search failures
-   itself (Ibexa's error page handles them), so the state is for a controller that does.
+   itself (Cohesivo's error page handles them), so the state is for a controller that does.
 
    The form is a plain GET to this page: the field is `minlength="2"`, nothing needs JavaScript, and a new search
    leaves out `search[page]` so it starts on page 1. Pagination keeps `search[query]`.
@@ -14,7 +14,7 @@
    Results are Content, not Locations: each card is the `card` view of the content's main location. A content item
    with no main location cannot be shown and is left out. The groups reveal with min(index, 4) * 80ms, the cards
    inside do not reveal on their own (listing_grid `reveal: false`), or a group would wait for every card's stagger.
-   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment. #}
+   `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is rendered as a fragment. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
 

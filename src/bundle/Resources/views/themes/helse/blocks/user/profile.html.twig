@@ -1,6 +1,6 @@
 {# Page Builder "User profile" (`user/profile`, prototype-page): the signed-in visitor's name and e-mail on a card with
    an avatar initial. New design: headless has no renderer for it, and the stock template is an admin-style definition
-   list of every user field. Anonymous visitors get the wrapper only; `app.user` is empty for them even though Ibexa
+   list of every user field. Anonymous visitors get the wrapper only; `app.user` is empty for them even though Cohesivo
    loads the Anonymous user for permissions. The block shows personal data, so it must not sit in a shared cache (see
    docs/dev-environment.md). The user's name is the `first_name` and `last_name` fields of the user content type, with
    the content name (the login) when both are empty. #}

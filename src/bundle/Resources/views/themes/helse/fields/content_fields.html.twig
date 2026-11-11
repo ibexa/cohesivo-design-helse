@@ -2,7 +2,7 @@
    type, named `<fieldtype>_field` like the blocks of @IbexaCore/content_fields.html.twig; types not defined here
    fall through to the next field template. The markup follows headless `components/fields/*`.
 
-   Ibexa hands every block `field`, `content`, `versionInfo`, `fieldSettings` and `parameters`. A block renders
+   Cohesivo hands every block `field`, `content`, `versionInfo`, `fieldSettings` and `parameters`. A block renders
    nothing for an empty field, unless the caller passes `parameters.show_empty: true`: then it renders the headless
    empty-state text (field.notSet, field.imageUnavailable, field.noTags, field.relationUnavailable).
 
@@ -41,7 +41,7 @@
     {%- endif -%}
 {% endblock %}
 
-{# Ibexa's empty document is not "empty" to ibexa_field_is_empty but renders as `<p></p>`; the same guard as
+{# Cohesivo's empty document is not "empty" to ibexa_field_is_empty but renders as `<p></p>`; the same guard as
    helpers.prose() (components/_macros) keeps that from printing an empty prose wrapper. #}
 {% block ibexa_richtext_field %}
     {%- set html = ibexa_field_is_empty(content, field) ? '' : field.value.xml|ibexa_richtext_to_html5 -%}
@@ -118,7 +118,7 @@
 
 {% block ibexa_taxonomy_entry_assignment_field %}
     {%- set language = field.languageCode|default('') -%}
-    {#- Ibexa's value keeps the entries in a private property: Twig cannot read `.taxonomyEntries` on it, the getter can. -#}
+    {#- Cohesivo's value keeps the entries in a private property: Twig cannot read `.taxonomyEntries` on it, the getter can. -#}
     {%- set entries = field.value.getTaxonomyEntries is defined ? field.value.getTaxonomyEntries() : field.value.taxonomyEntries|default([]) -%}
     {#- An entry of the `tags` taxonomy links to its tag page (route `helse.tag`); a product category stays a chip. -#}
     {%- set labels = entries|map(entry => {label: entry.names[language]|default(entry.name), href: entry.taxonomy|default('') == 'tags' and helse_route_exists('helse.tag') ? path('helse.tag', {identifier: entry.identifier}) : null}) -%}

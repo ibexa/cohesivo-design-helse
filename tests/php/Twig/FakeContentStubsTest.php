@@ -11,7 +11,7 @@ namespace Ibexa\Tests\DesignHelse\Twig;
 use Twig\Error\RuntimeError;
 
 /**
- * The content stubs must be no more lenient than Ibexa: reading a field the content type does not have throws there
+ * The content stubs must be no more lenient than Cohesivo: reading a field the content type does not have throws there
  * (FieldHelper, ibexa_render_field, prototype_image_field_value), so it throws here too, and only ibexa_has_field is a
  * safe probe.
  */

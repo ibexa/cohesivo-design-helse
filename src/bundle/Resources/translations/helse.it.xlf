@@ -76,7 +76,7 @@
       </trans-unit>
       <trans-unit id="footer.builtOn" resname="footer.builtOn">
         <source>footer.builtOn</source>
-        <target>Realizzato con Ibexa DXP.</target>
+        <target>Realizzato con Cohesivo.</target>
       </trans-unit>
       <trans-unit id="footer.legal" resname="footer.legal">
         <source>footer.legal</source>

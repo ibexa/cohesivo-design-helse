@@ -61,7 +61,7 @@ final class CheckTemplatesCommandTest extends TestCase
             $runner,
         );
 
-        // Ibexa's console adds `--siteaccess` to the application definition, not to each command.
+        // Cohesivo's console adds `--siteaccess` to the application definition, not to each command.
         $application = new Application();
         $application->getDefinition()->addOption(new InputOption('siteaccess', null, InputOption::VALUE_OPTIONAL));
         $application->add($command);
@@ -458,7 +458,7 @@ final class CheckTemplatesCommandTest extends TestCase
 
     private function appLevelTheme(string $theme): FilesystemLoader
     {
-        // Ibexa's design engine registers `%twig.default_path%/themes/<theme>/` ahead of the bundle themes.
+        // Cohesivo's design engine registers `%twig.default_path%/themes/<theme>/` ahead of the bundle themes.
         $dir = $this->tmp . '/templates/themes/' . $theme;
         mkdir($dir . '/full', 0777, true);
         touch($dir . '/full/event.html.twig');

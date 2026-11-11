@@ -27,7 +27,7 @@
   - Helse ships `customer_portal/**` and the `corporate_account/**` leaf pages the portal controllers render. They extend Helse's portal layout (the pagelayout plus a side menu) and keep the corporate-account JS hooks listed in a hook-contract fixture, as Phase 4 did for the storefront.
   - Admin-ui CSS is never loaded on a Helse page.
 
-**Tech Stack:** As Phase 4. PHP 8.3+, Symfony 7.4, Ibexa DXP 6.0.x-dev, Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`). New this phase:
+**Tech Stack:** As Phase 4. PHP 8.3+, Symfony 7.4, Cohesivo 6.0.x-dev, Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`). New this phase:
 - `ibexa/corporate-account` and `ibexa/user` classes are read in tests only, through `vendor/` (already present through Experience);
 - the corporate-account Encore build (`ibexa`), which v6d already compiles.
 
@@ -462,7 +462,7 @@ tests/e2e/{accounts,portal}.spec.mjs (+ pages, smoke, a11y, nojs, parity, playwr
   - Each group is a section with a definition list (setting name, current value as `value_definitions[id].getDisplayValue(value)`, an "Edit" link to `ibexa.user_settings.update`).
   - It links to change password when `can_change_password`.
 - `update` reads `form`, `title` and `user_setting_group` and renders the subform's `value` widget with Helse's form theme. It does not include `ui/component/table/table_header`.
-- Setting names and descriptions come from the setting definitions (translated by Ibexa); headings and buttons are `settings.*` keys.
+- Setting names and descriptions come from the setting definitions (translated by Cohesivo); headings and buttons are `settings.*` keys.
 - The storefront variants include the `helse` partials inside `storefront/account_layout`; the portal variants include them inside `layout_with_menu`.
 
 - [ ] **Step 1: Write failing tests:**

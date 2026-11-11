@@ -1,4 +1,4 @@
-# Without the storefront there is no commerce layer; "helse" falls straight back to Ibexa's standard design.
+# Without the storefront there is no commerce layer; "helse" falls straight back to Cohesivo's standard design.
 ibexa_design_engine:
     design_list:
         helse: [helse, standard]

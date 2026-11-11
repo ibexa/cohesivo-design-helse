@@ -19,7 +19,7 @@ use Twig\Source;
  * template answers, so a content type, view type or Page Builder block without a Helse template yet renders
  * inside the Helse chrome instead of failing with a 500.
  *
- * Ibexa's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates
+ * Cohesivo's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates
  * that a design may not ship. Because this loader sits after the design-engine loader in the chain, it is only
  * asked about names the real themes cannot resolve.
  *
@@ -88,7 +88,7 @@ final class FallbackLoader implements LoaderInterface
         'card' => 'card',
         'blocks' => 'block',
         'layouts' => 'layout',
-        // Whole pages that Ibexa core, ibexa/user, prototype-base and storefront render directly from a controller
+        // Whole pages that Cohesivo core, ibexa/user, prototype-base and storefront render directly from a controller
         // or a siteaccess setting (login, registration, password forms, error pages, search): the partial `any`
         // note would be the entire response, without doctype, styles or navigation.
         'security' => 'page',

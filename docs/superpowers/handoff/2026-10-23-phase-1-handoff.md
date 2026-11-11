@@ -61,7 +61,7 @@ Fix early in Phase 2:
 - `--link` / hover colours not contrast-checked for arbitrary generator palettes (prose links arrive in Phase 2).
 - Wire `ibexa_seo` into the head (optional dependency).
 - Menu sub-requests: 3 + 3N inline `render(controller())` per page; consolidate (MenuController groups by parent) when touching navigation.
-- `meta.html.twig` title / project description fallback; `<title>` on v6d currently shows "Ibexa" (instance content).
+- `meta.html.twig` title / project description fallback; `<title>` on v6d currently shows "Cohesivo" (instance content).
 - Page fallback shows "Not designed yet" on 404/403/500 until real `exceptions/*` templates exist.
 - php-cs-fixer suggests 5 non-header style diffs (not applied); run `PHP_CS_FIXER_IGNORE_ENV=1 composer fix-cs` on PHP 8.5.
 

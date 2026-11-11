@@ -12,7 +12,7 @@ being retired.
 `design-helse` must **look exactly like the headless Next.js demo app** we
 already built for v6 (`/Users/kamil/Work/Repositories/headless-demo/frontend`).
 "Exactly" covers the visuals: tokens, typography, spacing, icons, logo,
-layouts, light and dark mode, and motion. The implementation is native Ibexa
+layouts, light and dark mode, and motion. The implementation is native Cohesivo
 Twig, not a port of the React code.
 
 Purposes, in priority order:
@@ -41,13 +41,13 @@ community, so it must have **no copyright or licensing issues**.
   (`site_factory_design_light|dark|color`, today stacked on Creamy) render in
   the Helse design. Both are covered directly in the `helse` theme (see §7).
 - Rebranding for a prospect is easy: logo, brand colours and fonts. Template
-  changes are made through the Ibexa design engine (a prospect theme in front
+  changes are made through the Cohesivo design engine (a prospect theme in front
   of `helse`, overriding via `@ibexadesign`).
 - The automated demo generator's colour mechanism (`public/variables.scss`)
   keeps working.
 - Complete UI translations in 10 languages from day one: en, de, fr, es, da,
   nl, no, sv, pl, it.
-- Uses Ibexa's standard partner toolchain: Webpack Encore, design engine,
+- Uses Cohesivo's standard partner toolchain: Webpack Encore, design engine,
   content view config, Page Builder.
 
 ## 3. Non-goals
@@ -61,7 +61,7 @@ community, so it must have **no copyright or licensing issues**.
 - Headless-only features: the Page Builder headless preview bridge, the
   preview toolbar/timeline and the preview segment switcher. Page Builder's
   normal headful preview just renders our templates.
-- Supporting Ibexa editions below Experience.
+- Supporting Cohesivo editions below Experience.
 
 ## 4. Anti-goals: what would make this a failure even if it "works"
 
@@ -81,7 +81,7 @@ free public redistribution.
 
 ## 5. Constraints and decided facts
 
-**Platform.** Cohesivo v6 is based on Ibexa DXP **Experience** 6.0.x (Symfony
+**Platform.** Cohesivo v6 (formerly Ibexa DXP) is the **Experience** edition 6.0.x (Symfony
 7.4, PHP ≥ 8.3, Twig 3). Storefront (`ibexa/storefront` with cart, checkout and
 the rest) is the **only optional** piece. Product catalog, Page Builder, form
 builder, segmentation, site factory and corporate account are all part of the
@@ -317,7 +317,7 @@ Behaviours to reproduce:
 - **Scroll reveal** with stagger.
 - **Page fade-in.**
 - **Wish list (decided).** When commerce is installed, use the wish list
-  capability Ibexa commerce ships, styled in the Helse design. Only when it is
+  capability Cohesivo commerce ships, styled in the Helse design. Only when it is
   not installed does the package fall back to the headless app's
   localStorage "saved list", including its share, print and CSV export. The
   switch is detected at container build time. *Builder's call:* check for the
@@ -397,7 +397,7 @@ Rules:
   the repo. The logo and icons come from our own headless app.
 - **No photos in the repo.** Demo imagery belongs to the content packages. Any
   placeholder imagery is CSS/SVG-generated.
-- Nothing from Creamy, Agon, Flaticon or the Ibexa admin `ids-assets` sprite.
+- Nothing from Creamy, Agon, Flaticon or the Cohesivo admin `ids-assets` sprite.
 - No hard reliance on CDN-hosted libraries.
 
 ## 13. Repository and docs
@@ -408,7 +408,7 @@ Rules:
   design, Encore build, the rebrand guide (§8), how to override templates via a
   prospect theme, and the theme/template map.
 - Template code is commented for partners: why, not what. Each top-level
-  directory has a short README explaining the Ibexa concept it demonstrates
+  directory has a short README explaining the Cohesivo concept it demonstrates
   (content view, design engine fallback, block templates, storefront
   overrides).
 

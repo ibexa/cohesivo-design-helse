@@ -11,7 +11,7 @@ namespace Ibexa\Tests\DesignHelse\Templates;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 
 /**
- * Rich text custom tags and custom styles. Ibexa renders each with `name`, `params` (the tag attributes), `content`
+ * Rich text custom tags and custom styles. Cohesivo renders each with `name`, `params` (the tag attributes), `content`
  * (the inner HTML, or null) and, when set, `align` and `id`.
  */
 final class RichTextTest extends TemplateTestCase

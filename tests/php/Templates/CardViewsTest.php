@@ -330,7 +330,7 @@ final class CardViewsTest extends TemplateTestCase
 
     public function testTagsOfARealAssignmentValueAreReadThroughItsGetter(): void
     {
-        // Ibexa's TaxonomyEntryAssignment\Value keeps the entries in a private property behind getTaxonomyEntries().
+        // Cohesivo's TaxonomyEntryAssignment\Value keeps the entries in a private property behind getTaxonomyEntries().
         $assignment = new class() {
             private array $taxonomyEntries;
 

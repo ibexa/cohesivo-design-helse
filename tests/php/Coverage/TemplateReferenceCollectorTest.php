@@ -52,7 +52,7 @@ final class TemplateReferenceCollectorTest extends TestCase
     }
 
     /**
-     * Ibexa renders a custom tag or style from its global definition whatever the siteaccess enables (the enabled
+     * Cohesivo renders a custom tag or style from its global definition whatever the siteaccess enables (the enabled
      * list only feeds the editor toolbar), and editors insert them in the back office, so every defined one is
      * listed, enabled on the siteaccess or not.
      */

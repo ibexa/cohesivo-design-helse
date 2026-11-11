@@ -12,7 +12,7 @@ use Ibexa\Tests\DesignHelse\Twig\FakeContent;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 
 /**
- * `embed` and `embed-inline` content views. Ibexa's rich text embed templates pass the editor's embed settings to the
+ * `embed` and `embed-inline` content views. Cohesivo's rich text embed templates pass the editor's embed settings to the
  * view as `objectParameters` (the `config`, e.g. `size`) and `linkParameters` (the `link`: href, target, title…).
  */
 final class EmbedTest extends TemplateTestCase

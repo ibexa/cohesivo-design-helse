@@ -12,7 +12,7 @@ use Ibexa\Tests\DesignHelse\Twig\FakeContent;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 
 /**
- * Stock templates these replace, and the variables they read (Ibexa 5, v6d):
+ * Stock templates these replace, and the variables they read (Cohesivo 5, v6d):
  *  - form (ibexa/form-builder `blocks/form.html.twig`): `locationId`, `contentId`, `block_class`, `block_style`;
  *    tags the response `relation-location-<id>` and renders `ibexa_content::viewAction` with the `embed` view.
  *  - user/profile (prototype-page `blocks/user/profile.html.twig`): no attributes; reads `prototype_member_get_current()`

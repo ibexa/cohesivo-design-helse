@@ -6,7 +6,7 @@
 
 **Architecture:** One Symfony bundle that provides two design-engine themes, `helse` and `helse_commerce`. The bundle extension prepends the `helse` design list, and adds the storefront layers only when `IbexaStorefrontBundle` is registered. Styles and JS are Encore entries registered via `Resources/encore/ibexa.config.js`. The demo generator's `public/variables.scss` is pulled in through a webpack alias that falls back to a packaged default. A low-priority Twig loader maps missing `@ibexadesign/<view type>/…` templates to styled fallbacks, so nothing ever errors while coverage grows. The bundle also ships three console checks (template coverage, translations, raw text) and Node tooling (stylelint, Playwright parity, smoke crawl).
 
-**Tech Stack:** PHP 8.3+, Symfony 7.4, Ibexa DXP Experience/Commerce 6.0.x-dev, Twig 3, Webpack Encore 5 + Sass, vanilla ES modules, PHPUnit 9.6 (matches the prototype packages), Node ≥ 22 with `node:test`, `jsdom`, `sass`, `stylelint`, `@playwright/test`, `pixelmatch`, `@axe-core/playwright`.
+**Tech Stack:** PHP 8.3+, Symfony 7.4, Cohesivo Experience/Commerce 6.0.x-dev, Twig 3, Webpack Encore 5 + Sass, vanilla ES modules, PHPUnit 9.6 (matches the prototype packages), Node ≥ 22 with `node:test`, `jsdom`, `sass`, `stylelint`, `@playwright/test`, `pixelmatch`, `@axe-core/playwright`.
 
 **Spec:** `docs/superpowers/specs/2026-10-23-design-helse-design.md`
 
@@ -40,7 +40,7 @@ Each later phase gets its own detailed plan, written when the previous phase is 
 - Keep the pagelayout block names Creamy used (`header_meta`, `header_styles`, `header_styles_custom`, `header_scripts`, `header_scripts_custom`, `navigation`, `content_header`, `content`, `breadcrumbs`, `content_footer`, `footer`, `footer_styles`, `footer_styles_custom`, `footer_scripts`, `footer_scripts_custom`). Prototype-package and storefront templates extend `@ibexadesign/pagelayout.html.twig` and fill these blocks.
 - Dev instance: `/Users/kamil/Work/PoC/v6d` only. Never touch `mcp_test` or `v600`. Headless app: `/Users/kamil/Work/Repositories/headless-demo/frontend` (port 5173).
 - Playwright on this machine must use `channel: 'chrome'`.
-- Comments explain **why** (Ibexa concept, trade-off) for partner readers; no narration.
+- Comments explain **why** (Cohesivo concept, trade-off) for partner readers; no narration.
 
 ## Review Focus
 
@@ -48,7 +48,7 @@ Each later phase gets its own detailed plan, written when the previous phase is 
 2. **`public/variables.scss` missing** must still build with Helse defaults. Pinned in Task 3 (compile test without the file) and Task 2 (alias resolution test).
 3. **Storefront not installed.** No `helse_commerce` in the design list, and no `helse` template may reference a storefront template or route without the `helse_has_storefront()` guard. Pinned in Task 1 (extension test) and Task 5 (header render test with storefront off, plus a grep test).
 4. **JavaScript disabled.** The mobile nav still opens and closes, the theme follows `prefers-color-scheme`, and the language switcher and links work. Pinned in Task 12 (Playwright project with `javaScriptEnabled: false`).
-5. **Locale variants** (`en_GB`, `fr_FR`, `de_DE`, `no_NO`, `nb_NO` from Ibexa's locale conversion) must resolve to the 2-letter catalogue and never display raw keys. Pinned in Task 10 (translator fallback test).
+5. **Locale variants** (`en_GB`, `fr_FR`, `de_DE`, `no_NO`, `nb_NO` from Cohesivo's locale conversion) must resolve to the 2-letter catalogue and never display raw keys. Pinned in Task 10 (translator fallback test).
 
 ---
 
@@ -395,7 +395,7 @@ public function testNoPrototypeLegacyThemeInAnyList(): void  // base/creamy/crea
 - [ ] **Step 1: Failing tests:**
   - the translations check flags a key missing from `pl`, and passes when it's added
   - the lint flags `<span>Search</span>` and `aria-label="Close"`, and passes `{{ 'header.search'|trans }}` and an exempted line
-  - `LocaleFallbackTest`: a Symfony `Translator` with the 10 files and fallback `en` returns the `fr` string for locale `fr_FR`, the `no` string for `no_NO` and for `nb_NO` (verify Ibexa's `nor-NO` mapping in `ibexa.locale.conversion_map`; if it yields `nb_NO`, add `helse.nb.xlf` as a copy of `no`, or a fallback config), and the `en` string for `en_GB` and for an unknown `xx_XX`
+  - `LocaleFallbackTest`: a Symfony `Translator` with the 10 files and fallback `en` returns the `fr` string for locale `fr_FR`, the `no` string for `no_NO` and for `nb_NO` (verify Cohesivo's `nor-NO` mapping in `ibexa.locale.conversion_map`; if it yields `nb_NO`, add `helse.nb.xlf` as a copy of `no`, or a fallback config), and the `en` string for `en_GB` and for an unknown `xx_XX`
 - [ ] **Step 2:** FAIL. **Step 3:** Implement, and convert all strings in Tasks 4–7 templates to keys. **Step 4:** PASS, plus on v6d run `php bin/console helse:check:translations && php bin/console helse:lint:raw-text` → exit 0.
 - [ ] **Step 5: Commit** `feat: helse translations for 10 locales with translation and raw-text gates`.
 

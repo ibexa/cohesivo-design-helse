@@ -14,7 +14,7 @@ const BACKUP_NAME = 'variables.scss.helse-e2e-backup';
 export function installDir() {
     const dir = process.env.HELSE_V6D_DIR;
     if (!dir) {
-        throw new Error('Set HELSE_V6D_DIR to the Ibexa install that serves HELSE_TWIG_URL (see docs/dev-environment.md).');
+        throw new Error('Set HELSE_V6D_DIR to the Cohesivo install that serves HELSE_TWIG_URL (see docs/dev-environment.md).');
     }
 
     return dir;

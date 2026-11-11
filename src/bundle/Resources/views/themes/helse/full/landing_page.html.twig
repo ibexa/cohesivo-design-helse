@@ -3,7 +3,7 @@
    The `page` field holds the Page Builder layout; ibexa_render_field includes the layout template (layouts/), which
    designs the zones and renders each block as its own fragment. The name stays for assistive technology
    only: a page usually brings its own hero. A page with nothing in it shows the lead and a link to the site root.
-   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is rendered as a fragment; the pagelayout
    is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

@@ -1,6 +1,6 @@
 # Themes
 
-Ibexa resolves a template name written as `@ibexadesign/<path>` against the **design list** of the current siteaccess: it looks for `<path>` in each theme directory in order and takes the first hit. That is why every Helse template refers to others only as `@ibexadesign/...` and never by bundle path: a project theme placed earlier in the list can then replace any one file.
+Cohesivo resolves a template name written as `@ibexadesign/<path>` against the **design list** of the current siteaccess: it looks for `<path>` in each theme directory in order and takes the first hit. That is why every Helse template refers to others only as `@ibexadesign/...` and never by bundle path: a project theme placed earlier in the list can then replace any one file.
 
 ## The Helse lists
 
@@ -17,7 +17,7 @@ with ibexa/storefront:     helse: [helse_commerce, helse, storefront, standard]
 | `helse` | `helse/` | The Helse design: `pagelayout.html.twig`, `layout/`, `navigation/`, `parts/`, `components/`, the content views (`full/`, `line/`, `card/`, `widget/`, `embed/`, `embed_inline/`), `fields/`, `field_type/` and `ibexa_richtext/` (field renderers, rich text), `form/` and `form_builder/` (Form Builder), `exceptions/` (error pages), `styleguide/`, `_fallback/` |
 | `storefront` | (ibexa/storefront) | Stock storefront templates, inherited |
 | `helse_variant_dark`, `helse_variant_color` | `helse_variant_dark/`, `helse_variant_color/` | One file each (`layout/design_variant.html.twig`), first in the Site Factory dark and color designs, see [Site Factory designs](#site-factory-designs-helse_variant_dark-helse_variant_color) |
-| `standard` | (ibexa/core) | Ibexa's default templates, last resort |
+| `standard` | (ibexa/core) | Cohesivo's default templates, last resort |
 
 `base`, `creamy` and `creamy_commerce` are deliberately absent: Helse is self-contained and does not depend on another design's markup.
 
@@ -25,7 +25,7 @@ The `portal` and Site Factory designs are built from the final `helse` list by `
 customer portal and Site Factory"): `portal` is that list with `corporate` and `admin` before `storefront` and
 `standard`; the Site Factory lists are that list, with a variant theme in front for dark and color.
 
-A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_themes: [acme]` and templates in `templates/themes/acme/`; the extension then puts `acme` in front of the lists above. Redefining `design_list.helse` in project config would not work: Ibexa appends it to the prepended list, which leaves the project theme behind `helse`. See the root README.
+A project adds a prospect theme with the parameter `ibexa.design_helse.prospect_themes: [acme]` and templates in `templates/themes/acme/`; the extension then puts `acme` in front of the lists above. Redefining `design_list.helse` in project config would not work: Cohesivo appends it to the prepended list, which leaves the project theme behind `helse`. See the root README.
 
 ## What is in `helse/`
 
@@ -76,7 +76,7 @@ Headless has no column layouts (it stacks every zone), so the columns are a Hels
 the editor's `block_class` (escaped) and `block_style` filtered through `helse_block_style()` (an allow-list of
 properties and values). Attributes that name content go through `helse_content_from_id()` / `helse_locations_from_ids()`,
 which leave out deleted, hidden and unreadable items; a block left with nothing renders only its wrapper. Editor URLs
-go through `safe_href`. Helse ships a template for every non-commerce block view on Ibexa 6.0 with the prototype
+go through `safe_href`. Helse ships a template for every non-commerce block view on Cohesivo 6.0 with the prototype
 packages: double headline, rich text, code (`tag`), RSS, collection (hero and two columns), targeting, scheduler,
 teaser (grid and full width), content list, tagged content list, embed, banner, the five call-to-action views, download,
 image, video, prototype video, gallery, carousel, the two matrix blocks, form, user profile, SeenThis and Qualifio.
@@ -306,7 +306,7 @@ When no theme answers an `@ibexadesign/...` name, the `FallbackLoader` (the last
 | `blocks/` | `block` |
 | `layouts/` | `layout` |
 | `field_type/ibexa_richtext/`, `fields/ibexa_richtext/` (custom tags and styles) | `richtext` (passes the rendered inner text through) |
-| `security/`, `user/`, `account/`, `exceptions/`, `errors/`, `search/`, top-level `*pagelayout.html.twig` (whole pages Ibexa renders directly: login, registration, passwords, error pages) | `page` (extends the pagelayout; names with a `/mail/` segment stay `any`) |
+| `security/`, `user/`, `account/`, `exceptions/`, `errors/`, `search/`, top-level `*pagelayout.html.twig` (whole pages Cohesivo renders directly: login, registration, passwords, error pages) | `page` (extends the pagelayout; names with a `/mail/` segment stay `any`) |
 | anything else (partials) | `any` |
 
 `_item.html.twig` is a shared partial of these. Names under `_fallback/` itself are never rewritten: a missing fallback is a real error. The loader logs `helse.fallback` once per template on the `helse` channel and can be disabled with `ibexa.design_helse.fallback_enabled: false`.

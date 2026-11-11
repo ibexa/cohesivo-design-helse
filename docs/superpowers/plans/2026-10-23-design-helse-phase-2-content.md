@@ -6,7 +6,7 @@
 
 **Architecture:** Templates go in the `helse` theme and are resolved through `@ibexadesign/…` by the content view config that the prototype packages already ship. Design-helse's own config is limited to field templates, image variations and `content_view_defaults` (so unconfigured content types land on Helse templates instead of `@IbexaCore`). It lives in one dist file, copied by `ibexa.json` like the other prototype packages. All cards go through one shell component (`components/card.html.twig`, a port of headless `CardShell.tsx`), and every view type maps onto one of its variants. Search reuses prototype-base's HTML search controller for the page and adds one small JSON controller for the overlay. JS behaviours are new `data-helse` modules with idempotent `init(root)`.
 
-**Tech Stack:** As Phase 1. PHP 8.3+, Symfony 7.4, Ibexa DXP 6.0.x-dev, Twig 3 (+ `twig/intl-extra`), Encore + Sass, vanilla ES modules, PHPUnit 9.6, `node:test` + jsdom, Playwright (`channel: 'chrome'`).
+**Tech Stack:** As Phase 1. PHP 8.3+, Symfony 7.4, Cohesivo 6.0.x-dev, Twig 3 (+ `twig/intl-extra`), Encore + Sass, vanilla ES modules, PHPUnit 9.6, `node:test` + jsdom, Playwright (`channel: 'chrome'`).
 
 **Spec:** `docs/superpowers/specs/2026-10-23-design-helse-design.md`. Read with `docs/superpowers/handoff/2026-10-23-phase-1-handoff.md` (state after Phase 1) and `docs/coverage-matrix.md`.
 
@@ -37,7 +37,7 @@ Phase 1's Global Constraints (`docs/superpowers/plans/2026-10-23-design-helse-ph
 1. **Optional data absent.** An image field is empty, a rich text field is empty, an author is missing, or a relation points to deleted, hidden or forbidden content. The view leaves that part out (or shows the headless empty-state text) and never throws or prints an empty wrapper. Pinned in Task 6 (fields with empty values, relation to an unavailable item), Task 7 (card with no image) and Tasks 9–11 (each view rendered with only its required fields).
 2. **JavaScript disabled.** FAQ answers can be opened (`<details>`), Form Builder forms submit through a native POST, the search trigger is a link to the search page, and reveal content is visible. Pinned in Task 4 (reveal without IntersectionObserver), Task 12, Task 14, Task 15, and the Task 18 nojs spec.
 3. **Hostile or odd search input.** An empty query, 1 character, `<script>`, quotes, `*`, a 500-character string, a server error, or a query that is still in flight when the next key is typed. The endpoint answers 200 JSON with escaped text, the overlay shows the hint, empty or error state, and stale responses never overwrite newer ones. Pinned in Task 16 (controller and JS tests).
-4. **A content type or view type with no Helse template** (a partner adds `event`, or Ibexa renders `full` for `image`/`video`). `content_view_defaults` sends it to a Helse default template, never to an unstyled `@IbexaCore` one. Pinned in Task 13 (config test plus a v6d check on a `video` item) and Task 2 (the collector reports `content_view_defaults`).
+4. **A content type or view type with no Helse template** (a partner adds `event`, or Cohesivo renders `full` for `image`/`video`). `content_view_defaults` sends it to a Helse default template, never to an unstyled `@IbexaCore` one. Pinned in Task 13 (config test plus a v6d check on a `video` item) and Task 2 (the collector reports `content_view_defaults`).
 5. **A Form Builder submission that fails server-side validation** (invalid e-mail, wrong captcha, missing required field). Errors render inline in Helse styling, entered values are kept, and the page stays in the Helse chrome. Pinned in Task 14 (form theme test with a form that has errors, plus a v6d check).
 
 ---
@@ -348,7 +348,7 @@ Every block renders nothing when the field is empty, unless the caller passes `p
   - `card` `{name, button_text, button_link, icon, background}`: a surface card. The backgrounds collapse to tokens: gray/sand → `--surface-muted`; rose_light/rose/purple_light/purple → `--surface-highlight`; green/turquoise → `--success-100`; blue → `--brand-100`.
   - `factbox` `{title}`: an aside with an accent rule.
   - `call_to_action` `{style: primary|secondary}`: wraps the inner link as `.btn--primary|--secondary`.
-- Custom styles: `text_heading_inline_1..6` → `<span class="rt-heading rt-heading--N">`; `text_body_lead_large|medium` → `<span class="prose-lead…">`; `button_dark|gray` → `.btn` styled spans. Inline vs block follows the `is_inline` variable Ibexa passes.
+- Custom styles: `text_heading_inline_1..6` → `<span class="rt-heading rt-heading--N">`; `text_body_lead_large|medium` → `<span class="prose-lead…">`; `button_dark|gray` → `.btn` styled spans. Inline vs block follows the `is_inline` variable Cohesivo passes.
 - Embeds (headless `RichText` embed rules):
   - `embed/image` → `<figure>` with the `helse_hero` alias and the caption field.
   - `embed/pdf` → an attachment row (thumbnail, eyebrow, title, size, download pill).
@@ -358,7 +358,7 @@ Every block renders nothing when the field is empty, unless the caller passes `p
   - every other type → `card` with `variant: 'wide'` in `.not-prose`.
   - `embed_inline/default` → a link with the content name.
   
-  All embed templates honour Ibexa's `embedParams` (`link`, `config`). When a `link` param is present it wraps the card.
+  All embed templates honour Cohesivo's `embedParams` (`link`, `config`). When a `link` param is present it wraps the card.
 - `content_view_defaults` in the dist file is a **parameter** (`ibexa.site_access.config.site_group.content_view_defaults`), and parameters replace rather than merge. Copy the core hash from `vendor/ibexa/core/src/bundle/Core/Resources/config/default_settings.yml` and repoint only `embed.default` → `@ibexadesign/embed/default.html.twig`, `embed.image` → `@ibexadesign/embed/image.html.twig`, and `embed-inline.default` → `@ibexadesign/embed_inline/default.html.twig`. Task 13 repoints `line` and `full`.
 - **Link contrast:** `--link`/`--link-hover` from a generator palette are checked against `--background` (light) and `--surface` (dark). When the ratio is below 4.5, they fall back to the derived `--brand-on-tint`. Use the same mechanism as Phase 1's contrast-checked foregrounds in `_derived.scss`.
 

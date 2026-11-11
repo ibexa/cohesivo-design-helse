@@ -3,7 +3,7 @@
    ibexa_query::locationQueryAction, which assigns the faq_topic children to `children` as a SearchResult; each hit's
    valueObject is a Location, whose content holds the question and answer.
    The items are plain <details>/<summary>, so they open and close with no JavaScript; js/modules/accordion.js only adds
-   the slide. Several can be open at once. `no_layout` and `view_base_layout` are passed by Ibexa when a full view is
+   the slide. Several can be open at once. `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is
    rendered as a fragment; the pagelayout is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

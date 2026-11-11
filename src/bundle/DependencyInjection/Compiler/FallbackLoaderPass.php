@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * Appends {@see FallbackLoader} as the very last Twig loader.
  *
  * A `twig.loader` tag cannot guarantee "last": TwigBundle orders tagged loaders by priority, and with a single
- * tagged loader (the usual Ibexa setup, where the design engine decorates `twig.loader.native_filesystem`) it
+ * tagged loader (the usual Cohesivo setup, where the design engine decorates `twig.loader.native_filesystem`) it
  * points `twig.loader` straight at it and never builds the chain. This pass runs after TwigBundle's
  * TwigLoaderPass and appends to the chain, creating it around the single loader when needed.
  */

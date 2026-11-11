@@ -8,7 +8,7 @@
    - the openings (`#job-offers`, the anchor the demo content's "Check our job openings" button points at): one row per
      role with its countries, work type, category and posted date, the title link stretched over the row.
    The editor's spacer paragraphs (`<p>&nbsp;</p>`) are dropped: the layout spaces the blocks.
-   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is rendered as a fragment; the pagelayout
    is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

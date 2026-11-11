@@ -23,10 +23,10 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
- * Shared harness for rendering Helse Twig templates without an Ibexa kernel.
+ * Shared harness for rendering Helse Twig templates without an Cohesivo kernel.
  *
  * Loader: namespace `ibexadesign` resolves `views/themes/helse_commerce` first, then `views/themes/helse`,
- * mirroring the design fallback order Ibexa applies at runtime.
+ * mirroring the design fallback order Cohesivo applies at runtime.
  *
  * Translator: IdentityTranslator, so `'some.key'|trans` renders the key itself; assert on keys, not English.
  *
@@ -47,11 +47,11 @@ use Twig\TwigFunction;
  *  - content fields, read from a {@see FakeContent}:
  *    ibexa_render_field returns the field's `html`, or `<field:<identifier>>`; ibexa_field the field itself;
  *    ibexa_field_value its `value`;
- *    ibexa_field_name the identifier humanised (`Body text`); ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Ibexa); ibexa_has_field whether it exists;
+ *    ibexa_field_name the identifier humanised (`Body text`); ibexa_field_is_empty its `empty` flag (given the field object or its identifier, as in Cohesivo); ibexa_has_field whether it exists;
  *    prototype_image_field_value and helse_image_value
  *    `{uri: '/img/<identifier>/<alias>', alternativeText: 'alt', width: 800, height: 600}`;
  *    prototype_content_field_identifier_first_filled_image_or_asset the first non-empty image/image asset field.
- *    As in Ibexa, all but ibexa_has_field throw for a field the FakeContent does not declare, so a template that
+ *    As in Cohesivo, all but ibexa_has_field throw for a field the FakeContent does not declare, so a template that
  *    reads a field without probing it fails here instead of on a real site. Other objects (stdClass doubles of
  *    older tests) have no fields and get lenient answers: empty, null, `<field:<identifier>>`
  *  - helse_visible_content_ids: all ids (tests override it to hide some)
@@ -72,7 +72,7 @@ use Twig\TwigFunction;
 abstract class TemplateTestCase extends TestCase
 {
     /**
-     * Stand-in for Ibexa's ConfigResolver as exposed by `ibexa.configResolver`: getParameter()/hasParameter() over a
+     * Stand-in for Cohesivo's ConfigResolver as exposed by `ibexa.configResolver`: getParameter()/hasParameter() over a
      * flat `name => value` map.
      *
      * @param array<string, mixed> $parameters
@@ -243,7 +243,7 @@ abstract class TemplateTestCase extends TestCase
     }
 
     /**
-     * The FakeContent's field, throwing like Ibexa when the content type has no such field; null for other objects.
+     * The FakeContent's field, throwing like Cohesivo when the content type has no such field; null for other objects.
      */
     private static function field(object $content, string $identifier): ?object
     {

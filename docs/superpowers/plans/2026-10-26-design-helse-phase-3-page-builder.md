@@ -10,7 +10,7 @@
 - **Referenced content.** Blocks render referenced content through the existing Phase 2 `content_card` / `card/*` / `embed/*` views. Two new components cover the rest: a featured panel and a hero collection lead.
 - **Block-only view types** (`card_tall`, `carousel`, `targeting`, …) are aliased by `FallbackLoader` to the Helse card of the same content type. The gate reports them with a new non-failing status, `alias`.
 
-**Tech Stack:** As Phase 2. PHP 8.3+, Symfony 7.4, Ibexa DXP 6.0.x-dev (`ibexa/fieldtype-page`, `ibexa/form-builder`, `ibexa/segmentation`), Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`).
+**Tech Stack:** As Phase 2. PHP 8.3+, Symfony 7.4, Cohesivo 6.0.x-dev (`ibexa/fieldtype-page`, `ibexa/form-builder`, `ibexa/segmentation`), Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`).
 
 **Spec:** `docs/superpowers/specs/2026-10-23-design-helse-design.md`. Read with:
 - `docs/superpowers/handoff/2026-10-26-phase-2-handoff.md` (state after Phase 2, the upstream findings and "What Phase 3 needs");
@@ -493,7 +493,7 @@ tests/e2e/pages.mjs  parity.spec.mjs (home main, product_collection mask)  smoke
 - Create: `docs/superpowers/handoff/<date>-phase-3-handoff.md`
 
 **Interfaces:**
-- The showcase is an Ibexa migration (`ibexa:migrations`) that creates one landing page, "Helse block showcase", under location 136.
+- The showcase is an Cohesivo migration (`ibexa:migrations`) that creates one landing page, "Helse block showcase", under location 136.
   - Its layout is `split`, so the columns are exercised.
   - It has one block of every non-commerce type, in every view of Tasks 3–10, referencing existing demo content (ids from the inventory).
   - It must not change the site chrome: after running the migration, the header parity on every page stays at its old value. If the main menu lists the new page, move it under location 55 (the Forms folder, outside the headless site root) and check again. It is dev data only, and the README says so.

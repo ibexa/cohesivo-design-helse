@@ -36,7 +36,7 @@ use Twig\TwigTest;
  * any domain other than `helse` means a template forgot to declare the domain and would render the raw key.
  *
  * Templates are parsed by a private Twig environment that accepts any function, filter, test or tag, so the check
- * runs without Ibexa or the storefront installed. TwigExtractor skips templates it cannot parse, so parse errors
+ * runs without Cohesivo or the storefront installed. TwigExtractor skips templates it cannot parse, so parse errors
  * are reported here instead of silently hiding their keys.
  *
  * Keys built at runtime from a literal prefix (`('footer.social.' ~ network)|trans`) cannot be extracted; English
@@ -207,7 +207,7 @@ final class CheckTranslationsCommand extends Command
         $twig->addExtension(new TranslationExtension());
         $twig->registerUndefinedFunctionCallback(static fn (string $name): TwigFunction => new TwigFunction($name, static fn (): string => ''));
         $twig->registerUndefinedFilterCallback(static fn (string $name): TwigFilter => new TwigFilter($name, static fn (mixed $value): mixed => $value));
-        // Ibexa and bundle tags (`ibexa_*`) are not installed here; skipping them keeps the rest of the file's keys.
+        // Cohesivo and bundle tags (`ibexa_*`) are not installed here; skipping them keeps the rest of the file's keys.
         $twig->registerUndefinedTokenParserCallback(static fn (string $name): TokenParserInterface => new IgnoredTagTokenParser($name));
         $twig->registerUndefinedTestCallback(static fn (string $name): TwigTest => new TwigTest($name, static fn (): bool => true));
 

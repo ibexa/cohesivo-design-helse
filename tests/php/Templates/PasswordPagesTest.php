@@ -58,7 +58,7 @@ final class PasswordPagesTest extends TemplateTestCase
         $user->addPath(dirname(__DIR__, 3) . '/vendor/ibexa/user/src/bundle/Resources/views', 'IbexaUser');
         $loader->addLoader($user);
         $twig->addExtension(new FormExtension());
-        // Ibexa's translation-extraction filter; it returns its subject.
+        // Cohesivo's translation-extraction filter; it returns its subject.
         $twig->addFilter(new TwigFilter('desc', static fn (string $text): string => $text));
         $twig->addFilter(new TwigFilter('currency_symbol', static fn (string $currency): string => $currency));
         $twig->addGlobal('userForgotPasswordReasonMigration', 'migration');

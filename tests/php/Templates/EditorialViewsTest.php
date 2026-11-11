@@ -156,7 +156,7 @@ final class EditorialViewsTest extends TemplateTestCase
 
     public function testTagsFieldThatRendersNothingLeavesNoWrapper(): void
     {
-        // An assignment with no entries is not empty to Ibexa; the field block then prints nothing (v6d articles).
+        // An assignment with no entries is not empty to Cohesivo; the field block then prints nothing (v6d articles).
         $tags = ['tags' => ['type' => 'ibexa_taxonomy_entry_assignment', 'value' => (object)['x' => 1], 'html' => "\n  "]];
         foreach (['article', 'blog_post', 'news', 'person'] as $view) {
             self::assertStringNotContainsString('editorial__tags', $this->view($view, self::article($tags)), $view);

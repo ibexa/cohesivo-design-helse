@@ -35,4 +35,4 @@ Catch `NotFoundException` in `registerFromInvitationAction()` and throw `NotFoun
 
 None needed for the page: the 500 is rendered inside the Helse error page, so the chrome is intact. The invitation form itself is covered by template tests only, since no valid invitation exists on the observed install.
 
-Observed on an Ibexa DXP 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

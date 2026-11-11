@@ -12,7 +12,7 @@ use Ibexa\Tests\DesignHelse\Twig\FakeContent;
 use Ibexa\Tests\DesignHelse\Twig\TemplateTestCase;
 
 /**
- * Each field type block is rendered the way Ibexa does: block name `<fieldtype>_field`, with `field`, `content`,
+ * Each field type block is rendered the way Cohesivo does: block name `<fieldtype>_field`, with `field`, `content`,
  * `versionInfo`, `fieldSettings` and `parameters` in scope. The harness template imports the blocks with `use`.
  */
 final class FieldsTest extends TemplateTestCase
@@ -78,7 +78,7 @@ final class FieldsTest extends TemplateTestCase
     }
 
     /**
-     * Ibexa's empty rich text document is not "empty" to ibexa_field_is_empty but renders as `<p></p>` (or nothing).
+     * Cohesivo's empty rich text document is not "empty" to ibexa_field_is_empty but renders as `<p></p>` (or nothing).
      * Same guard as helpers.prose(): no empty prose wrapper.
      */
     public function testRichTextThatRendersNoTextLeavesNoProseWrapper(): void
@@ -280,7 +280,7 @@ final class FieldsTest extends TemplateTestCase
 
     public function testTaxonomyAssignmentReadsEntriesThroughTheGetter(): void
     {
-        // Ibexa's real value keeps the entries in a private property behind getTaxonomyEntries().
+        // Cohesivo's real value keeps the entries in a private property behind getTaxonomyEntries().
         $value = new class() {
             private array $taxonomyEntries;
 

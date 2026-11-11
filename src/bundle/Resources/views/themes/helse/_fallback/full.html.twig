@@ -1,5 +1,5 @@
 {# Fallback for `@ibexadesign/full/…` templates that Helse does not ship yet (see FallbackLoader).
-   Ibexa passes `no_layout` (and `view_base_layout`) when a full view is rendered as a fragment, e.g. from a
+   Cohesivo passes `no_layout` (and `view_base_layout`) when a full view is rendered as a fragment, e.g. from a
    sub-request; then only the content block is rendered. The pagelayout is named directly, as the Creamy full
    templates do, because `page_layout` can point at a storefront layout this design does not ship. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}

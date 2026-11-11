@@ -43,4 +43,4 @@ Require `IS_AUTHENTICATED_REMEMBERED` for the order list, the default-list redir
 
 design-helse's `AccountGateSubscriber` throws an `AccessDeniedException` for these routes on signed-out main GET/HEAD page loads on Helse siteaccesses, so the firewall redirects to the login page and returns the visitor to the page they asked for. XHR, REST and non-GET requests are not touched. The parameter `ibexa.design_helse.account_requires_login: false` switches it off.
 
-Observed on an Ibexa DXP 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

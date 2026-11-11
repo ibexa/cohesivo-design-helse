@@ -1,6 +1,6 @@
 // Self-hosted variable fonts (SIL OFL 1.1, see public/fonts/LICENSE-*.txt and THIRD_PARTY.md).
 //
-// Absolute /bundles/... URLs on purpose: Ibexa's Encore setup turns off css-loader url()
+// Absolute /bundles/... URLs on purpose: Cohesivo's Encore setup turns off css-loader url()
 // resolution for bundle entries, so the browser loads fonts from the bundle's public dir,
 // which `assets:install` publishes as public/bundles/ibexadesignhelse/.
 //

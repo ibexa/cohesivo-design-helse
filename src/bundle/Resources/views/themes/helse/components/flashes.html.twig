@@ -1,7 +1,7 @@
 {# Flash messages as notices above the page content, one per message. `flashes` is Symfony's flash bag
    (`type => [message, …]`), read once by the controller-page frames (user/auth_layout, customer_portal/layout, and
    storefront/account_layout), never by the pagelayout (FlashFramesTest). The controllers translate their messages when they add them
-   (Ibexa's notification handler takes the domain, e.g. `ibexa_user_settings`), so the text is printed as it is.
+   (Cohesivo's notification handler takes the domain, e.g. `ibexa_user_settings`), so the text is printed as it is.
    Tone: `success`; `error` and `danger` are danger; any other type is neutral. `role="status"` is a polite live region,
    which is what a message after a redirect needs. #}
 {% for type, messages in flashes %}

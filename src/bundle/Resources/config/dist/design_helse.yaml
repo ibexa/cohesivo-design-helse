@@ -25,7 +25,7 @@ ibexa:
                     filters:
                         - { name: geometry/scaledownonly, params: [320, 320] }
 
-            # Helse's own block per field type (`fields/content_fields.html.twig`). Ibexa takes the first template, by
+            # Helse's own block per field type (`fields/content_fields.html.twig`). Cohesivo takes the first template, by
             # priority, that has the block, and it counts the blocks a template inherits from its parents: stock
             # templates that extend @IbexaCore/content_fields.html.twig (taxonomy at 50, ezdam at 40) therefore answer
             # for every core block ahead of anything below them. 100 keeps Helse in front; the types Helse does not
@@ -35,7 +35,7 @@ ibexa:
 
             # Views the prototype packages leave unmatched although Helse has a template for them: `store` and `pdf`
             # in a widget slot and the `faq_topic` full view. The `helse_` key prefix means they never replace a
-            # prototype entry. Ibexa takes the first rule that matches, in merge order, and this file merges before
+            # prototype entry. Cohesivo takes the first rule that matches, in merge order, and this file merges before
             # the prototype views: the `person` and `news` cards are listed here because prototype-design-base's
             # match-all `card.default` comes before prototype-page's `card.news`/`card.person`, which never match.
             content_view:
@@ -116,7 +116,7 @@ ibexa_fieldtype_page:
                     template: '@ibexadesign/personalization/page_builder/blocks/personalized.html.twig'
 
 # The view each view type falls back to when no `content_view` rule matches (a content type without a Helse
-# template, or a view type nothing configures). Ibexa keeps these per siteaccess as one parameter, and a parameter
+# template, or a view type nothing configures). Cohesivo keeps these per siteaccess as one parameter, and a parameter
 # replaces the default scope's hash instead of merging into it, so this is the whole hash: core's
 # (vendor/ibexa/core/src/bundle/Core/Resources/config/default_settings.yml; `text_linked` and `asset_image` keep
 # its values through the `ibexa.default_view_templates.*` parameters)

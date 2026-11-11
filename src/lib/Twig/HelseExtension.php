@@ -119,7 +119,7 @@ final class HelseExtension extends AbstractExtension
     /**
      * Makes a site-relative path (e.g. the project-information `privacy` value `/privacy-policy`) follow the current
      * language. With URI-matched siteaccesses (`URIElement: 1`) `/privacy-policy` would leave `/en/...`, so the
-     * matcher's own link rewriting (URILexer::analyseLink, what Ibexa's routers use) adds the prefix. Absolute URLs,
+     * matcher's own link rewriting (URILexer::analyseLink, what Cohesivo's routers use) adds the prefix. Absolute URLs,
      * protocol-relative URLs, paths that already start with the prefix and paths with no URI-based siteaccess are
      * returned unchanged.
      */

@@ -1,6 +1,6 @@
 {# embed view for a form item, after headless FormBlock: a narrow section named after the form, holding the form in
    the same bordered card as the full view (full/form.html.twig). The form posts back to the page it is embedded in.
-   Ibexa renders this embed in a sub-request with `layout: false`, and Form Builder handles the POST there: an invalid
+   Cohesivo renders this embed in a sub-request with `layout: false`, and Form Builder handles the POST there: an invalid
    one renders this view again with the errors inline, a valid one swaps it for form_builder/form_submit_message or
    form_submit_redirect, which see `no_layout` and render the success panel or the redirect link alone (no second
    page layout inside the host page). Nothing without a form. An editor link (linkParameters) is ignored: a form

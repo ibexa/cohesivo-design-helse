@@ -34,7 +34,7 @@
     {%- if (url ~ '') matches '{^\\s*https?://}i' -%}{{- 'true' -}}{%- endif -%}
 {%- endmacro %}
 
-{# ` target="…" rel="…" title="…"` from Ibexa's embed `linkParameters` (the editor link around an embed), each only
+{# ` target="…" rel="…" title="…"` from Cohesivo's embed `linkParameters` (the editor link around an embed), each only
    when set; a new tab gets rel="noopener noreferrer". '' for null. #}
 {% macro link_attrs(link) -%}
     {#- Built in expressions, escaped here, because markup fragments outside a tag read as text to helse:lint:raw-text. -#}

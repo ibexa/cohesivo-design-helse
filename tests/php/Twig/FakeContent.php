@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\DesignHelse\Twig;
 
 /**
- * Content double for template tests: the subset of Ibexa's Content that Helse templates read, with no repository.
+ * Content double for template tests: the subset of Cohesivo's Content that Helse templates read, with no repository.
  *
  * Each field carries what the {@see TemplateTestCase} stubs return for it: `html` for `ibexa_render_field`, `value`
  * for `ibexa_field_value`, and `empty` (default: `value` is empty) for `ibexa_field_is_empty`. A field that is not

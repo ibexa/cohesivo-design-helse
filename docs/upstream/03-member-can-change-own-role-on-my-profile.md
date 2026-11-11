@@ -40,4 +40,4 @@ Build the My profile form without the `role` field (a form option such as `inclu
 
 The Helse My profile edit template (`src/bundle/Resources/views/themes/helse/customer_portal/profile/my_profile_edit.html.twig`) shows no role control and re-submits the member's current role, so a customer using the Helse pages does not change their role. This does not stop a hand-written request; the server-side fix is needed.
 
-Observed on an Ibexa DXP 6.0.x-dev install with design-helse; the stock code path is cited above.
+Observed on an Cohesivo 6.0.x-dev install with design-helse; the stock code path is cited above.

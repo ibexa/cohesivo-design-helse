@@ -65,7 +65,7 @@ final class FallbackLoaderTest extends TestCase
         yield 'layouts' => ['@ibexadesign/layouts/left_sidebar.html.twig', 'layout'];
         yield 'richtext custom style' => ['@ibexadesign/field_type/ibexa_richtext/custom_styles/lead.html.twig', 'richtext'];
         yield 'richtext custom tag' => ['@ibexadesign/fields/ibexa_richtext/custom_tags/factbox.html.twig', 'richtext'];
-        // Pages Ibexa renders directly (login, registration, password, error pages): they need the whole chrome.
+        // Pages Cohesivo renders directly (login, registration, password, error pages): they need the whole chrome.
         yield 'security page' => ['@ibexadesign/security/register.html.twig', 'page'];
         yield 'security layout' => ['@ibexadesign/security/_security_layout.html.twig', 'page'];
         yield 'user page' => ['@ibexadesign/user/forgot_password/index.html.twig', 'page'];

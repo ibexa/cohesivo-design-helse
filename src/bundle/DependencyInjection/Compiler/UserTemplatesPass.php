@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * template it does not have. For each Helse group (`site_group` and the configured front groups):
  * - a group that has its own value keeps it (corporate-account sets the portal's);
  * - otherwise the group gets Helse's value, unless one of its siteaccesses already has a value from its own scope or
- *   from another group (`site` is in `site_group` and `storefront_group`, and Ibexa takes the FIRST group with a value,
+ *   from another group (`site` is in `site_group` and `storefront_group`, and Cohesivo takes the FIRST group with a value,
  *   so a `site_group` value would shadow the storefront's list). Then only the other siteaccesses of the group get it,
  *   at their own scope.
  */

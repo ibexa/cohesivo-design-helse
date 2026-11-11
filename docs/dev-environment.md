@@ -1,7 +1,7 @@
 # Dev environment
 
-How to set up a local Ibexa instance for working on this package and running its end-to-end checks. Paths are
-placeholders: `<ibexa-dir>` is your Ibexa DXP 6.0 (Experience or Commerce) project, `<design-helse-dir>` this
+How to set up a local Cohesivo instance for working on this package and running its end-to-end checks. Paths are
+placeholders: `<ibexa-dir>` is your Cohesivo 6.0 (Experience or Commerce) project, `<design-helse-dir>` this
 repository and `<headless-dir>` the headless-demo repository.
 
 ## Installing the package from a local checkout
@@ -73,7 +73,7 @@ The `full` and `line` defaults are Helse's own, so a content type nothing matche
 `content_view` entries (`helse_faq_topic`, `helse_store`, `helse_pdf`, keyed so they never replace a prototype entry)
 cover views the prototype config leaves unmatched; check the merge with
 `php bin/console debug:config ibexa system.site_group.content_view --env=dev | grep helse_`.
-Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and
+Rich text custom tags and styles need no siteaccess setting: Cohesivo renders them from their global definitions, and
 the templates they name (`@ibexadesign/field_type/ibexa_richtext/…`, `@ibexadesign/ibexa_richtext/custom_tags/…`)
 are Helse's. Without Flex, copy it by hand (also after changing it):
 
@@ -143,7 +143,7 @@ private with no `s-maxage`. On v6d no page carries a `form`, `user/profile` or `
 
 ## Block showcase page (dev data)
 
-`docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates "Helse block showcase", a `split`
+`docs/dev/migrations/helse_block_showcase.yaml` is an Cohesivo migration that creates "Helse block showcase", a `split`
 landing page with one block of every non-commerce Page Builder type in every view Helse ships, on the demo content.
 It is development data only, never part of the package. It lives under the Forms folder (location 55): under the site
 root (136) the main menu would list it (`base_menu.content_type_identifiers` includes `landing_page`) and change the
@@ -152,7 +152,7 @@ header that parity compares; location 55 is also outside the headless site root.
 file. Image and video files are read from the instance (`project_dir()`): images from `public/var/site/storage/images`,
 the video from `vendor/ibexa/version-comparison/tests/integration/_fixtures/media/landscape.webm`, so adjust the paths
 on another instance. Not placed: `user` (the landing_page content type does not allow it; the customer portal home,
-content 406, has one) and `qualifio` (Ibexa Engage is not configured on v6d).
+content 406, has one) and `qualifio` (Cohesivo Engage is not configured on v6d).
 
 ```bash
 /bin/cp -f <design-helse-dir>/docs/dev/migrations/helse_block_showcase.yaml <ibexa-dir>/src/Migrations/Ibexa/migrations/
@@ -218,7 +218,7 @@ Playwright uses the system Chrome (`channel: 'chrome'`); do not run `npx playwri
   and `password`). Export them in your shell for the run only. `HELSE_E2E_BUYER` must own orders: in Phase 5 the
   second `ref__user__buyer__*` member did (`ibexa_order_buyer_user` lists the owners).
 - `HELSE_E2E_EDITOR`, `HELSE_E2E_EDITOR_PASSWORD`: a back-office user who may open Page Builder (any editor role). Used only by `editorial.spec.mjs`, with the probe variables of `docs/dev/editorial-probe/README.md`.
-- `HELSE_V6D_DIR`: the Ibexa install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, and so by any run that includes it (global setup fails when it is unset, unless `--project` names other projects only), which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
+- `HELSE_V6D_DIR`: the Cohesivo install behind `HELSE_TWIG_URL` (`<ibexa-dir>`). Required by the teal run, and so by any run that includes it (global setup fails when it is unset, unless `--project` names other projects only), which copies `tests/e2e/fixtures/teal-variables.scss` (the generator default) over `public/variables.scss`, rebuilds with `configName=ibexa yarn ibexa:dev`, runs axe, and restores the Helse file and rebuilds in `afterAll`, also when a test fails. The original waits in `public/variables.scss.helse-e2e-backup` meanwhile; the next run's global setup restores it if a run was killed.
 
 ### Starting the headless app against the local instance
 
@@ -229,7 +229,7 @@ cd <headless-dir>/frontend
 CMS_BASE_URL=http://127.0.0.1:8000 NEXT_PUBLIC_PB_ORIGIN=http://127.0.0.1:8000 npm run dev   # -> http://localhost:5173
 ```
 
-It needs the headless companion bundle on the Ibexa side (`/api/ibexa/v2/prototype/url-lookup`), and `CMS_SITEACCESS`, `CMS_SITE_ROOT_LOCATION_ID` and `CMS_LOCALES` must match the instance's content tree and languages. Do not run `npm run build` while `next dev` is running (it breaks `.next`).
+It needs the headless companion bundle on the Cohesivo side (`/api/ibexa/v2/prototype/url-lookup`), and `CMS_SITEACCESS`, `CMS_SITE_ROOT_LOCATION_ID` and `CMS_LOCALES` must match the instance's content tree and languages. Do not run `npm run build` while `next dev` is running (it breaks `.next`).
 
 ### URL pairs compared
 
@@ -353,7 +353,7 @@ back-office search route) answers 200, so the site and the firewall are not at f
 Cause: prototype-base. `Ibexa\Prototype\Bundle\Base\Controller\SearchController` (route `base.search`) extends
 `Ibexa\Contracts\AdminUi\Controller\Controller`. That base class uses `AuthenticatedRememberedCheckTrait`, whose
 `performAccessCheck()` calls `denyAccessUnlessGranted('IS_AUTHENTICATED_REMEMBERED')`. An anonymous visitor fails that
-check and Ibexa's access-denied handling sends them to the login page. The search controller never overrides it. It is
+check and Cohesivo's access-denied handling sends them to the login page. The search controller never overrides it. It is
 not instance configuration: `config/packages/security.yaml` has no active `access_control`, the controller needs no
 policy, and the instance's anonymous role was not touched (nothing on v6d was changed for this investigation).
 

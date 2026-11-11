@@ -120,7 +120,7 @@ final class LanguageSwitcherExtension extends AbstractExtension
         return $this->urlGenerator->generate($route, $parameters);
     }
 
-    /** BCP 47 tag (fr-FR) from the Ibexa language code (fre-FR) through core's POSIX conversion; null when it has none. */
+    /** BCP 47 tag (fr-FR) from the Cohesivo language code (fre-FR) through core's POSIX conversion; null when it has none. */
     private function hreflang(string $language): ?string
     {
         $posix = $this->localeConverter->convertToPOSIX($language);

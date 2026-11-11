@@ -1,6 +1,6 @@
 {
   "name": "ibexa/design-helse",
-  "description": "Helse design for Ibexa DXP 6: a Twig template set for a fictional pharma company",
+  "description": "Helse design for Cohesivo 6: a Twig template set for a fictional pharma company",
   "type": "symfony-bundle",
   "license": "MIT",
   "repositories": [

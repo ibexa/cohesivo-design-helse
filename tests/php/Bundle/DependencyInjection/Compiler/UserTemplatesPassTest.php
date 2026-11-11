@@ -79,7 +79,7 @@ final class UserTemplatesPassTest extends TestCase
 
     public function testASiteaccessWithAValueFromAnotherGroupIsNotShadowed(): void
     {
-        // `site` is in site_group (first) and storefront_group; Ibexa takes the first group with a value, so a
+        // `site` is in site_group (first) and storefront_group; Cohesivo takes the first group with a value, so a
         // site_group value would hide the storefront's list. The other siteaccesses get Helse's at their own scope.
         $container = self::process(
             ['site_group' => ['site', 'en'], 'storefront_group' => ['site']],

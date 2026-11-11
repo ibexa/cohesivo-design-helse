@@ -1,6 +1,6 @@
 # design-helse
 
-A Twig design for [Ibexa DXP 6](https://www.ibexa.co): the **Helse** look (a fictional pharma company) as a self-contained design package.
+A Twig design for [Cohesivo 6](https://cohesivo.com/): the **Helse** look (a fictional pharma company) as a self-contained design package.
 
 It has two jobs:
 
@@ -24,7 +24,7 @@ Every configured template of the `en`, `site` and `corporate` siteaccesses and o
 
 ## Requirements
 
-- Ibexa Experience 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
+- Cohesivo Experience 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
 - `ibexa/storefront` is optional. When it is installed the `helse_commerce` theme layer is added to the design.
 - `ibexa/taxonomy` (tag pages), `ibexa/http-cache` (cache tags on the tag page) and `symfony/rate-limiter` (the saved list endpoint's limit) are optional; each feature is skipped without its package.
 - Node 22 or newer, only for the dev tooling (tests, stylelint). Using the package needs only the Encore build your project already has.
@@ -56,7 +56,7 @@ cp vendor/ibexa/design-helse/src/bundle/Resources/config/dist/design_helse.yaml 
 php bin/console cache:clear
 ```
 
-`ibexa.json` marks the package as an Ibexa design; with Flex it would copy the same two files. There is no Flex recipe
+`ibexa.json` marks the package as an Cohesivo design; with Flex it would copy the same two files. There is no Flex recipe
 and no Packagist release, so do not rely on it.
 
 ### Upgrading from Phase 4
@@ -88,7 +88,7 @@ directory only when it exists. If you delete one from an installed project, dele
 
 ## Assign the design
 
-An Ibexa *design* is a named, ordered list of *themes*. The engine resolves `@ibexadesign/foo.html.twig` by looking in each theme of the active design in turn, so a theme only has to ship what differs from the next one.
+An Cohesivo *design* is a named, ordered list of *themes*. The engine resolves `@ibexadesign/foo.html.twig` by looking in each theme of the active design in turn, so a theme only has to ship what differs from the next one.
 
 Helse registers the design list itself:
 
@@ -124,7 +124,7 @@ themes first:
 | `site_factory_design_dark` | `[helse_variant_dark] + H` (dark is the default theme; a visitor's choice still wins) |
 | `site_factory_design_color` | `[helse_variant_color] + H` (the page and muted fills are tinted with the brand colour) |
 
-- **How the rewrite wins.** Ibexa's design lists append, so a prepended `portal` list would land in front of the one
+- **How the rewrite wins.** Cohesivo's design lists append, so a prepended `portal` list would land in front of the one
   prototype-corporate-portal defines and leave `creamy`, `base` and the `portal` theme in the chain. Helse rewrites the
   `ibexa.design.list` parameter in a compiler pass (`DesignListPass`) after all configuration is merged and before
   the design engine reads it. `base`, `creamy`, `creamy_commerce` and the `portal` theme never appear in these lists.
@@ -166,7 +166,7 @@ Two different lists, and the visitor decides which one they see by who they are:
 | Signed in, may edit shopping lists (a storefront customer) | The account wish list: the Save pill, the heart to `/user/shopping-list`, the cart's move buttons | All of them |
 
 - **The decision** is one Twig function, `helse_has_account_wishlist()`: the wish list bundle is installed, the user is
-  authenticated and holds the shopping-list edit policy. Roles are part of Ibexa's user-context hash, so the HTML stays
+  authenticated and holds the shopping-list edit policy. Roles are part of Cohesivo's user-context hash, so the HTML stays
   cacheable per user context; nothing user-specific (names, counts, contents) is printed into it.
 - **The move.** On the first page a customer loads after signing in, the codes in Saved products are added to the default
   wish list and removed from the browser (see [Shipped configuration](#shipped-configuration)); the hook is
@@ -188,19 +188,19 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
 `prototype_design_views.yaml`, which it never edits:
 
 - **Image variations** `helse_card`, `helse_hero`, `helse_portrait`, `helse_thumb`.
-- **Field templates.** `field_templates` adds `@ibexadesign/fields/content_fields.html.twig` at priority 100. Ibexa
+- **Field templates.** `field_templates` adds `@ibexadesign/fields/content_fields.html.twig` at priority 100. Cohesivo
   takes each field block from the first template, by priority, that defines it, counting the blocks a template
   inherits; the taxonomy and DAM field templates extend core's at 50 and 40 and would otherwise win every core block.
   A partner's own field template below 100 is therefore shadowed for the blocks Helse defines; give it a higher
   priority to win.
-- **`content_view_defaults`** (a container parameter for `site_group`, because Ibexa keeps the defaults as one hash per
+- **`content_view_defaults`** (a container parameter for `site_group`, because Cohesivo keeps the defaults as one hash per
   siteaccess and a partial hash would drop core's other entries): the whole core hash, with `full` and `line` pointing
   at `full/default.html.twig` and `line/default.html.twig`, `embed` and `embed-inline` at Helse's, so a content type or
   view type without a rule never reaches an unstyled `@IbexaCore` template. `text_linked`, `asset_image` and
   `content_query_field` keep core's (or ibexa/fieldtype-query's) value on purpose. The four
   `fieldtypes.ibexa_richtext.embed.*_denied` templates are Helse's too (no "You do not have permission" text in a body).
 - **View rules** with `helse_`-prefixed keys, for what the prototype config leaves unmatched or shadowed: the
-  `faq_topic` full view, the `store` and `pdf` widgets, and the `news` and `person` cards. Ibexa takes the first rule
+  `faq_topic` full view, the `store` and `pdf` widgets, and the `news` and `person` cards. Cohesivo takes the first rule
   that matches, and prototype-design-base's match-all `card.default` comes before prototype-page's news and person
   card rules, so without these the demo's news and team listings show the generic card.
 
@@ -215,7 +215,7 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
   a project redefines in a later file wins. If a prototype-page release does start defining one, move that repoint
   into the bundle extension's `prepend()`.
 
-Rich text custom tags and styles need no siteaccess setting: Ibexa renders them from their global definitions, and the
+Rich text custom tags and styles need no siteaccess setting: Cohesivo renders them from their global definitions, and the
 templates they name are Helse's.
 
 - **User settings and the password mail** are not in the shipped file. Their stock values are bundle paths the
@@ -260,7 +260,7 @@ back into the browser.
 
 ## Build the assets
 
-The bundle adds two Encore entries (`helse-styles`, `helse-js`) to Ibexa's bundle config. On a project:
+The bundle adds two Encore entries (`helse-styles`, `helse-js`) to Cohesivo's bundle config. On a project:
 
 ```bash
 php bin/console assets:install      # copies the self-hosted fonts to public/bundles/
@@ -273,7 +273,7 @@ configName=ibexa yarn ibexa:dev     # builds the bundle entries
 
 ## Brand colours: the generator file
 
-Ibexa's prototype generator writes the brand values to `public/variables.scss` in the project. Helse reads that file: when it exists it wins, otherwise the bundled defaults (`_generator-defaults.scss`, which is empty and means "Helse values") are used. Only five of the generator's variables drive the theme:
+Cohesivo's prototype generator writes the brand values to `public/variables.scss` in the project. Helse reads that file: when it exists it wins, otherwise the bundled defaults (`_generator-defaults.scss`, which is empty and means "Helse values") are used. Only five of the generator's variables drive the theme:
 
 | Generator variable | Helse role | Token |
 |---|---|---|
@@ -318,7 +318,7 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
    `translations/helse.<locale>.xlf`, once per locale you show (a key you leave out keeps the Helse text; a locale you
    leave out keeps every Helse text). The e-mail base (`ui/mail/base_mail_template.html.twig`) prints `logo.title` as
    its wordmark in the Helse blue; a prospect theme overrides that template for other mail colours.
-5. **Prospect theme, if you need one.** Put templates in `templates/themes/acme/` in your project (Ibexa finds themes there) and list the theme in a container parameter:
+5. **Prospect theme, if you need one.** Put templates in `templates/themes/acme/` in your project (Cohesivo finds themes there) and list the theme in a container parameter:
 
    ```yaml
    # config/services.yaml
@@ -326,7 +326,7 @@ Helse defaults: brand `#1c75bc`, accent `#00aeef`, ink `#101828`, link `#1c75bc`
        ibexa.design_helse.prospect_themes: [acme]
    ```
 
-   Helse puts those themes in front of its own, so the `helse` design becomes `[acme, helse_commerce, helse, storefront, standard]` (without storefront: `[acme, helse, standard]`), and so do the `portal` and Site Factory designs, which are built from it (the variant themes stay first). Anything in `templates/themes/acme/` (for example `components/logo.html.twig`) wins over the Helse file of the same path. Do not redefine `ibexa_design_engine.design_list.helse` yourself: Ibexa appends a project's list to the one the bundle prepends, so your theme would end up behind `helse` and never win. Confirm with `php bin/console debug:container --parameter=ibexa.design.list --env=prod`.
+   Helse puts those themes in front of its own, so the `helse` design becomes `[acme, helse_commerce, helse, storefront, standard]` (without storefront: `[acme, helse, standard]`), and so do the `portal` and Site Factory designs, which are built from it (the variant themes stay first). Anything in `templates/themes/acme/` (for example `components/logo.html.twig`) wins over the Helse file of the same path. Do not redefine `ibexa_design_engine.design_list.helse` yourself: Cohesivo appends a project's list to the one the bundle prepends, so your theme would end up behind `helse` and never win. Confirm with `php bin/console debug:container --parameter=ibexa.design.list --env=prod`.
 6. Rebuild (`configName=ibexa yarn ibexa:dev`) and rebuild the container: after adding or removing a theme directory,
    delete `var/cache/<env>/` rather than running `cache:clear`, which boots the old container first (it fails once a
    directory it lists is gone). Check the home page, a login page (`/<siteaccess>/login`), the portal login and a Site
@@ -337,7 +337,7 @@ the files under `public/`, put the generator file back, delete `var/cache/<env>/
 
 ## Fallback loader
 
-Ibexa's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates that a design may not ship yet. Normally that is a 500. `Ibexa\DesignHelse\Twig\FallbackLoader` is the last loader in Twig's chain: when nothing in the design list answers an `@ibexadesign/...` name, it serves a styled placeholder from `_fallback/` (`full`, `line`, `embed`, `card`, `block`, `layout`, `richtext`, `page`, `any`), chosen from the first path segment. The page keeps the Helse header and footer, and shows "This section has no Helse template yet."
+Cohesivo's view configuration (prototype packages, project config) points at many `@ibexadesign/...` templates that a design may not ship yet. Normally that is a 500. `Ibexa\DesignHelse\Twig\FallbackLoader` is the last loader in Twig's chain: when nothing in the design list answers an `@ibexadesign/...` name, it serves a styled placeholder from `_fallback/` (`full`, `line`, `embed`, `card`, `block`, `layout`, `richtext`, `page`, `any`), chosen from the first path segment. The page keeps the Helse header and footer, and shows "This section has no Helse template yet."
 
 - Every use is logged once per template and request as a warning on the `helse` Monolog channel, message `helse.fallback: no template for ...`. Grep the log to find gaps while clicking through a demo.
 - Switch it off with the parameter `ibexa.design_helse.fallback_enabled: false` (in `config/services.yaml`) to get the real error.
@@ -373,7 +373,7 @@ theme answers (address, matrix, taxonomy, customer group, measurement, SEO, DAM 
 template sits at priority 100 and wins every block it defines, and its own field template rows stay `helse` and are
 checked like any other.
 
-`--siteaccess` is Ibexa's global option and takes one name. `--siteaccesses` takes a comma list and runs the command
+`--siteaccess` is Cohesivo's global option and takes one name. `--siteaccesses` takes a comma list and runs the command
 once per siteaccess in its own process (`--env`, `--strict`, `--only` and `--except` are passed on), because the design
 engine resolves `@ibexadesign/` against the design of the siteaccess the process starts in. The exit code is the worst
 of the runs. Besides the view configuration, the gate lists every user page parameter
@@ -435,7 +435,7 @@ php bin/console helse:check:templates --siteaccess=en \
 
 ## Styleguide
 
-`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Ibexa migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
+`/<siteaccess>/_helse/styleguide` (for example `/en/_helse/styleguide`) shows the tokens, type scale, buttons, icons, logo and prose, the Phase 2 components (cards in every variant, field renderers, rich text with every custom tag and custom style, embeds, the FAQ accordion, form controls with errors, an open search overlay and the error page), a Page Builder section (zone presentations, double headline, code block, a call-to-action split card, the carousel) and a Commerce section (product cards in every state and card variant, availability badges, prices, the variant selector, the catalog filters open and folded, the quantity stepper, a cart line, the checkout steps, order status badges and the saved list's empty state, all from sample data, so it renders without the storefront), and the Phase 5 sections: Accounts (the auth card idle and with an error, the password field, a flash of each tone, a settings list), Portal (the menu, the dashboard tiles, the members table with its actions, an address card, the orders block), Catalog (Experience) (the real filter form, which submits to the styleguide, and sample cards) and Variants (the color design's page, muted and card surfaces), all from sample data. Blocks that need content are on the block showcase page, which is development data only: `docs/dev/migrations/helse_block_showcase.yaml` is an Cohesivo migration that creates one landing page with every non-commerce block on the demo content (see `docs/dev-environment.md`); it is not part of the package and is never installed by it. It needs the route file from `src/bundle/Resources/config/dist/routes.yaml` (copied by Flex). Use it to check a rebrand at a glance, light and dark.
 
 ## Translations
 
@@ -457,7 +457,7 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
   headless lists nine (the Our Teams and Stores sub-folders); careers shows Helse's careers view where headless does
   not register its own for that folder; blog-post renders the `factbox` custom tag as a styled aside where headless
   has no factbox renderer and prints the bare paragraph. The last two are headless defects.
-- Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Ibexa's core
+- Listing views (folder, careers, our team, stores, blog index) show every hit their query returns. Cohesivo's core
   query types cap a result at 25 items, while the headless app pages 12 at a time. The demo folders hold nine items
   or fewer, so there is no pager; a larger folder would show its first 25 items only.
 - The search page groups results per page. prototype-base's search controller pages at 10 results, so a content
@@ -476,7 +476,7 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 - The anonymous order list's in-page sign-in state is reachable only with the gate off
   (`ibexa.design_helse.account_requires_login: false`); by default `/user/order` redirects to sign-in.
 - Storefront customers have no profile or address pages: My account is Orders, Wish lists, Settings, Change password
-  and Log out. Ibexa ships no profile-edit or address-book page for them (a possible later phase).
+  and Log out. Cohesivo ships no profile-edit or address-book page for them (a possible later phase).
 - Parity with the headless demo: about-us (seven children against nine), careers and blog-post stay raised and are
   accepted differences (see the first item above); home and the 390px product pages are at the default 0.03.
 - Signing out does not copy the account wish list back into the browser, and the move always targets the default list.
@@ -510,7 +510,7 @@ Brand words that should stay literal (the HELSE wordmark) are exempted per line 
 - Flash messages are shown only on controller pages (the sign-in, registration, password and settings pages, the
   customer portal, the storefront account pages), never in the pagelayout, because a content view may be stored by a
   shared cache. A project flash added before a redirect to a content view is not shown.
-- The `qualifio` block needs Ibexa Engage configured (`ibexa_connector_qualifio`); without it the connector's block
+- The `qualifio` block needs Cohesivo Engage configured (`ibexa_connector_qualifio`); without it the connector's block
   subscriber throws before any template runs, and Page Builder hides the block from editors.
 
 ## Quality checks (dev tooling)
@@ -524,7 +524,7 @@ Run from the repository root after `composer install` and `npm install`:
 | `npm run lint:scss` | stylelint over `src/**/*.scss` |
 | `npm run test:e2e` | Playwright against a running instance, see below |
 
-The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and Experience catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Ibexa site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Ibexa install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
+The end-to-end suite (`tests/e2e/`) compares the Twig header, footer and page body with the headless app by screenshot (per-page thresholds and their reasons are in `tests/e2e/pages.mjs`), crawls each siteaccess (the Site Factory sites and the sign-in and password pages included) for errors and for views that fell back to a placeholder, tests the no-JS menu, theme, FAQ, forms, search link, reveal content, catalog filters, variant links, product image, saved list notice, login form, password field and Experience catalog filter, walks the storefront flows (add to cart, cart quantity and removal, guest checkout to the summary, a buyer's orders, a customer's wish list), the account flows (a wrong password, a customer's sign-in, forgot password, an invalid reset link, the change-password and settings pages) and the portal (the admin's pages, a buyer without member actions), and runs axe accessibility checks on content pages, the contact form, the 404 page, the styleguide with the search overlay open, the catalog, product, cart, checkout, wish list and order pages, the login, registration and forgot-password pages, the portal's customer center and members, and the home of each Site Factory site (also on the generator's default teal palette). The signed-in checks read their logins from environment variables and are skipped without them. It needs a running Cohesivo site, the headless app, and the system Chrome. `HELSE_V6D_DIR` must point to the Cohesivo install for the teal run, which swaps `public/variables.scss` and rebuilds. See [`docs/dev-environment.md`](docs/dev-environment.md) for variables, URLs and how to start everything.
 
 ## Repository layout
 

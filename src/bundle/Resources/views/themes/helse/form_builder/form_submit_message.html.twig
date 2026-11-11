@@ -9,7 +9,7 @@
      the form card was;
    - an embedded form (a rich text embed is rendered by ibexa_content::embedAction in a sub-request with
      `layout: false`, and Form Builder handles the POST in that sub-request too) or any view rendered without a
-     layout: Ibexa passes `no_layout`, and the panel alone takes the form's place in the host page. #}
+     layout: Cohesivo passes `no_layout`, and the panel alone takes the form's place in the host page. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}
 {% import '@ibexadesign/components/_macros.html.twig' as helpers %}

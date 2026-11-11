@@ -31,7 +31,7 @@ final class DefaultViewsTest extends TemplateTestCase
         ], ['name' => 'Heart talk', 'typeName' => 'Video']));
 
         self::assertMatchesRegularExpression('#<h1 class="generic-view__title">Heart talk</h1>#', $html);
-        self::assertMatchesRegularExpression('#class="tag__dot"[^>]*></span>Video</span>#', $html, 'the content type name, translated by Ibexa');
+        self::assertMatchesRegularExpression('#class="tag__dot"[^>]*></span>Video</span>#', $html, 'the content type name, translated by Cohesivo');
         self::assertStringContainsString('<a>talk.mp4</a>', $html);
         self::assertStringContainsString('<p>Watch.</p>', $html);
         self::assertStringContainsString('<h2 class="sr-only">File</h2>', $html);

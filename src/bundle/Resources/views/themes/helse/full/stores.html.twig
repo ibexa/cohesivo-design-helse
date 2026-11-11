@@ -2,7 +2,7 @@
    ibexa_query::locationQueryAction, which assigns the store children (Subtree, depth 1) to `stores`. The headless
    app renders this folder with the generic FolderView (its StoresView is not registered), so this is the standard
    listing.
-   `no_layout` and `view_base_layout` are passed by Ibexa when a full view is rendered as a fragment; the pagelayout
+   `no_layout` and `view_base_layout` are passed by Cohesivo when a full view is rendered as a fragment; the pagelayout
    is named directly, as in article.html.twig. #}
 {% extends no_layout|default(false) ? view_base_layout : '@ibexadesign/pagelayout.html.twig' %}
 {% trans_default_domain 'helse' %}

@@ -87,7 +87,7 @@ Checked on v6d (`APP_ENV=prod`, `ibexa/storefront 6.0.x-dev f6a907db1dfc`). Scra
 # Part A — stock storefront and commerce templates
 
 
-Read-only investigation of V6D=`/Users/kamil/Work/PoC/v6d` (Ibexa Commerce 6.0.x-dev, prod, `http://127.0.0.1:8000`).
+Read-only investigation of V6D=`/Users/kamil/Work/PoC/v6d` (Cohesivo Commerce 6.0.x-dev, prod, `http://127.0.0.1:8000`).
 All paths are relative to V6D unless they start with `design-helse/`. Bundle shorthand: `SF` = `vendor/ibexa/storefront/src/bundle`,
 `CART`, `CHK`, `SL` (shopping-list), `PC` (product-catalog), `OM` (order-management), `PERS` (personalization) = `vendor/ibexa/<bundle>/src/bundle`.
 Theme roots: `SF/Resources/views/themes/storefront/`, `<bundle>/Resources/views/themes/standard/`.
@@ -669,7 +669,7 @@ Note: `docs/design-system/helse-design-system.html` shows a different, older bad
 | `catalog` | `CatalogBlock.tsx` | attr `default_catalog` (catalog id) + `limit` (default 10, max 24); `catalog_map` (customer-group targeting) ignored → anonymous default | same grid | nothing |
 | `product_embed` | `ProductEmbedBlock.tsx` | attr `product` (single code) | `< lg`: `mx-auto max-w-sm` default card; `≥ lg`: `variant="wide"` horizontal card | nothing |
 | `targeting` (personalization/segmentation) | `TargetingBlock.tsx` | `content_map` `[{segmentId, locationId}]` in authored priority order, else `default_content_id`, else first map entry; visitor segments from `lib/segments/current.ts` | `FeaturedRefPanel` (content spotlight, not products) | nothing |
-| Ibexa personalization/recommendation blocks (`personalized`, `last_viewed`, `last_purchased`, `recently_added`, `bestsellers`, …) | **none** → `FallbackBlock` | n/a | dashed card `rounded-lg border-dashed border-border-strong bg-surface-muted p-6`: eyebrow "Unsupported block", h3 name, code chip `type · view`, lead "This block type does not have a renderer in this frontend yet." | |
+| Cohesivo personalization/recommendation blocks (`personalized`, `last_viewed`, `last_purchased`, `recently_added`, `bestsellers`, …) | **none** → `FallbackBlock` | n/a | dashed card `rounded-lg border-dashed border-border-strong bg-surface-muted p-6`: eyebrow "Unsupported block", h3 name, code chip `type · view`, lead "This block type does not have a renderer in this frontend yet." | |
 
 Block wrapper (all): unconditional `div` carrying authored `class` + allowlisted `style`. Live data: the homepage `catalog` block (id 2906) points at catalog 1 "sunscreens", which is **empty**, so it renders nothing. Catalogs: 1 sunscreens, 2 cleansers_and_mosturizers, 3 all_products.
 
@@ -697,7 +697,7 @@ Block wrapper (all): unconditional `div` carrying authored `class` + allowlisted
 | Print | `@media print` in `app/globals.css:1055-1097`: hides `.no-print, header, footer, [data-slot="saved-list-actions"], .nav-progress-bar`; white page; grid hidden (`print:hidden`), print-only `ul` of `.saved-list-print-row` (name 600 + meta "Code: … · Type: … · Price: …", `#444` .85em, 1px #ccc divider, break-inside avoid). |
 | No-JS | Whole list is client-rendered: no list without JS. The header link still works. |
 
-Spec §9 says: when Ibexa commerce wish list exists use it, styled; only otherwise fall back to this. On the Twig site, `/en/shopping-list` returns 200 (storefront shopping list bundle present), so on this instance the **native shopping list** route is the one to style; the localStorage fallback is for non-commerce installs.
+Spec §9 says: when Cohesivo commerce wish list exists use it, styled; only otherwise fall back to this. On the Twig site, `/en/shopping-list` returns 200 (storefront shopping list bundle present), so on this instance the **native shopping list** route is the one to style; the localStorage fallback is for non-commerce installs.
 
 ---
 
@@ -762,7 +762,7 @@ Locales with dictionaries: **en, de, fr, es, da, nl, no, sv, pl, it** (10; `lib/
 
 ## 6. Parity URLs
 
-Headless (`http://localhost:5173`) was **not running** at check time (connection refused); its `.env.local` points `CMS_BASE_URL` at `:8001` (also down), so restart it with `CMS_BASE_URL=http://127.0.0.1:8000`. The Twig site at `:8000` currently renders the **stock Ibexa storefront theme** for catalog pages (`/assets/storefront/build/ibexa-storefront-css.css`, `.ibexa-store-*` classes).
+Headless (`http://localhost:5173`) was **not running** at check time (connection refused); its `.env.local` points `CMS_BASE_URL` at `:8001` (also down), so restart it with `CMS_BASE_URL=http://127.0.0.1:8000`. The Twig site at `:8000` currently renders the **stock Cohesivo storefront theme** for catalog pages (`/assets/storefront/build/ibexa-storefront-css.css`, `.ibexa-store-*` classes).
 
 Live catalog: 30 products, 5 types, all EUR-priced, **all have an image**, none low/out of stock (base non-variant products are infinite stock; variants 21–127). Only `VIT13649130` has gallery assets (4).
 
@@ -891,7 +891,7 @@ There are no dedicated product or catalog routes. The catalog and product pages 
 | /en/product-catalog | 200 | (empty) | **storefront layout** (ibexa-storefront-css, no Helse). Product cards inside are Helse fallback cards (`data-fallback-template="@ibexadesign/card/product.html.twig"`, no price, "Read more"). Filters, sort and paging work (`?page=2`). |
 | /en/products | 302 → /en/product-catalog | | |
 | /fr/product-catalog, /de/product-catalog | 200 | (empty) | storefront layout |
-| /en/product-catalog/luminous-face-cream (also daily-multi-vitamins…, beauty-coaching) | 200 | "<Name> · Ibexa" | **Helse layout**, but the body is product-catalog's stock `standard/full/product.html.twig` ("Product code: …" plus a raw `<h3>field_identifier</h3>` dump). No price, no add-to-cart, no variant selector. |
+| /en/product-catalog/luminous-face-cream (also daily-multi-vitamins…, beauty-coaching) | 200 | "<Name> · Cohesivo" | **Helse layout**, but the body is product-catalog's stock `standard/full/product.html.twig` ("Product code: …" plus a raw `<h3>field_identifier</h3>` dump). No price, no add-to-cart, no variant selector. |
 | /en/cart (fr, de the same) | 200 | "Home" | storefront layout. Header has Quick order, Login, Register, wishlist and mini-cart. The empty cart links to `/en/checkout/init/<cartId>`. |
 | checkout, empty cart: GET /en/checkout/init/{cart} | 302 → /en/checkout/{chk}/step/select_billing_address | | |
 | …/step/select_billing_address | 200 | "Home" | storefront layout; steps "Billing address · Payment method · Payment & summary · Order confirmation" (virtual flow) |
@@ -899,13 +899,13 @@ There are no dedicated product or catalog routes. The catalog and product pages 
 | …/step/select_address | 200 | "Home" | storefront layout; steps "Billing & shipping address · Shipping & payment method · Payment & summary · Order confirmation". Address form: country, first/last name, tax id, region, city, street, postal code, email, phone, "use the same address". |
 | /en/checkout/init/<unknown uuid> | **500** | "This page hit a snag" | Helse error page |
 | /en/quick-order | 200 | "Home" | storefront layout |
-| /en/user/order | 200 (anonymous!) | "Ibexa" | Helse layout plus unstyled storefront markup (My account / Orders / Change password / Logout nav, status filters). No storefront CSS loaded. |
+| /en/user/order | 200 (anonymous!) | "Cohesivo" | Helse layout plus unstyled storefront markup (My account / Orders / Change password / Logout nav, status filters). No storefront CSS loaded. |
 | /en/user/order/{orderId} | 302 → /en/login | | |
-| /en/shopping-list | 200 (anonymous) | "Ibexa" | Helse layout plus unstyled storefront markup, "Shopping lists (1)" |
-| /en/shopping-list/create | 200 | "Ibexa" | Helse layout |
-| /en/user/shopping-list | 200 (anonymous) | "Ibexa" | Helse layout, "My Wishlist", empty |
-| /en/login | 200 | "Ibexa" | Helse layout, storefront `user/login.html.twig` (via `security.login_template`) |
-| /en/register, /en/user/register, /en/register-confirm, /en/user/forgot-password | 200 | "Ibexa" | Helse layout; /en/register shows the Helse "Not designed yet" stub |
+| /en/shopping-list | 200 (anonymous) | "Cohesivo" | Helse layout plus unstyled storefront markup, "Shopping lists (1)" |
+| /en/shopping-list/create | 200 | "Cohesivo" | Helse layout |
+| /en/user/shopping-list | 200 (anonymous) | "Cohesivo" | Helse layout, "My Wishlist", empty |
+| /en/login | 200 | "Cohesivo" | Helse layout, storefront `user/login.html.twig` (via `security.login_template`) |
+| /en/register, /en/user/register, /en/register-confirm, /en/user/forgot-password | 200 | "Cohesivo" | Helse layout; /en/register shows the Helse "Not designed yet" stub |
 | /en/user/settings/list/1, /en/user/change-password, /en/search | 302 → /en/login | | |
 | /en/shipment, /en/order/list, /en/customer-portal/customer-center, /en/user/profile/edit | 404 | | Helse 404 |
 
@@ -1172,7 +1172,7 @@ Repo: `/Users/kamil/Work/Repositories/design-helse` (main @ d575bfe). All paths 
 - `CheckTemplatesCommand` (`src/lib/Command/CheckTemplatesCommand.php`, `helse:check:templates`):
   - Statuses: `HELSE STOCK BUNDLE LIBRARY ALIAS MISSING`. `HELSE_THEMES = ['helse','helse_commerce']`, so a template in `helse_commerce` counts as `helse`.
   - Constants: `LIBRARY_SOURCES`, `BACK_OFFICE_SOURCES` (`content_view.ezplatform_form_builder_content_name.*`), `UPSTREAM_DEFECTS` (`'content_view.teaser.default' => '@ibexa/teaser/default.html.twig'`), `INVENTORIES` (the Creamy and Storefront theme trees, listed in the `--report`).
-  - Options: `--report=<file>`, `--only=<comma prefixes, whole dotted segments>`, `--except=<comma fnmatch globs>`, `--strict`, plus Ibexa's global `--siteaccess`.
+  - Options: `--report=<file>`, `--only=<comma prefixes, whole dotted segments>`, `--except=<comma fnmatch globs>`, `--strict`, plus Cohesivo's global `--siteaccess`.
   - Exit code 1 on missing or bundle (with `--strict`, also on stock).
   - Sources come from `Ibexa\DesignHelse\Coverage\TemplateReferenceCollector::collect(string $siteAccess)`:
     - `pagelayout` / `page_layout`
@@ -1237,7 +1237,7 @@ Repo: `/Users/kamil/Work/Repositories/design-helse` (main @ d575bfe). All paths 
   - Globals: `app.request` (locale `en`) and `ibexa.configResolver`. (Updated in Task 12b: the `ibexa.rootLocation` global is gone. The themes read `helse_root_location()` and `helse_root_name()`, and the harness stubs them as `{id: 2}` and null.)
   - Stubs: `path`/`url`/`ibexa_path` return route plus a sorted query; `prototype_*` return ''; `helse_has_storefront` and `helse_has_wishlist` return **false** (override through `$functions`); any other `helse_*` returns ''.
   - Hooks: `protected static configResolver(array $parameters = []): object`, `protected translator(): TranslatorInterface`, `protected configureTwig(Environment $twig): void`.
-  - Content double: `Ibexa\Tests\DesignHelse\Twig\FakeContent::create(string $type, array $fields, array $opts = [])`. Fields take `type`, `value`, `html`, `empty`, `languageCode`; opts take `name`, `id`, `locationId`, `publishedDate`, `typeName`, `fieldSettings`. It throws on an undeclared field, as Ibexa does.
+  - Content double: `Ibexa\Tests\DesignHelse\Twig\FakeContent::create(string $type, array $fields, array $opts = [])`. Fields take `type`, `value`, `html`, `empty`, `languageCode`; opts take `name`, `id`, `locationId`, `publishedDate`, `typeName`, `fieldSettings`. It throws on an undeclared field, as Cohesivo does.
   - Product price and availability (storefront Twig functions such as `ibexa_get_product_price`) would need `$functions` stubs. The harness has no product double yet.
 - `DistConfigTest`: `testContentViewDefaultsKeepEveryCoreKey`, `testEveryDefaultTemplateIsHelsesExceptTheCoreValuedOnes`, `testFullAndLineDefaultsAreHelses`, `testContentViewEntriesFillTheGapsInThePrototypeConfig`, `testPageBuilderRepointsTheBundleBlocksAndTheDefaultLayout` (`BLOCK_REPOINTS` const), `testEveryRepointedPageBuilderTemplateIsShipped`, `testEveryContentViewTemplateIsShippedByHelse`. **The last one looks only in `themes/helse/`**, so a dist rule pointing at a `helse_commerce` template would fail it.
 - `IbexaDesignHelseExtensionTest`: with and without storefront, prospect themes, `testNoPrototypeLegacyThemeInAnyList`, `has_seo`, resources.

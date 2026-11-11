@@ -21,7 +21,7 @@ Surfaces that headless has match it. The rest are new designs from the same toke
 - **Storefront-only templates live in `helse_commerce`.** These are full rewrites of the stock storefront paths. They extend the Helse pagelayout and keep the stock **JS hook contract**: the hook classes, `data-*` templates and element ids that the storefront's own JavaScript boots from. That JavaScript is loaded from the storefront Encore build; the storefront CSS is not loaded.
 - **Product data reaches templates through one small PHP layer**, `ProductExtension`. It resolves summaries, variants, images and related products, and formats prices in PHP. Templates therefore never do price arithmetic, and cards can be rendered with plain sample data in the styleguide and in tests.
 
-**Tech Stack:** As Phase 3. PHP 8.3+, Symfony 7.4, Ibexa DXP 6.0.x-dev, Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`). New this phase:
+**Tech Stack:** As Phase 3. PHP 8.3+, Symfony 7.4, Cohesivo 6.0.x-dev, Twig 3, Encore + Sass, vanilla ES modules, PHPUnit, `node:test` + jsdom, Playwright (`channel: 'chrome'`). New this phase:
 - `ibexa/product-catalog` as a dev dependency (`require-dev`); it is already in `vendor/` through prototype-base;
 - the storefront Encore build (`storefront`), which v6d already compiles.
 
