@@ -540,7 +540,8 @@ final class ProductExtension extends AbstractExtension implements ResetInterface
         }
 
         $stock = $availability->isInfinite() ? null : $availability->getStock();
-        if (!$availability->isAvailable() || ($stock !== null && $stock <= 0)) {
+        $isAvailable = method_exists($availability, 'isAvailable') ? $availability->isAvailable() : $availability->getAvailability();
+        if (!$isAvailable || ($stock !== null && $stock <= 0)) {
             return ['out', $stock];
         }
 
