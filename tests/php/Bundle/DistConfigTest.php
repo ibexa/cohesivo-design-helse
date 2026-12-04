@@ -83,7 +83,7 @@ final class DistConfigTest extends TestCase
 
     /**
      * The blocks and the layout whose `@Ibexa...` default template Helse replaces: block type => template. Eight live in
-     * `blocks/`, `personalized` (ibexa/personalization) in its own folder.
+     * `blocks/`. The `personalized` block (ibexa/personalization) is not here: `PersonalizedBlockPass` repoints it.
      */
     private const array BLOCK_REPOINTS = [
         'banner' => '@ibexadesign/blocks/banner.html.twig',
@@ -95,7 +95,6 @@ final class DistConfigTest extends TestCase
         'tag' => '@ibexadesign/blocks/tag.html.twig',
         'video' => '@ibexadesign/blocks/video.html.twig',
         'form' => '@ibexadesign/blocks/form.html.twig',
-        'personalized' => '@ibexadesign/personalization/page_builder/blocks/personalized.html.twig',
     ];
 
     public function testPageBuilderRepointsTheBundleBlocksAndTheDefaultLayout(): void

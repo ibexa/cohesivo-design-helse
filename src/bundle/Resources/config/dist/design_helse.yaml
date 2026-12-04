@@ -110,10 +110,6 @@ ibexa_fieldtype_page:
             views:
                 default:
                     template: '@ibexadesign/blocks/form.html.twig'
-        personalized:
-            views:
-                default:
-                    template: '@ibexadesign/personalization/page_builder/blocks/personalized.html.twig'
 
 # The view each view type falls back to when no `content_view` rule matches (a content type without a Helse
 # template, or a view type nothing configures). Cohesivo keeps these per siteaccess as one parameter, and a parameter

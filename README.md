@@ -209,10 +209,12 @@ does not depend on the installed bundles. It is scoped to `site_group`, like the
   `default` view of the nine blocks ibexa/fieldtype-page and ibexa/form-builder ship (`banner`, `contentlist`, `embed`,
   `gallery`, `richtext`, `rss`, `tag`, `video`, `form`) and the `default` layout point at
   `@ibexadesign/blocks/<type>.html.twig` and `@ibexadesign/layouts/default.html.twig`, instead of unstyled `@Ibexa...`
-  templates. Since Phase 4 it also repoints the `personalized` block of ibexa/personalization, whose stock view names a
-  bundle path (`@IbexaPersonalization/blocks/personalized.html.twig`) that the design engine cannot override, at
-  `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig`. Only the template is replaced; name, attributes and priority keep the bundle's values. The file loads
-  before `prototype_page_*.yaml` (alphabetical), which sets none of these ten keys, so it is not overwritten; a key
+  templates. The `personalized` block of ibexa/personalization is not in the file: its stock view names a bundle path
+  (`@IbexaPersonalization/blocks/personalized.html.twig`) that the design engine cannot override, and a hash for a
+  block that an install does not define breaks the Page Builder. `PersonalizedBlockPass` points its `default` view at
+  `@ibexadesign/personalization/page_builder/blocks/personalized.html.twig` after the configuration is merged, and only
+  when the block exists. Only the template is replaced; name, attributes and priority keep the bundle's values. The file loads
+  before `prototype_page_*.yaml` (alphabetical), which sets none of these nine keys, so it is not overwritten; a key
   a project redefines in a later file wins. If a prototype-page release does start defining one, move that repoint
   into the bundle extension's `prepend()`.
 
