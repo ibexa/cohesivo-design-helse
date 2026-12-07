@@ -64,7 +64,7 @@ final class CheckTemplatesCommandTest extends TestCase
         // Cohesivo's console adds `--siteaccess` to the application definition, not to each command.
         $application = new Application();
         $application->getDefinition()->addOption(new InputOption('siteaccess', null, InputOption::VALUE_OPTIONAL));
-        $application->add($command);
+        $application->addCommand($command);
 
         return new CommandTester($application->find('helse:check:templates'));
     }

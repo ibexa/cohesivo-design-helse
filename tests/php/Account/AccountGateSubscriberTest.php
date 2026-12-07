@@ -29,7 +29,7 @@ final class AccountGateSubscriberTest extends TestCase
             {
             }
 
-            public function isGranted(mixed $attribute, mixed $subject = null): bool
+            public function isGranted(mixed $attribute, mixed $subject = null, ?\Symfony\Component\Security\Core\Authorization\AccessDecision $accessDecision = null): bool
             {
                 return $this->granted;
             }

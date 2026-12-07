@@ -128,10 +128,13 @@ final class SearchSuggestControllerTest extends TestCase
 
     private static function richText(string $body): RichTextValue
     {
-        return new RichTextValue(
+        $document = new \DOMDocument();
+        $document->loadXML(
             '<?xml version="1.0" encoding="UTF-8"?><section xmlns="http://docbook.org/ns/docbook" version="5.0-variant ezpublish-1.0">'
             . $body . '</section>'
         );
+
+        return new RichTextValue($document);
     }
 
     /**
