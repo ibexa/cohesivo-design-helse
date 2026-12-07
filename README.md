@@ -25,7 +25,7 @@ Every configured template of the `en`, `site` and `corporate` siteaccesses and o
 
 ## Requirements
 
-- Cohesivo 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.3 or 8.4.
+- Cohesivo 6.0.x (`ibexa/core`, `ibexa/prototype-base`, `ibexa/prototype-page`), PHP 8.5.
 - `ibexa/storefront` is optional. When it is installed the `helse_commerce` theme layer is added to the design.
 - `ibexa/taxonomy` (tag pages), `ibexa/http-cache` (cache tags on the tag page) and `symfony/rate-limiter` (the saved list endpoint's limit) are optional; each feature is skipped without its package.
 - Node 22 or newer, only for the dev tooling (tests, stylelint). Using the package needs only the Encore build your project already has.

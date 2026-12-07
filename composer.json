@@ -15,16 +15,12 @@
     {
       "type": "vcs",
       "url": "git@gitlab.com:ibexa-sa/prototype-page.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@gitlab.com:ibexa-sa/prototype-design-base.git"
     }
   ],
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "php": "^8.4",
+    "php": "^8.5",
     "ibexa/core": "~6.0.x-dev",
     "ibexa/product-catalog": "~6.0.x-dev",
     "ibexa/prototype-base": "~6.0.x-dev",
