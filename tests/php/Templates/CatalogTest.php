@@ -253,12 +253,13 @@ final class CatalogTest extends TemplateTestCase
     {
         $html = $this->catalog(self::products(['SOAP1']), self::form());
 
-        self::assertMatchesRegularExpression('/<form name="product_list" method="get"[^>]*\bid="product_list"/', $html);
+        self::assertSame(1, preg_match('/<form name="product_list" method="get"[^>]*\bid="([^"]+)"/', $html, $formTag));
+        $formId = preg_quote($formTag[1], '/');
         self::assertMatchesRegularExpression('/<button type="submit"[^>]*data-helse-filter-submit[^>]*>\s*filter\.apply\s*<\/button>/', $html);
         self::assertStringContainsString('data-helse="catalog-filters"', $html);
         // Every field is in the GET request: inside the form, or bound to it by `form` (the sort select in the toolbar).
-        self::assertMatchesRegularExpression('/<select id="product_list_sort" name="product_list\[sort\]" form="product_list"/', $html);
-        self::assertMatchesRegularExpression('/<input type="search" id="product_list_query" name="product_list\[query\]" form="product_list"/', $html);
+        self::assertMatchesRegularExpression('/<select id="product_list_sort" name="product_list\[sort\]" form="' . $formId . '"/', $html);
+        self::assertMatchesRegularExpression('/<input type="search" id="product_list_query" name="product_list\[query\]" form="' . $formId . '"/', $html);
     }
 
     public function testTheTypeOptionsArePillLabelsWrappingTheirCheckboxes(): void

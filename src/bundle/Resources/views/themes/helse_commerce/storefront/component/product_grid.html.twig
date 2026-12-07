@@ -22,6 +22,8 @@
 {% set results = products.nbResults %}
 {% set form_id = search_form.vars.id %}
 {% set content_id = form_id ~ '-content' %}
+{# Symfony 8.2 points the `form` attribute of the fields at `form_id`, which has a prefix; before 8.2 it is the id. #}
+{% set form_tag_id = search_form.vars.form_id|default(form_id) %}
 
 {# Active filters: the query and every filter with a value (the price group counts once, its currency never). #}
 {% set active = (search_form.query.vars.value|default('') ~ '') != '' ? 1 : 0 %}
@@ -64,7 +66,7 @@
                 <div class="catalog__filters ibexa-store-products-list__aside">
                     {% block sidebar %}
                         {% block filters %}
-                            {{ form_start(search_form, {attr: {id: form_id, class: 'catalog__form ibexa-store-form'}}) }}
+                            {{ form_start(search_form, {attr: {id: form_tag_id, class: 'catalog__form ibexa-store-form'}}) }}
                                 <section class="filter-shell" aria-label="{{ 'filter.heading'|trans }}">
                                     <div class="filter-shell__header">
                                         <button type="button" class="filter-shell__toggle" data-helse-filter-toggle aria-expanded="true" aria-controls="{{ content_id }}"
