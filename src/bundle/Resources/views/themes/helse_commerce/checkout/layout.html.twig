@@ -1,7 +1,8 @@
 {#
     Helse rewrite of the stock checkout layout, which every step page extends. It extends the Helse pagelayout: the
-    Helse header and footer stay, the breadcrumbs go, and the `is-checkout` body class hides the header actions (wish
-    list, account, mini cart: _checkout.scss) so the visitor is not pulled out of the checkout. Then:
+    Helse header and footer stay, the breadcrumbs go, and the `is-checkout` body class hides the header actions except
+    the account link (wish list or saved list, mini cart: _checkout.scss) so the visitor is not pulled out of the
+    checkout. Then:
     - a "back to cart" link, unless the page sets `hide_continue_shopping_link` (the confirmation);
     - the steps (checkout/component/steps.html.twig);
     - the body: from 64rem the step (`checkout_main`, two thirds) beside the aside (`checkout_aside`, a third: the
