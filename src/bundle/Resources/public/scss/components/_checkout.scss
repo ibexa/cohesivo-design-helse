@@ -1,8 +1,8 @@
 // Checkout (helse_commerce checkout/layout, checkout/step/*, checkout/component/*). Headless has no checkout: these
 // are new designs from the Helse tokens, on the card language of the cart (rounded surfaces, hairline borders).
-// - The page: the header keeps the logo and navigation, but `body.is-checkout` hides the header actions (wish list,
-//   account, mini cart); a "back to cart" link, the steps, then the step beside the aside (two thirds and a sticky
-//   third from 64rem, stacked below).
+// - The page: the header keeps the logo and navigation, but `body.is-checkout` hides the header actions except
+//   the account link (wish list or saved list, mini cart); a "back to cart" link, the steps, then the step beside the
+//   aside (two thirds and a sticky third from 64rem, stacked below).
 // - The steps: numbered circles joined by a line, done steps with a check and a link, the current one filled. Below
 //   40rem only "Step n of m" and the current step's name show.
 // - A step's sections are cards (`checkout-block`) with a numbered heading; shipping and payment methods are radio
@@ -14,7 +14,7 @@ $_sm: 40rem;
 $_lg: 64rem;
 $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-.is-checkout [data-helse='header-actions'] {
+.is-checkout [data-helse='header-actions'] > :not(.header-actions__account) {
     display: none;
 }
 
