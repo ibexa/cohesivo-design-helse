@@ -289,6 +289,16 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
         flex-direction: column;
         align-items: flex-end;
         justify-content: flex-start;
+
+        // Room for the stepper and one price: with a discount the original price and the badge wrap below, instead of
+        // taking the width of the name.
+        max-width: 15.5rem;
+    }
+}
+
+.cart-line__quantity {
+    @media (width >= $_sm) {
+        justify-content: flex-end;
     }
 }
 
@@ -322,7 +332,7 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
     flex-direction: column;
     align-items: flex-end;
     gap: var(--space-0-5);
-    margin: 0;
+    margin: 0 0 0 auto;
 }
 
 .cart-line__subtotal-label {
@@ -336,7 +346,9 @@ $_ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 .cart-line__subtotal-prices {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
+    justify-content: flex-end;
     gap: var(--space-2);
 }
 
