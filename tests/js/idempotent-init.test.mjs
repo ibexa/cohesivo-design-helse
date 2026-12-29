@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initAll, watchPreviewRefresh } from '../../src/bundle/Resources/public/js/helse.js';
+import { initAll, watchBlockReplacement, watchPreviewRefresh } from '../../src/bundle/Resources/public/js/helse.js';
 import { makeDom } from './helpers/dom.mjs';
 
 const MARKUP = `
@@ -81,4 +81,66 @@ test('double initAll runs the saved-products move once', async () => {
     }
 
     assert.deepEqual(calls, ['GET', 'POST']);
+});
+
+// What Page Builder does when the editor opens (preview.js): the block's own HTML is copied and the copy replaces it.
+const previewBlock = (html) => `<div data-ibexa-block-id="1"><div class="c-pb-block-preview__inner"><div id="copy">${html}</div></div></div>`;
+const replaceWithCopy = (win) => {
+    const target = win.document.getElementById('copy');
+    const { innerHTML } = target;
+
+    target.innerHTML = '';
+    target.insertAdjacentHTML('beforeend', innerHTML);
+};
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+const inFrame = (win) => Object.defineProperty(win, 'parent', { value: {}, configurable: true });
+const observeReveals = (win) => {
+    const observed = [];
+
+    win.IntersectionObserver = class {
+        observe(element) { observed.push(element); }
+    };
+
+    return observed;
+};
+
+test('blocks that Page Builder replaced with a copy of their HTML are initialised again', async () => {
+    const win = makeDom(previewBlock(`<p class="reveal"></p>
+        <section data-helse="carousel"><div data-carousel-track><div data-carousel-slide>A</div><div data-carousel-slide>B</div></div><div data-carousel-controls hidden><button data-carousel-next></button></div></section>`));
+    const observed = observeReveals(win);
+
+    inFrame(win);
+    initAll(win.document);
+    watchBlockReplacement(win.document);
+    replaceWithCopy(win);
+    await settle();
+
+    assert.ok(observed.includes(win.document.querySelector('.reveal')));
+    win.document.querySelector('[data-carousel-next]').click();
+    assert.ok(win.document.querySelectorAll('[data-carousel-slide]')[1].hasAttribute('data-active'));
+});
+
+test('a block that is only moved keeps its bindings and is not bound twice', async () => {
+    const win = makeDom(`<div id="zone"></div>${previewBlock('<p class="reveal"></p>')}`);
+    const observed = observeReveals(win);
+
+    inFrame(win);
+    initAll(win.document);
+    watchBlockReplacement(win.document);
+    win.document.getElementById('zone').append(win.document.querySelector('[data-ibexa-block-id]'));
+    await settle();
+
+    assert.equal(observed.length, 1);
+});
+
+test('outside a preview iframe nothing watches the page', async () => {
+    const win = makeDom(previewBlock('<p class="reveal"></p>'));
+    const observed = observeReveals(win);
+
+    initAll(win.document);
+    watchBlockReplacement(win.document);
+    replaceWithCopy(win);
+    await settle();
+
+    assert.equal(observed.length, 1);
 });
