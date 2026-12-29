@@ -37,6 +37,32 @@ export const initAll = (root = document) => modules.forEach((init) => init(root)
 // controls, copy buttons) is bound by re-running the idempotent `initAll`.
 export const watchPreviewRefresh = (doc) => doc.body.addEventListener('ibexa-post-update-blocks-preview', () => initAll(doc));
 
+// When the editor opens, Page Builder swaps every block in the preview iframe for a copy of its HTML and fires no event.
+// The copy keeps the `data-helse-bound` markers but none of the listeners, so they are dropped before `initAll`. Only
+// a swap adds nodes directly to this wrapper; a block that is moved keeps its nodes and its bindings.
+const isBlockPreview = (element) => element.parentElement?.classList.contains('c-pb-block-preview__inner');
+
+export const watchBlockReplacement = (doc) => {
+    const win = doc.defaultView;
+
+    if (win.parent === win) {
+        return;
+    }
+
+    new win.MutationObserver((records) => {
+        const replaced = records.filter(({ target, addedNodes }) => addedNodes.length > 0 && isBlockPreview(target));
+
+        if (replaced.length === 0) {
+            return;
+        }
+
+        replaced.forEach(({ target }) => {
+            target.querySelectorAll('[data-helse-bound]').forEach((element) => element.removeAttribute('data-helse-bound'));
+        });
+        initAll(doc);
+    }).observe(doc.body, { childList: true, subtree: true });
+};
+
 // Guarded so the module can be imported where there is no document (the unit tests build their own).
 if (typeof document !== 'undefined') {
     // The script loads at the end of <body>, so the DOM may already be parsed by the time it runs.
@@ -46,4 +72,5 @@ if (typeof document !== 'undefined') {
         initAll(document);
     }
     watchPreviewRefresh(document);
+    watchBlockReplacement(document);
 }
